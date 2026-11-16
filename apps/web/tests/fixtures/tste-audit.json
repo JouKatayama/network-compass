@@ -1,0 +1,103 @@
+{
+ "events": [
+  {
+   "eventId": "audit-9b2bac6caab84010ab5d2021212d4adf",
+   "occurredAt": "2026-11-13T07:03:15.346970Z",
+   "actorRole": "admin",
+   "actorId": null,
+   "action": "view_audit",
+   "outcome": "allowed",
+   "runId": null,
+   "targetId": null,
+   "detail": null
+  },
+  {
+   "eventId": "audit-ad3003a2fb96478098e5ecbecfa1deae",
+   "occurredAt": "2026-11-13T07:03:15.340208Z",
+   "actorRole": "pl",
+   "actorId": null,
+   "action": "view_decisions",
+   "outcome": "allowed",
+   "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
+   "targetId": null,
+   "detail": null
+  },
+  {
+   "eventId": "audit-703f1c62470e4c6fbdf56300ea87c2bd",
+   "occurredAt": "2026-11-13T07:03:15.336548Z",
+   "actorRole": "member",
+   "actorId": "p-c",
+   "action": "view_run",
+   "outcome": "denied",
+   "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
+   "targetId": null,
+   "detail": null
+  },
+  {
+   "eventId": "audit-bf6cd3ce5ec14b1fb385afbc60c15454",
+   "occurredAt": "2026-11-13T07:03:15.329754Z",
+   "actorRole": "member",
+   "actorId": "p-a",
+   "action": "confirm_decision",
+   "outcome": "allowed",
+   "runId": null,
+   "targetId": "dec-d7327d729b5b4a72a14a92529f1556c6",
+   "detail": "confirm:member:p-a"
+  },
+  {
+   "eventId": "audit-35c86c9cc5db4424bf426dd7baff9642",
+   "occurredAt": "2026-11-13T07:03:15.323341Z",
+   "actorRole": "pl",
+   "actorId": "pl-1",
+   "action": "record_decision",
+   "outcome": "allowed",
+   "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
+   "targetId": "dec-d7327d729b5b4a72a14a92529f1556c6",
+   "detail": "override"
+  },
+  {
+   "eventId": "audit-37ab2d30795e4ebf85d1db01c2c57ee8",
+   "occurredAt": "2026-11-13T07:03:15.319858Z",
+   "actorRole": "pl",
+   "actorId": "pl-1",
+   "action": "record_decision",
+   "outcome": "allowed",
+   "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
+   "targetId": null,
+   "detail": "kind:recommend"
+  },
+  {
+   "eventId": "audit-54ac02540d764280808e929fa525b0e2",
+   "occurredAt": "2026-11-13T07:03:15.314330Z",
+   "actorRole": "staffing",
+   "actorId": "s-1",
+   "action": "record_decision",
+   "outcome": "allowed",
+   "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
+   "targetId": "dec-a7196ea555bb4bf1867c4848aae98347",
+   "detail": "recorded"
+  },
+  {
+   "eventId": "audit-4b9fb58dd61743d4b59b2cc70d5fced0",
+   "occurredAt": "2026-11-13T07:03:15.309007Z",
+   "actorRole": "staffing",
+   "actorId": "s-1",
+   "action": "record_decision",
+   "outcome": "allowed",
+   "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
+   "targetId": null,
+   "detail": "kind:hold"
+  },
+  {
+   "eventId": "audit-be1b47f289b54a809103ecbe5674ec51",
+   "occurredAt": "2026-11-13T07:03:15.284607Z",
+   "actorRole": "pl",
+   "actorId": null,
+   "action": "run_scenarios",
+   "outcome": "allowed",
+   "runId": null,
+   "targetId": "demo-five",
+   "detail": "generate"
+  }
+ ]
+}

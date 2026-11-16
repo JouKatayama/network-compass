@@ -1,0 +1,42 @@
+# Node
+node_modules/
+.pnpm-store/
+.next/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+**/*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.coverage
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE/OS
+.DS_Store
+.idea/
+.vscode/
+
+# Build/logs
+*.log
+dist/
+build/
+tools/synthetic-data/output/
+.gstack/
+
+# Local databases and editor temp files
+*.db
+*.sqlite
+*.sqlite3
+*.tmp-edit

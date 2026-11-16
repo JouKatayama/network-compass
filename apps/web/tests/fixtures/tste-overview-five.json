@@ -1,0 +1,182 @@
+{
+ "dataset": {
+  "datasetId": "demo-five",
+  "name": "5人デモ（大阪3・名古屋1・東京1）",
+  "description": "顧客調整・AI設計・要件・QA・知識移転の5 Role。架空データ。",
+  "asOf": "2026-11-09",
+  "projectCount": 1,
+  "roleCount": 5,
+  "personCount": 5,
+  "isFictitious": true
+ },
+ "projects": [
+  {
+   "projectId": "pov-demo-001",
+   "name": "福祉AI導入PoV（架空）",
+   "outcome": "福祉相談業務のAI支援プロトタイプを2026年度内に顧客レビューへ提示する",
+   "period": {
+    "start": "2026-11-16",
+    "end": "2027-01-31"
+   },
+   "workLocations": [
+    "大阪",
+    "名古屋",
+    "東京"
+   ]
+  }
+ ],
+ "roles": [
+  {
+   "roleId": "role-customer",
+   "projectId": "pov-demo-001",
+   "title": "顧客調整",
+   "objective": "顧客との合意形成と進捗報告",
+   "period": {
+    "start": "2026-11-16",
+    "end": "2027-01-31"
+   },
+   "requiredSkills": [
+    {
+     "skillId": "ROL-CUSTCOORD",
+     "minEvidenceLevel": "L3",
+     "mustVerify": true,
+     "severity": "hard"
+    }
+   ],
+   "capacityHoursPerWeek": 10.0,
+   "hardRules": [],
+   "requiredReviewTouchpointsPerWeek": 0,
+   "isCritical": true,
+   "allowsStretch": false
+  },
+  {
+   "roleId": "role-ai-design",
+   "projectId": "pov-demo-001",
+   "title": "AI設計",
+   "objective": "AIアーキテクチャの設計と重要設計のレビュー",
+   "period": {
+    "start": "2026-11-16",
+    "end": "2027-01-31"
+   },
+   "requiredSkills": [
+    {
+     "skillId": "TEC-AIDESIGN",
+     "minEvidenceLevel": "L3",
+     "mustVerify": true,
+     "severity": "hard"
+    }
+   ],
+   "capacityHoursPerWeek": 16.0,
+   "hardRules": [
+    {
+     "ruleType": "client_access",
+     "description": "顧客環境へのアクセス承認が必要",
+     "severity": "hard",
+     "requiresApproval": true
+    }
+   ],
+   "requiredReviewTouchpointsPerWeek": 2,
+   "isCritical": true,
+   "allowsStretch": true
+  },
+  {
+   "roleId": "role-requirements",
+   "projectId": "pov-demo-001",
+   "title": "要件定義",
+   "objective": "業務要件の整理と合意",
+   "period": {
+    "start": "2026-11-16",
+    "end": "2027-01-31"
+   },
+   "requiredSkills": [
+    {
+     "skillId": "FNC-REQDEF",
+     "minEvidenceLevel": "L2",
+     "mustVerify": true,
+     "severity": "hard"
+    }
+   ],
+   "capacityHoursPerWeek": 12.0,
+   "hardRules": [],
+   "requiredReviewTouchpointsPerWeek": 0,
+   "isCritical": true,
+   "allowsStretch": false
+  },
+  {
+   "roleId": "role-qa",
+   "projectId": "pov-demo-001",
+   "title": "QA",
+   "objective": "品質確認とテスト設計",
+   "period": {
+    "start": "2026-11-16",
+    "end": "2027-01-31"
+   },
+   "requiredSkills": [
+    {
+     "skillId": "ROL-QA",
+     "minEvidenceLevel": "L2",
+     "mustVerify": true,
+     "severity": "hard"
+    }
+   ],
+   "capacityHoursPerWeek": 10.0,
+   "hardRules": [],
+   "requiredReviewTouchpointsPerWeek": 0,
+   "isCritical": true,
+   "allowsStretch": false
+  },
+  {
+   "roleId": "role-knowledge",
+   "projectId": "pov-demo-001",
+   "title": "知識移転",
+   "objective": "成果物の標準化とメンバーへの知識移転",
+   "period": {
+    "start": "2026-11-16",
+    "end": "2027-01-31"
+   },
+   "requiredSkills": [
+    {
+     "skillId": "BEH-KNOWLEDGE",
+     "minEvidenceLevel": "L3",
+     "mustVerify": false,
+     "severity": "hard"
+    }
+   ],
+   "capacityHoursPerWeek": 4.0,
+   "hardRules": [],
+   "requiredReviewTouchpointsPerWeek": 0,
+   "isCritical": false,
+   "allowsStretch": false
+  }
+ ],
+ "tasks": [
+  {
+   "taskId": "task-design",
+   "roleId": "role-ai-design",
+   "title": "アーキテクチャ設計",
+   "dependencyIds": [],
+   "humanAiMode": "human_only",
+   "reviewerRoleId": null
+  },
+  {
+   "taskId": "task-design-review",
+   "roleId": "role-ai-design",
+   "title": "設計レビュー",
+   "dependencyIds": [
+    "task-design"
+   ],
+   "humanAiMode": "human_only",
+   "reviewerRoleId": "role-ai-design"
+  },
+  {
+   "taskId": "task-qa-plan",
+   "roleId": "role-qa",
+   "title": "テスト計画",
+   "dependencyIds": [
+    "task-design"
+   ],
+   "humanAiMode": "human_with_ai",
+   "reviewerRoleId": null
+  }
+ ]
+}

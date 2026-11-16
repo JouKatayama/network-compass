@@ -1,0 +1,35 @@
+{
+ "datasetId": "demo-five",
+ "personId": "p-a",
+ "pseudonym": "Aさん（架空）",
+ "asOf": "2026-11-09",
+ "preference": null,
+ "preferenceInEffect": false,
+ "offers": [
+  {
+   "offer": {
+    "offerId": "offer-a-ai-review",
+    "expertPersonId": "p-a",
+    "skillIds": [
+     "TEC-AIDESIGN"
+    ],
+    "supportType": "review",
+    "maxHoursPerWeek": 3.0,
+    "disclosureScope": [
+     "expert_support"
+    ],
+    "expiresAt": null,
+    "revoked": false
+   },
+   "inEffect": true,
+   "committedHours": 2.0
+  }
+ ],
+ "skillOptions": [
+  "BEH-KNOWLEDGE",
+  "FNC-REQDEF",
+  "ROL-CUSTCOORD",
+  "ROL-QA",
+  "TEC-AIDESIGN"
+ ]
+}

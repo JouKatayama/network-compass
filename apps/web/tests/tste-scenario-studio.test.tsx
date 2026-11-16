@@ -1,0 +1,390 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import { ScenarioStudio } from "../features/tste/scenario-studio";
+import {
+  cloneRun,
+  mockFetch,
+  renderWithClient,
+  studioRoutes,
+} from "./tste-helpers";
+
+const searchParams = vi.hoisted(() => ({ value: new URLSearchParams() }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/tste/scenarios",
+  useSearchParams: () => searchParams.value,
+}));
+
+async function openStudio(run = cloneRun()) {
+  const fetchMock = mockFetch(studioRoutes(run));
+  const view = renderWithClient(<ScenarioStudio />);
+  await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
+  return { ...view, fetchMock };
+}
+
+async function openWithRun() {
+  const run = cloneRun();
+  mockFetch(studioRoutes(run));
+  renderWithClient(<ScenarioStudio />);
+  await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
+  return { run };
+}
+
+describe("ScenarioStudio", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.sessionStorage.clear();
+    searchParams.value = new URLSearchParams();
+  });
+
+  it("shows the project context, shadow mode and fictitious-data badges", async () => {
+    await openStudio();
+    expect(
+      screen.getByRole("heading", { name: "チーム設計シナリオ" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Shadow Mode/)).toBeInTheDocument();
+    expect(screen.getByText("架空データ")).toBeInTheDocument();
+    expect(screen.getByText("福祉AI導入PoV（架空）")).toBeInTheDocument();
+    expect(
+      screen.getByText("データ時点", { selector: "dt" }),
+    ).toBeInTheDocument();
+  });
+
+  it("merges purposes that chose the same team into one tab", async () => {
+    await openStudio();
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      expect.stringContaining("Delivery + Growth"),
+      expect.stringContaining("Balanced"),
+    ]);
+    expect(
+      screen.getByText(/同じ構成になったため、1つの案にまとめています/),
+    ).toBeInTheDocument();
+  });
+
+  it("lists roles with pseudonymous assignees and Evidence status in the team table", async () => {
+    await openStudio();
+    const table = screen.getByRole("table", { name: /チーム構成/ });
+    const aiRow = within(table).getByRole("row", { name: /AI設計/ });
+    expect(within(aiRow).getByText("Cさん（架空）")).toBeInTheDocument();
+    expect(
+      within(aiRow).getByText("Stretch（レビュー付き）"),
+    ).toBeInTheDocument();
+    expect(
+      within(aiRow).getAllByText(/未確認|水準未満|支援付き Stretch/).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("shows an unaccepted Expert as pending, with a dashed relation and no confirmed hours", async () => {
+    await openStudio();
+    const support = screen.getByRole("region", {
+      name: "支援関係（Expert / Mentor）",
+    });
+    expect(
+      within(support).getByText(/承諾待ち（確定工数に含めない）/),
+    ).toBeInTheDocument();
+    expect(support.querySelector(".tste-support--pending")).not.toBeNull();
+    expect(screen.getByText(/確定 0 \/ 承諾待ち 2/)).toBeInTheDocument();
+  });
+
+  it("never calls a not-fully-confirmed team executable", async () => {
+    await openStudio();
+    const status = screen.getByRole("status", { name: "" });
+    expect(status).toHaveTextContent("承認待ち（実行不可）");
+    expect(screen.queryByText(/実行可能（全条件が確認済み）/)).toBeNull();
+  });
+
+  it("explains open constraints with remedies", async () => {
+    await openStudio();
+    const panel = screen.getByRole("region", { name: "必須条件の判定" });
+    expect(
+      within(panel).getByText(/承認待ち: 顧客環境へのアクセス承認が必要/),
+    ).toBeInTheDocument();
+    expect(within(panel).getAllByText("対応案").length).toBeGreaterThan(0);
+  });
+
+  it("has no scores, stars, rankings, or placement-confirm control", async () => {
+    const { container } = await openStudio();
+    expect(container.textContent ?? "").not.toMatch(
+      /★|☆|ランキング|順位|(?<!最)適性|成功確率/,
+    );
+    const buttonNames = screen
+      .getAllByRole("button")
+      .map((b) => b.textContent ?? "");
+    expect(buttonNames.join("|")).not.toMatch(/確定する|配置確定|配置を確定/);
+  });
+
+  it("switches scenario and updates the team", async () => {
+    await openStudio();
+    fireEvent.click(screen.getByRole("tab", { name: /Balanced/ }));
+    const table = screen.getByRole("table", { name: /チーム構成/ });
+    const aiRow = within(table).getByRole("row", { name: /AI設計/ });
+    expect(within(aiRow).getByText("Aさん（架空）")).toBeInTheDocument();
+    expect(screen.queryByText(/承諾待ち（確定工数に含めない）/)).toBeNull();
+    expect(
+      screen.getByText("この案で想定する Expert の支援はありません。"),
+    ).toBeInTheDocument();
+  });
+
+  it("compares two scenarios side by side and lets one be removed", async () => {
+    await openStudio();
+    expect(screen.getByText(/2案以上（最大3案）を選ぶ/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "この案を比較" }));
+    fireEvent.click(screen.getByRole("tab", { name: /Balanced/ }));
+    fireEvent.click(screen.getByRole("button", { name: "この案を比較" }));
+    const compare = await screen.findByRole("region", {
+      name: /案の比較（2 案）/,
+    });
+    expect(
+      within(compare).getByRole("row", { name: /検証済みスキル充足率/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(compare).getAllByRole("button", { name: "比較から外す" })[0]!,
+    );
+    expect(screen.getByText(/2案以上（最大3案）を選ぶ/)).toBeInTheDocument();
+  });
+
+  it("links hold and Decision Log to the decision workspace for this run and scenario", async () => {
+    const { run } = await openWithRun();
+    const hold = screen.getByRole("link", { name: "保留" });
+    const log = screen.getByRole("link", { name: "Decision Log へ" });
+    const holdUrl = new URL(hold.getAttribute("href") ?? "", "http://x");
+    expect(holdUrl.pathname).toBe("/tste/decisions");
+    expect(holdUrl.searchParams.get("run")).toBe(run.runId);
+    expect(holdUrl.searchParams.get("kind")).toBe("hold");
+    expect(holdUrl.searchParams.get("scenario")).toBe(
+      run.run.scenarios[0]?.scenarioId,
+    );
+    expect(
+      new URL(log.getAttribute("href") ?? "", "http://x").searchParams.get(
+        "kind",
+      ),
+    ).toBeNull();
+  });
+
+  describe("sending support requests", () => {
+    const requestRoutes = (sentList: unknown[] = []) => ({
+      "*/support-requests": (init?: RequestInit) =>
+        init?.method === "POST"
+          ? {
+              acceptanceStatus: "pending",
+              expertPseudonym: "Aさん（架空）",
+              hoursPerWeek: 2,
+              offerId: "offer-a-ai-review",
+              requestId: "req-1",
+              roleId: "role-ai-design",
+              roleTitle: "AI設計",
+            }
+          : { requests: sentList },
+    });
+
+    async function openWith(sentList: unknown[] = []) {
+      const run = cloneRun();
+      const fetchMock = mockFetch({
+        ...studioRoutes(run),
+        ...requestRoutes(sentList),
+      });
+      renderWithClient(<ScenarioStudio />);
+      await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
+      return fetchMock;
+    }
+
+    it("offers to send the drafted requests and sends exactly those", async () => {
+      const fetchMock = await openWith();
+      const button = await screen.findByRole("button", {
+        name: "支援を依頼（1件）",
+      });
+      expect(button).toBeEnabled();
+      fireEvent.click(button);
+      await waitFor(() => {
+        const call = fetchMock.mock.calls.find(
+          ([url, init]) =>
+            String(url).endsWith("/support-requests") &&
+            init?.method === "POST",
+        );
+        expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+          hoursPerWeek: 2,
+          offerId: "offer-a-ai-review",
+          roleId: "role-ai-design",
+        });
+      });
+      expect(
+        await screen.findByText(/1件の支援依頼を送りました/),
+      ).toBeInTheDocument();
+    });
+
+    it("explains that nothing counts until the expert accepts", async () => {
+      await openWith();
+      const button = await screen.findByRole("button", { name: /支援を依頼/ });
+      expect(button).toHaveAttribute(
+        "title",
+        expect.stringContaining("承諾されるまで確定した工数には数えません"),
+      );
+    });
+
+    it("has nothing to send for a team that needs no support", async () => {
+      await openWith();
+      fireEvent.click(await screen.findByRole("tab", { name: /Balanced/ }));
+      expect(screen.getByRole("button", { name: "支援を依頼" })).toBeDisabled();
+    });
+
+    it("does not offer to send what was already sent, and lists it with its status", async () => {
+      await openWith([
+        {
+          acceptanceStatus: "pending",
+          createdAt: "2026-11-09T01:00:00Z",
+          expertPseudonym: "Aさん（架空）",
+          hoursPerWeek: 2,
+          offerId: "offer-a-ai-review",
+          requestId: "req-1",
+          roleId: "role-ai-design",
+          roleTitle: "AI設計",
+        },
+      ]);
+      const panel = await screen.findByRole("region", {
+        name: "送信済みの支援依頼",
+      });
+      expect(panel).toHaveTextContent("Aさん（架空） → AI設計");
+      expect(panel).toHaveTextContent("返事待ち");
+      expect(screen.getByRole("button", { name: "支援を依頼" })).toBeDisabled();
+    });
+
+    it.each(["tno_hr", "admin", "member"])(
+      "is unavailable to the %s role",
+      async (name) => {
+        window.sessionStorage.setItem("tste-role", name);
+        mockFetch({ ...studioRoutes(cloneRun()), ...requestRoutes() });
+        renderWithClient(<ScenarioStudio />);
+        expect(await screen.findByRole("note")).toHaveTextContent(
+          "は、いまのロール",
+        );
+        expect(screen.queryByRole("tab")).toBeNull();
+        expect(
+          screen.getByRole("button", { name: /支援を依頼/ }),
+        ).toBeDisabled();
+      },
+    );
+
+    it("shows a safe message when the request cannot be sent", async () => {
+      const run = cloneRun();
+      mockFetch({
+        ...studioRoutes(run),
+        "*/support-requests": (init?: RequestInit) =>
+          init?.method === "POST"
+            ? new Response(
+                JSON.stringify({
+                  error: { code: "TSTE_INVALID_REQUEST", message: "internal" },
+                }),
+                {
+                  status: 422,
+                },
+              )
+            : { requests: [] },
+      });
+      renderWithClient(<ScenarioStudio />);
+      fireEvent.click(
+        await screen.findByRole("button", { name: "支援を依頼（1件）" }),
+      );
+      const alert = await screen.findByText("入力内容を確認してください。");
+      expect(alert).not.toHaveTextContent("internal");
+    });
+  });
+
+  it("recomputes with the entered seed", async () => {
+    const { fetchMock } = await openStudio();
+    fireEvent.change(screen.getByLabelText("seed"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "再計算" }));
+    await waitFor(() => {
+      const posts = fetchMock.mock.calls.filter(
+        ([url, init]) =>
+          String(url).endsWith("/scenarios") && init?.method === "POST",
+      );
+      expect(
+        posts.map(([, init]) => JSON.parse(String(init?.body)).seed),
+      ).toEqual([0, 5]);
+    });
+  });
+
+  it("shows search scope and reproducibility information", async () => {
+    const run = cloneRun();
+    await openStudio(run);
+    const panel = screen.getByRole("region", { name: "探索の範囲と再現性" });
+    expect(
+      within(panel).getByText(run.run.metadata.snapshotHash.slice(0, 12)),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByText(/範囲限定（最適性は保証されません）/),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the collaboration-only improvement plan for the current team", async () => {
+    await openStudio();
+    const panel = screen.getByRole("region", { name: /運営改善案/ });
+    expect(within(panel).getByText("同期時間")).toBeInTheDocument();
+    expect(
+      within(panel).getAllByText(/人員は変更しません/).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("explains purposes that could not be generated, with alternatives", async () => {
+    const run = cloneRun();
+    run.run.unavailablePurposes = [
+      {
+        purpose: "growth",
+        reasonCode: "NO_CONSENTED_PREFERENCE",
+        detail:
+          "Stretch 希望を公開している人がいないため、希望を使わない中立案のみ作成しました",
+        safeAlternatives: ["希望を使わない中立案で比較する"],
+      },
+    ];
+    await openStudio(run);
+    const panel = screen.getByRole("region", { name: "生成できなかった目的" });
+    expect(
+      within(panel).getByText(/本人が希望を公開していない/),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByText("希望を使わない中立案で比較する"),
+    ).toBeInTheDocument();
+  });
+
+  it("marks interrupted searches as provisional", async () => {
+    const run = cloneRun();
+    run.run.scenarios.forEach((s) => (s.provisional = true));
+    await openStudio(run);
+    expect(
+      screen.getByText(/暫定案: 探索が時間内に完了していません/),
+    ).toBeInTheDocument();
+  });
+
+  it("explains a failed generation with the blocking role and safe alternatives", async () => {
+    const run = cloneRun();
+    run.run.scenarios = [];
+    run.run.unavailablePurposes = [];
+    run.run.failure = {
+      blockingRoleIds: ["role-ai-design"],
+      detail: "必須 Role に、必須条件を満たす候補がいません",
+      reasonCode: "INFEASIBLE_HARD_CONSTRAINT",
+      safeAlternatives: ["Role の稼働量や期間を見直す"],
+    };
+    mockFetch(studioRoutes(run));
+    renderWithClient(<ScenarioStudio />);
+    expect(
+      await screen.findByText("案を生成できませんでした"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/条件を満たす候補がいない Role: AI設計/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Role の稼働量や期間を見直す")).toBeInTheDocument();
+    expect(screen.queryAllByRole("tab")).toHaveLength(0);
+  });
+
+  it("shows an error message when loading fails", async () => {
+    mockFetch({
+      "/api/people/me": new Response("{}", { status: 404 }),
+      "/api/tste/datasets": new Response("{}", { status: 500 }),
+    });
+    renderWithClient(<ScenarioStudio />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "読み込みに失敗しました",
+    );
+  });
+});

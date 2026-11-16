@@ -1,0 +1,6 @@
+# Execution Plans
+
+`active/` contains the current issue plan; Codex should update it with concrete implementation decisions during the issue. Completed plans move to `completed/` after human acceptance.
+
+- Active: none.
+- Completed: `completed/NC-001.md` through `completed/NC-020.md`

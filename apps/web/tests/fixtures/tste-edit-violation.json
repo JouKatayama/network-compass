@@ -1,0 +1,283 @@
+{
+ "proposal": {
+  "assignments": [
+   {
+    "roleId": "role-customer",
+    "personId": "p-a",
+    "hoursPerWeek": null,
+    "isStretch": false
+   },
+   {
+    "roleId": "role-ai-design",
+    "personId": "p-a",
+    "hoursPerWeek": null,
+    "isStretch": false
+   },
+   {
+    "roleId": "role-requirements",
+    "personId": "p-b",
+    "hoursPerWeek": null,
+    "isStretch": false
+   },
+   {
+    "roleId": "role-qa",
+    "personId": "p-c",
+    "hoursPerWeek": null,
+    "isStretch": false
+   }
+  ],
+  "confirmations": []
+ },
+ "supportPlan": [],
+ "evaluation": {
+  "feasibility": "infeasible",
+  "counts": {
+   "passed": 7,
+   "pendingConfirmation": 0,
+   "requiresApproval": 1,
+   "failed": 2
+  },
+  "results": [
+   {
+    "constraintId": "skill:role-customer:ROL-CUSTCOORD",
+    "roleId": "role-customer",
+    "personId": "p-a",
+    "status": "passed",
+    "message": "充足",
+    "reasonCode": null,
+    "evidenceRefs": [
+     "ev-a-cust"
+    ],
+    "remedies": []
+   },
+   {
+    "constraintId": "capacity:role-customer",
+    "roleId": "role-customer",
+    "personId": "p-a",
+    "status": "failed",
+    "message": "兼務を含む必要稼働 26h/週が空き 20h/週を超過",
+    "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+    "evidenceRefs": [],
+    "remedies": [
+     "Role の稼働量や期間を見直す",
+     "別の担当者候補を追加する",
+     "必要な承認を依頼する（承認前は実行不可）"
+    ]
+   },
+   {
+    "constraintId": "skill:role-ai-design:TEC-AIDESIGN",
+    "roleId": "role-ai-design",
+    "personId": "p-a",
+    "status": "passed",
+    "message": "充足",
+    "reasonCode": null,
+    "evidenceRefs": [
+     "ev-a-ai"
+    ],
+    "remedies": []
+   },
+   {
+    "constraintId": "capacity:role-ai-design",
+    "roleId": "role-ai-design",
+    "personId": "p-a",
+    "status": "failed",
+    "message": "兼務を含む必要稼働 26h/週が空き 20h/週を超過",
+    "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+    "evidenceRefs": [],
+    "remedies": [
+     "Role の稼働量や期間を見直す",
+     "別の担当者候補を追加する",
+     "必要な承認を依頼する（承認前は実行不可）"
+    ]
+   },
+   {
+    "constraintId": "rule:role-ai-design:0",
+    "roleId": "role-ai-design",
+    "personId": "p-a",
+    "status": "requires_approval",
+    "message": "承認待ち: 顧客環境へのアクセス承認が必要",
+    "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+    "evidenceRefs": [],
+    "remedies": [
+     "権限者に承認を依頼する",
+     "Role の稼働量や期間を見直す",
+     "別の担当者候補を追加する",
+     "必要な承認を依頼する（承認前は実行不可）"
+    ]
+   },
+   {
+    "constraintId": "reviewer:task-design-review",
+    "roleId": "role-ai-design",
+    "personId": "p-a",
+    "status": "passed",
+    "message": "権限を持つレビュー担当者が配置されている",
+    "reasonCode": null,
+    "evidenceRefs": [],
+    "remedies": []
+   },
+   {
+    "constraintId": "skill:role-requirements:FNC-REQDEF",
+    "roleId": "role-requirements",
+    "personId": "p-b",
+    "status": "passed",
+    "message": "充足",
+    "reasonCode": null,
+    "evidenceRefs": [
+     "ev-b-req"
+    ],
+    "remedies": []
+   },
+   {
+    "constraintId": "capacity:role-requirements",
+    "roleId": "role-requirements",
+    "personId": "p-b",
+    "status": "passed",
+    "message": "稼働 12h/週 ≤ 空き 12h/週",
+    "reasonCode": null,
+    "evidenceRefs": [],
+    "remedies": []
+   },
+   {
+    "constraintId": "skill:role-qa:ROL-QA",
+    "roleId": "role-qa",
+    "personId": "p-c",
+    "status": "passed",
+    "message": "充足",
+    "reasonCode": null,
+    "evidenceRefs": [
+     "ev-c-qa"
+    ],
+    "remedies": []
+   },
+   {
+    "constraintId": "capacity:role-qa",
+    "roleId": "role-qa",
+    "personId": "p-c",
+    "status": "passed",
+    "message": "稼働 10h/週 ≤ 空き 30h/週",
+    "reasonCode": null,
+    "evidenceRefs": [],
+    "remedies": []
+   }
+  ],
+  "coverage": [
+   {
+    "roleId": "role-customer",
+    "assigneeId": "p-a",
+    "skills": [
+     {
+      "skillId": "ROL-CUSTCOORD",
+      "requiredLevel": "L3",
+      "severity": "hard",
+      "status": "met",
+      "verifiedLevel": "L4"
+     }
+    ]
+   },
+   {
+    "roleId": "role-ai-design",
+    "assigneeId": "p-a",
+    "skills": [
+     {
+      "skillId": "TEC-AIDESIGN",
+      "requiredLevel": "L3",
+      "severity": "hard",
+      "status": "met",
+      "verifiedLevel": "L4"
+     }
+    ]
+   },
+   {
+    "roleId": "role-requirements",
+    "assigneeId": "p-b",
+    "skills": [
+     {
+      "skillId": "FNC-REQDEF",
+      "requiredLevel": "L2",
+      "severity": "hard",
+      "status": "met",
+      "verifiedLevel": "L4"
+     }
+    ]
+   },
+   {
+    "roleId": "role-qa",
+    "assigneeId": "p-c",
+    "skills": [
+     {
+      "skillId": "ROL-QA",
+      "requiredLevel": "L2",
+      "severity": "hard",
+      "status": "met",
+      "verifiedLevel": "L2"
+     }
+    ]
+   },
+   {
+    "roleId": "role-knowledge",
+    "assigneeId": null,
+    "skills": [
+     {
+      "skillId": "BEH-KNOWLEDGE",
+      "requiredLevel": "L3",
+      "severity": "hard",
+      "status": "not_assigned",
+      "verifiedLevel": null
+     }
+    ]
+   }
+  ],
+  "unfilledCriticalRoleIds": [],
+  "confirmedSupportHoursByRole": {
+   "role-customer": 0.0,
+   "role-ai-design": 0.0,
+   "role-requirements": 0.0,
+   "role-qa": 0.0
+  }
+ },
+ "metrics": {
+  "criticalRoleCoverage": 1.0,
+  "verifiedSkillCoverage": 1.0,
+  "unconfirmedItems": 1,
+  "peakUtilization": 1.3,
+  "multiRolePeople": 1,
+  "stretchRoles": 0,
+  "disclosedStretchWishes": 1,
+  "supportHoursConfirmed": 0.0,
+  "supportHoursPending": 0.0,
+  "crossLocationDependencies": 0,
+  "distinctLocations": 1,
+  "minCoreOverlapHours": 7.0
+ },
+ "canMarkExecutable": false,
+ "blocking": [
+  {
+   "constraintId": "capacity:role-customer",
+   "roleId": "role-customer",
+   "personId": "p-a",
+   "status": "failed",
+   "message": "兼務を含む必要稼働 26h/週が空き 20h/週を超過",
+   "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+   "evidenceRefs": [],
+   "remedies": [
+    "Role の稼働量や期間を見直す",
+    "別の担当者候補を追加する",
+    "必要な承認を依頼する（承認前は実行不可）"
+   ]
+  },
+  {
+   "constraintId": "capacity:role-ai-design",
+   "roleId": "role-ai-design",
+   "personId": "p-a",
+   "status": "failed",
+   "message": "兼務を含む必要稼働 26h/週が空き 20h/週を超過",
+   "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+   "evidenceRefs": [],
+   "remedies": [
+    "Role の稼働量や期間を見直す",
+    "別の担当者候補を追加する",
+    "必要な承認を依頼する（承認前は実行不可）"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "decisions": [
+  {
+   "decisionId": "dec-fc07b7f365244019abfbd41a9ed1ae6a",
+   "createdAt": "2026-11-13T08:34:15.937752Z",
+   "kind": "recommend",
+   "status": "awaiting_confirmations",
+   "mySlot": "member:p-c",
+   "myState": "pending",
+   "myRoles": [
+    {
+     "roleId": "role-customer",
+     "roleTitle": "顧客調整",
+     "isStretch": false
+    },
+    {
+     "roleId": "role-qa",
+     "roleTitle": "QA",
+     "isStretch": false
+    }
+   ],
+   "hasOpenConditions": true,
+   "decidedByRole": "pl"
+  }
+ ]
+}

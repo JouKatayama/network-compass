@@ -1,0 +1,1404 @@
+{
+ "runId": "run-c8c08732ab9c41779822180697a05675",
+ "datasetId": "demo-extended",
+ "createdAt": "2026-11-09T09:46:03.287003Z",
+ "project": {
+  "projectId": "pov-ext-1",
+  "name": "架空案件1",
+  "outcome": "架空の成果1を期限内に顧客へ提示する",
+  "period": {
+   "start": "2026-11-16",
+   "end": "2027-01-31"
+  },
+  "workLocations": [
+   "大阪",
+   "名古屋",
+   "東京"
+  ]
+ },
+ "people": [
+  {
+   "personId": "p-ext-00",
+   "pseudonym": "メンバー00（架空）",
+   "currentRole": "シニア"
+  },
+  {
+   "personId": "p-ext-01",
+   "pseudonym": "メンバー01（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-02",
+   "pseudonym": "メンバー02（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-03",
+   "pseudonym": "メンバー03（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-04",
+   "pseudonym": "メンバー04（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-05",
+   "pseudonym": "メンバー05（架空）",
+   "currentRole": "シニア"
+  },
+  {
+   "personId": "p-ext-06",
+   "pseudonym": "メンバー06（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-07",
+   "pseudonym": "メンバー07（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-08",
+   "pseudonym": "メンバー08（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-09",
+   "pseudonym": "メンバー09（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-10",
+   "pseudonym": "メンバー10（架空）",
+   "currentRole": "シニア"
+  },
+  {
+   "personId": "p-ext-11",
+   "pseudonym": "メンバー11（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-12",
+   "pseudonym": "メンバー12（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-13",
+   "pseudonym": "メンバー13（架空）",
+   "currentRole": "コンサルタント"
+  },
+  {
+   "personId": "p-ext-14",
+   "pseudonym": "メンバー14（架空）",
+   "currentRole": "コンサルタント"
+  }
+ ],
+ "roles": [
+  {
+   "roleId": "role-ext-1-1",
+   "projectId": "pov-ext-1",
+   "title": "架空Role 1-1",
+   "capacityHoursPerWeek": 10.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-1-2",
+   "projectId": "pov-ext-1",
+   "title": "架空Role 1-2",
+   "capacityHoursPerWeek": 14.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-1-3",
+   "projectId": "pov-ext-1",
+   "title": "架空Role 1-3",
+   "capacityHoursPerWeek": 18.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-1-4",
+   "projectId": "pov-ext-1",
+   "title": "架空Role 1-4",
+   "capacityHoursPerWeek": 22.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-2-1",
+   "projectId": "pov-ext-2",
+   "title": "架空Role 2-1",
+   "capacityHoursPerWeek": 10.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-2-2",
+   "projectId": "pov-ext-2",
+   "title": "架空Role 2-2",
+   "capacityHoursPerWeek": 14.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-2-3",
+   "projectId": "pov-ext-2",
+   "title": "架空Role 2-3",
+   "capacityHoursPerWeek": 18.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-2-4",
+   "projectId": "pov-ext-2",
+   "title": "架空Role 2-4",
+   "capacityHoursPerWeek": 22.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-3-1",
+   "projectId": "pov-ext-3",
+   "title": "架空Role 3-1",
+   "capacityHoursPerWeek": 10.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-3-2",
+   "projectId": "pov-ext-3",
+   "title": "架空Role 3-2",
+   "capacityHoursPerWeek": 14.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-3-3",
+   "projectId": "pov-ext-3",
+   "title": "架空Role 3-3",
+   "capacityHoursPerWeek": 18.0,
+   "isCritical": true
+  },
+  {
+   "roleId": "role-ext-3-4",
+   "projectId": "pov-ext-3",
+   "title": "架空Role 3-4",
+   "capacityHoursPerWeek": 22.0,
+   "isCritical": true
+  }
+ ],
+ "offers": [],
+ "run": {
+  "metadata": {
+   "snapshotHash": "f5c4e006603b699702b752650df47261215e8dc623d05173451e398101fcb97b",
+   "rulesVersion": "tste-rules-1",
+   "searchVersion": "tste-search-1",
+   "seed": 0,
+   "asOf": "2026-11-09",
+   "nodeBudget": 40000,
+   "nodesExamined": 57,
+   "candidateTeamsExamined": 24,
+   "exhausted": false,
+   "timedOut": false,
+   "elapsedMs": 18
+  },
+  "scenarios": [
+   {
+    "scenarioId": "S-DCA3F73F",
+    "purposes": [
+     "delivery"
+    ],
+    "proposal": {
+     "assignments": [
+      {
+       "roleId": "role-ext-3-4",
+       "personId": "p-ext-07",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-1-4",
+       "personId": "p-ext-11",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-2-4",
+       "personId": "p-ext-02",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-1-2",
+       "personId": "p-ext-14",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-3-2",
+       "personId": "p-ext-10",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-2-2",
+       "personId": "p-ext-14",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-1-3",
+       "personId": "p-ext-06",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-2-3",
+       "personId": "p-ext-07",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-3-3",
+       "personId": "p-ext-03",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-1-1",
+       "personId": "p-ext-03",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-2-1",
+       "personId": "p-ext-13",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-3-1",
+       "personId": "p-ext-00",
+       "hoursPerWeek": null,
+       "isStretch": false
+      }
+     ],
+     "confirmations": []
+    },
+    "supportPlan": [],
+    "evaluation": {
+     "feasibility": "feasible_with_confirmations",
+     "counts": {
+      "passed": 21,
+      "pendingConfirmation": 3,
+      "requiresApproval": 0,
+      "failed": 0
+     },
+     "results": [
+      {
+       "constraintId": "skill:role-ext-1-1:BEH-KNOWLEDGE",
+       "roleId": "role-ext-1-1",
+       "personId": "p-ext-03",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-03-1"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-1-1",
+       "roleId": "role-ext-1-1",
+       "personId": "p-ext-03",
+       "status": "passed",
+       "message": "稼働 28h/週 ≤ 空き 40h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-1-2:TEC-DATAENG",
+       "roleId": "role-ext-1-2",
+       "personId": "p-ext-14",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-1-2",
+       "roleId": "role-ext-1-2",
+       "personId": "p-ext-14",
+       "status": "passed",
+       "message": "稼働 28h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-1-3:IND-WELFARE",
+       "roleId": "role-ext-1-3",
+       "personId": "p-ext-06",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-06-0"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-1-3",
+       "roleId": "role-ext-1-3",
+       "personId": "p-ext-06",
+       "status": "passed",
+       "message": "稼働 18h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-1-4:FNC-CHANGEMGMT",
+       "roleId": "role-ext-1-4",
+       "personId": "p-ext-11",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-1-4",
+       "roleId": "role-ext-1-4",
+       "personId": "p-ext-11",
+       "status": "passed",
+       "message": "稼働 22h/週 ≤ 空き 40h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-2-1:FNC-CHANGEMGMT",
+       "roleId": "role-ext-2-1",
+       "personId": "p-ext-13",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-13-2"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-2-1",
+       "roleId": "role-ext-2-1",
+       "personId": "p-ext-13",
+       "status": "passed",
+       "message": "稼働 10h/週 ≤ 空き 20h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-2-2:ROL-CUSTCOORD",
+       "roleId": "role-ext-2-2",
+       "personId": "p-ext-14",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-14-2"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-2-2",
+       "roleId": "role-ext-2-2",
+       "personId": "p-ext-14",
+       "status": "passed",
+       "message": "稼働 28h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-2-3:TEC-AIDESIGN",
+       "roleId": "role-ext-2-3",
+       "personId": "p-ext-07",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-07-2"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-2-3",
+       "roleId": "role-ext-2-3",
+       "personId": "p-ext-07",
+       "status": "passed",
+       "message": "稼働 40h/週 ≤ 空き 40h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-2-4:FNC-REQDEF",
+       "roleId": "role-ext-2-4",
+       "personId": "p-ext-02",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-02-0"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-2-4",
+       "roleId": "role-ext-2-4",
+       "personId": "p-ext-02",
+       "status": "passed",
+       "message": "稼働 22h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-3-1:FNC-REQDEF",
+       "roleId": "role-ext-3-1",
+       "personId": "p-ext-00",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-00-2"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-3-1",
+       "roleId": "role-ext-3-1",
+       "personId": "p-ext-00",
+       "status": "passed",
+       "message": "稼働 10h/週 ≤ 空き 10h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-3-2:ROL-QA",
+       "roleId": "role-ext-3-2",
+       "personId": "p-ext-10",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-10-1"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-3-2",
+       "roleId": "role-ext-3-2",
+       "personId": "p-ext-10",
+       "status": "passed",
+       "message": "稼働 14h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-3-3:BEH-KNOWLEDGE",
+       "roleId": "role-ext-3-3",
+       "personId": "p-ext-03",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-03-1"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-3-3",
+       "roleId": "role-ext-3-3",
+       "personId": "p-ext-03",
+       "status": "passed",
+       "message": "稼働 28h/週 ≤ 空き 40h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-3-4:TEC-DATAENG",
+       "roleId": "role-ext-3-4",
+       "personId": "p-ext-07",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-3-4",
+       "roleId": "role-ext-3-4",
+       "personId": "p-ext-07",
+       "status": "passed",
+       "message": "稼働 40h/週 ≤ 空き 40h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      }
+     ],
+     "coverage": [
+      {
+       "roleId": "role-ext-1-1",
+       "assigneeId": "p-ext-03",
+       "skills": [
+        {
+         "skillId": "BEH-KNOWLEDGE",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L5"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-1-2",
+       "assigneeId": "p-ext-14",
+       "skills": [
+        {
+         "skillId": "TEC-DATAENG",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-1-3",
+       "assigneeId": "p-ext-06",
+       "skills": [
+        {
+         "skillId": "IND-WELFARE",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L3"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-1-4",
+       "assigneeId": "p-ext-11",
+       "skills": [
+        {
+         "skillId": "FNC-CHANGEMGMT",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-2-1",
+       "assigneeId": "p-ext-13",
+       "skills": [
+        {
+         "skillId": "FNC-CHANGEMGMT",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L2"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-2-2",
+       "assigneeId": "p-ext-14",
+       "skills": [
+        {
+         "skillId": "ROL-CUSTCOORD",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L3"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-2-3",
+       "assigneeId": "p-ext-07",
+       "skills": [
+        {
+         "skillId": "TEC-AIDESIGN",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L5"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-2-4",
+       "assigneeId": "p-ext-02",
+       "skills": [
+        {
+         "skillId": "FNC-REQDEF",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L4"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-3-1",
+       "assigneeId": "p-ext-00",
+       "skills": [
+        {
+         "skillId": "FNC-REQDEF",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L4"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-3-2",
+       "assigneeId": "p-ext-10",
+       "skills": [
+        {
+         "skillId": "ROL-QA",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L3"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-3-3",
+       "assigneeId": "p-ext-03",
+       "skills": [
+        {
+         "skillId": "BEH-KNOWLEDGE",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L5"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-3-4",
+       "assigneeId": "p-ext-07",
+       "skills": [
+        {
+         "skillId": "TEC-DATAENG",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      }
+     ],
+     "unfilledCriticalRoleIds": [],
+     "confirmedSupportHoursByRole": {
+      "role-ext-3-4": 0.0,
+      "role-ext-1-4": 0.0,
+      "role-ext-2-4": 0.0,
+      "role-ext-1-2": 0.0,
+      "role-ext-3-2": 0.0,
+      "role-ext-2-2": 0.0,
+      "role-ext-1-3": 0.0,
+      "role-ext-2-3": 0.0,
+      "role-ext-3-3": 0.0,
+      "role-ext-1-1": 0.0,
+      "role-ext-2-1": 0.0,
+      "role-ext-3-1": 0.0
+     }
+    },
+    "metrics": {
+     "criticalRoleCoverage": 1.0,
+     "verifiedSkillCoverage": 0.75,
+     "unconfirmedItems": 3,
+     "peakUtilization": 1.0,
+     "multiRolePeople": 3,
+     "stretchRoles": 0,
+     "disclosedStretchWishes": 3,
+     "supportHoursConfirmed": 0.0,
+     "supportHoursPending": 0.0,
+     "crossLocationDependencies": 0,
+     "distinctLocations": 4,
+     "minCoreOverlapHours": 7.0
+    },
+    "explanation": {
+     "whySelected": [
+      "必須 Role の充足と検証済み Evidence を優先した案です（検証済みスキル充足率 75%、確認待ち 3 件）"
+     ],
+     "benefits": [
+      "必須 Role をすべて充足",
+      "検証済みスキル充足率 75%"
+     ],
+     "tradeoffs": [
+      "想定されるトレードオフ: 経験者への集中が起きやすく、育成の機会は限られる",
+      "4 拠点にまたがるため同期の調整が必要"
+     ],
+     "uncertainties": [
+      "Evidence が未登録（能力不足とは断定しない）",
+      "探索範囲は限定的です。全体最適や将来の成果は保証しません"
+     ],
+     "differencesFromOtherScenarios": [
+      "S-8E893608 と比べて検証済みスキル充足率が有利（0.75 / 0.4167）",
+      "S-8E893608 と比べて確認待ち・承認待ちの件数が有利（3 / 7）",
+      "S-8E893608 と比べてピーク稼働率が不利（1 / 0.9）",
+      "S-8E893608 と比べて兼務している人数が不利（3 / 1）"
+     ],
+     "evidenceRefs": [
+      "ev-ext-00-2",
+      "ev-ext-02-0",
+      "ev-ext-03-1",
+      "ev-ext-06-0",
+      "ev-ext-07-2",
+      "ev-ext-10-1",
+      "ev-ext-13-2",
+      "ev-ext-14-2"
+     ],
+     "dataAsOf": "2026-11-09"
+    },
+    "provisional": false,
+    "humanDecisionRequired": true
+   },
+   {
+    "scenarioId": "S-8E893608",
+    "purposes": [
+     "balanced"
+    ],
+    "proposal": {
+     "assignments": [
+      {
+       "roleId": "role-ext-3-4",
+       "personId": "p-ext-07",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-1-4",
+       "personId": "p-ext-11",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-2-4",
+       "personId": "p-ext-03",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-1-2",
+       "personId": "p-ext-06",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-3-2",
+       "personId": "p-ext-10",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-2-2",
+       "personId": "p-ext-14",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-1-3",
+       "personId": "p-ext-02",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-2-3",
+       "personId": "p-ext-01",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-3-3",
+       "personId": "p-ext-09",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-1-1",
+       "personId": "p-ext-05",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-2-1",
+       "personId": "p-ext-13",
+       "hoursPerWeek": null,
+       "isStretch": false
+      },
+      {
+       "roleId": "role-ext-3-1",
+       "personId": "p-ext-10",
+       "hoursPerWeek": null,
+       "isStretch": false
+      }
+     ],
+     "confirmations": []
+    },
+    "supportPlan": [],
+    "evaluation": {
+     "feasibility": "feasible_with_confirmations",
+     "counts": {
+      "passed": 17,
+      "pendingConfirmation": 7,
+      "requiresApproval": 0,
+      "failed": 0
+     },
+     "results": [
+      {
+       "constraintId": "skill:role-ext-1-1:BEH-KNOWLEDGE",
+       "roleId": "role-ext-1-1",
+       "personId": "p-ext-05",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-1-1",
+       "roleId": "role-ext-1-1",
+       "personId": "p-ext-05",
+       "status": "passed",
+       "message": "稼働 10h/週 ≤ 空き 20h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-1-2:TEC-DATAENG",
+       "roleId": "role-ext-1-2",
+       "personId": "p-ext-06",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-1-2",
+       "roleId": "role-ext-1-2",
+       "personId": "p-ext-06",
+       "status": "passed",
+       "message": "稼働 14h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-1-3:IND-WELFARE",
+       "roleId": "role-ext-1-3",
+       "personId": "p-ext-02",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-1-3",
+       "roleId": "role-ext-1-3",
+       "personId": "p-ext-02",
+       "status": "passed",
+       "message": "稼働 18h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-1-4:FNC-CHANGEMGMT",
+       "roleId": "role-ext-1-4",
+       "personId": "p-ext-11",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-1-4",
+       "roleId": "role-ext-1-4",
+       "personId": "p-ext-11",
+       "status": "passed",
+       "message": "稼働 22h/週 ≤ 空き 40h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-2-1:FNC-CHANGEMGMT",
+       "roleId": "role-ext-2-1",
+       "personId": "p-ext-13",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-13-2"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-2-1",
+       "roleId": "role-ext-2-1",
+       "personId": "p-ext-13",
+       "status": "passed",
+       "message": "稼働 10h/週 ≤ 空き 20h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-2-2:ROL-CUSTCOORD",
+       "roleId": "role-ext-2-2",
+       "personId": "p-ext-14",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-14-2"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-2-2",
+       "roleId": "role-ext-2-2",
+       "personId": "p-ext-14",
+       "status": "passed",
+       "message": "稼働 14h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-2-3:TEC-AIDESIGN",
+       "roleId": "role-ext-2-3",
+       "personId": "p-ext-01",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-01-0"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-2-3",
+       "roleId": "role-ext-2-3",
+       "personId": "p-ext-01",
+       "status": "passed",
+       "message": "稼働 18h/週 ≤ 空き 20h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-2-4:FNC-REQDEF",
+       "roleId": "role-ext-2-4",
+       "personId": "p-ext-03",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-2-4",
+       "roleId": "role-ext-2-4",
+       "personId": "p-ext-03",
+       "status": "passed",
+       "message": "稼働 22h/週 ≤ 空き 40h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-3-1:FNC-REQDEF",
+       "roleId": "role-ext-3-1",
+       "personId": "p-ext-10",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-10-0"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-3-1",
+       "roleId": "role-ext-3-1",
+       "personId": "p-ext-10",
+       "status": "passed",
+       "message": "稼働 24h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-3-2:ROL-QA",
+       "roleId": "role-ext-3-2",
+       "personId": "p-ext-10",
+       "status": "passed",
+       "message": "充足",
+       "reasonCode": null,
+       "evidenceRefs": [
+        "ev-ext-10-1"
+       ],
+       "remedies": []
+      },
+      {
+       "constraintId": "capacity:role-ext-3-2",
+       "roleId": "role-ext-3-2",
+       "personId": "p-ext-10",
+       "status": "passed",
+       "message": "稼働 24h/週 ≤ 空き 30h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-3-3:BEH-KNOWLEDGE",
+       "roleId": "role-ext-3-3",
+       "personId": "p-ext-09",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-3-3",
+       "roleId": "role-ext-3-3",
+       "personId": "p-ext-09",
+       "status": "passed",
+       "message": "稼働 18h/週 ≤ 空き 20h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      },
+      {
+       "constraintId": "skill:role-ext-3-4:TEC-DATAENG",
+       "roleId": "role-ext-3-4",
+       "personId": "p-ext-07",
+       "status": "pending_confirmation",
+       "message": "Evidence が未登録（能力不足とは断定しない）",
+       "reasonCode": "INSUFFICIENT_EVIDENCE",
+       "evidenceRefs": [],
+       "remedies": [
+        "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+        "検証済みの Expert によるレビューを組み込む"
+       ]
+      },
+      {
+       "constraintId": "capacity:role-ext-3-4",
+       "roleId": "role-ext-3-4",
+       "personId": "p-ext-07",
+       "status": "passed",
+       "message": "稼働 22h/週 ≤ 空き 40h/週",
+       "reasonCode": null,
+       "evidenceRefs": [],
+       "remedies": []
+      }
+     ],
+     "coverage": [
+      {
+       "roleId": "role-ext-1-1",
+       "assigneeId": "p-ext-05",
+       "skills": [
+        {
+         "skillId": "BEH-KNOWLEDGE",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-1-2",
+       "assigneeId": "p-ext-06",
+       "skills": [
+        {
+         "skillId": "TEC-DATAENG",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-1-3",
+       "assigneeId": "p-ext-02",
+       "skills": [
+        {
+         "skillId": "IND-WELFARE",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-1-4",
+       "assigneeId": "p-ext-11",
+       "skills": [
+        {
+         "skillId": "FNC-CHANGEMGMT",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-2-1",
+       "assigneeId": "p-ext-13",
+       "skills": [
+        {
+         "skillId": "FNC-CHANGEMGMT",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L2"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-2-2",
+       "assigneeId": "p-ext-14",
+       "skills": [
+        {
+         "skillId": "ROL-CUSTCOORD",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L3"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-2-3",
+       "assigneeId": "p-ext-01",
+       "skills": [
+        {
+         "skillId": "TEC-AIDESIGN",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L3"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-2-4",
+       "assigneeId": "p-ext-03",
+       "skills": [
+        {
+         "skillId": "FNC-REQDEF",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-3-1",
+       "assigneeId": "p-ext-10",
+       "skills": [
+        {
+         "skillId": "FNC-REQDEF",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L2"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-3-2",
+       "assigneeId": "p-ext-10",
+       "skills": [
+        {
+         "skillId": "ROL-QA",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "met",
+         "verifiedLevel": "L3"
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-3-3",
+       "assigneeId": "p-ext-09",
+       "skills": [
+        {
+         "skillId": "BEH-KNOWLEDGE",
+         "requiredLevel": "L2",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      },
+      {
+       "roleId": "role-ext-3-4",
+       "assigneeId": "p-ext-07",
+       "skills": [
+        {
+         "skillId": "TEC-DATAENG",
+         "requiredLevel": "L3",
+         "severity": "hard",
+         "status": "unconfirmed",
+         "verifiedLevel": null
+        }
+       ]
+      }
+     ],
+     "unfilledCriticalRoleIds": [],
+     "confirmedSupportHoursByRole": {
+      "role-ext-3-4": 0.0,
+      "role-ext-1-4": 0.0,
+      "role-ext-2-4": 0.0,
+      "role-ext-1-2": 0.0,
+      "role-ext-3-2": 0.0,
+      "role-ext-2-2": 0.0,
+      "role-ext-1-3": 0.0,
+      "role-ext-2-3": 0.0,
+      "role-ext-3-3": 0.0,
+      "role-ext-1-1": 0.0,
+      "role-ext-2-1": 0.0,
+      "role-ext-3-1": 0.0
+     }
+    },
+    "metrics": {
+     "criticalRoleCoverage": 1.0,
+     "verifiedSkillCoverage": 0.4167,
+     "unconfirmedItems": 7,
+     "peakUtilization": 0.9,
+     "multiRolePeople": 1,
+     "stretchRoles": 0,
+     "disclosedStretchWishes": 3,
+     "supportHoursConfirmed": 0.0,
+     "supportHoursPending": 0.0,
+     "crossLocationDependencies": 0,
+     "distinctLocations": 3,
+     "minCoreOverlapHours": 7.0
+    },
+    "explanation": {
+     "whySelected": [
+      "稼働の偏りと拠点をまたぐ依存を抑えた案です（ピーク稼働率 90%、拠点をまたぐ依存 0 件）"
+     ],
+     "benefits": [
+      "ピーク稼働率 90% に抑制",
+      "兼務している人数 1 人"
+     ],
+     "tradeoffs": [
+      "想定されるトレードオフ: 同期調整の工数が増え、短期の効率と競合する可能性がある",
+      "3 拠点にまたがるため同期の調整が必要"
+     ],
+     "uncertainties": [
+      "Evidence が未登録（能力不足とは断定しない）",
+      "探索範囲は限定的です。全体最適や将来の成果は保証しません"
+     ],
+     "differencesFromOtherScenarios": [
+      "S-DCA3F73F と比べて検証済みスキル充足率が不利（0.4167 / 0.75）",
+      "S-DCA3F73F と比べて確認待ち・承認待ちの件数が不利（7 / 3）",
+      "S-DCA3F73F と比べてピーク稼働率が有利（0.9 / 1）",
+      "S-DCA3F73F と比べて兼務している人数が有利（1 / 3）"
+     ],
+     "evidenceRefs": [
+      "ev-ext-01-0",
+      "ev-ext-10-0",
+      "ev-ext-10-1",
+      "ev-ext-13-2",
+      "ev-ext-14-2"
+     ],
+     "dataAsOf": "2026-11-09"
+    },
+    "provisional": false,
+    "humanDecisionRequired": true
+   }
+  ],
+  "unavailablePurposes": [
+   {
+    "purpose": "growth",
+    "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+    "detail": "Stretch を許可している Role がありません",
+    "safeAlternatives": [
+     "Role の稼働量や期間を見直す",
+     "別の担当者候補を追加する",
+     "必要な承認を依頼する（承認前は実行不可）"
+    ]
+   }
+  ],
+  "failure": null,
+  "operatingImprovement": null
+ },
+ "parentRunId": null,
+ "appliedEvents": [],
+ "config": {
+  "seed": 0,
+  "policy": {
+   "pendingWeight": 1.0,
+   "stretchWeight": 1.0,
+   "loadWeight": 1.0,
+   "locationWeight": 1.0,
+   "multiroleWeight": 1.0,
+   "verifiedOnly": false,
+   "maxPeakUtilization": null
+  },
+  "pins": [],
+  "exclusions": [],
+  "nodeBudget": 40000,
+  "solutionsPerVector": 8,
+  "timeLimitSeconds": 10.0
+ }
+}
