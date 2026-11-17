@@ -151,6 +151,7 @@
 | T6 | [TSTE-006 Decision Workspace・Decision Log・監査](TSTE-006-decision-log-and-audit.md) | ✅ DONE 2026-11-09 |
 | T7 | [TSTE-007 本人向け公開設定・SupportOffer](TSTE-007-my-preferences-and-support-offers.md) | ✅ DONE 2026-11-16 |
 | T8 | [TSTE-008 受入テスト AT-01〜15・5人デモ・KPI 枠](TSTE-008-acceptance-tests-and-demo.md) | ✅ DONE（2026-11-17） |
+| T9 | [TSTE-009 Capability Graph Slice 1（ADR-015）](TSTE-009-capability-graph-slice1.md) | ✅ DONE（2026-11-17。Flag 既定 無効） |
 
 ### 廃止予定
 

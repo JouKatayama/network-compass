@@ -20,8 +20,8 @@ Accepted (2026-11-09):
 - ADR-013 TSTE 6 scenarios (S4–S6), AssetRef and What-if extension — **Accepted**
 - ADR-014 People Support as an isolated, confidential bounded context — **Accepted (design only; implementation gated on G1)**
 
-Proposed (not yet approved):
+Accepted (2026-11-17):
 
-- ADR-015 TSTE Capability Graph — read-only projection of existing constraint results (CGSM) — **Proposed (not approved; no implementation)**
+- ADR-015 TSTE Capability Graph — read-only projection of existing constraint results (CGSM) — **Accepted (Slices 1-3 implemented behind a flag; later slices not started)**
 
 Any conflicting architectural change requires a new ADR proposal.

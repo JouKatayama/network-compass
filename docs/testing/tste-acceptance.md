@@ -81,26 +81,44 @@
 | Executive Overview が、測っていない数値を作らず、権限と個人情報の境界を守る | `test_kpi.py` | `tste-kpi-overview.test.tsx` |
 | ファイル DB が並列リクエストで衝突しない | `tests/infrastructure/test_sqlite_pool.py`（TSTE 配下の外） | — |
 
-## 5. Capability Graph の受入テスト（AT-CG-01〜14。提案 [ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)）
+## 5. Capability Graph の受入テスト（AT-CG-01〜14。設計承認済み [ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)）
 
-**未実装。** ADR-015 が承認されるまで着手しない。下の「既存で守っているもの」は、同じ観点を今のコードが既に守っている範囲。
+**Slice 1（S1〜S3）と Slice 2（S4〜S6・資産・介入・副担当）は実装済み（2026-11-17、Flag 配下）。** Scenario 差分への重ね表示（CG-07）は Slice 3 で実装済み。
 
-| AT | 内容（要約） | 状態 | 既存で守っているもの |
+| AT | 内容（要約） | 状態 | テスト |
 |---|---|---|---|
-| AT-CG-01 | 同一 run・ルール版・辞書版で、同一の GraphProjection（順序まで） | 📋 | `test_generation.py::test_reproducible_for_same_snapshot_and_seed`（run のみ） |
-| AT-CG-02 | `alias_of` のみ照合し、`related_to` では必須技能を満たさない | 📋 | — |
-| AT-CG-03 | `unknown`・期限切れを能力不足に変換しない | 📋 | `test_constraints.py::test_unknown_evidence_is_pending_and_never_called_lacking`、`test_constraints.py::test_expired_evidence_is_pending_reconfirmation` |
-| AT-CG-04 | Network 由来の名前を入力に注入すると拒否 | 📋（一部） | `test_domain.py::test_models_are_frozen_and_reject_unknown_fields`、`test_boundary.py::test_tste_source_never_mentions_relationship_strength`。提案書の語（`contact_history`、`two_hop`、`social_memory`）の追加が要る |
-| AT-CG-05 | 年齢・性別・健康・家庭・相談・心理・人物点の項目を保存・応答で拒否 | 📋（一部） | `test_schema_forbidden_fields.py::test_no_forbidden_field_names` |
-| AT-CG-06 | グラフ表示が Hard 判定・支援承諾待ちと整合 | 📋 | — |
-| AT-CG-07 | 未承諾の SupportOffer を確定工数に数えない。撤回後は使わない | 📋（一部） | `test_constraints.py::test_stretch_with_pending_expert_does_not_count_hours` |
-| AT-CG-08 | `not_permitted` 資産がノード・ラベル・エッジ・Export・ログのどこにも現れない | 📋 | `test_assets.py`（現行は件数と匿名参照のみ。DR-15 で扱いを決める） |
-| AT-CG-09 | 投影が閲覧権限を継承し、権限のない者に存在を示さない | 📋 | — |
-| AT-CG-10 | Flag OFF で既存の生成・画面・API・計算結果に差分 0 | 📋 | — |
-| AT-CG-11 | 人物点・相性・成功確率・順位が API・画面・ログに無い | 📋（一部） | `test_api.py::test_responses_carry_no_person_scores_rankings_or_relationship_fields` |
-| AT-CG-12 | S6 は人員固定。承諾待ちの介入は `feasible` でなく、仮説効果に数値を出さない | 📋（一部） | `test_realign.py` |
-| AT-CG-13 | 本人の希望が非公開でも不利益な推定・順位変化を作らない | 📋（一部） | `test_generation.py::test_undisclosed_preference_content_does_not_change_results` |
-| AT-CG-14 | 認証未実装のまま実データを取り込めない | 📋（現状は接続コードが無いことで成立） | — |
+| AT-CG-01 | 同一 run・ルール版・辞書版で、同一の GraphProjection（順序まで） | ✅ | `test_capability_graph.py::test_the_same_inputs_give_the_same_projection_in_the_same_order`、`test_capability_graph.py::test_the_same_request_returns_the_same_body` |
+| AT-CG-02 | `alias_of` のみ照合し、`related_to` では必須技能を満たさない | ✅（辞書は空。仕組みのみ） | `test_capability_graph.py::test_an_alias_is_shown_but_never_changes_a_judgement`、`test_capability_graph.py::test_a_related_skill_without_an_alias_never_appears`、`test_capability_graph.py::test_a_dictionary_cannot_hold_self_aliases_or_chains` |
+| AT-CG-03 | `unknown`・期限切れを能力不足に変換しない | ✅ | `test_capability_graph.py::test_expired_evidence_is_shown_as_expired_and_the_skill_stays_unconfirmed`、`test_capability_graph.py::test_an_unknown_level_is_shown_as_unknown_and_never_as_a_shortfall`、`tste-capability-graph.test.tsx::explains that an unconfirmed item is a check to make, not a shortfall` |
+| AT-CG-04 | Network 由来の名前を入力に注入すると拒否 | ✅ | `test_domain.py::test_models_are_frozen_and_reject_unknown_fields`、`test_schema_forbidden_fields.py::test_no_forbidden_field_names`（`contact`・`hop`・`introducer`・`memory` を禁止語に追加）、`test_boundary.py::test_tste_source_never_mentions_relationship_strength` |
+| AT-CG-05 | 年齢・性別・健康・家庭・相談・心理・人物点の項目を保存・応答で拒否 | ✅ | `test_schema_forbidden_fields.py::test_no_forbidden_field_names`、`test_capability_graph.py::test_the_projection_has_no_score_rank_or_relationship_vocabulary`、`test_capability_graph.py::test_a_person_private_declaration_never_reaches_the_projection` |
+| AT-CG-06 | グラフ表示が Hard 判定・支援承諾待ちと整合 | ✅ | `test_capability_graph.py::test_every_status_is_copied_from_the_evaluation`、`test_capability_graph.py::test_a_role_shows_the_worst_result_it_has`、`test_capability_graph.py::test_the_api_body_matches_the_projection_built_directly` |
+| AT-CG-07 | 未承諾の SupportOffer を確定扱いにしない。撤回後は使わない | ✅ | `test_capability_graph.py::test_support_that_nobody_accepted_is_never_shown_as_accepted`、`test_capability_graph.py::test_a_withdrawn_support_offer_is_not_shown`、`tste-capability-graph.test.tsx::never shows an unanswered request as accepted` |
+| AT-CG-08 | `not_permitted` 資産が名称・ID・ラベル・エッジ・Export・ログに現れない（件数と匿名参照のみ。DR-15） | ✅ | `test_capability_graph.py::test_a_restricted_asset_leaves_only_an_anonymous_reference`、`test_capability_graph.py::test_every_kind_of_scenario_can_be_read_and_none_leaks_a_restricted_asset`、`test_capability_graph.py::test_assets_are_shown_as_what_they_are_and_never_as_more_usable_than_they_are`、`tste-capability-graph.test.tsx::names no asset that may not be reused and says only how many there are`、`tste-capability-graph.test.tsx::shows each reusable asset as exactly as usable as it is`、`test_assets.py` |
+| AT-CG-09 | 投影が閲覧権限を継承し、権限のない者に存在を示さない | ✅ | `test_capability_graph.py::test_other_roles_are_refused_and_cannot_tell_whether_the_run_exists`、`test_capability_graph.py::test_evidence_not_allowed_for_this_purpose_leaves_no_trace` |
+| AT-CG-10 | Flag OFF で既存の生成・画面・API・計算結果に差分 0 | ✅ | `test_capability_graph.py::test_with_the_flag_off_the_route_does_not_exist`、`test_capability_graph.py::test_the_flag_changes_nothing_else_about_a_run`、`tste-capability-graph.test.tsx::leaves the screen exactly as before when the feature is off`、`tste-capability-graph.test.tsx::shows nothing and asks for nothing else when the feature is off` |
+| AT-CG-11 | 人物点・相性・成功確率・順位が API・画面・ログに無い | ✅ | `test_capability_graph.py::test_the_api_response_carries_no_private_text_or_scoring_keys`、`tste-capability-graph.test.tsx::uses no score, rank or compatibility words` |
+| AT-CG-12 | S6 は人員固定。承諾待ちの介入は `feasible` でなく、仮説効果に数値を出さない | ✅ | `test_capability_graph.py::test_a_realign_scenario_keeps_the_team_and_never_shows_a_pending_change_as_done`、`test_capability_graph.py::test_expected_effects_are_a_direction_and_a_confidence_never_a_number`、`test_realign.py`、`tste-capability-graph.test.tsx::shows working-style changes with their status and keeps the team as it is`、`tste-capability-graph.test.tsx::gives the expected changes as a direction and a hypothesis, never a number` |
+| AT-CG-13 | 本人の希望が非公開でも不利益な推定・順位変化を作らない | ✅（投影は本人の希望を使わない） | `test_capability_graph.py::test_a_person_private_declaration_never_reaches_the_projection`、`test_generation.py::test_undisclosed_preference_content_does_not_change_results` |
+| AT-CG-14 | 認証未実装のまま実データを取り込めない | ✅（接続コードが無いことで成立。DR-06 まで維持） | — |
+
+副担当（S5）の検査: `test_capability_graph.py::test_stand_ins_are_proposals_nobody_has_agreed_to_and_change_no_judgement`、`test_capability_graph.py::test_a_stand_in_is_never_shown_as_the_person_holding_the_role`、`tste-capability-graph.test.tsx::shows stand-ins as proposals nobody has agreed to`。S4 の資産件数との整合: `test_capability_graph.py::test_the_opportunity_scenario_lists_the_assets_it_counts`。
+
+実ブラウザでの確認（2026-11-17、デスクトップ幅、使い捨て DB。S4〜S6 は `NETWORK_COMPASS_TSTE_V3_SCENARIOS` も有効）: Flag ON で、区画が出て、開くまで要求しない・案を切り替えるとその案の投影を取得・キーボードで開閉できる。Flag OFF で、区画が出ず API も 404。S4・S5・S6 の各案で、資産（承認待ち・未確認を「使える」と表示しない）・見直し・副担当（合意は未取得）が出て、利用できない資産の名称は出ない。
+
+Slice 3（案どうし・再計画の前後の差分）の検査:
+
+| 観点 | バックエンド | 画面 |
+|---|---|---|
+| 同じ案は差分なし。入れ替えると変化が逆になる | `test_capability_diff.py::test_the_same_scenario_has_no_changes`、`test_capability_diff.py::test_reversing_the_comparison_reverses_every_change` | — |
+| 取りこぼしも、作り出した違いもない。合計が合う | `test_capability_diff.py::test_nothing_is_missed_and_nothing_is_invented`、`test_capability_diff.py::test_the_totals_add_up` | `tste-capability-diff.test.tsx::gives the totals before and after, and how many roles did not change` |
+| 担当・判定・スキル・支援・資産が、それぞれ単独でも報告される | `test_capability_diff.py::test_a_new_assignee_alone_is_reported`、`test_capability_diff.py::test_a_new_judgement_of_the_role_alone_is_reported`、`test_capability_diff.py::test_a_new_coverage_of_one_skill_alone_is_reported_with_exact_totals`、`test_capability_diff.py::test_a_new_verified_level_alone_is_reported`、`test_capability_diff.py::test_a_support_request_answered_is_reported_as_changed`、`test_capability_diff.py::test_an_asset_becoming_usable_is_reported_as_changed`、`test_capability_diff.py::test_a_new_feasibility_alone_is_reported_in_the_right_order` | `tste-capability-diff.test.tsx::states what changed for each role, with both sides`、`tste-capability-diff.test.tsx::shows added assets exactly as usable as they are` |
+| 承諾待ちを承諾済みにしない | `test_capability_diff.py::test_support_that_disappears_is_reported_as_removed` | `tste-capability-diff.test.tsx::reports a support request that no longer applies, and keeps pending as pending` |
+| 利用できない資産は出ない。優劣・点数・順位を出さない | `test_capability_diff.py::test_a_restricted_asset_never_appears_in_any_comparison`、`test_capability_diff.py::test_a_difference_carries_no_verdict_score_or_rank` | `tste-capability-diff.test.tsx::names no asset that may not be reused, and gives no verdict, score or ranking` |
+| 権限・Flag・データセット・存在の秘匿 | `test_capability_diff.py::test_other_roles_are_refused_and_cannot_tell_whether_the_runs_exist`、`test_capability_diff.py::test_with_the_flag_off_the_route_does_not_exist`、`test_capability_diff.py::test_errors_for_unknown_runs_scenarios_datasets_and_missing_parameters`、`test_capability_diff.py::test_both_runs_are_audited_without_content` | `tste-capability-diff.test.tsx::shows nothing when the feature is off`、`tste-capability-diff.test.tsx::shows nothing while the feature check is still pending` |
+| 再計画: 同じ目的の案だけを対にし、対にできなかった案を示す | — | `tste-capability-diff.test.tsx::asks for nothing until it is opened, then pairs scenarios of the same purpose`、`tste-capability-diff.test.tsx::lists the scenarios that could not be matched, on both sides` |
+
+実ブラウザ（Slice 3）: 案を 2 つ比較に入れると「案どうしの能力の違い」が出て、開くまで要求しない。再計画（Aさんが不在）の後に「変更前後の能力の違い」が出て、同じ目的の案の違いを示す。
 
 ## 6. 残り（TSTE-008）
 

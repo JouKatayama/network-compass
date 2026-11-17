@@ -1,6 +1,6 @@
 # ADR-015: TSTE Capability Graph — 既存の判定結果を読み取り専用で投影する（CGSM）
 
-**Status:** **Proposed（未承認）** — 設計の提案のみ。2026-11-17 に、進め方の方針（下の「進め方」）だけ確認済み。**この ADR が Accepted になるまで、コードは書かない**
+**Status:** **Accepted**（2026-11-17 ユーザー承認）— 設計の承認。DR-11〜17 は確定済み。**Slice 1〜3 は実装済み（2026-11-17。Flag 既定 無効）。Slice 4 以降は着手の指示があるまで始めない**
 **Date:** 2026-11-17
 **Relates to:** ADR-006（Network 側の Personal Graph Projection。**別物**）、ADR-011（TSTE の隔離）、ADR-012（決定論的な純 Python 探索）、ADR-013（S4〜S6・AssetRef。実装済み）、ADR-014（People Support の隔離）
 **Source:** `TSTE_Capability_Graph_Matching_Integration_v1.md`（提案 v1.0、2026-11-17。未承認・未実装）、`docs/people-reinvention/01_fit_gap_matrix.md` §7、`09_decision_required.md`（DR-11〜17）
@@ -17,7 +17,7 @@
 4. **禁止項目の防御は既にある。** 入力モデルは `extra="forbid"`（`domain/base.py`）、禁止トークンのテスト（`test_schema_forbidden_fields.py`）。
 5. **名前の衝突に注意。** ADR-006 は Network 側の個人グラフ、FR-020 は「権限内の Network Graph」（現状は表）。本 ADR の対象は TSTE 側の**仕事のグラフ**で、人間関係のグラフではない。
 
-## Decision（提案）
+## Decision
 
 ### 1. 名称と性格
 
@@ -56,24 +56,26 @@
 - エッジ: `PROJECT_HAS_ROLE`、`ROLE_NEEDS_SKILL`、`TASK_REQUIRES_ROLE`、`PERSON_HAS_VERIFIED_EVIDENCE`、`EVIDENCE_SUPPORTS_SKILL`、`PERSON_ASSIGNED_TO_ROLE`、`OFFER_SUPPORTS_SKILL`、`ROLE_NEEDS_SUPPORT`、`ASSET_SUPPORTS_TASK`、`INTERVENTION_MODIFIES_TASK_OR_REVIEW`。
 - **禁止エッジ**: `PERSON_IS_SIMILAR_TO_PERSON`、`FRIEND_OF`、`LIKES`、`RELATIONSHIP_STRENGTH`、`PERSON_COMPATIBILITY` など。人物間のエッジは作らない。
 - 応答には、投影の版（`projection_version`）、`rules_version`（現行 `tste-rules-3`）、`taxonomy_version`、`snapshot_hash`、合成データである旨の警告を含める。提案書の例の `tste-rules-2` は古い。
-- **利用できない資産の扱い（DR-15）:** ADR-013 に合わせ、ノード・エッジ・ラベル・Export には出さず、**件数と匿名参照（`asset-ref-xxxxxxxx`）だけ**を、既存の `blocked_assets` のとおりに示す。提案書 §7 の「存在自体を推測可能なヒントを出さない」と AT-CG-08 の「どこにも現れない」は、この点で ADR-013 と食い違う。決定が出るまでは ADR-013 を優先する。
+- **利用できない資産の扱い（DR-15）:** ADR-013 に合わせ、ノード・エッジ・ラベル・Export には出さず、**件数と匿名参照（`asset-ref-xxxxxxxx`）だけ**を、既存の `blocked_assets` のとおりに示す。提案書 §7 の「存在自体を推測可能なヒントを出さない」と AT-CG-08 の「どこにも現れない」は、この点で ADR-013 と食い違う。**2026-11-17 に確定（DR-15）。** 提案書の AT-CG-08 は、「名称・ID・ラベル・エッジ・Export・ログに現れない。件数と匿名参照のみを示す」と読み替える。
 
 ### 6. API・画面・Feature Flag
 
 - API（案）: `GET /api/v1/tste/scenarios/{run_id}/capability-graph?scenario_id=…`（既存 run の `view_run` 以上の権限で検証）と、`GET /api/v1/tste/datasets/{id}/role-coverage?role_id=…`（`pl`/`staffing` のみ）。`GET …/me/opportunity-map`（CG-06）は認証（DR-06）の後。新しいルートは OpenAPI と、ルートの許可リストに明示的に登録する。
 - 画面（案）: `/tste/scenarios` の「根拠ネットワーク」タブ、`/tste/projects` の「要求能力マップ」、`/tste/replanning` の Before/After ハイライト。**ノードの色はデータ型、線種は関係種に使い、人物の優劣を色や大きさで表さない。** 状態は色だけに頼らず、ラベルと形でも示す。
 - Feature Flag: **`NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH`**（既定 無効。既存の `NETWORK_COMPASS_TSTE_V3_SCENARIOS` の命名規約に合わせ、提案書の `TSTE_CAPABILITY_GRAPH_ENABLED` から変更）。無効時はルートを登録せず、既存の S1〜S6 の生成・画面・API・計算結果に差分を出さない（AT-CG-10）。
-- 決裁記録への GraphProjection の版の記録（提案書 §7）は、DB の列追加を伴うため **Slice 1 に含めない**（投影は run のスナップショットから再現できる）。必要性は DR-16 で決める。
+- 決裁記録への GraphProjection の版の記録（提案書 §7）は、DB の列追加を伴うため **Slice 1 に含めない**（投影は run のスナップショットから再現できる）。必要になったときに別途決める（DR-16 確定）。
 
 ### 7. 範囲の絞り方（段階）
 
 | Slice | 内容 | 前提 |
 |---|---|---|
-| 0 | ADR-015 の承認、DR-11〜17 の決定、**TSTE-008（受入テストの対応表）を先に整備し、AT-CG-01〜14 をそこに載せる** | 本 ADR |
-| 1 | CG-02（既存判定の説明ビュー）、CG-04（S1〜S3 の読み取り専用 GraphProjection と Flag 配下の画面）、CG-01（`alias_of` のみ）、CG-03（根拠の出典・期限・不明の表示） | Slice 0 |
-| 2 | CG-07（Scenario 差分）と、S4〜S6（副担当・介入・資産）のノード | Slice 1 |
-| 3 | CG-05（補完の計画。S4/S5 との接続設計が必要） | Slice 2 |
-| 4 | CG-06（本人専用の機会マップ） | **DR-06 認証の決定、G1 承認** |
+| 0 | ADR-015 の承認、DR-11〜17 の決定、**TSTE-008（受入テストの対応表）を先に整備し、AT-CG-01〜14 をそこに載せる** | 本 ADR。**完了（2026-11-17）** |
+| 1 | CG-02（既存判定の説明ビュー）、CG-04（S1〜S3 の読み取り専用 GraphProjection と Flag 配下の画面）、CG-01（`alias_of` のみ）、CG-03（根拠の出典・期限・不明の表示） | Slice 0。**完了（2026-11-17）** |
+| 2 | S4〜S6（副担当・介入・資産）のノード | Slice 1。**完了（2026-11-17）** |
+| 3 | CG-07（Scenario 差分への重ね表示。案の比較と再計画の前後） | Slice 2。**完了（2026-11-17）** |
+| 3b | Project & Role の要求能力マップ | Slice 3。着手の指示待ち |
+| 4 | CG-05（補完の計画。S4/S5 との接続設計が必要） | Slice 3 |
+| 5 | CG-06（本人専用の機会マップ） | **DR-06 認証の決定、G1 承認** |
 | — | CG-08（成果・根拠の更新）は **TSTE-008 の KPI 枠に統合**し、別機能にしない | TSTE-008 |
 
 ## Consequences
@@ -81,7 +83,7 @@
 - 既存の判定結果をそのまま見せるため、判定の食い違いが原理的に起きにくい（AT-CG-06）。代わりに、表示は既存の判定が持つ情報の範囲を超えられない。
 - 語彙を増やさないので、API・OpenAPI・画面への影響が小さい。`blocked` の位置づけだけは決める必要がある。
 - ADR-006 / FR-020（Network 側）と名前が近い。文書・画面・API の名称は「Capability Graph」で統一し、Network Graph と混ぜない。
-- 描画手段（DR-14）が決まるまで、画面の仕様は固まらない。
+- 描画は軽量な階層図（DOM/SVG。DR-14 確定）で、Sigma.js は使わない。ノードの色・形・線種の規則は §6 のとおり。
 
 ## 受入テスト（提案書 AT-CG-01〜14 の扱い）
 
@@ -93,7 +95,7 @@
 | CG-04 / 05 関係・属性・心理等の項目を入力・保存・応答で拒否 | 既存の `extra="forbid"` と禁止トークンのテスト。提案書の語（`relationship_strength`、`contact_history`、`two_hop`、`social_memory`）を禁止トークンに追加する |
 | CG-06 グラフと Hard 判定・承諾待ちの整合 | 新規（同じ run で投影と評価を突き合わせる） |
 | CG-07 未承諾の支援を確定工数に数えない | 既存（`test_support_counts_only_after_the_expert_accepts`）。投影でも検証 |
-| CG-08 `not_permitted` 資産が現れない | DR-15 の決定に従う（既存は件数と匿名参照のみ） |
+| CG-08 `not_permitted` 資産が現れない | 名称・ID・ラベル・エッジ・Export・ログに出ないことを検査する。件数と匿名参照は既存どおり示す（DR-15 確定） |
 | CG-09 閲覧権限の継承。存在を示さない | 新規 |
 | CG-10 Flag OFF で差分 0 | 新規（`AT-29` と同種） |
 | CG-11 人物点・相性・成功確率・順位が存在しない | 新規（応答のキー走査） |
@@ -105,7 +107,7 @@
 
 - **提案書の 5 状態を新しい語彙として導入する。** 既存の判定とずれる恐れがあり、API・OpenAPI・画面を巻き込む。DR-04 と同じ理由で見送り。
 - **GraphDB（Neo4j 等）を入れる。** ADR-001・ADR-012 に反し、投影が小さいため不要。
-- **Network Compass のグラフ画面（Sigma.js、ADR-002）を共用する。** 見た目の統一と再利用の利点はあるが、Network の個人グラフと混ざるリスクと、依存の重さがある。DR-14 で決める。
+- **Network Compass のグラフ画面（Sigma.js、ADR-002）を共用する。** 見た目の統一と再利用の利点はあるが、Network の個人グラフと混ざるリスクと、依存の重さがある。DR-14 で見送りと確定（2026-11-17）。
 - **LLM で語彙タグを抽出して辞書を作る。** ADR-012 の範囲外。将来行う場合も別の設計承認・本人レビュー・隔離が必要。
 - **人物ごとのマッチ度を出す（先行の Miraio MATCH 試作の方式）。** 社内 Staffing の領域では、人物評価・ランキングになる恐れがあり不可。
 
@@ -114,3 +116,37 @@
 - OQ-04（公式 Skills との対応）が決まったとき（辞書の正本が変わる）。
 - 認証方式（DR-06）が決まり、本人専用の画面（CG-06）が現実的になったとき。
 - Privacy / Legal から、投影に載せてよい項目や表示主体について指示があったとき。
+
+## 実装状況（Slice 1、2026-11-17）
+
+実装した範囲: CG-01（辞書の仕組み。中身は空）、CG-02（Role ごとの能力充足）、CG-03（根拠の状態・確認日・期限・出典）、CG-04（S1〜S3 の読み取り専用の投影と、Flag 配下の階層図）。`domain/capability_graph.py`、`domain/skill_map.py`、`application/capability_service.py`、`api/routes/tste_graph.py`、`features/tste/capability-graph-panel.tsx`。テストは `docs/testing/tste-acceptance.md` §5。
+
+Slice 1 での判断（本文からの差分）:
+
+- **`role-coverage` の専用エンドポイントは作らない。** 担当者は案（run）ごとに決まるため、Role ごとの充足は案ごとの投影の `roles` に含めた。run を持たない問い合わせでは、担当者が決まらず説明にならない。
+- **Flag は API と Web の両方に設定する。** API は `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH` が有効なときだけルートを登録する。Web は同じ名前のサーバー環境変数を `/api/tste/features` で読み、画面に区画を出すかを決める。API に機能一覧のエンドポイントを足さないのは、Flag が無効のときの API の表面に差を出さないため。片方だけ有効にすると、Web だけ有効なら「表示できません」、API だけ有効なら区画が出ない。
+- **OpenAPI の生成物（`packages/contracts/openapi.json`）には載らない。** 生成物は Flag を無効にして作るため。Flag を有効にした `/openapi.json` には出る（テストで確認）。
+- **認可は `view_run`（pl / staffing）。** 権限の確認を、run の存在確認より先に行い、拒否の応答から run の有無が分からないようにした。閲覧と拒否は監査に残る（detail は `capability_graph`）。
+- **辞書は空。** `alias_of` の中身は OQ-04。別名で結び付けた根拠は表示のためで、判定には使わない（画面に注記する）。
+- **禁止語を追加。** `contact`・`hop`・`introducer`・`memory`（提案書が挙げた Network 由来の名前）。
+- **対象外（Slice 3 以降）:** Scenario 差分への重ね表示、Project & Role の要求能力マップ、再計画のハイライト、決裁への投影の版の記録、本人向けの機会マップ。
+
+### Slice 2（2026-11-17）
+
+S4〜S6 の案も投影する。`PROJECTION_VERSION` を `capgraph-2` にした（項目の追加のみで、既存の項目は変えていない）。`GET …/capability-graph` が S4〜S6 を拒否していた `422 TSTE_GRAPH_UNSUPPORTED` は廃止した。
+
+- **追加したノードと関係:** 資産（`asset`）、見直し（`intervention`）。関係は `ASSET_SUPPORTS_SKILL`、`INTERVENTION_MODIFIES_TASK_OR_REVIEW`（対象は Role。Role に紐づかない見直しはプロジェクト）、`BACKUP_FOR_ROLE`（副担当 → Role）。**提案書の `ASSET_SUPPORTS_TASK` は使わない**: 資産の適合は Role とスキルで決まり、作業（Task）は能力を持たないため。
+- **資産:** その案が S4（再利用できる資産を数える案）か、資産・Agent の見直しを持つ S6 のときだけ載せる。**利用できるものだけを名称つきのノードにし**（利用可・再利用の承認待ち・可否が未確認を区別し、承認前・確認前を「使える」と表示しない）、**利用できない資産は、匿名参照（`asset-ref-…`）と件数だけ**を返す（DR-15）。
+- **副担当（S5）:** 副担当は案にすぎず、評価に数えない。本人の合意は未取得（`agreement=pending`）と明示し、副担当の根拠は主担当と同じ規則（利用目的が許す範囲・状態つき）で示す。副担当を足しても、各 Role の判定・案の実行可否は変わらない（テストで確認）。
+- **見直しと期待される変化（S6）:** 状態は案の値をそのまま示す。期待される変化は方向と確信度（仮説）だけで、数値は持てない。人員は現行チームのまま。
+- **残り:** Project & Role の要求能力マップ、補完の計画（CG-05）、本人向け（CG-06）。差分の重ね表示は Slice 3 で実装した。
+
+### Slice 3（2026-11-17）
+
+Scenario 差分への重ね表示（CG-07）。2 つの案の投影を突き合わせ、**変わった点だけ**を示す。どちらが良いかは判断せず、点数にもしない。
+
+- **API（Flag 配下）:** `GET /api/v1/tste/capability-graph/diff?fromRunId=…&fromScenarioId=…&toRunId=…&toScenarioId=…`。2 つの run の両方を `view_run` で先に認可し（拒否の応答から run の有無は分からない）、別のデータセットの run どうしは `422 TSTE_GRAPH_DIFF_MISMATCH`。DB の列は増やさない（投影は run から再現できるため、差分も保存しない）。
+- **示すもの:** 実行可否、担当・判定・スキルの充足（確認済みの最高水準を含む）の変化、支援（追加・外れた・承諾状況の変化）、資産（追加・外れた・利用可否の変化）、副担当（追加・外れた）、スキル状態ごとの件数の前後、承諾待ちの支援・見直しの件数、変わらなかった Role の数。
+- **画面:** 案の比較に 2 案以上が入っているとき、先頭の案を基準に他の案との違いを出す（`/tste/scenarios`）。再計画の結果には、**同じ目的の組み合わせの案どうし**の変更前後を出す（`/tste/replanning`）。対応する案がないものは、突き合わせられなかった案として名前を挙げる。どちらも開くまで要求しない。
+- **性質:** 入れ替えると、すべての変化が逆になる。同じ案どうしなら違いはない。取りこぼしも、作り出した違いもない（組合せごとに投影と突き合わせて検査）。利用できない資産は投影に出ないので、差分にも出ない。
+- **残り:** Project & Role の要求能力マップ、補完の計画（CG-05）、本人向け（CG-06）。

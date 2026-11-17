@@ -22,6 +22,8 @@ import {
   type TsteRole,
 } from "../../lib/api/tste";
 import { AppRail } from "../shared/app-rail";
+import { CompareDiffSection } from "./capability-diff-panel";
+import { CapabilityGraphSection } from "./capability-graph-panel";
 import { ComparePanel } from "./compare-panel";
 import { ConditionPanel } from "./condition-panel";
 import { ConstraintPanel } from "./constraint-panel";
@@ -441,12 +443,20 @@ export function ScenarioStudio() {
               </div>
             ) : null}
 
+            {active ? (
+              <CapabilityGraphSection
+                key={`${stored.runId}-${active.scenarioId}`}
+                runId={stored.runId}
+                scenarioId={active.scenarioId}
+              />
+            ) : null}
             <ComparePanel
               lookup={lookup}
               onRemove={toggleCompare}
               scenarios={compared}
               stored={stored}
             />
+            <CompareDiffSection runId={stored.runId} scenarios={compared} />
             {stored.run.operatingImprovement &&
             !active?.interventions?.length ? (
               <OperatingPanel

@@ -3,11 +3,11 @@
 | 文書属性 | 内容 |
 |---|---|
 | 文書ID | TSTE-REQ-002 |
-| 版 | 2.3（2026-11-16 時点の現行実装と決定事項を反映。2026-11-17 に提案中の §5.12 Capability Graph と、実装済みの §11.1 Executive Overview を追加） |
+| 版 | 2.4（2026-11-16 時点の現行実装と決定事項を反映。2026-11-17 に §5.12 Capability Graph（Slice 1 実装済み・Flag 配下）と §11.1 Executive Overview を追加） |
 | 位置づけ | **現在実装している／実装を決定した範囲の要件を 1 本にまとめたもの。** 元の要件仮説 `tste-requirements-v1.md`（TSTE-REQ-001）と、統合コンテキスト v3.0（ACI-PROS-CLAUDE-003、未承認ドラフト）を、承認済みの ADR（011〜014）と実際のコードで突き合わせて整理した |
 | ステータス | **内部設計文書。合成データのみ。** Accenture の正式な施策・承認済み人事方針・実績を表明するものではない。実社員データの利用、人事・Staffing への書込み、自動人事決定は承認されていない |
 | 正本の優先順位 | ①実際に動くコード・テスト → ②承認済み ADR・Hard Constraints → ③本書 → ④TSTE-REQ-001 / v3.0 の記述 |
-| 関連文書 | `tste-requirements-v1.md`、`docs/people-reinvention/01_fit_gap_matrix.md`・`09_decision_required.md`、ADR-011〜014（ADR-015 は Proposed）、`product-principles.md`、`docs/issues/TSTE-001〜008` |
+| 関連文書 | `tste-requirements-v1.md`、`docs/people-reinvention/01_fit_gap_matrix.md`・`09_decision_required.md`、ADR-011〜014、ADR-015（Capability Graph。Slice 1 実装済み）、`product-principles.md`、`docs/issues/TSTE-001〜008` |
 
 ## 0. 読み方
 
@@ -22,6 +22,8 @@
 | ⛔ | 対象外・保留。**やらないと決めたもの**、または別承認が要るもの |
 
 > S4〜S6・資産・What-if の追加分は、すべて Feature Flag `NETWORK_COMPASS_TSTE_V3_SCENARIOS`（既定は無効）の配下にある。これらに 🚩 が付く箇所は、Flag を有効にして初めて画面と API に現れる。
+
+> Capability Graph（§5.12）は、別の Feature Flag `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH`（既定は無効。**API と Web の両方に設定する**）の配下にある。無効のとき、画面にも API にも現れない。
 
 ### 0.2 優先度
 
@@ -313,20 +315,20 @@ P0 = 合成 Shadow PoV の成立に必須、P1 = 限定運用の準備、P2 = �
 | FR-A8 | Feature Flag `SUPPORT_ENABLED`（既定 無効）。無効時はルートを登録しない | 📋 |
 | FR-A9 | Team Work Agreement（共通目的・Role・DoD・Review・連絡ルール）は**仕事の領域**として TSTE 側に置く。相談・内面を示す項目は作らない | 📋 |
 
-### 5.12 提案中: Capability Graph & Scenario Match（CGSM。未承認・未実装）
+### 5.12 Capability Graph & Scenario Match（CGSM。Slice 1 実装済み・Flag 配下）
 
-[ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（**Proposed**）で設計を起案した段階。**ADR-015 が承認されるまで、コードは書かない。** 以下は要件の案であって、現在の実装範囲ではない。決める項目は `09_decision_required.md` の DR-11〜17。
+[ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（**Accepted**、2026-11-17）で設計を承認し、**Slice 1（CG-01〜04、S1〜S3）、Slice 2（S4〜S6・資産・介入・副担当）、Slice 3（案どうし・再計画の前後の差分）を実装した**（Flag 既定 無効。実装状況は同 ADR の末尾）。**Project & Role の要求能力マップ・補完の計画（CG-05）・本人向け（CG-06）は着手の指示を待つ。** 決定は `09_decision_required.md` の DR-11〜17（確定済み。描画は軽量な階層図、利用できない資産は件数と匿名参照のみ）。
 
 | ID | 要件（案） | 優先 | 状態 |
 |---|---|---|---|
-| FR-CG-1 | 既存の判定結果と run のスナップショットから、**読み取り専用の GraphProjection** を決定論的に生成する（同じ run・ルール版・辞書版で、ノードとエッジの順序まで一致）。判定ロジックは再実装せず、結果を変えない | P0 | 📋 |
-| FR-CG-2 | Role ごとの能力充足を、**既存の `SkillCoverageStatus` を正本**として説明する（語彙を増やさない）。根拠不足・期限切れ・未確認を能力不足と同一視しない | P0 | 📋 |
-| FR-CG-3 | スキルの別名（`alias_of`）のみを版つき静的辞書で正規化する。関連語（`related_to`）は説明専用で、必須技能の充足に使わない | P0 | 📋 |
-| FR-CG-4 | 根拠（Evidence）の確認日・期限・水準・出典・利用目的を、認可された閲覧者にだけ表示する。値が無いものは `unknown` と表示する | P0 | 📋 |
-| FR-CG-5 | 認可とデータの最小化を投影の前に行う。権限がない者に、ノードの存在を推測できる応答をしない。見せないものをブラウザへ渡して隠さない | P0 | 📋 |
-| FR-CG-6 | 人物の総合点・相性・ランキング・成功確率を、API・画面・ログのどこにも作らない。人物間のエッジ（類似・友人・関係の強さなど）を作らない。ノードの色や大きさで人物の優劣を表さない | P0 | 📋 |
-| FR-CG-7 | Feature Flag `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH`（既定 無効）。無効時は、既存の S1〜S6 の生成・画面・API・計算結果に差分を出さない | P0 | 📋 |
-| FR-CG-8 | Scenario 差分に、能力充足・追加支援・未確認の変化を重ねて表示する（CG-07） | P1 | 📋 |
+| FR-CG-1 | 既存の判定結果と run のスナップショットから、**読み取り専用の GraphProjection** を決定論的に生成する（同じ run・ルール版・辞書版で、ノードとエッジの順序まで一致）。判定ロジックは再実装せず、結果を変えない | P0 | 🚩（S1〜S6） |
+| FR-CG-2 | Role ごとの能力充足を、**既存の `SkillCoverageStatus` を正本**として説明する（語彙を増やさない）。根拠不足・期限切れ・未確認を能力不足と同一視しない | P0 | 🚩 |
+| FR-CG-3 | スキルの別名（`alias_of`）のみを版つき静的辞書で正規化する。関連語（`related_to`）は説明専用で、必須技能の充足に使わない | P0 | 🚩（仕組みのみ。辞書の中身は空で、OQ-04） |
+| FR-CG-4 | 根拠（Evidence）の確認日・期限・水準・出典・利用目的を、認可された閲覧者にだけ表示する。値が無いものは `unknown` と表示する | P0 | 🚩 |
+| FR-CG-5 | 認可とデータの最小化を投影の前に行う。権限がない者に、ノードの存在を推測できる応答をしない。見せないものをブラウザへ渡して隠さない | P0 | 🚩 |
+| FR-CG-6 | 人物の総合点・相性・ランキング・成功確率を、API・画面・ログのどこにも作らない。人物間のエッジ（類似・友人・関係の強さなど）を作らない。ノードの色や大きさで人物の優劣を表さない | P0 | 🚩 |
+| FR-CG-7 | Feature Flag `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH`（既定 無効）。無効時は、既存の S1〜S6 の生成・画面・API・計算結果に差分を出さない | P0 | ✅ |
+| FR-CG-8 | Scenario 差分に、能力充足・追加支援・未確認の変化を重ねて表示する（CG-07） | P1 | 🚩（案の比較と再計画の前後。変わった点だけを示し、優劣は判断しない） |
 | FR-CG-9 | 不足に対する補完（支援者・Role の分担・資産の再利用・レビューの追加）の提示（CG-05） | P1 | 📋 |
 | FR-CG-10 | 本人専用の機会マップ（CG-06）。公開した希望・Stretch の機会だけを表示し、他人の順位を見せない | P1 | ⛔（DR-06 認証と G1 承認の後） |
 
@@ -415,9 +417,9 @@ SQLAlchemy + Alembic（最新: `20261116_0010`）。run・決裁・確認・監�
 
 | 画面 | パス | 内容 | 状態 |
 |---|---|---|---|
-| Team Scenario Studio | `/tste/scenarios` | 案のタブ（最大 6 案）、チーム構成、必須条件、Trade-off、根拠、未確認、支援計画、チーム外の支援と副担当（S4・S5）、見直す内容（S6）、送信済み依頼、支援の依頼、決裁へ | ✅ |
+| Team Scenario Studio | `/tste/scenarios` | 案のタブ（最大 6 案）、チーム構成、必須条件、Trade-off、根拠、未確認、支援計画、チーム外の支援と副担当（S4・S5）、見直す内容（S6）、送信済み依頼、支援の依頼、根拠ネットワーク・案どうしの能力の違い（🚩 Capability Graph の Flag 配下）、決裁へ | ✅ |
 | Project & Role Studio | `/tste/projects` | 案件・Role・Task・エクスポート。**PL / Staffing は Role Card を編集できる** | ✅ |
-| Dynamic Replanning | `/tste/replanning` | 10 種のイベント・条件変更（現行チーム固定を含む）・手動編集・Before/After | ✅ |
+| Dynamic Replanning | `/tste/replanning` | 10 種のイベント・条件変更（現行チーム固定を含む）・手動編集・Before/After・変更前後の能力の違い（🚩 Flag 配下） | ✅ |
 | Decision Workspace | `/tste/decisions` | 決裁の記録、確認枠、Override | ✅ |
 | My Career / Preferences | `/tste/me` | 希望の公開・撤回、支援の登録、依頼への回答、自分に関わる推薦、自分の操作の履歴 | ✅ |
 | 監査ログ | `/tste/audit` | 監査イベント | ✅ |
@@ -470,7 +472,7 @@ SQLAlchemy + Alembic（最新: `20261116_0010`）。run・決裁・確認・監�
 
 ## 10. 受入テスト
 
-### 10.1 現行のカバレッジ（TSTE 関連: バックエンド 508 件（tests/tste・commands・infrastructure）、画面 225 件が成功。画面の既存の失敗 6 件は Network 画面で TSTE 無関係）
+### 10.1 現行のカバレッジ（TSTE 関連: バックエンド 642 件（tests/tste・commands・infrastructure）、画面 265 件が成功。画面の既存の失敗 6 件は Network 画面で TSTE 無関係）
 
 | 観点 | AT | 状態 | 主な検証 |
 |---|---|---|---|
@@ -496,6 +498,7 @@ SQLAlchemy + Alembic（最新: `20261116_0010`）。run・決裁・確認・監�
 | Role Card の編集が、権限・検証・スナップショット・監査を守る | — | ✅ | `test_role_cards.py` |
 | ファイル DB が並列リクエストで衝突しない | — | ✅ | `test_sqlite_pool.py` |
 | Executive Overview が、測っていない数値を作らず、権限と個人情報の境界を守る | — | ✅ | `test_kpi.py`、`tste-kpi-overview.test.tsx`、実ブラウザ確認 |
+| Capability Graph が、判定を写すだけで、権限・個人情報・Flag の境界を守る（AT-CG） | — | ✅（Slice 3 まで） | `test_capability_graph.py`、`tste-capability-graph.test.tsx`、実ブラウザ確認 |
 
 † 既存テスト名と完了記録に基づく（今回個別に再確認していない）。
 
@@ -614,7 +617,10 @@ AT-13/14（S1〜S6、S6 のメンバー固定）、AT-15（レビュー欠員）
 | 6 | Project & Role: Role Card の編集（FR-RC） | ✅ | — |
 | 7 | ロール別のタブ表示と入口 | ✅ | — |
 | 8 | TSTE-008: 受入テストの対応表、5 人デモ E1〜E5、KPI 枠（Capability Graph の AT-CG-01〜14 もここに載せる） | ✅ 完了（2026-11-17）。E2E は CI に未組込み | — |
-| 8b | Capability Graph（ADR-015）Slice 1: 説明ビュー・読み取り専用の投影（S1〜S3）・`alias_of` 辞書 | 📋 | **ADR-015 の承認、DR-12〜17、TSTE-008 の整備** |
+| 8b | Capability Graph（ADR-015）Slice 1: 説明ビュー・読み取り専用の投影（S1〜S3）・`alias_of` 辞書 | 🚩 完了（2026-11-17） | — |
+| 8c | Capability Graph Slice 2: S4〜S6・資産・介入・副担当のノード | 🚩 完了（2026-11-17） | — |
+| 8d | Capability Graph Slice 3: 差分の重ね表示（CG-07。案の比較・再計画の前後） | 🚩 完了（2026-11-17） | — |
+| 8e | Capability Graph Slice 4 以降: Project & Role の要求能力マップ・補完の計画（CG-05） | 📋 | **着手の指示待ち** |
 | 9 | 認証方針（DR-06）、回帰ベースライン・git（DR-07）、Flag の範囲拡張（DR-08） | 📋 | 決定が必要 |
 | 10 | Team Work Agreement（Track A の低リスク側） | 📋 | — |
 | 11 | People Support（ADR-014） | 📋 | **G1 承認 + DR-06** |

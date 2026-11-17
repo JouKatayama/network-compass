@@ -659,6 +659,218 @@ export interface KpiOverview {
   indicators: Indicator[];
 }
 
+export type GraphNodeType =
+  | "project"
+  | "role"
+  | "task"
+  | "skill"
+  | "evidence"
+  | "person"
+  | "support_offer"
+  | "asset"
+  | "intervention";
+
+export type GraphEdgeType =
+  | "PROJECT_HAS_ROLE"
+  | "ROLE_NEEDS_SKILL"
+  | "TASK_REQUIRES_ROLE"
+  | "PERSON_ASSIGNED_TO_ROLE"
+  | "PERSON_HAS_VERIFIED_EVIDENCE"
+  | "EVIDENCE_SUPPORTS_SKILL"
+  | "OFFER_SUPPORTS_SKILL"
+  | "ROLE_NEEDS_SUPPORT"
+  | "ASSET_SUPPORTS_SKILL"
+  | "INTERVENTION_MODIFIES_TASK_OR_REVIEW"
+  | "BACKUP_FOR_ROLE";
+
+export type EvidenceStatus = "verified" | "unknown" | "expired" | "unverified";
+
+export interface EvidenceDetail {
+  level: EvidenceLevel;
+  status: EvidenceStatus;
+  verifiedAt: string | null;
+  validUntil: string | null;
+  provenance: string | null;
+  allowedPurposes: string[];
+}
+
+export interface GraphNode {
+  id: string;
+  type: GraphNodeType;
+  label: string;
+  status: string | null;
+  evidence: EvidenceDetail | null;
+}
+
+export interface GraphEdge {
+  source: string;
+  target: string;
+  type: GraphEdgeType;
+  coverage: SkillCoverageStatus | null;
+  requiredLevel: EvidenceLevel | null;
+  severity: Severity | null;
+  verifiedLevel: EvidenceLevel | null;
+  supportStatus: AcceptanceStatus | null;
+  hoursPerWeek: number | null;
+}
+
+export interface SkillCoverageView {
+  skillId: string;
+  requiredLevel: EvidenceLevel;
+  severity: Severity;
+  coverage: SkillCoverageStatus;
+  verifiedLevel: EvidenceLevel | null;
+  evidenceIds: string[];
+}
+
+export interface SupportView {
+  requestId: string;
+  offerId: string;
+  expertLabel: string;
+  supportType: SupportType;
+  hoursPerWeek: number;
+  status: AcceptanceStatus;
+}
+
+export type AssetAvailability =
+  "usable" | "requires_approval" | "pending_confirmation";
+
+export interface AssetView {
+  assetId: string;
+  name: string;
+  kind: string;
+  availability: AssetAvailability;
+  skillId: string;
+}
+
+export interface BackupView {
+  personId: string;
+  label: string;
+  agreement: string;
+  evidenceIds: string[];
+}
+
+export interface InterventionView {
+  interventionId: string;
+  kind: InterventionKind;
+  summary: string;
+  rationale: string;
+  owner: string;
+  status: InterventionStatus;
+  roleId: string | null;
+  effortHoursPerWeek: number | null;
+}
+
+export interface EffectView {
+  metric: string;
+  direction: EffectDirection;
+  confidence: string;
+}
+
+export interface RoleCoverageView {
+  roleId: string;
+  title: string;
+  isCritical: boolean;
+  assigneeId: string | null;
+  assigneeLabel: string | null;
+  constraintStatus: ConstraintStatus | null;
+  skills: SkillCoverageView[];
+  support: SupportView[];
+  assets: AssetView[];
+  backups: BackupView[];
+}
+
+export interface GraphProjection {
+  projectionVersion: string;
+  taxonomyVersion: string;
+  rulesVersion: string;
+  snapshotHash: string;
+  dataClass: string;
+  runId: string;
+  scenarioId: string;
+  feasibility: string;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  roles: RoleCoverageView[];
+  warnings: string[];
+  interventions: InterventionView[];
+  expectedEffects: EffectView[];
+  blockedAssetRefs: string[];
+  opportunity: OpportunityMetrics | null;
+  resilience: ResilienceMetrics | null;
+}
+
+export type ChangeKind = "added" | "removed" | "changed";
+
+export interface SkillChange {
+  skillId: string;
+  coverageBefore: SkillCoverageStatus | null;
+  coverageAfter: SkillCoverageStatus | null;
+  verifiedLevelBefore: EvidenceLevel | null;
+  verifiedLevelAfter: EvidenceLevel | null;
+}
+
+export interface SupportChange {
+  offerId: string;
+  expertLabel: string;
+  change: ChangeKind;
+  statusBefore: AcceptanceStatus | null;
+  statusAfter: AcceptanceStatus | null;
+}
+
+export interface AssetChange {
+  assetId: string;
+  name: string;
+  change: ChangeKind;
+  availabilityBefore: AssetAvailability | null;
+  availabilityAfter: AssetAvailability | null;
+}
+
+export interface BackupChange {
+  personId: string;
+  label: string;
+  change: ChangeKind;
+}
+
+export interface RoleChange {
+  roleId: string;
+  title: string;
+  assigneeBefore: string | null;
+  assigneeAfter: string | null;
+  constraintBefore: ConstraintStatus | null;
+  constraintAfter: ConstraintStatus | null;
+  skills: SkillChange[];
+  support: SupportChange[];
+  assets: AssetChange[];
+  backups: BackupChange[];
+}
+
+export interface StatusCount {
+  coverage: SkillCoverageStatus;
+  before: number;
+  after: number;
+}
+
+export interface ProjectionDiff {
+  fromRunId: string;
+  fromScenarioId: string;
+  toRunId: string;
+  toScenarioId: string;
+  feasibilityBefore: string;
+  feasibilityAfter: string;
+  roles: RoleChange[];
+  unchangedRoles: number;
+  skillStatusCounts: StatusCount[];
+  pendingSupportBefore: number;
+  pendingSupportAfter: number;
+  interventionsBefore: number;
+  interventionsAfter: number;
+}
+
+export interface TsteFeatures {
+  capabilityGraph: boolean;
+}
+
 export async function fetchTsteDatasets(
   signal?: AbortSignal,
 ): Promise<DatasetSummary[]> {
@@ -693,6 +905,51 @@ export async function fetchTsteKpi(
     ),
     "fetch kpi overview",
   );
+}
+
+export async function fetchTsteCapabilityGraph(
+  runId: string,
+  scenarioId: string,
+  signal?: AbortSignal,
+): Promise<GraphProjection> {
+  return readJson<GraphProjection>(
+    await get(
+      `/api/tste/scenarios/${encodeURIComponent(runId)}/capability-graph?scenarioId=${encodeURIComponent(scenarioId)}`,
+      signal,
+    ),
+    "fetch capability graph",
+  );
+}
+
+export async function fetchTsteCapabilityDiff(
+  from: { runId: string; scenarioId: string },
+  to: { runId: string; scenarioId: string },
+  signal?: AbortSignal,
+): Promise<ProjectionDiff> {
+  const query = new URLSearchParams({
+    fromRunId: from.runId,
+    fromScenarioId: from.scenarioId,
+    toRunId: to.runId,
+    toScenarioId: to.scenarioId,
+  });
+  return readJson<ProjectionDiff>(
+    await get(`/api/tste/capability-graph/diff?${query.toString()}`, signal),
+    "fetch capability diff",
+  );
+}
+
+/** Which optional features this deployment turned on. Failing to ask means off. */
+export async function fetchTsteFeatures(
+  signal?: AbortSignal,
+): Promise<TsteFeatures> {
+  try {
+    const res = await get("/api/tste/features", signal);
+    if (!res.ok) return { capabilityGraph: false };
+    const body = (await res.json()) as Partial<TsteFeatures>;
+    return { capabilityGraph: body.capabilityGraph === true };
+  } catch {
+    return { capabilityGraph: false };
+  }
 }
 
 export async function runTsteScenarios(

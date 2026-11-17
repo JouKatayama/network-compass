@@ -217,6 +217,10 @@ class ScenarioService:
         layered = apply_person_inputs(entry.build(), stored.person_inputs)
         return entry, apply_events(layered, stored.applied_events, entry.as_of)
 
+    def dataset_for_run(self, stored: StoredRun) -> tuple[CatalogEntry, TsteDataset]:
+        """The dataset exactly as that run saw it (inputs and events applied)."""
+        return self._dataset_of(stored)
+
     def recompute(self, base_run_id: str, request: RecomputeRequest) -> RecomputeResult:
         """Re-run after changing settings and/or applying events; report the difference."""
         base = self.get_run(base_run_id)

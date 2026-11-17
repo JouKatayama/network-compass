@@ -173,25 +173,25 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 
 ## 7. 追加提案: Capability Graph & Scenario Match（CGSM、2026-11-17）
 
-提案書 `TSTE_Capability_Graph_Matching_Integration_v1.md`（未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（Proposed）、決める項目は `09_decision_required.md` の DR-11〜17。**実装は ADR-015 の承認後。**
+提案書 `TSTE_Capability_Graph_Matching_Integration_v1.md`（未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（Accepted）、決めた項目は `09_decision_required.md` の DR-11〜17。**承認済み（2026-11-17）。Slice 1〜3（CG-01〜04・07、S1〜S6）は実装済み（Flag 配下）。Slice 4 以降（CG-05・06、要求能力マップ）は着手の指示待ち。**
 
 | ID | 機能 | 提案優先 | 状態 | 現行との差・備考 |
 |---|---|---|---|---|
-| CG-01 | Canonical Skill Mapper（別名の正規化） | P0 | not_found | 辞書が無い（`alias_of` / `related_to` はコードに存在しない）。`alias_of` のみ先行し、`related_to` は説明専用（OQ-04、DR-13） |
-| CG-02 | Role Capability Coverage | P0 | partial | `RoleCoverage` / `SkillCoverageStatus` が既にある。提案の 5 状態は既存の言い換えが多く、**既存を正本にする**（DR-12）。`blocked` と `stretch_needs_support` の位置づけが未確定 |
-| CG-03 | Evidence Provenance | P0 | partial | `CapabilityEvidence` に確認日・期限・水準がある。出典・利用目的の表示は未確認（Slice 1 で現状を調べる） |
-| CG-04 | Read-only Scenario Graph | P0 | not_found | FR-020 は表のみ。投影 JSON も描画も無い。Network 側の ADR-006 とは別物（名称を分ける） |
+| CG-01 | Canonical Skill Mapper（別名の正規化） | P0 | implemented（Flag 配下） | `domain/skill_map.py`。`alias_of` のみ・版つき。**辞書の中身は空**（OQ-04）。別名の根拠は表示だけで判定に使わない |
+| CG-02 | Role Capability Coverage | P0 | implemented（Flag 配下） | 既存の `SkillCoverageStatus` を正本に、案ごとの投影の `roles` で示す。`blocked` は Skill の状態にせず Role の判定として別に出す。専用エンドポイントは作らない（担当者は案ごとに決まる） |
+| CG-03 | Evidence Provenance | P0 | implemented（Flag 配下） | 根拠の状態（確認済み・未確認・期限切れ・確認者なし）、確認日、期限、出典を、閲覧が許された者にだけ表示 |
+| CG-04 | Read-only Scenario Graph | P0 | implemented（Flag 配下。S1〜S6） | `GET /scenarios/{run_id}/capability-graph`。判定を写すだけ。資産は利用できるものだけ名称つきで、利用できないものは匿名参照と件数のみ。副担当は合意が未取得の案として示す |
 | CG-05 | Complementary Capability Plan | P1 | planned | S4/S5 は実装済みのため接続は可能。設計が要る |
 | CG-06 | My Opportunity Map | P1 | planned | `/tste/me`（TSTE-007）と重なる。本人専用は認証（DR-06）が前提 |
-| CG-07 | Scenario Diff Overlay | P1 | partial | `diff.py` に Before/After 差分がある。能力充足の重ね表示が無い |
+| CG-07 | Scenario Diff Overlay | P1 | implemented（Flag 配下） | `GET /capability-graph/diff`。案どうし・再計画の前後を突き合わせ、変わった点だけを示す（優劣・点数は出さない） |
 | CG-08 | Learning/Outcome Feedback | P2 | planned | TSTE-008 の KPI 枠（FR-058/059）と重なるため統合する |
 
 提案書の記述と現行コードの食い違い（ADR-015 の Context に反映済み）:
 
 - S4/S5・ADR-013 Slice 2〜4 は**実装済み**（提案書は未実装としている）。`RULES_VERSION` は `tste-rules-3`（提案書の例は `tste-rules-2`）。
 - Flag 名は既存の規約に合わせ `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH` とする（提案書は `TSTE_CAPABILITY_GRAPH_ENABLED`）。
-- 提案書 AT-CG-08（利用できない資産がどこにも現れない）と、ADR-013 の現行挙動（件数と匿名参照のみを表示）は食い違う（DR-15）。
-- 決裁記録への GraphProjection の版の記録は DB の列追加を伴う（DR-16）。
+- 提案書 AT-CG-08（利用できない資産がどこにも現れない）と、ADR-013 の現行挙動（件数と匿名参照のみを表示）は食い違う（DR-15。2026-11-17 に、現行の挙動を維持すると確定）。
+- 決裁記録への GraphProjection の版の記録は DB の列追加を伴う（DR-16。2026-11-17 に、Slice 1 では残さないと確定）。
 - 提案書の禁止入力・禁止エッジは、既存の入力モデル（`extra="forbid"`）と禁止トークンのテストでおおむね防げている。提案書の語（`relationship_strength` ほか）をトークンに足す。
 
 提案書の AT-CG-01〜14 は、TSTE-008 の受入テスト対応表に載せる（ADR-015 の表を参照）。

@@ -1,0 +1,1006 @@
+{
+  "projectionVersion": "capgraph-2",
+  "taxonomyVersion": "skill-map-v1",
+  "rulesVersion": "tste-rules-3",
+  "snapshotHash": "570ca449982889987ffd829624cc1dfa64506a88bed5c8117d62e601f3ef9aa3",
+  "dataClass": "synthetic",
+  "runId": "run-graph-test",
+  "scenarioId": "S-E17FA764",
+  "feasibility": "awaiting_approval",
+  "nodes": [
+    {
+      "id": "project:pov-demo-001",
+      "type": "project",
+      "label": "福祉AI導入PoV（架空）",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "role:role-ai-design",
+      "type": "role",
+      "label": "AI設計",
+      "status": "requires_approval",
+      "evidence": null
+    },
+    {
+      "id": "role:role-customer",
+      "type": "role",
+      "label": "顧客調整",
+      "status": "pending_confirmation",
+      "evidence": null
+    },
+    {
+      "id": "role:role-knowledge",
+      "type": "role",
+      "label": "知識移転",
+      "status": "pending_confirmation",
+      "evidence": null
+    },
+    {
+      "id": "role:role-qa",
+      "type": "role",
+      "label": "QA",
+      "status": "passed",
+      "evidence": null
+    },
+    {
+      "id": "role:role-requirements",
+      "type": "role",
+      "label": "要件定義",
+      "status": "passed",
+      "evidence": null
+    },
+    {
+      "id": "task:task-design",
+      "type": "task",
+      "label": "アーキテクチャ設計",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "task:task-design-review",
+      "type": "task",
+      "label": "設計レビュー",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "task:task-qa-plan",
+      "type": "task",
+      "label": "テスト計画",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "skill:BEH-KNOWLEDGE",
+      "type": "skill",
+      "label": "BEH-KNOWLEDGE",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "skill:FNC-REQDEF",
+      "type": "skill",
+      "label": "FNC-REQDEF",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "skill:ROL-CUSTCOORD",
+      "type": "skill",
+      "label": "ROL-CUSTCOORD",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "skill:ROL-QA",
+      "type": "skill",
+      "label": "ROL-QA",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "skill:TEC-AIDESIGN",
+      "type": "skill",
+      "label": "TEC-AIDESIGN",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "evidence:ev-a-ai",
+      "type": "evidence",
+      "label": "L4 の根拠",
+      "status": "verified",
+      "evidence": {
+        "level": "L4",
+        "status": "verified",
+        "verifiedAt": "2026-06-30",
+        "validUntil": "2027-12-31",
+        "provenance": "架空のレビュー済み成果物",
+        "allowedPurposes": ["scenario_comparison"]
+      }
+    },
+    {
+      "id": "evidence:ev-b-req",
+      "type": "evidence",
+      "label": "L4 の根拠",
+      "status": "verified",
+      "evidence": {
+        "level": "L4",
+        "status": "verified",
+        "verifiedAt": "2026-06-30",
+        "validUntil": "2027-12-31",
+        "provenance": "架空のレビュー済み成果物",
+        "allowedPurposes": ["scenario_comparison"]
+      }
+    },
+    {
+      "id": "evidence:ev-d-qa",
+      "type": "evidence",
+      "label": "L3 の根拠",
+      "status": "verified",
+      "evidence": {
+        "level": "L3",
+        "status": "verified",
+        "verifiedAt": "2026-06-30",
+        "validUntil": "2027-12-31",
+        "provenance": "架空のレビュー済み成果物",
+        "allowedPurposes": ["scenario_comparison"]
+      }
+    },
+    {
+      "id": "person:p-a",
+      "type": "person",
+      "label": "Aさん（架空）",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "person:p-b",
+      "type": "person",
+      "label": "Bさん（架空）",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "person:p-c",
+      "type": "person",
+      "label": "Cさん（架空）",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "person:p-d",
+      "type": "person",
+      "label": "Dさん（架空）",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "person:p-e",
+      "type": "person",
+      "label": "Eさん（架空）",
+      "status": null,
+      "evidence": null
+    },
+    {
+      "id": "asset:asset-customer-agent",
+      "type": "asset",
+      "label": "顧客調整ドラフト Agent（架空）",
+      "status": "requires_approval",
+      "evidence": null
+    },
+    {
+      "id": "asset:asset-km-template",
+      "type": "asset",
+      "label": "ナレッジ移転テンプレート（架空）",
+      "status": "usable",
+      "evidence": null
+    },
+    {
+      "id": "asset:asset-wiki-agent",
+      "type": "asset",
+      "label": "Wiki 整理 Agent（架空）",
+      "status": "pending_confirmation",
+      "evidence": null
+    },
+    {
+      "id": "intervention:approved_agent-10",
+      "type": "intervention",
+      "label": "顧客調整ドラフト Agent（架空） を「顧客調整」の ROL-CUSTCOORD の補助に使う（下書きのみ。内容は担当者がレビューする）",
+      "status": "pending_approval",
+      "evidence": null
+    },
+    {
+      "id": "intervention:approved_agent-12",
+      "type": "intervention",
+      "label": "Wiki 整理 Agent（架空） を「知識移転」の BEH-KNOWLEDGE の補助に使う（下書きのみ。内容は担当者がレビューする）",
+      "status": "pending_approval",
+      "evidence": null
+    },
+    {
+      "id": "intervention:asset_reuse-11",
+      "type": "intervention",
+      "label": "ナレッジ移転テンプレート（架空） を「知識移転」の BEH-KNOWLEDGE の補助に使う（参考にして再利用する）",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:decision_log-2",
+      "type": "intervention",
+      "label": "合意事項と決定理由を1か所に記録し、認識相違を後から確認できるようにする",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:definition_of_done-3",
+      "type": "intervention",
+      "label": "「アーキテクチャ設計」から「テスト計画」への引き継ぎ条件とレビュー依頼の期限を事前に決める",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:definition_of_done-5",
+      "type": "intervention",
+      "label": "「顧客調整」の完了条件（DoD）を文書化し、チームで合意する",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:definition_of_done-6",
+      "type": "intervention",
+      "label": "「AI設計」の完了条件（DoD）を文書化し、チームで合意する",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:definition_of_done-7",
+      "type": "intervention",
+      "label": "「要件定義」の完了条件（DoD）を文書化し、チームで合意する",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:definition_of_done-8",
+      "type": "intervention",
+      "label": "「QA」の完了条件（DoD）を文書化し、チームで合意する",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:definition_of_done-9",
+      "type": "intervention",
+      "label": "「知識移転」の完了条件（DoD）を文書化し、チームで合意する",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:review_cadence-4",
+      "type": "intervention",
+      "label": "「AI設計」のレビュー枠を週2回、固定の時間帯で設ける",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "intervention:sync_window-1",
+      "type": "intervention",
+      "label": "全員のコアタイムが重なる時間帯を、週次の同期ミーティングに固定する",
+      "status": "proposed",
+      "evidence": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "asset:asset-customer-agent",
+      "target": "skill:ROL-CUSTCOORD",
+      "type": "ASSET_SUPPORTS_SKILL",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "asset:asset-km-template",
+      "target": "skill:BEH-KNOWLEDGE",
+      "type": "ASSET_SUPPORTS_SKILL",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "asset:asset-wiki-agent",
+      "target": "skill:BEH-KNOWLEDGE",
+      "type": "ASSET_SUPPORTS_SKILL",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "evidence:ev-a-ai",
+      "target": "skill:TEC-AIDESIGN",
+      "type": "EVIDENCE_SUPPORTS_SKILL",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "evidence:ev-b-req",
+      "target": "skill:FNC-REQDEF",
+      "type": "EVIDENCE_SUPPORTS_SKILL",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "evidence:ev-d-qa",
+      "target": "skill:ROL-QA",
+      "type": "EVIDENCE_SUPPORTS_SKILL",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:approved_agent-10",
+      "target": "role:role-customer",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:approved_agent-12",
+      "target": "role:role-knowledge",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:asset_reuse-11",
+      "target": "role:role-knowledge",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:decision_log-2",
+      "target": "project:pov-demo-001",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:definition_of_done-3",
+      "target": "project:pov-demo-001",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:definition_of_done-5",
+      "target": "role:role-customer",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:definition_of_done-6",
+      "target": "role:role-ai-design",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:definition_of_done-7",
+      "target": "role:role-requirements",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:definition_of_done-8",
+      "target": "role:role-qa",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:definition_of_done-9",
+      "target": "role:role-knowledge",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:review_cadence-4",
+      "target": "project:pov-demo-001",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "intervention:sync_window-1",
+      "target": "project:pov-demo-001",
+      "type": "INTERVENTION_MODIFIES_TASK_OR_REVIEW",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "person:p-a",
+      "target": "role:role-ai-design",
+      "type": "PERSON_ASSIGNED_TO_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "person:p-b",
+      "target": "role:role-requirements",
+      "type": "PERSON_ASSIGNED_TO_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "person:p-c",
+      "target": "role:role-customer",
+      "type": "PERSON_ASSIGNED_TO_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "person:p-d",
+      "target": "role:role-qa",
+      "type": "PERSON_ASSIGNED_TO_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "person:p-e",
+      "target": "role:role-knowledge",
+      "type": "PERSON_ASSIGNED_TO_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "person:p-a",
+      "target": "evidence:ev-a-ai",
+      "type": "PERSON_HAS_VERIFIED_EVIDENCE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "person:p-b",
+      "target": "evidence:ev-b-req",
+      "type": "PERSON_HAS_VERIFIED_EVIDENCE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "person:p-d",
+      "target": "evidence:ev-d-qa",
+      "type": "PERSON_HAS_VERIFIED_EVIDENCE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "project:pov-demo-001",
+      "target": "role:role-ai-design",
+      "type": "PROJECT_HAS_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "project:pov-demo-001",
+      "target": "role:role-customer",
+      "type": "PROJECT_HAS_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "project:pov-demo-001",
+      "target": "role:role-knowledge",
+      "type": "PROJECT_HAS_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "project:pov-demo-001",
+      "target": "role:role-qa",
+      "type": "PROJECT_HAS_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "project:pov-demo-001",
+      "target": "role:role-requirements",
+      "type": "PROJECT_HAS_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "role:role-ai-design",
+      "target": "skill:TEC-AIDESIGN",
+      "type": "ROLE_NEEDS_SKILL",
+      "coverage": "met",
+      "requiredLevel": "L3",
+      "severity": "hard",
+      "verifiedLevel": "L4",
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "role:role-customer",
+      "target": "skill:ROL-CUSTCOORD",
+      "type": "ROLE_NEEDS_SKILL",
+      "coverage": "unconfirmed",
+      "requiredLevel": "L3",
+      "severity": "hard",
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "role:role-knowledge",
+      "target": "skill:BEH-KNOWLEDGE",
+      "type": "ROLE_NEEDS_SKILL",
+      "coverage": "unconfirmed",
+      "requiredLevel": "L3",
+      "severity": "hard",
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "role:role-qa",
+      "target": "skill:ROL-QA",
+      "type": "ROLE_NEEDS_SKILL",
+      "coverage": "met",
+      "requiredLevel": "L2",
+      "severity": "hard",
+      "verifiedLevel": "L3",
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "role:role-requirements",
+      "target": "skill:FNC-REQDEF",
+      "type": "ROLE_NEEDS_SKILL",
+      "coverage": "met",
+      "requiredLevel": "L2",
+      "severity": "hard",
+      "verifiedLevel": "L4",
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "task:task-design",
+      "target": "role:role-ai-design",
+      "type": "TASK_REQUIRES_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "task:task-design-review",
+      "target": "role:role-ai-design",
+      "type": "TASK_REQUIRES_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    },
+    {
+      "source": "task:task-qa-plan",
+      "target": "role:role-qa",
+      "type": "TASK_REQUIRES_ROLE",
+      "coverage": null,
+      "requiredLevel": null,
+      "severity": null,
+      "verifiedLevel": null,
+      "supportStatus": null,
+      "hoursPerWeek": null
+    }
+  ],
+  "roles": [
+    {
+      "roleId": "role-customer",
+      "title": "顧客調整",
+      "isCritical": true,
+      "assigneeId": "p-c",
+      "assigneeLabel": "Cさん（架空）",
+      "constraintStatus": "pending_confirmation",
+      "skills": [
+        {
+          "skillId": "ROL-CUSTCOORD",
+          "requiredLevel": "L3",
+          "severity": "hard",
+          "coverage": "unconfirmed",
+          "verifiedLevel": null,
+          "evidenceIds": []
+        }
+      ],
+      "support": [],
+      "assets": [
+        {
+          "assetId": "asset-customer-agent",
+          "name": "顧客調整ドラフト Agent（架空）",
+          "kind": "agent",
+          "availability": "requires_approval",
+          "skillId": "ROL-CUSTCOORD"
+        }
+      ],
+      "backups": []
+    },
+    {
+      "roleId": "role-ai-design",
+      "title": "AI設計",
+      "isCritical": true,
+      "assigneeId": "p-a",
+      "assigneeLabel": "Aさん（架空）",
+      "constraintStatus": "requires_approval",
+      "skills": [
+        {
+          "skillId": "TEC-AIDESIGN",
+          "requiredLevel": "L3",
+          "severity": "hard",
+          "coverage": "met",
+          "verifiedLevel": "L4",
+          "evidenceIds": ["ev-a-ai"]
+        }
+      ],
+      "support": [],
+      "assets": [],
+      "backups": []
+    },
+    {
+      "roleId": "role-requirements",
+      "title": "要件定義",
+      "isCritical": true,
+      "assigneeId": "p-b",
+      "assigneeLabel": "Bさん（架空）",
+      "constraintStatus": "passed",
+      "skills": [
+        {
+          "skillId": "FNC-REQDEF",
+          "requiredLevel": "L2",
+          "severity": "hard",
+          "coverage": "met",
+          "verifiedLevel": "L4",
+          "evidenceIds": ["ev-b-req"]
+        }
+      ],
+      "support": [],
+      "assets": [],
+      "backups": []
+    },
+    {
+      "roleId": "role-qa",
+      "title": "QA",
+      "isCritical": true,
+      "assigneeId": "p-d",
+      "assigneeLabel": "Dさん（架空）",
+      "constraintStatus": "passed",
+      "skills": [
+        {
+          "skillId": "ROL-QA",
+          "requiredLevel": "L2",
+          "severity": "hard",
+          "coverage": "met",
+          "verifiedLevel": "L3",
+          "evidenceIds": ["ev-d-qa"]
+        }
+      ],
+      "support": [],
+      "assets": [],
+      "backups": []
+    },
+    {
+      "roleId": "role-knowledge",
+      "title": "知識移転",
+      "isCritical": false,
+      "assigneeId": "p-e",
+      "assigneeLabel": "Eさん（架空）",
+      "constraintStatus": "pending_confirmation",
+      "skills": [
+        {
+          "skillId": "BEH-KNOWLEDGE",
+          "requiredLevel": "L3",
+          "severity": "hard",
+          "coverage": "unconfirmed",
+          "verifiedLevel": null,
+          "evidenceIds": []
+        }
+      ],
+      "support": [],
+      "assets": [
+        {
+          "assetId": "asset-km-template",
+          "name": "ナレッジ移転テンプレート（架空）",
+          "kind": "template",
+          "availability": "usable",
+          "skillId": "BEH-KNOWLEDGE"
+        },
+        {
+          "assetId": "asset-wiki-agent",
+          "name": "Wiki 整理 Agent（架空）",
+          "kind": "agent",
+          "availability": "pending_confirmation",
+          "skillId": "BEH-KNOWLEDGE"
+        }
+      ],
+      "backups": []
+    }
+  ],
+  "warnings": ["これは架空データであり、実際の配置・人事判断ではありません。"],
+  "interventions": [
+    {
+      "interventionId": "sync_window-1",
+      "kind": "sync_window",
+      "summary": "全員のコアタイムが重なる時間帯を、週次の同期ミーティングに固定する",
+      "rationale": "名古屋・大阪・東京にまたがり、最短の重複は7時間",
+      "owner": "team",
+      "status": "proposed",
+      "roleId": null,
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "decision_log-2",
+      "kind": "decision_log",
+      "summary": "合意事項と決定理由を1か所に記録し、認識相違を後から確認できるようにする",
+      "rationale": "拠点間の連絡がチャットに偏ると、認識相違が手戻りになりやすい",
+      "owner": "pl",
+      "status": "proposed",
+      "roleId": null,
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "definition_of_done-3",
+      "kind": "definition_of_done",
+      "summary": "「アーキテクチャ設計」から「テスト計画」への引き継ぎ条件とレビュー依頼の期限を事前に決める",
+      "rationale": "担当の拠点が異なる（大阪 → 名古屋）",
+      "owner": "pl",
+      "status": "proposed",
+      "roleId": null,
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "review_cadence-4",
+      "kind": "review_cadence",
+      "summary": "「AI設計」のレビュー枠を週2回、固定の時間帯で設ける",
+      "rationale": "Role が定期的なレビュー接点を必要としている",
+      "owner": "reviewer",
+      "status": "proposed",
+      "roleId": null,
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "definition_of_done-5",
+      "kind": "definition_of_done",
+      "summary": "「顧客調整」の完了条件（DoD）を文書化し、チームで合意する",
+      "rationale": "完了の基準が曖昧だと、レビューのやり直しが起きやすい",
+      "owner": "pl",
+      "status": "proposed",
+      "roleId": "role-customer",
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "definition_of_done-6",
+      "kind": "definition_of_done",
+      "summary": "「AI設計」の完了条件（DoD）を文書化し、チームで合意する",
+      "rationale": "完了の基準が曖昧だと、レビューのやり直しが起きやすい",
+      "owner": "pl",
+      "status": "proposed",
+      "roleId": "role-ai-design",
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "definition_of_done-7",
+      "kind": "definition_of_done",
+      "summary": "「要件定義」の完了条件（DoD）を文書化し、チームで合意する",
+      "rationale": "完了の基準が曖昧だと、レビューのやり直しが起きやすい",
+      "owner": "pl",
+      "status": "proposed",
+      "roleId": "role-requirements",
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "definition_of_done-8",
+      "kind": "definition_of_done",
+      "summary": "「QA」の完了条件（DoD）を文書化し、チームで合意する",
+      "rationale": "完了の基準が曖昧だと、レビューのやり直しが起きやすい",
+      "owner": "pl",
+      "status": "proposed",
+      "roleId": "role-qa",
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "definition_of_done-9",
+      "kind": "definition_of_done",
+      "summary": "「知識移転」の完了条件（DoD）を文書化し、チームで合意する",
+      "rationale": "完了の基準が曖昧だと、レビューのやり直しが起きやすい",
+      "owner": "pl",
+      "status": "proposed",
+      "roleId": "role-knowledge",
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "approved_agent-10",
+      "kind": "approved_agent",
+      "summary": "顧客調整ドラフト Agent（架空） を「顧客調整」の ROL-CUSTCOORD の補助に使う（下書きのみ。内容は担当者がレビューする）",
+      "rationale": "根拠が不足・未確認のスキルを、再利用できる資産で補う。資格や担当者の代わりにはならない。再利用の承認が必要で、承認前は使えない",
+      "owner": "team",
+      "status": "pending_approval",
+      "roleId": "role-customer",
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "asset_reuse-11",
+      "kind": "asset_reuse",
+      "summary": "ナレッジ移転テンプレート（架空） を「知識移転」の BEH-KNOWLEDGE の補助に使う（参考にして再利用する）",
+      "rationale": "根拠が不足・未確認のスキルを、再利用できる資産で補う。資格や担当者の代わりにはならない",
+      "owner": "team",
+      "status": "proposed",
+      "roleId": "role-knowledge",
+      "effortHoursPerWeek": null
+    },
+    {
+      "interventionId": "approved_agent-12",
+      "kind": "approved_agent",
+      "summary": "Wiki 整理 Agent（架空） を「知識移転」の BEH-KNOWLEDGE の補助に使う（下書きのみ。内容は担当者がレビューする）",
+      "rationale": "根拠が不足・未確認のスキルを、再利用できる資産で補う。資格や担当者の代わりにはならない。再利用の可否が未確認で、確認前は使えない",
+      "owner": "team",
+      "status": "pending_approval",
+      "roleId": "role-knowledge",
+      "effortHoursPerWeek": null
+    }
+  ],
+  "expectedEffects": [
+    {
+      "metric": "coordination_wait",
+      "direction": "improve",
+      "confidence": "hypothesis"
+    },
+    {
+      "metric": "rework_hours",
+      "direction": "improve",
+      "confidence": "hypothesis"
+    },
+    {
+      "metric": "review_wait_time",
+      "direction": "improve",
+      "confidence": "hypothesis"
+    },
+    {
+      "metric": "duplicate_work_hours",
+      "direction": "improve",
+      "confidence": "hypothesis"
+    },
+    {
+      "metric": "reviewer_time_commitment",
+      "direction": "worsen",
+      "confidence": "hypothesis"
+    }
+  ],
+  "blockedAssetRefs": ["asset-ref-5661930f"],
+  "opportunity": null,
+  "resilience": null
+}

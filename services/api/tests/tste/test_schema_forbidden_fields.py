@@ -9,6 +9,8 @@ import typing
 from pydantic import BaseModel
 
 from app.tste.domain import (
+    capability_diff,
+    capability_graph,
     dataset,
     decision,
     evaluation,
@@ -32,6 +34,8 @@ FORBIDDEN_TOKENS = {
     # relationship / network metrics (HC-T2)
     "relationship", "strength", "interaction", "closeness", "popularity", "centrality",
     "influence",
+    # Network-derived names named in the Capability Graph proposal (ADR-015)
+    "contact", "hop", "introducer", "memory",
 }  # fmt: skip
 
 
@@ -47,6 +51,8 @@ def model_classes() -> list[type[BaseModel]]:
         decision,
         governance,
         kpi,
+        capability_graph,
+        capability_diff,
     ):
         for _, member in inspect.getmembers(module, inspect.isclass):
             if (

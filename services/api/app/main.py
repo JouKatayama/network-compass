@@ -16,6 +16,7 @@ from sqlalchemy import text
 
 from app.api.errors import ApiError
 from app.api.router import api_router
+from app.api.routes.tste_graph import router as capability_graph_router
 from app.application.people import InvalidSearchCursorError
 from app.infrastructure.database import Base, create_database_engine, create_session_factory
 from app.settings import ApiSettings
@@ -180,6 +181,8 @@ def create_app(
         )
 
     application.include_router(api_router)
+    if active_settings.tste_capability_graph:
+        application.include_router(capability_graph_router, prefix="/api/v1")
     return application
 
 

@@ -34,6 +34,8 @@ class ApiSettings:
     cors_origins: tuple[str, ...] = ("http://localhost:3000",)
     # ADR-013 / DR-08: new TSTE scenarios (S6 first) are off unless explicitly enabled.
     tste_v3_scenarios: bool = False
+    # ADR-015: the Capability Graph route exists only when this is on.
+    tste_capability_graph: bool = False
 
     @classmethod
     def from_environment(cls) -> "ApiSettings":
@@ -65,6 +67,10 @@ class ApiSettings:
             development_persona=persona,
             cors_origins=origins,
             tste_v3_scenarios=os.environ.get("NETWORK_COMPASS_TSTE_V3_SCENARIOS", "")
+            .strip()
+            .lower()
+            in ("1", "true", "yes", "on"),
+            tste_capability_graph=os.environ.get("NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH", "")
             .strip()
             .lower()
             in ("1", "true", "yes", "on"),

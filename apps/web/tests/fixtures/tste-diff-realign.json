@@ -1,0 +1,122 @@
+{
+  "fromRunId": "run-diff-test",
+  "fromScenarioId": "S-7D34AF9E",
+  "toRunId": "run-diff-test",
+  "toScenarioId": "S-E17FA764",
+  "feasibilityBefore": "awaiting_approval",
+  "feasibilityAfter": "awaiting_approval",
+  "roles": [
+    {
+      "roleId": "role-customer",
+      "title": "顧客調整",
+      "assigneeBefore": "Cさん（架空）",
+      "assigneeAfter": "Cさん（架空）",
+      "constraintBefore": "pending_confirmation",
+      "constraintAfter": "pending_confirmation",
+      "skills": [],
+      "support": [],
+      "assets": [
+        {
+          "assetId": "asset-customer-agent",
+          "name": "顧客調整ドラフト Agent（架空）",
+          "change": "added",
+          "availabilityBefore": null,
+          "availabilityAfter": "requires_approval"
+        }
+      ],
+      "backups": []
+    },
+    {
+      "roleId": "role-requirements",
+      "title": "要件定義",
+      "assigneeBefore": "Dさん（架空）",
+      "assigneeAfter": "Bさん（架空）",
+      "constraintBefore": "pending_confirmation",
+      "constraintAfter": "passed",
+      "skills": [
+        {
+          "skillId": "FNC-REQDEF",
+          "coverageBefore": "unconfirmed",
+          "coverageAfter": "met",
+          "verifiedLevelBefore": null,
+          "verifiedLevelAfter": "L4"
+        }
+      ],
+      "support": [],
+      "assets": [],
+      "backups": []
+    },
+    {
+      "roleId": "role-qa",
+      "title": "QA",
+      "assigneeBefore": "Cさん（架空）",
+      "assigneeAfter": "Dさん（架空）",
+      "constraintBefore": "passed",
+      "constraintAfter": "passed",
+      "skills": [
+        {
+          "skillId": "ROL-QA",
+          "coverageBefore": "met",
+          "coverageAfter": "met",
+          "verifiedLevelBefore": "L2",
+          "verifiedLevelAfter": "L3"
+        }
+      ],
+      "support": [],
+      "assets": [],
+      "backups": []
+    },
+    {
+      "roleId": "role-knowledge",
+      "title": "知識移転",
+      "assigneeBefore": "Bさん（架空）",
+      "assigneeAfter": "Eさん（架空）",
+      "constraintBefore": "passed",
+      "constraintAfter": "pending_confirmation",
+      "skills": [
+        {
+          "skillId": "BEH-KNOWLEDGE",
+          "coverageBefore": "met",
+          "coverageAfter": "unconfirmed",
+          "verifiedLevelBefore": "L5",
+          "verifiedLevelAfter": null
+        }
+      ],
+      "support": [],
+      "assets": [
+        {
+          "assetId": "asset-km-template",
+          "name": "ナレッジ移転テンプレート（架空）",
+          "change": "added",
+          "availabilityBefore": null,
+          "availabilityAfter": "usable"
+        },
+        {
+          "assetId": "asset-wiki-agent",
+          "name": "Wiki 整理 Agent（架空）",
+          "change": "added",
+          "availabilityBefore": null,
+          "availabilityAfter": "pending_confirmation"
+        }
+      ],
+      "backups": []
+    }
+  ],
+  "unchangedRoles": 1,
+  "skillStatusCounts": [
+    {
+      "coverage": "met",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "coverage": "unconfirmed",
+      "before": 2,
+      "after": 2
+    }
+  ],
+  "pendingSupportBefore": 0,
+  "pendingSupportAfter": 0,
+  "interventionsBefore": 0,
+  "interventionsAfter": 12
+}

@@ -1,0 +1,120 @@
+{
+  "fromRunId": "run-diff-test",
+  "fromScenarioId": "S-AD95FCF6",
+  "toRunId": "run-diff-test",
+  "toScenarioId": "S-7D34AF9E",
+  "feasibilityBefore": "awaiting_approval",
+  "feasibilityAfter": "awaiting_approval",
+  "roles": [
+    {
+      "roleId": "role-customer",
+      "title": "顧客調整",
+      "assigneeBefore": "Aさん（架空）",
+      "assigneeAfter": "Cさん（架空）",
+      "constraintBefore": "passed",
+      "constraintAfter": "pending_confirmation",
+      "skills": [
+        {
+          "skillId": "ROL-CUSTCOORD",
+          "coverageBefore": "met",
+          "coverageAfter": "unconfirmed",
+          "verifiedLevelBefore": "L4",
+          "verifiedLevelAfter": null
+        }
+      ],
+      "support": [],
+      "assets": [],
+      "backups": []
+    },
+    {
+      "roleId": "role-ai-design",
+      "title": "AI設計",
+      "assigneeBefore": "Cさん（架空）",
+      "assigneeAfter": "Aさん（架空）",
+      "constraintBefore": "requires_approval",
+      "constraintAfter": "requires_approval",
+      "skills": [
+        {
+          "skillId": "TEC-AIDESIGN",
+          "coverageBefore": "below_required",
+          "coverageAfter": "met",
+          "verifiedLevelBefore": "L1",
+          "verifiedLevelAfter": "L4"
+        }
+      ],
+      "support": [
+        {
+          "offerId": "offer-a-ai-review",
+          "expertLabel": "Aさん（架空）",
+          "change": "removed",
+          "statusBefore": "pending",
+          "statusAfter": null
+        }
+      ],
+      "assets": [],
+      "backups": []
+    },
+    {
+      "roleId": "role-requirements",
+      "title": "要件定義",
+      "assigneeBefore": "Cさん（架空）",
+      "assigneeAfter": "Dさん（架空）",
+      "constraintBefore": "passed",
+      "constraintAfter": "pending_confirmation",
+      "skills": [
+        {
+          "skillId": "FNC-REQDEF",
+          "coverageBefore": "met",
+          "coverageAfter": "unconfirmed",
+          "verifiedLevelBefore": "L2",
+          "verifiedLevelAfter": null
+        }
+      ],
+      "support": [],
+      "assets": [],
+      "backups": []
+    },
+    {
+      "roleId": "role-qa",
+      "title": "QA",
+      "assigneeBefore": "Dさん（架空）",
+      "assigneeAfter": "Cさん（架空）",
+      "constraintBefore": "passed",
+      "constraintAfter": "passed",
+      "skills": [
+        {
+          "skillId": "ROL-QA",
+          "coverageBefore": "met",
+          "coverageAfter": "met",
+          "verifiedLevelBefore": "L3",
+          "verifiedLevelAfter": "L2"
+        }
+      ],
+      "support": [],
+      "assets": [],
+      "backups": []
+    }
+  ],
+  "unchangedRoles": 1,
+  "skillStatusCounts": [
+    {
+      "coverage": "met",
+      "before": 4,
+      "after": 3
+    },
+    {
+      "coverage": "unconfirmed",
+      "before": 0,
+      "after": 2
+    },
+    {
+      "coverage": "below_required",
+      "before": 1,
+      "after": 0
+    }
+  ],
+  "pendingSupportBefore": 1,
+  "pendingSupportAfter": 0,
+  "interventionsBefore": 0,
+  "interventionsAfter": 0
+}

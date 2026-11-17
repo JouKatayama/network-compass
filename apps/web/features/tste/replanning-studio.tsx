@@ -17,6 +17,7 @@ import {
   type StoredRun,
 } from "../../lib/api/tste";
 import { AppRail } from "../shared/app-rail";
+import { ReplanDiffSection } from "./capability-diff-panel";
 import { DiffPanel } from "./diff-panel";
 import { FailurePanel } from "./failure-panel";
 import { ImpactPanel } from "./impact-panel";
@@ -510,6 +511,10 @@ export function ReplanningStudio() {
               diff={result.diff}
               heading="シナリオの変化（変更前 → 変更後）"
               lookup={lookup}
+            />
+            <ReplanDiffSection
+              after={result.after}
+              baseRunId={result.baseRunId}
             />
             <FailurePanel lookup={lookup} stored={current} />
             {current.run.scenarios.length > 0 ? (

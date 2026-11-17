@@ -1,0 +1,26 @@
+{
+  "fromRunId": "run-diff-test",
+  "fromScenarioId": "S-AD95FCF6",
+  "toRunId": "run-diff-test",
+  "toScenarioId": "S-AD95FCF6",
+  "feasibilityBefore": "awaiting_approval",
+  "feasibilityAfter": "awaiting_approval",
+  "roles": [],
+  "unchangedRoles": 5,
+  "skillStatusCounts": [
+    {
+      "coverage": "met",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "coverage": "below_required",
+      "before": 1,
+      "after": 1
+    }
+  ],
+  "pendingSupportBefore": 1,
+  "pendingSupportAfter": 1,
+  "interventionsBefore": 0,
+  "interventionsAfter": 0
+}
