@@ -36,6 +36,7 @@ const LABELS: Record<string, string> = {
   audit: "監査ログ",
   decisions: "決裁（Decision Log）",
   me: "自分の希望",
+  overview: "Executive Overview",
   projects: "Project & Role",
   replanning: "再計画（What-if）",
   scenarios: "シナリオ比較",
@@ -51,10 +52,13 @@ function tabsFor(role: TsteRole) {
 
 describe("TsteNav — only the screens a role can use", () => {
   it.each([
-    ["pl", ["scenarios", "replanning", "decisions", "projects"]],
-    ["staffing", ["scenarios", "replanning", "decisions", "projects"]],
+    ["pl", ["scenarios", "replanning", "decisions", "projects", "overview"]],
+    [
+      "staffing",
+      ["scenarios", "replanning", "decisions", "projects", "overview"],
+    ],
     ["member", ["me"]],
-    ["tno_hr", ["projects"]],
+    ["tno_hr", ["projects", "overview"]],
     ["admin", ["audit"]],
   ] as const)("shows the right tabs to %s", (role, keys) => {
     expect(tabsFor(role)).toEqual(keys.map((k) => LABELS[k]));
@@ -116,7 +120,7 @@ describe("the /tste entrance", () => {
 });
 
 describe("a screen the role cannot use does not ask the server", () => {
-  const SERVER_SIDE = /\/(scenarios|overview|audit|decisions)(\?|$)/;
+  const SERVER_SIDE = /\/(scenarios|overview|kpi|audit|decisions)(\?|$)/;
 
   it.each([
     ["scenarios", "member", <ScenarioStudio key="s" />],

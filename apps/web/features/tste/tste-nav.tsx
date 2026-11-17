@@ -17,6 +17,7 @@ const ITEMS = [
   { href: "/tste/replanning", key: "replanning", label: "再計画（What-if）" },
   { href: "/tste/decisions", key: "decisions", label: "決裁（Decision Log）" },
   { href: "/tste/projects", key: "projects", label: "Project & Role" },
+  { href: "/tste/overview", key: "overview", label: "Executive Overview" },
   { href: "/tste/me", key: "me", label: "自分の希望" },
   { href: "/tste/audit", key: "audit", label: "監査ログ" },
 ] as const;
@@ -27,9 +28,9 @@ type ScreenKey = (typeof ITEMS)[number]["key"];
 export const SCREENS_BY_ROLE: Record<TsteRole, readonly ScreenKey[]> = {
   admin: ["audit"],
   member: ["me"],
-  pl: ["scenarios", "replanning", "decisions", "projects"],
-  staffing: ["scenarios", "replanning", "decisions", "projects"],
-  tno_hr: ["projects"],
+  pl: ["scenarios", "replanning", "decisions", "projects", "overview"],
+  staffing: ["scenarios", "replanning", "decisions", "projects", "overview"],
+  tno_hr: ["projects", "overview"],
 };
 
 /** False when the signed-in role may not use this screen, so it should not ask the server. */

@@ -36,6 +36,7 @@ class Action(StrEnum):
     REQUEST_SUPPORT = "request_support"
     VIEW_SUPPORT_REQUESTS = "view_support_requests"
     EDIT_ROLE_CARD = "edit_role_card"
+    VIEW_KPI = "view_kpi"
 
 
 _DECIDERS = frozenset(
@@ -51,11 +52,13 @@ _DECIDERS = frozenset(
         Action.REQUEST_SUPPORT,
         Action.VIEW_SUPPORT_REQUESTS,
         Action.EDIT_ROLE_CARD,
+        Action.VIEW_KPI,
     }
 )
 
 # Least privilege. Individual-level data (runs, decisions, exports) never reaches T&O/HR,
 # admins or members; admins see the audit trail but not the people it is about.
+# T&O/HR may see the aggregate overview (VIEW_KPI): counts and ranges, no person or run detail.
 PERMISSIONS: dict[TsteRole, frozenset[Action]] = {
     TsteRole.PL: _DECIDERS,
     TsteRole.STAFFING: _DECIDERS,
@@ -67,7 +70,7 @@ PERMISSIONS: dict[TsteRole, frozenset[Action]] = {
             Action.ANSWER_SUPPORT,
         }
     ),
-    TsteRole.TNO_HR: frozenset({Action.VIEW_DATASETS, Action.VIEW_PROJECT}),
+    TsteRole.TNO_HR: frozenset({Action.VIEW_DATASETS, Action.VIEW_PROJECT, Action.VIEW_KPI}),
     TsteRole.ADMIN: frozenset({Action.VIEW_DATASETS, Action.VIEW_AUDIT}),
 }
 

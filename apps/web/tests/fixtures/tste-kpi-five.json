@@ -1,0 +1,130 @@
+{
+  "datasetId": "demo-five",
+  "generatedAt": "2026-11-17T09:30:00Z",
+  "dataClass": "synthetic",
+  "basedOnRunId": "run-aaa111",
+  "basedOnRunAt": "2026-11-17T09:00:00Z",
+  "runsRecorded": 3,
+  "indicators": [
+    {
+      "indicatorId": "scenarios_offered",
+      "kind": "computed",
+      "value": 2,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "purposes_covered",
+      "kind": "computed",
+      "value": 3,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "verified_skill_coverage",
+      "kind": "computed",
+      "value": null,
+      "minimum": 0.625,
+      "maximum": 1,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "unconfirmed_items",
+      "kind": "computed",
+      "value": null,
+      "minimum": 2,
+      "maximum": 5,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "scenarios_with_unfilled_critical_role",
+      "kind": "computed",
+      "value": 0,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "decision_lead_time_seconds",
+      "kind": "recorded",
+      "value": 345,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": 2
+    },
+    {
+      "indicatorId": "decisions_recorded",
+      "kind": "recorded",
+      "value": 4,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "support_acceptance_share",
+      "kind": "recorded",
+      "value": 0.5,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": 2
+    },
+    {
+      "indicatorId": "support_response_time_seconds",
+      "kind": "recorded",
+      "value": 3720,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": 2
+    },
+    {
+      "indicatorId": "time_to_staff",
+      "kind": "not_measured",
+      "value": null,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "rework",
+      "kind": "not_measured",
+      "value": null,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "time_to_productivity",
+      "kind": "not_measured",
+      "value": null,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "member_buy_in",
+      "kind": "not_measured",
+      "value": null,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "usefulness_share",
+      "kind": "not_measured",
+      "value": null,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    },
+    {
+      "indicatorId": "financial_benefit",
+      "kind": "not_measured",
+      "value": null,
+      "minimum": null,
+      "maximum": null,
+      "sampleSize": null
+    }
+  ]
+}

@@ -13,6 +13,7 @@ from app.tste.domain import (
     decision,
     evaluation,
     governance,
+    kpi,
     models,
     proposal,
     reason_codes,
@@ -45,6 +46,7 @@ def model_classes() -> list[type[BaseModel]]:
         scenario,
         decision,
         governance,
+        kpi,
     ):
         for _, member in inspect.getmembers(module, inspect.isclass):
             if (

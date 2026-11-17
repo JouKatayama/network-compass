@@ -208,6 +208,7 @@ export const ACTION_LABEL: Record<string, string> = {
   view_audit: "監査ログの閲覧",
   view_datasets: "データセットの閲覧",
   view_decisions: "決裁履歴の閲覧",
+  view_kpi: "Executive Overview の閲覧",
   view_project: "案件・Role の閲覧",
   view_run: "シナリオ結果の閲覧",
   view_support_requests: "支援依頼の閲覧",

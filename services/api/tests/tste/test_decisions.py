@@ -77,6 +77,7 @@ ENDPOINTS: dict[Action, tuple[str, str, dict[str, Any] | None]] = {
     Action.EXPORT_DATA: ("GET", f"{BASE}/datasets/demo-five/export?format=json", None),
     Action.RUN_SCENARIOS: ("POST", f"{BASE}/datasets/demo-five/scenarios", {}),
     Action.VIEW_AUDIT: ("GET", f"{BASE}/audit", None),
+    Action.VIEW_KPI: ("GET", f"{BASE}/datasets/demo-five/kpi", None),
 }
 
 

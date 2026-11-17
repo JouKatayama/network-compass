@@ -6,4 +6,4 @@
 - `personas.md` — existing employee, graduate new joiner, experienced new joiner
 - `kpi-model.md` — Incremental Relationship Activation, Ramp and long-term KPIs
 - `tste-requirements-v1.md` — Team Design module (TSTE) requirements v1.0 (unapproved hypothesis; see ADR-011/012)
-- `tste-requirements-current.md` — Team Design (TSTE) × People Reinvention OS: **current consolidated requirements** (v2.0, 2026-11-16; reflects ADR-011〜014 and the implemented state)
+- `tste-requirements-current.md` — Team Design (TSTE) × People Reinvention OS: **current consolidated requirements** (v2.3, 2026-11-17; reflects ADR-011〜014, the implemented state and the proposed ADR-015)

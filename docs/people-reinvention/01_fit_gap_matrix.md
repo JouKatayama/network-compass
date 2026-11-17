@@ -98,7 +98,7 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 | 030 Asset / Agent Reuse 探索 | P1 | partial | 合成の資産を、根拠不足のスキルに合致するものだけ S6 に提示。検索・実 Registry・品質情報は未対応 |
 | 031 改善 Outcome の入力 | P1 | not_found | `OutcomeRecord`（FR-058）未着手 |
 | 032 実験比較 | P1 | not_found | |
-| 033 ROI 定義 / 監査 | P1 | not_found | |
+| 033 ROI 定義 / 監査 | P1 | partial | 枠のみ。試算・記録・未計測を区別して表示（`/tste/overview`、TSTE-008 Slice C）。ROI の算定・Outcome の入力は未着手 |
 | 034 契約済み API の read-only Adapter | P2 | not_found | Data Owner 承認が前提 |
 | 035 ソルバー強化 | P2 | planned | ADR-012 で OR-Tools を導入しない決定 |
 | 036 T&O 横展開テンプレート | P2 | not_found | |
@@ -171,7 +171,32 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 | 29 Flag OFF で既存へ復帰 | not_found | |
 | 30 差戻し/保留 | implemented † | 理由と日時を保存、配置更新なし |
 
-## 7. 結論
+## 7. 追加提案: Capability Graph & Scenario Match（CGSM、2026-11-17）
+
+提案書 `TSTE_Capability_Graph_Matching_Integration_v1.md`（未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（Proposed）、決める項目は `09_decision_required.md` の DR-11〜17。**実装は ADR-015 の承認後。**
+
+| ID | 機能 | 提案優先 | 状態 | 現行との差・備考 |
+|---|---|---|---|---|
+| CG-01 | Canonical Skill Mapper（別名の正規化） | P0 | not_found | 辞書が無い（`alias_of` / `related_to` はコードに存在しない）。`alias_of` のみ先行し、`related_to` は説明専用（OQ-04、DR-13） |
+| CG-02 | Role Capability Coverage | P0 | partial | `RoleCoverage` / `SkillCoverageStatus` が既にある。提案の 5 状態は既存の言い換えが多く、**既存を正本にする**（DR-12）。`blocked` と `stretch_needs_support` の位置づけが未確定 |
+| CG-03 | Evidence Provenance | P0 | partial | `CapabilityEvidence` に確認日・期限・水準がある。出典・利用目的の表示は未確認（Slice 1 で現状を調べる） |
+| CG-04 | Read-only Scenario Graph | P0 | not_found | FR-020 は表のみ。投影 JSON も描画も無い。Network 側の ADR-006 とは別物（名称を分ける） |
+| CG-05 | Complementary Capability Plan | P1 | planned | S4/S5 は実装済みのため接続は可能。設計が要る |
+| CG-06 | My Opportunity Map | P1 | planned | `/tste/me`（TSTE-007）と重なる。本人専用は認証（DR-06）が前提 |
+| CG-07 | Scenario Diff Overlay | P1 | partial | `diff.py` に Before/After 差分がある。能力充足の重ね表示が無い |
+| CG-08 | Learning/Outcome Feedback | P2 | planned | TSTE-008 の KPI 枠（FR-058/059）と重なるため統合する |
+
+提案書の記述と現行コードの食い違い（ADR-015 の Context に反映済み）:
+
+- S4/S5・ADR-013 Slice 2〜4 は**実装済み**（提案書は未実装としている）。`RULES_VERSION` は `tste-rules-3`（提案書の例は `tste-rules-2`）。
+- Flag 名は既存の規約に合わせ `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH` とする（提案書は `TSTE_CAPABILITY_GRAPH_ENABLED`）。
+- 提案書 AT-CG-08（利用できない資産がどこにも現れない）と、ADR-013 の現行挙動（件数と匿名参照のみを表示）は食い違う（DR-15）。
+- 決裁記録への GraphProjection の版の記録は DB の列追加を伴う（DR-16）。
+- 提案書の禁止入力・禁止エッジは、既存の入力モデル（`extra="forbid"`）と禁止トークンのテストでおおむね防げている。提案書の語（`relationship_strength` ほか）をトークンに足す。
+
+提案書の AT-CG-01〜14 は、TSTE-008 の受入テスト対応表に載せる（ADR-015 の表を参照）。
+
+## 8. 結論
 
 - **P0B（TSTE 合成 Shadow PoV）はおおむね到達**している。残りは S4〜S6 の案化、What-if の拡張、Asset/Agent の参照。
 - **P0A（Network / Work / Support の縦断）は、Network Ramp と支援依頼の承諾を除いて未着手**。特に Support Case の隔離（011）は新しいストアと権限が必要で、**既存の ADR-011 の範囲外**。ADR と G1 承認が先（[ADR-013](../architecture/adr/ADR-013-tste-s4-s6-assetref-whatif-extension.md) / [ADR-014](../architecture/adr/ADR-014-people-support-confidential-isolation.md)）。

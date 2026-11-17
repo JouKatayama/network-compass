@@ -26,7 +26,8 @@ export type Action =
   | "answer_support"
   | "request_support"
   | "view_support_requests"
-  | "edit_role_card";
+  | "edit_role_card"
+  | "view_kpi";
 
 /**
  * ActionOutcomesSchema
@@ -1134,6 +1135,57 @@ export type IncomingRequest = {
 };
 
 /**
+ * Indicator
+ *
+ * A single value, or a range over the proposed scenarios. ``None`` means "not measured".
+ */
+export type Indicator = {
+  indicatorId: IndicatorId;
+  kind: IndicatorKind;
+  /**
+   * Maximum
+   */
+  maximum?: number | null;
+  /**
+   * Minimum
+   */
+  minimum?: number | null;
+  /**
+   * Samplesize
+   */
+  sampleSize?: number | null;
+  /**
+   * Value
+   */
+  value?: number | null;
+};
+
+/**
+ * IndicatorId
+ */
+export type IndicatorId =
+  | "scenarios_offered"
+  | "purposes_covered"
+  | "verified_skill_coverage"
+  | "unconfirmed_items"
+  | "scenarios_with_unfilled_critical_role"
+  | "decision_lead_time_seconds"
+  | "decisions_recorded"
+  | "support_acceptance_share"
+  | "support_response_time_seconds"
+  | "time_to_staff"
+  | "rework"
+  | "time_to_productivity"
+  | "member_buy_in"
+  | "usefulness_share"
+  | "financial_benefit";
+
+/**
+ * IndicatorKind
+ */
+export type IndicatorKind = "computed" | "recorded" | "not_measured";
+
+/**
  * InteractionCaptureRequestSchema
  */
 export type InteractionCaptureRequestSchema = {
@@ -1265,6 +1317,40 @@ export type InterventionOwner = "pl" | "team" | "reviewer" | "expert";
  */
 export type InterventionStatus =
   "proposed" | "pending_acceptance" | "pending_approval" | "confirmed";
+
+/**
+ * KpiOverview
+ */
+export type KpiOverview = {
+  /**
+   * Basedonrunat
+   */
+  basedOnRunAt: string | null;
+  /**
+   * Basedonrunid
+   */
+  basedOnRunId: string | null;
+  /**
+   * Dataclass
+   */
+  dataClass?: string;
+  /**
+   * Datasetid
+   */
+  datasetId: string;
+  /**
+   * Generatedat
+   */
+  generatedAt: string;
+  /**
+   * Indicators
+   */
+  indicators: Array<Indicator>;
+  /**
+   * Runsrecorded
+   */
+  runsRecorded: number;
+};
 
 /**
  * LocationsResponseSchema
@@ -4572,6 +4658,52 @@ export type ExportDatasetApiV1TsteDatasetsDatasetIdExportGetResponses = {
 
 export type ExportDatasetApiV1TsteDatasetsDatasetIdExportGetResponse =
   ExportDatasetApiV1TsteDatasetsDatasetIdExportGetResponses[keyof ExportDatasetApiV1TsteDatasetsDatasetIdExportGetResponses];
+
+export type DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetData = {
+  body?: never;
+  headers?: {
+    /**
+     * X-Tste-Role
+     *
+     * Demo role switch: pl, staffing, member, tno_hr or admin.
+     */
+    "X-TSTE-Role"?: string | null;
+    /**
+     * X-Tste-Actor
+     *
+     * Optional pseudonymous actor id.
+     */
+    "X-TSTE-Actor"?: string | null;
+  };
+  path: {
+    /**
+     * Dataset Id
+     */
+    dataset_id: string;
+  };
+  query?: never;
+  url: "/api/v1/tste/datasets/{dataset_id}/kpi";
+};
+
+export type DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetError =
+  DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetErrors[keyof DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetErrors];
+
+export type DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: KpiOverview;
+};
+
+export type DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetResponse =
+  DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetResponses[keyof DatasetKpiApiV1TsteDatasetsDatasetIdKpiGetResponses];
 
 export type DatasetOverviewApiV1TsteDatasetsDatasetIdOverviewGetData = {
   body?: never;

@@ -25,7 +25,8 @@
           "answer_support",
           "request_support",
           "view_support_requests",
-          "edit_role_card"
+          "edit_role_card",
+          "view_kpi"
         ],
         "title": "Action",
         "type": "string"
@@ -2055,6 +2056,98 @@
         "title": "IncomingRequest",
         "type": "object"
       },
+      "Indicator": {
+        "additionalProperties": false,
+        "description": "A single value, or a range over the proposed scenarios. ``None`` means \"not measured\".",
+        "properties": {
+          "indicatorId": {
+            "$ref": "#/components/schemas/IndicatorId"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/IndicatorKind"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "sampleSize": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Samplesize"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "indicatorId",
+          "kind"
+        ],
+        "title": "Indicator",
+        "type": "object"
+      },
+      "IndicatorId": {
+        "enum": [
+          "scenarios_offered",
+          "purposes_covered",
+          "verified_skill_coverage",
+          "unconfirmed_items",
+          "scenarios_with_unfilled_critical_role",
+          "decision_lead_time_seconds",
+          "decisions_recorded",
+          "support_acceptance_share",
+          "support_response_time_seconds",
+          "time_to_staff",
+          "rework",
+          "time_to_productivity",
+          "member_buy_in",
+          "usefulness_share",
+          "financial_benefit"
+        ],
+        "title": "IndicatorId",
+        "type": "string"
+      },
+      "IndicatorKind": {
+        "enum": [
+          "computed",
+          "recorded",
+          "not_measured"
+        ],
+        "title": "IndicatorKind",
+        "type": "string"
+      },
       "InteractionCaptureRequestSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2297,6 +2390,69 @@
         ],
         "title": "InterventionStatus",
         "type": "string"
+      },
+      "KpiOverview": {
+        "additionalProperties": false,
+        "properties": {
+          "basedOnRunAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basedonrunat"
+          },
+          "basedOnRunId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basedonrunid"
+          },
+          "dataClass": {
+            "default": "synthetic",
+            "title": "Dataclass",
+            "type": "string"
+          },
+          "datasetId": {
+            "title": "Datasetid",
+            "type": "string"
+          },
+          "generatedAt": {
+            "format": "date-time",
+            "title": "Generatedat",
+            "type": "string"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/Indicator"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "runsRecorded": {
+            "title": "Runsrecorded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "datasetId",
+          "generatedAt",
+          "basedOnRunId",
+          "basedOnRunAt",
+          "runsRecorded",
+          "indicators"
+        ],
+        "title": "KpiOverview",
+        "type": "object"
       },
       "LocationsResponseSchema": {
         "additionalProperties": false,
@@ -8294,6 +8450,86 @@
           }
         },
         "summary": "Export Dataset",
+        "tags": [
+          "tste"
+        ]
+      }
+    },
+    "/api/v1/tste/datasets/{dataset_id}/kpi": {
+      "get": {
+        "operationId": "dataset_kpi_api_v1_tste_datasets__dataset_id__kpi_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
+            "in": "header",
+            "name": "X-TSTE-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
+              "title": "X-Tste-Role"
+            }
+          },
+          {
+            "description": "Optional pseudonymous actor id.",
+            "in": "header",
+            "name": "X-TSTE-Actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional pseudonymous actor id.",
+              "title": "X-Tste-Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dataset Kpi",
         "tags": [
           "tste"
         ]

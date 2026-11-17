@@ -150,7 +150,7 @@
 | T5 | [TSTE-005 再計算・手動編集・`/project` 廃止](TSTE-005-replanning-and-project-page-retirement.md) | ✅ DONE 2026-11-09 |
 | T6 | [TSTE-006 Decision Workspace・Decision Log・監査](TSTE-006-decision-log-and-audit.md) | ✅ DONE 2026-11-09 |
 | T7 | [TSTE-007 本人向け公開設定・SupportOffer](TSTE-007-my-preferences-and-support-offers.md) | ✅ DONE 2026-11-16 |
-| T8 | [TSTE-008 受入テスト AT-01〜15・5人デモ・KPI 枠](TSTE-008-acceptance-tests-and-demo.md) | 📋 SPEC_REVIEW |
+| T8 | [TSTE-008 受入テスト AT-01〜15・5人デモ・KPI 枠](TSTE-008-acceptance-tests-and-demo.md) | ✅ DONE（2026-11-17） |
 
 ### 廃止予定
 

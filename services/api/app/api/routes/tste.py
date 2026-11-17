@@ -20,6 +20,7 @@ from app.tste.application.decision_service import (
     InvalidDecisionError,
     UnknownDecisionError,
 )
+from app.tste.application.kpi_service import KpiService
 from app.tste.application.personal_service import (
     PersonalService,
     UnknownOfferError,
@@ -54,6 +55,7 @@ from app.tste.domain.base import TsteModel
 from app.tste.domain.decision import ConfirmationRequest, DecisionRequest, DecisionView
 from app.tste.domain.edit import TeamEditResult
 from app.tste.domain.governance import Action, Actor, AuditEvent, TsteRole
+from app.tste.domain.kpi import KpiOverview
 from app.tste.domain.models import Identifier
 from app.tste.domain.personal import (
     AnswerInput,
@@ -95,6 +97,14 @@ def get_decision_service(
     return DecisionService(service, SqlAlchemyTsteDecisionStore(session))
 
 
+def get_kpi_service(session: DatabaseSession) -> KpiService:
+    return KpiService(
+        SqlAlchemyTsteRunStore(session),
+        SqlAlchemyTsteDecisionStore(session),
+        SqlAlchemyTstePersonStore(session),
+    )
+
+
 def get_gate(
     request: Request,
     session: DatabaseSession,
@@ -131,6 +141,7 @@ def get_gate(
 Service = Annotated[ScenarioService, Depends(get_service)]
 Decisions = Annotated[DecisionService, Depends(get_decision_service)]
 Personal = Annotated[PersonalService, Depends(get_personal_service)]
+Kpis = Annotated[KpiService, Depends(get_kpi_service)]
 Projects = Annotated[ProjectService, Depends(get_project_service)]
 Gate = Annotated[AccessGate, Depends(get_gate)]
 
@@ -202,6 +213,15 @@ def dataset_overview(dataset_id: str, service: Service, gate: Gate) -> ProjectOv
     allow(gate, Action.VIEW_PROJECT, target_id=dataset_id)
     try:
         return service.overview(dataset_id)
+    except UnknownDatasetError:
+        raise _dataset_not_found() from None
+
+
+@router.get("/datasets/{dataset_id}/kpi", response_model=KpiOverview)
+def dataset_kpi(dataset_id: str, kpis: Kpis, gate: Gate) -> KpiOverview:
+    allow(gate, Action.VIEW_KPI, target_id=dataset_id)
+    try:
+        return kpis.overview(dataset_id)
     except UnknownDatasetError:
         raise _dataset_not_found() from None
 

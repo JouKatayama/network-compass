@@ -5792,3 +5792,4 @@ a:focus-visible {
 .tste-tab--radio { align-items: center; cursor: pointer; display: inline-flex; gap: 0.4rem; }
 .tste-denied { background: rgba(179, 36, 59, 0.07); }
 a.tste-link-button { display: inline-block; }
+.tste-kpi-value { white-space: nowrap; }

@@ -620,6 +620,45 @@ function post(
   });
 }
 
+export type IndicatorKind = "computed" | "recorded" | "not_measured";
+
+export type IndicatorId =
+  | "scenarios_offered"
+  | "purposes_covered"
+  | "verified_skill_coverage"
+  | "unconfirmed_items"
+  | "scenarios_with_unfilled_critical_role"
+  | "decision_lead_time_seconds"
+  | "decisions_recorded"
+  | "support_acceptance_share"
+  | "support_response_time_seconds"
+  | "time_to_staff"
+  | "rework"
+  | "time_to_productivity"
+  | "member_buy_in"
+  | "usefulness_share"
+  | "financial_benefit";
+
+/** A single value, a minimum-maximum range, or nothing at all (not measured). */
+export interface Indicator {
+  indicatorId: IndicatorId;
+  kind: IndicatorKind;
+  value: number | null;
+  minimum: number | null;
+  maximum: number | null;
+  sampleSize: number | null;
+}
+
+export interface KpiOverview {
+  datasetId: string;
+  generatedAt: string;
+  dataClass: string;
+  basedOnRunId: string | null;
+  basedOnRunAt: string | null;
+  runsRecorded: number;
+  indicators: Indicator[];
+}
+
 export async function fetchTsteDatasets(
   signal?: AbortSignal,
 ): Promise<DatasetSummary[]> {
@@ -640,6 +679,19 @@ export async function fetchTsteOverview(
       signal,
     ),
     "fetch overview",
+  );
+}
+
+export async function fetchTsteKpi(
+  datasetId: string,
+  signal?: AbortSignal,
+): Promise<KpiOverview> {
+  return readJson<KpiOverview>(
+    await get(
+      `/api/tste/datasets/${encodeURIComponent(datasetId)}/kpi`,
+      signal,
+    ),
+    "fetch kpi overview",
   );
 }
 
