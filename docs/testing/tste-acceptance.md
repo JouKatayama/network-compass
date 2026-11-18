@@ -83,7 +83,7 @@
 
 ## 5. Capability Graph の受入テスト（AT-CG-01〜14。設計承認済み [ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)）
 
-**Slice 1（S1〜S3）と Slice 2（S4〜S6・資産・介入・副担当）は実装済み（2026-11-17、Flag 配下）。** Scenario 差分への重ね表示（CG-07）は Slice 3 で実装済み。
+**Slice 1（S1〜S3）と Slice 2（S4〜S6・資産・介入・副担当）は実装済み（2026-11-17、Flag 配下）。** Scenario 差分への重ね表示（CG-07）は Slice 3、Project & Role の要求能力マップは Slice 3b で実装済み。
 
 | AT | 内容（要約） | 状態 | テスト |
 |---|---|---|---|
@@ -119,6 +119,16 @@ Slice 3（案どうし・再計画の前後の差分）の検査:
 | 再計画: 同じ目的の案だけを対にし、対にできなかった案を示す | — | `tste-capability-diff.test.tsx::asks for nothing until it is opened, then pairs scenarios of the same purpose`、`tste-capability-diff.test.tsx::lists the scenarios that could not be matched, on both sides` |
 
 実ブラウザ（Slice 3）: 案を 2 つ比較に入れると「案どうしの能力の違い」が出て、開くまで要求しない。再計画（Aさんが不在）の後に「変更前後の能力の違い」が出て、同じ目的の案の違いを示す。
+
+Slice 3b（Project & Role の要求能力マップ。画面のみで、新しい API は無い）の検査:
+
+| 観点 | 画面 |
+|---|---|
+| Role 条件に書かれたとおりに写す（スキル・水準・検証必須・絶対条件・作業・先行・レビュー担当）。元のデータを変えない | `tste-requirement-map.test.tsx::copies each requirement exactly as the Role card states it`、`tste-requirement-map.test.tsx::puts each task under its own Role with the titles of what it depends on`、`tste-requirement-map.test.tsx::does not change what it was given`、`tste-requirement-map.test.tsx::says a reference-only skill is a reference, and a task with no prerequisite names none` |
+| 複数の Role が必要とするスキルを、固定の順で示す（1 つの Role だけのスキルは載せない） | `tste-requirement-map.test.tsx::lists a skill as shared only when two or more Roles need it`、`tste-requirement-map.test.tsx::lists shared skills in a fixed order whatever order the Roles come in`、`tste-requirement-map.test.tsx::lists skills that several Roles need` |
+| 人・根拠・点数・順位の項目を持たない。誰が満たせるかは案ごとの根拠ネットワークで確認すると案内する | `tste-requirement-map.test.tsx::has no person, evidence, score, rank or match field at all`、`tste-requirement-map.test.tsx::never names a person or offers a score, and says where to look for who can meet a need` |
+| Flag OFF では何も出さず、開くまで要求しない | `tste-requirement-map.test.tsx::shows nothing when the feature is off`、`tste-requirement-map.test.tsx::shows nothing when the feature check fails`、`tste-requirement-map.test.tsx::is closed until opened, then shows the hierarchy and asks for nothing more`、`tste-requirement-map.test.tsx::does not offer the map when the feature is off` |
+| 案件画面に、同じ概要（overview）から組み込まれる | `tste-requirement-map.test.tsx::offers the map when the feature is on, from the same overview` |
 
 ## 6. 残り（TSTE-008）
 

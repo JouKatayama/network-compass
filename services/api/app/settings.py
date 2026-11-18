@@ -21,6 +21,19 @@ def _load_env_local() -> None:
 _load_env_local()
 
 
+def _optional_positive_int(name: str) -> int | None:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return None
+    try:
+        value = int(raw)
+    except ValueError as error:
+        raise ValueError(f"{name} must be an integer of 2 or more") from error
+    if value < 2:
+        raise ValueError(f"{name} must be an integer of 2 or more")
+    return value
+
+
 class ApiEnvironment(StrEnum):
     DEVELOPMENT = "development"
     TEST = "test"
@@ -36,6 +49,12 @@ class ApiSettings:
     tste_v3_scenarios: bool = False
     # ADR-015: the Capability Graph route exists only when this is on.
     tste_capability_graph: bool = False
+    # ADR-018: the DFI routes exist only when this is on.
+    dfi: bool = False
+    # ADR-018: the process analysis is a separate switch, off by default.
+    dfi_analytics: bool = False
+    # DR-29: the smallest cell the analysis may show. Unset until Privacy and the Data Owner decide.
+    dfi_min_cell: int | None = None
 
     @classmethod
     def from_environment(cls) -> "ApiSettings":
@@ -74,4 +93,9 @@ class ApiSettings:
             .strip()
             .lower()
             in ("1", "true", "yes", "on"),
+            dfi=os.environ.get("NETWORK_COMPASS_DFI", "").strip().lower()
+            in ("1", "true", "yes", "on"),
+            dfi_analytics=os.environ.get("NETWORK_COMPASS_DFI_ANALYTICS", "").strip().lower()
+            in ("1", "true", "yes", "on"),
+            dfi_min_cell=_optional_positive_int("NETWORK_COMPASS_DFI_MIN_CELL"),
         )

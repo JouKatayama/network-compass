@@ -77,6 +77,12 @@ describe("TSTE role identity", () => {
     expect(tsteErrorText(new TsteApiError("x", 401, null), "f")).toMatch(
       /ロール/,
     );
+    expect(
+      tsteErrorText(
+        new TsteApiError("x", 401, "TSTE_AUTH_NOT_CONFIGURED"),
+        "f",
+      ),
+    ).toMatch(/本人確認がまだ設定されていない/);
     expect(tsteErrorText(new TsteApiError("x", 500, null), "fallback")).toBe(
       "fallback",
     );

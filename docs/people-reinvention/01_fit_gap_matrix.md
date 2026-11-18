@@ -124,13 +124,13 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 | ID | 状態 | 根拠・備考 |
 |---|---|---|
 | 01 再現性 | implemented | 同一入力・版・seed で同一結果 |
-| 02 セキュリティ（RBAC+ABAC+Purpose） | partial | 行為ごとの許可は implemented（403 + 監査）。ただし**ロール・操作者 ID はヘッダーの自己申告**で、`member` が他人の `X-TSTE-Actor` を名乗れば他人の `/me/*` を読み書きできる。合成データ前提でのみ許容 |
+| 02 セキュリティ（RBAC+ABAC+Purpose） | partial | 行為ごとの許可は implemented（403 + 監査）。ただし**ロール・操作者 ID はヘッダーの自己申告**で、`member` が他人の `X-TSTE-Actor` を名乗れば他人の `/me/*` を読み書きできる。合成データ前提でのみ許容。**本番は、名乗られたロールを信用せず常に閉じた**（2026-11-17）。方式は ADR-016（Proposed） |
 | 03 隔離（Support/Personal の漏洩防止） | partial | 本人の自由記述は run スナップショットに残さない。Support は未実装のため評価不可 |
 | 04 Audit | implemented | 生成・閲覧・判断・拒否・本人操作を記録。内容そのものは記録しない（テスト済み） |
 | 05 性能 | unknown | 計測結果を今回確認していない。10 秒目標は仮案 |
 | 06 UI（キーボード・色以外の状態表示） | partial | 状態は文言と記号を併記し、デスクトップ幅の主要操作は目視確認済み（2026-11-16）。キーボード操作・スマホ幅は未確認 |
 | 07 不確実性の区別 | implemented | 未確認・期限切れ・承諾待ちを区別 |
-| 08 Fail Closed | partial | 不明な role/dataset は拒否。ただし本番以外で role 未指定は `pl` 既定（`routes/tste.py`）。これは Fail Open |
+| 08 Fail Closed | partial | 不明な role/dataset は拒否。**本番は閉じた**（2026-11-17。`TSTE_AUTH_NOT_CONFIGURED`）。本番以外で role 未指定は `pl` 既定（デモ用。`NETWORK_COMPASS_TSTE_AUTH` の明示で解消する。ADR-016 段階 1） |
 | 09 保守性（設定の外出し） | partial | catalog と `ObjectivePolicy` はある。ルール版は定数 |
 | 10 Rollback | not_found | Feature Flag なし。フォルダも git 管理外 |
 | 11 合成値のラベル | implemented | 「架空データ」「Shadow Mode」表示 |
@@ -173,7 +173,7 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 
 ## 7. 追加提案: Capability Graph & Scenario Match（CGSM、2026-11-17）
 
-提案書 `TSTE_Capability_Graph_Matching_Integration_v1.md`（未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（Accepted）、決めた項目は `09_decision_required.md` の DR-11〜17。**承認済み（2026-11-17）。Slice 1〜3（CG-01〜04・07、S1〜S6）は実装済み（Flag 配下）。Slice 4 以降（CG-05・06、要求能力マップ）は着手の指示待ち。**
+提案書 `TSTE_Capability_Graph_Matching_Integration_v1.md`（未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（Accepted）、決めた項目は `09_decision_required.md` の DR-11〜17。**承認済み（2026-11-17）。Slice 1〜3（CG-01〜04・07、S1〜S6）と Slice 3b（Project & Role の要求能力マップ。画面のみ）は実装済み（Flag 配下）。Slice 4 以降（CG-05・06）は着手の指示待ち。**
 
 | ID | 機能 | 提案優先 | 状態 | 現行との差・備考 |
 |---|---|---|---|---|
@@ -196,7 +196,69 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 
 提案書の AT-CG-01〜14 は、TSTE-008 の受入テスト対応表に載せる（ADR-015 の表を参照）。
 
-## 8. 結論
+## 8. 追加提案: Team Context Intelligence（TCI、2026-11-17）
+
+提案書 `Accenture_People_Reinvention_OS_TCI_Implementation_Spec_v1.md`（TCI-REQ-001。未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-017](../architecture/adr/ADR-017-tci-team-context-intelligence.md)（**Proposed**）、決める項目は `09_decision_required.md` の D-6（DR-18〜29）。**コードは未着手。**
+
+リポジトリに TCI のコード・文書・ルートは無い（`/api/v1/tci`・`/tci` に衝突なし）。
+
+| ID | 機能 | 提案優先 | 状態 | 現行との差・備考 |
+|---|---|---|---|---|
+| TCI-FR-001 | Team Member Brief | P0 | not_found | Role・Task は既存（`ProjectOverview`）。**人物の公開情報と、案件の参加者の出どころが無い**（DR-23）。既存 `/people/search` は本人起点の関係情報つきで流用できない |
+| TCI-FR-002 | Project Catch-up | P0 | partial（素材のみ） | 案件・Role・Task は既存。決定事項・必読資料・出典と更新日は無い |
+| TCI-FR-003 | Recommended Knowledge | P0 | partial（素材のみ） | `AssetRef`（`reuse_rights`・`availability()`・`is_visible()`）。目的は TSTE 用の `scenario_comparison` のみで、TCI 用の目的が別に要る。**メンバー向けは件数も出さない**（TSTE は DR-15 で件数と匿名参照。閲覧者別、DR-22） |
+| TCI-FR-004 | Why Recommended | P0 | partial（形式は既存） | `reason_codes.py` の「コード＋文言＋出典」。TCI 用に名前空間を分ける |
+| TCI-FR-005 | Team Directory | P0 | not_found | 人物の絞り込みは、既存の人物検索と役割が重なる。案件・Role に結びつく範囲に絞る（DR-24） |
+| TCI-FR-006 | Onboarding Brief | P0 | not_found | 既存の Network Ramp（`/me/network-ramp`）は**関係プロフィールに基づく**別物。名称の混同に注意 |
+| TCI-FR-007〜010 | 出典の詳細・公開の設定・通知設定・フィードバック | P0 | not_found | 公開の設定は TSTE の `SharedPreference`・`Purpose`（撤回は FR-057）と同じ考え方だが、**TCI 用の目的は別**。フィードバックは人物評価・TSTE に使わない |
+| TCI-FR-011 | 決定論的な推薦 | P0 | pattern 既存 | `snapshot_hash`・規則の版・同入力同出力の検査の流儀 |
+| TCI-FR-012・013 | スコープ確認、import・API の境界検査 | P0 | partial | `test_boundary.py` は `app/tste` だけを守る。**全体の許可表に一般化する**（DR-19） |
+| TCI-FR-014 | 合成・Shadow の表示 | P0 | pattern 既存 | TSTE の表示（`isFictitious`・Shadow Mode）に倣う |
+| TCI-FR-015〜022 | まとめ・イベント時・定型質問・Work Agreement・機会マップ・訂正・履歴・専門家の受付 | P1 | not_found | **イベントの源が無い**。機会マップは CG-06、Work Agreement は FR-A9 と重なる。専門家の受付は `SupportOffer`（TSTE 用途）を流用せず、別の公開目的が要る |
+| TCI-FR-023〜026 | 社内文書検索・Teams／Outlook・LLM・People Support の窓口 | HOLD | — | 接続しない |
+
+提案書の記述と現行コードの食い違い:
+
+- 提案書 §0 の「S1〜S3 実装済み・S4/S5 未実装」は古い。**S1〜S6 は実装済み**（S4〜S6 は Flag 配下）。AT-TCI-23 は「TCI が TSTE の案の実行可否を表示しない」に読み替える。
+- Flag 名 `TCI_ENABLED` は既存の規約に合わせ `NETWORK_COMPASS_TCI`（DR-25）。
+- 画面の例 `/network/team-context` は Network の私的グラフと混ざる。`/tci` とする（DR-25）。
+- 案件の参加者を TSTE の決裁（`agreed_on_record`）から取ると、記録が「配置確定」に見える（HC-T5）。独立した合成データから取る（DR-23）。
+- 利用できない資産の見せ方が TSTE（件数と匿名参照）と TCI（件数も出さない）で異なる。閲覧者別の規則にする（DR-22）。
+
+提案書の AT-TCI-01〜30 は、受入テストの対応表に載せる（ADR-017 の読み替えを参照）。
+
+## 9. 追加提案: Decision Flow Intelligence（DFI、2026-11-17）
+
+提案書 `Accenture_People_Reinvention_OS_DFI_Integration_Spec_v1.md`（DFI-REQ-001。未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-018](../architecture/adr/ADR-018-dfi-decision-flow-intelligence.md)（**Proposed**）、決める項目は `09_decision_required.md` の D-6。**コードは未着手。**
+
+**S0（純ドメイン）は 2026-11-17 に実装済み**（`app/dfi/domain/`。状態遷移・L1〜L4 の分類候補・算出の期限超過・合成ポリシー。テストは [dfi-acceptance.md](../testing/dfi-acceptance.md)）。API・画面・DB・Flag・委任・継続できる作業・分析は未着手。ルートの衝突は無い（`/api/v1/dfi`・`/dfi`）。
+
+| ID | 機能 | 提案優先 | 状態 | 現行との差・備考 |
+|---|---|---|---|---|
+| DFI-FR-001〜004 | 判断依頼・ポリシー照合・L1〜L4 の候補・権限者への振り分け | P0 | partial（S0 のドメインのみ。API・画面は無い） | 合成の静的ポリシーで足りる。**未登録・競合は `needs_policy_review`（L1 にしない）** |
+| DFI-FR-005・012 | Decision Brief、理由と出典 | P0 | not_found | `reason_codes.py` の形式を再利用できる |
+| DFI-FR-006・007・010 | 判断・差戻し・取下げの履歴、**無回答は承認しない**、差戻しと再申請 | P0 | partial（S0 のドメインのみ） | TSTE の `DecisionRecord` は別の目的（配置案の決裁）。**名前が衝突**（`DecisionRequest` ほか）。`overdue` は保存せず算出にする（DR-26） |
+| DFI-FR-008 | 期限・期限超過の表示 | P0 | partial（素材のみ） | 各データセットの `as_of` を合成時計として使える |
+| DFI-FR-009・023・025 | 委任・エスカレーション | P0/P1 | not_found | 本人確認（ADR-016）と、誰が誰の受任者かの検証に依存 |
+| DFI-FR-011・022 | Work Continuity Planner、依存関係図 | P0/P1 | partial（素材のみ） | `Task.dependency_ids`・`reviewer_role_id` は既存。**「作業の種類」の属性が無い**（DR-27）。未設定はブロック |
+| DFI-FR-013・015 | Decision Inbox、RBAC・目的・案件スコープ | P0 | not_found | 認証は自己申告のまま（DR-06） |
+| DFI-FR-014・016 | 合成・Shadow の表示、追記のみの監査 | P0 | pattern 既存 | `AuditEvent` は構造化コードのみで内容を残さない。判断の内容は別の表に持つ |
+| DFI-FR-017 | Feature Flag 既定 OFF | P0 | pattern 既存 | `NETWORK_COMPASS_DFI`（DR-25）。分析・TCI 導線は別 Flag |
+| DFI-FR-018・028 | Flow Metrics・プロセス改善 | P0/P1 | partial（TSTE の KPI は別物） | 少数セルの抑止の閾値が無い（DR-29）。個人別の速さの指標は作らない |
+| DFI-FR-019〜021 | 停滞理由・版とスナップショット・TCI からの遷移 | P0/P1 | not_found | 版・再現性は `snapshot_hash` の流儀 |
+| DFI-FR-024・026・027 | まとめて閲覧・再提出の整合・Re:Align の導線 | P1 | not_found | 重要変更で旧レビューを引き継がない |
+| DFI-FR-029〜033 | 権限ルールの編集・M365・Outlook・LLM・公式承認の実行 | HOLD | — | **作らない** |
+
+提案書の記述と現行コードの食い違い:
+
+- 状態 `APPROVED_IN_SHADOW` は、TSTE が避けてきた「承認」の語に近い。**`agreed_on_record` 系に揃える**（DR-26）。
+- `OVERDUE` を保存する状態にするかは提案書も未決。**算出表示にする**（時間で動く処理が要らず、決定論的）。
+- 「TSTE と直接連携しない」としつつ、この環境の合成データは TSTE のデータセットにしか無い。DFI 自身の合成データに持ち、識別子の整合を**テストだけ**で確認する（DR-23）。
+- 提案書の「Project/Work Compass」は、この環境に存在しない。合成データで代替する。
+
+提案書の AT-DFI-01〜32 は、受入テストの対応表に載せる（ADR-018 の読み替えを参照）。
+
+## 10. 結論
 
 - **P0B（TSTE 合成 Shadow PoV）はおおむね到達**している。残りは S4〜S6 の案化、What-if の拡張、Asset/Agent の参照。
 - **P0A（Network / Work / Support の縦断）は、Network Ramp と支援依頼の承諾を除いて未着手**。特に Support Case の隔離（011）は新しいストアと権限が必要で、**既存の ADR-011 の範囲外**。ADR と G1 承認が先（[ADR-013](../architecture/adr/ADR-013-tste-s4-s6-assetref-whatif-extension.md) / [ADR-014](../architecture/adr/ADR-014-people-support-confidential-isolation.md)）。

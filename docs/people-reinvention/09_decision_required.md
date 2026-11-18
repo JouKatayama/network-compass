@@ -14,6 +14,10 @@
 | 2026-11-16 | ADR-013 を Accepted。ADR-014 は設計方針のみ Accepted（実装は G1 と DR-06 の後） |
 | 2026-11-16 | ADR-013 Slice 2〜4（What-if 10 種、`keep_team_fixed`、AssetRef、S4・S5）を実装。ADR-013 は全スライス完了 |
 | 2026-11-17 | 提案書 `TSTE_Capability_Graph_Matching_Integration_v1.md`（CGSM）の取り込み方針を確認: 登録（Fit-Gap §7・DR-11〜17）、ADR-015 を **Proposed** で起案、最初の Slice は CG-02 + CG-04（+ `alias_of` のみの CG-01）、状態の語彙は既存を正本、TSTE-008 を先に整備。**コードは未着手** |
+| 2026-11-17 | DFI S0（純ドメイン。`app/dfi/domain/`）を実装（DR-28 = (a)）。ADR-018 は Proposed のまま。DR-26（状態の語）・DR-19（境界テスト）は推奨どおり暫定で適用。API・画面・DB・Flag は無い。S1 以降は指示待ち |
+| 2026-11-17 | 提案書 TCI-REQ-001・DFI-REQ-001 を取り込み: Fit-Gap §8・§9 に登録、ADR-017・018 を **Proposed** で起案、決める項目 DR-18〜29 を D-6 に追加。**コードは未着手。** 着手の順序（DR-28）はユーザーの指示待ち |
+| 2026-11-17 | CGSM Slice 3b（Project & Role の要求能力マップ）を実装。新しい API は作らず、既存の概要（overview）から画面で組み立てる（人・根拠・点数は含まない）。補完の計画（CG-05）・本人向け（CG-06）は着手の指示待ち |
+| 2026-11-17 | 認証（DR-06）: 本番の TSTE が、名乗られたロールを信用して通していた問題を是正（本番は常に 401。ADR-016 段階 0）。認証方式の設計を ADR-016（Proposed）に起案。DR-06a〜e は未決 |
 | 2026-11-17 | CGSM Slice 3（Scenario 差分の重ね表示。案の比較・再計画の前後）を実装。`GET /capability-graph/diff`（Flag 配下）。優劣や点数は出さない。Project & Role の要求能力マップ・CG-05・CG-06 は着手の指示待ち |
 | 2026-11-17 | CGSM Slice 2（S4〜S6・資産・介入・副担当のノード）を実装。投影の版は `capgraph-2`。`422 TSTE_GRAPH_UNSUPPORTED` は廃止。差分の重ね表示（CG-07）ほかは着手の指示待ち |
 | 2026-11-17 | CGSM Slice 1（CG-01〜04、S1〜S3）を実装。Flag `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH`（API と Web の両方、既定 無効）。role-coverage の専用エンドポイントは作らず案ごとの投影に含めた。Slice 2 以降は着手の指示待ち |
@@ -35,7 +39,7 @@
 
 | ID | 論点 | 推奨 |
 |---|---|---|
-| DR-06 | **認証が自己申告。** `X-TSTE-Role` / `X-TSTE-Actor` を名乗るだけで任意の role・本人になれる（`routes/tste.py`）。本番以外は role 無指定で `pl` が既定 | 合成データ限定の間は許容するが、**実データ・実ユーザーの前（G3）に SSO と本人確認が必須**。それまでは「本人専用」は設計上の約束にとどまると明記する。無指定を `pl` にする既定は、Fail Closed（PROS-NFR-08）に直す |
+| DR-06 | **認証が自己申告。** `X-TSTE-Role` / `X-TSTE-Actor` を名乗るだけで任意の role・本人になれる（`routes/tste.py`）。本番以外は role 無指定で `pl` が既定。**本番でもヘッダーの中身は検証されていなかった（`X-TSTE-Role: admin` と名乗れば通った）ため、2026-11-17 に本番を閉じた**（`TSTE_AUTH_NOT_CONFIGURED`。Network 本体と同じ姿勢）。設計は [ADR-016](../architecture/adr/ADR-016-tste-verified-identity.md)（Proposed） | **実データ・実ユーザーの前（G3）に、検証された本人確認が必須**。決める項目: **DR-06a** 方式（推奨: OIDC のトークン検証 + Next の BFF にセッション Cookie。代替: 認証プロキシ。デモの切替は `NETWORK_COMPASS_TSTE_AUTH=demo` に限り、本番では不可）／**DR-06b** ロールの出どころ（IdP のグループか、HR 側の表か）／**DR-06c** 仮名の作り方・鍵の管理・本人（`person_id`）との結び付けを管理する人／**DR-06d** セッション（期限・アイドル・ログアウト）／**DR-06e** Network 本体の認証と共通にするか。段階 1〜3 は偽の IdP・合成ユーザーで進められる |
 | DR-07 | **回帰ベースラインが赤。** Network 画面 6 件・型エラー・API 16 件（401）ほか。git 管理外 | PROS-FR-003 を保証するには先に直すか、「既知の失敗」として固定して悪化だけを検知する。**git 管理を始めることを強く推奨**（ロールバック不能は PROS-NFR-10 違反） |
 | DR-08 | **Feature Flag の方式。** 設定（環境変数）で TSTE / Track A をまるごと無効化できるようにするか | ルータ登録を設定で切る最小実装。`AT-29` を満たす |
 | DR-09 | **ブラウザでの目視確認。** 2026-11-16 にデスクトップ幅の主要操作を実施し、見つかった問題は修正済み。スマホ幅・キーボード操作・スクリーンリーダーは未確認 | 次の UI 変更でも、同じ手順（使い捨て DB + Playwright）で確認する |
@@ -65,6 +69,7 @@
 3. DR-01〜DR-05 の推奨をそのまま確定してよいか。
 4. DR-06〜DR-08（認証・ベースライン・Feature Flag）を、P0A / P0B の追加実装の**前**に済ませるか。
 5. ADR-015（Capability Graph）を承認するか。DR-12〜17（D-5）を先に決める。**承認済み・全項目確定（2026-11-17）。**
+6. ADR-017（TCI）・ADR-018（DFI）を採択するか。DR-18〜29（D-6）を先に決める。**Proposed（2026-11-17）。** 着手の順序（DR-28）の指示が要る。
 
 ## D-5 Capability Graph & Scenario Match（[ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md) Accepted。実装は未着手）
 
@@ -81,3 +86,24 @@
 | DR-17 | **着手の順序。** TSTE-008 と CGSM | (a) TSTE-008 を先に整備し AT-CG をそこに載せる (b) CGSM を先に作る | (a)。AT-CG は受入テストの対応表に載るべきもので、先に枠を作れば手戻りが少ない。認証（DR-06）には依存しない | **方針確認済み**（2026-11-17） |
 
 本人専用の CG-06 は、DR-06（認証）と G1 の承認が前提。それまでは設計のみとする。
+
+## D-6 TCI・DFI（[ADR-017](../architecture/adr/ADR-017-tci-team-context-intelligence.md)・[ADR-018](../architecture/adr/ADR-018-dfi-decision-flow-intelligence.md)。Proposed）
+
+2026-11-17 に、提案書 `Accenture_People_Reinvention_OS_TCI_Implementation_Spec_v1.md`・`..._DFI_Integration_Spec_v1.md` を現行仕様と突き合わせ、登録した。**コードは未着手。** 状態が「未決」のものは、推奨を決定として扱わない。
+
+| ID | 論点 | 選択肢 | 推奨 | 状態 |
+|---|---|---|---|---|
+| DR-18 | **取り込み方針と ADR-017・018 の採否** | (a) Proposed のまま、決定 DR-19〜29 が揃ってから承認 (b) 今すぐ承認 (c) 見送り | (a)。CGSM と同じ手順（登録 → 決定 → 承認 → 実装） | 未決 |
+| DR-19 | **context 間の import の許可表。** 現行の境界テストは `app/tste` だけを守る | (a) TSTE・TCI・DFI・Network の相互参照を許可表で全体検査する (b) 各 context が個別に検査する | (a)。共通部品を作るときは、許可表への追加を意識して決める | 未決 |
+| DR-20 | **共通の不変条件の一般化。** HC-T1〜T7 は TSTE 専用 | (a) 「AI は権限を決めない」「無回答は承認ではない」「利用履歴を評価に使わない」「閲覧者別の存在秘匿」を、全機能の不変条件として `AGENTS.md` に書く (b) 各 ADR に個別に書く | (a)。**`AGENTS.md` の変更は承認後に行う** | 未決 |
+| DR-21 | **認証の範囲。** ADR-016 は TSTE の 5 ロールが前提。TCI・DFI は案件の所属・受任関係など、静的なロールで決まらない権限が要る | (a) ADR-016 を、共通の本人確認＋案件所属の判定に広げる。DR-06e（Network と共通か）を前倒しで決める (b) context ごとに別の認証を持つ | (a)。実在の人の代理決裁・本人の公開情報は、認証が決まるまで扱わない | 未決（DR-06 に含める） |
+| DR-22 | **利用できない資産の見せ方（閲覧者別）。** TSTE は DR-15 で件数と匿名参照。TCI の提案書は件数も出さない | (a) TSTE（PL・Staffing）は DR-15 のまま。TCI（メンバー向け）は名称・存在・件数とも出さない (b) どちらかに統一 | (a)。見る人の目的が違う。規則は閲覧者の種類ごとに ADR に書く | 未決 |
+| DR-23 | **TCI・DFI の入力データの出どころ。** この環境の案件・Task の合成データは TSTE のデータセットにしか無い | (a) TCI・DFI それぞれの合成データを持ち、TSTE とは識別子の整合を**テストだけ**で確認する。TSTE の決裁を参加・合意の根拠にしない (b) TSTE のデータセットを実行時に読む | (a)。(b) は context の分離と、「決裁が配置確定に見える」危険を招く | 未決 |
+| DR-24 | **TCI の最初の範囲** | (a) Catch-up・担当 Role と責任・推薦理由・権限内の資産。人物の公開情報は認証の後 (b) 提案書の P0 すべて | (a)。同意の仕組みと認証に依存する部分を後ろに回し、既存の素材（Role Card・AssetRef・理由コード）で足りる範囲から | 未決 |
+| DR-25 | **ルートと Flag。** 提案書は `/network/team-context`、`TCI_ENABLED`、`DFI_ENABLED` | (a) `/tci`・`/dfi` を独立して置き、Flag は `NETWORK_COMPASS_TCI`・`NETWORK_COMPASS_DFI`（既定 無効。API と Web の両方に設定）(b) 提案書のまま | (a)。Network の私的グラフの画面と混ぜない。既存の Flag の規約に合わせる | 未決 |
+| DR-26 | **DFI の状態の語と用語** | (a) `agreed_on_record` 系（「承認」を使わない）、`overdue` は算出表示、画面の用語は TSTE の「決裁」に対し DFI は「判断依頼」、コードの名前は TSTE と重ねない (b) 提案書のまま（`APPROVED_IN_SHADOW`・保存する `OVERDUE`） | (a)。TSTE の流儀に合わせ、記録が正式承認に見える危険を避ける | 未決 |
+| DR-27 | **Task の作業の種類。** 継続できる作業の判定に要るが、現行の `Task` に無い | (a) PL が明示する属性にし、未設定は `unknown_dependency`（ブロック）(b) 依存関係から推定する | (a)。安全の誤判定は Critical Stop 条件 | 未決 |
+| DR-28 | **着手の順序** | (a) DFI の S0（純ドメイン。認証・個人データに依存しない）を先に (b) TCI の Slice 1（Catch-up）を先に (c) 認証（DR-06）を先に | (a)。決定論の流儀に合い、依存が最も少ない。ただし (c) を先にすれば、後続すべてが楽になる | **確定（2026-11-17）: (a)。** ユーザーの「進めて」による。DFI の S0 のみ実装済み |
+| DR-29 | **少数セルの抑止の閾値。** DFI の分析と、現行の KPI（母数を併記するだけ）の両方に関わる | (a) 実データの前（G3）までに、Privacy・Data Owner が閾値を決める。合成データでは警告つきで表示 (b) 今、仮の閾値を置く | (a)。数値を勝手に決めない。5 人のデモでは、閾値を置くと何も出なくなる | 未決（OQ-07 と連動） |
+
+提案書の未決事項（OQ-TCI-01〜12、OQ-DFI-01〜10）は、それぞれ提案書の「当面の安全な既定値」（合成データ限定・実連携なし）のまま保留する。

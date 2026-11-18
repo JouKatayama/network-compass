@@ -123,11 +123,15 @@ def get_gate(
 ) -> AccessGate:
     """Demo-grade identity (MVP0, fictitious data). SSO and real roles arrive with MVP2."""
     settings: ApiSettings = request.app.state.settings
+    if settings.environment is ApiEnvironment.PRODUCTION:
+        # No verified identity exists yet (ADR-016), so a role claimed in a header proves
+        # nothing. Stay closed, as the Network side already does.
+        raise ApiError(
+            status.HTTP_401_UNAUTHORIZED,
+            "TSTE_AUTH_NOT_CONFIGURED",
+            "TSTE authentication is not configured for this environment.",
+        )
     if role is None:
-        if settings.environment is ApiEnvironment.PRODUCTION:
-            raise ApiError(
-                status.HTTP_401_UNAUTHORIZED, "TSTE_ROLE_REQUIRED", "A TSTE role is required."
-            )
         role = TsteRole.PL.value
     try:
         actor = Actor(role=TsteRole(role), actor_id=actor_id or None)

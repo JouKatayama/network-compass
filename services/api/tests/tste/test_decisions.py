@@ -122,14 +122,20 @@ def test_individual_level_data_never_reaches_hr_admin_or_members(client: TestCli
     assert "persons" not in overview and "evidence" not in overview
 
 
-def test_missing_role_defaults_to_pl_outside_production_and_is_refused_in_production(
-    client: TestClient,
-) -> None:
+def test_missing_role_defaults_to_pl_outside_production(client: TestClient) -> None:
     assert client.get(f"{BASE}/datasets").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [{}, role("pl"), role("admin"), role("member", actor="p-a"), role("ceo"), role("")],
+)
+def test_production_stays_closed_whatever_role_a_caller_claims(headers: dict[str, str]) -> None:
     prod = next(make_client(ApiEnvironment.PRODUCTION))
-    response = prod.get(f"{BASE}/datasets")
-    assert response.status_code == 401
-    assert response.json()["error"]["code"] == "TSTE_ROLE_REQUIRED"
+    for url in (f"{BASE}/datasets", f"{BASE}/audit", f"{BASE}/datasets/demo-five/kpi"):
+        response = prod.get(url, headers=headers)
+        assert response.status_code == 401, url
+        assert response.json()["error"]["code"] == "TSTE_AUTH_NOT_CONFIGURED"
 
 
 @pytest.mark.parametrize("headers", [role("ceo"), role("pl", actor="bad actor!"), role("")])

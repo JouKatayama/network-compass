@@ -1,0 +1,87 @@
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.dfi.domain.flow import JudgmentEvent
+from app.dfi.domain.governance import DfiAuditEvent
+from app.dfi.domain.request import JudgmentRequest
+from app.infrastructure.persistence.models import (
+    DfiAuditEventRecord,
+    DfiEventRecord,
+    DfiRequestRecord,
+)
+
+
+class SqlAlchemyDfiRequestStore:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def get(self, request_id: str) -> JudgmentRequest | None:
+        record = self._session.get(DfiRequestRecord, request_id)
+        return None if record is None else JudgmentRequest.model_validate_json(record.payload)
+
+    def save(self, request: JudgmentRequest) -> None:
+        self._session.merge(
+            DfiRequestRecord(
+                request_id=request.request_id,
+                requester_ref=request.requester_ref,
+                status=request.status.value,
+                updated_at=datetime.now(UTC),
+                payload=request.model_dump_json(),
+            )
+        )
+        self._session.commit()
+
+    def list_all(self) -> tuple[JudgmentRequest, ...]:
+        rows = self._session.scalars(select(DfiRequestRecord).order_by(DfiRequestRecord.request_id))
+        return tuple(JudgmentRequest.model_validate_json(r.payload) for r in rows)
+
+
+class SqlAlchemyDfiEventStore:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def append(self, request_id: str, event: JudgmentEvent) -> None:
+        self._session.add(
+            DfiEventRecord(
+                event_id=f"dfi-ev-{uuid4().hex}",
+                request_id=request_id,
+                occurred_at=event.occurred_at,
+                payload=event.model_dump_json(),
+            )
+        )
+        self._session.commit()
+
+    def list_for(self, request_id: str) -> tuple[JudgmentEvent, ...]:
+        rows = self._session.scalars(
+            select(DfiEventRecord)
+            .where(DfiEventRecord.request_id == request_id)
+            .order_by(DfiEventRecord.occurred_at, DfiEventRecord.event_id)
+        )
+        return tuple(JudgmentEvent.model_validate_json(r.payload) for r in rows)
+
+
+class SqlAlchemyDfiAuditStore:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def append(self, event: DfiAuditEvent) -> None:
+        self._session.add(
+            DfiAuditEventRecord(
+                event_id=event.event_id,
+                occurred_at=event.occurred_at,
+                actor_id=event.actor_id,
+                payload=event.model_dump_json(),
+            )
+        )
+        self._session.commit()
+
+    def list_recent(self, limit: int) -> tuple[DfiAuditEvent, ...]:
+        rows = self._session.scalars(
+            select(DfiAuditEventRecord)
+            .order_by(DfiAuditEventRecord.occurred_at.desc(), DfiAuditEventRecord.event_id.desc())
+            .limit(limit)
+        )
+        return tuple(DfiAuditEvent.model_validate_json(r.payload) for r in rows)

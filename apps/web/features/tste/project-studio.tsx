@@ -18,6 +18,7 @@ import {
 } from "../../lib/api/tste";
 import { AppRail } from "../shared/app-rail";
 import { EVIDENCE_LEVEL_LABEL, formatPeriod } from "./labels";
+import { RequirementMapSection } from "./requirement-map-panel";
 import { RoleEditor } from "./role-editor";
 import { TsteNav, useCanUse } from "./tste-nav";
 
@@ -295,6 +296,8 @@ export function ProjectStudio() {
               );
             })
           : null}
+
+        {data ? <RequirementMapSection overview={data} /> : null}
 
         {data && data.tasks.length > 0 ? (
           <section aria-labelledby="tste-task-heading" className="tste-card">

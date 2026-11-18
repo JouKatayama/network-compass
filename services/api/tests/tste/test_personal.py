@@ -558,3 +558,6 @@ def test_personal_actions_are_audited_without_their_content(client: TestClient) 
 def test_production_requires_a_role_on_the_personal_screens() -> None:
     prod = next(make_client(__import__("app.settings", fromlist=["x"]).ApiEnvironment.PRODUCTION))
     assert prod.get(f"{BASE}/me/profile?datasetId={DS}").status_code == 401
+    forged = prod.get(f"{BASE}/me/profile?datasetId={DS}", headers=member("p-a"))
+    assert forged.status_code == 401
+    assert forged.json()["error"]["code"] == "TSTE_AUTH_NOT_CONFIGURED"

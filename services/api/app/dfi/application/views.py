@@ -1,0 +1,63 @@
+from typing import Literal
+
+from pydantic import AwareDatetime
+
+from app.dfi.domain.base import DfiModel, Identifier, Text
+from app.dfi.domain.enums import ReasonCode, RiskFlag
+from app.dfi.domain.request import JudgmentRequest, Options, SourceRefs
+from app.dfi.domain.sources import SourceView
+from app.dfi.domain.work import Continuation, Task
+
+DISCLAIMER = "合成データ・Shadow Mode。これは判断の記録であり、正式な承認ではありません。"
+
+
+class NewJudgment(DfiModel):
+    project_ref: Identifier
+    task_ref: Identifier | None = None
+    question: Text
+    decision_type: Identifier
+    risk_flags: tuple[RiskFlag, ...] = ()
+    options: Options = ()
+    source_refs: SourceRefs = ()
+    due_at: AwareDatetime
+
+
+class ReasonBody(DfiModel):
+    reason: Text
+
+
+class AgreementBody(DfiModel):
+    expected_revision: int
+
+
+class DeclineBody(DfiModel):
+    expected_revision: int
+    reason: Text
+
+
+EscalationReason = Literal[ReasonCode.DUE_DATE_PASSED, ReasonCode.AUTHORITY_NOT_FOUND]
+
+
+class EscalationBody(DfiModel):
+    reason: EscalationReason
+
+
+class RequestView(DfiModel):
+    request: JudgmentRequest
+    overdue: bool
+    is_mine: bool
+    can_review: bool
+    # Only what this viewer may read. A source they cannot read is simply absent: no title,
+    # no id and no count.
+    sources: tuple[SourceView, ...] = ()
+    # The recorded delegation this viewer would review under, if their own role does not own it.
+    via_delegation: Identifier | None = None
+    disclaimer: str = DISCLAIMER
+
+
+class TaskView(DfiModel):
+    task: Task
+    continuation: Continuation
+    blocked: bool
+    # Only when the viewer may see that request; otherwise the state alone is shown.
+    pending_request_id: Identifier | None = None

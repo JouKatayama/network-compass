@@ -5797,3 +5797,10 @@ a.tste-link-button { display: inline-block; }
 .tste-graph-tree ul { border-left: 1px solid var(--border-strong); }
 .tste-graph-tree li { margin: 0.35rem 0; line-height: 1.7; }
 .tste-graph-kind { color: var(--text-muted, inherit); font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+
+/* DFI (ADR-018): the Decision Brief definition list and the stacked detail panels. */
+.tste-dl { display: grid; gap: 0.35rem 1rem; grid-template-columns: minmax(8rem, 14rem) 1fr; margin: 0; }
+.tste-dl dt { color: var(--muted); font-size: 0.75rem; }
+.tste-dl dd { font-size: 0.85rem; margin: 0; overflow-wrap: anywhere; }
+.tste-stack { display: grid; gap: 0.75rem; }
+.dfi-input { min-width: 15rem; }

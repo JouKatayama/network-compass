@@ -7,15 +7,16 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from sqlalchemy.engine import Engine  # noqa: TCH002
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 
-from sqlalchemy import text
-
 from app.api.errors import ApiError
 from app.api.router import api_router
+from app.api.routes.dfi import analytics_router as dfi_analytics_router
+from app.api.routes.dfi import router as dfi_router
 from app.api.routes.tste_graph import router as capability_graph_router
 from app.application.people import InvalidSearchCursorError
 from app.infrastructure.database import Base, create_database_engine, create_session_factory
@@ -183,6 +184,10 @@ def create_app(
     application.include_router(api_router)
     if active_settings.tste_capability_graph:
         application.include_router(capability_graph_router, prefix="/api/v1")
+    if active_settings.dfi:
+        application.include_router(dfi_router, prefix="/api/v1")
+        if active_settings.dfi_analytics:
+            application.include_router(dfi_analytics_router, prefix="/api/v1")
     return application
 
 

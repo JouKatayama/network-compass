@@ -618,3 +618,38 @@ class TsteSupportRequestRecord(Base):
     dataset_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+class DfiRequestRecord(Base):
+    """A judgment request (DFI, ADR-018). Standalone: no foreign keys into other contexts."""
+
+    __tablename__ = "dfi_requests"
+
+    request_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    requester_ref: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class DfiEventRecord(Base):
+    """Append-only state history. Structured fields only; nothing a person wrote."""
+
+    __tablename__ = "dfi_events"
+
+    event_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class DfiAuditEventRecord(Base):
+    """Structured access events (allowed and denied). Never stores free text."""
+
+    __tablename__ = "dfi_audit_events"
+
+    event_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    actor_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)

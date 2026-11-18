@@ -7,7 +7,7 @@
 | 位置づけ | **現在実装している／実装を決定した範囲の要件を 1 本にまとめたもの。** 元の要件仮説 `tste-requirements-v1.md`（TSTE-REQ-001）と、統合コンテキスト v3.0（ACI-PROS-CLAUDE-003、未承認ドラフト）を、承認済みの ADR（011〜014）と実際のコードで突き合わせて整理した |
 | ステータス | **内部設計文書。合成データのみ。** Accenture の正式な施策・承認済み人事方針・実績を表明するものではない。実社員データの利用、人事・Staffing への書込み、自動人事決定は承認されていない |
 | 正本の優先順位 | ①実際に動くコード・テスト → ②承認済み ADR・Hard Constraints → ③本書 → ④TSTE-REQ-001 / v3.0 の記述 |
-| 関連文書 | `tste-requirements-v1.md`、`docs/people-reinvention/01_fit_gap_matrix.md`・`09_decision_required.md`、ADR-011〜014、ADR-015（Capability Graph。Slice 1 実装済み）、`product-principles.md`、`docs/issues/TSTE-001〜008` |
+| 関連文書 | `tste-requirements-v1.md`、`docs/people-reinvention/01_fit_gap_matrix.md`・`09_decision_required.md`、ADR-011〜014、ADR-015（Capability Graph。Slice 1〜3 実装済み）、ADR-016（本人確認。Proposed）、ADR-017・018（TCI・DFI。Proposed。TSTE の範囲外の追加提案）、`product-principles.md`、`docs/issues/TSTE-001〜009` |
 
 ## 0. 読み方
 
@@ -103,7 +103,7 @@ P0 = 合成 Shadow PoV の成立に必須、P1 = 限定運用の準備、P2 = �
 | `tno_hr` | 組織としての確認（個人単位のデータは見ない。Role Card は閲覧のみ） | 同上 |
 | `admin` | 監査ログの閲覧のみ（人物に関する情報は見ない） | 同上 |
 
-> **重要な制約:** ロールと操作者 ID は**ヘッダーによる自己申告**で、本人確認ではない（DR-06）。合成データの間だけ許容する。実データ・実ユーザーの前に SSO と本人確認が必須。本番以外で無指定のときは `pl` 扱いになる（Fail Open。是正が必要）。
+> **重要な制約:** ロールと操作者 ID は**ヘッダーによる自己申告**で、本人確認ではない（DR-06）。合成データの間だけ許容する。実データ・実ユーザーの前に SSO と本人確認が必須。本番以外で無指定のときは `pl` 扱いになる（デモ用）。**本番では、名乗られたロールを信用せず、TSTE を常に閉じている**（2026-11-17。401 `TSTE_AUTH_NOT_CONFIGURED`）。方式の設計は [ADR-016](../architecture/adr/ADR-016-tste-verified-identity.md)（Proposed）。
 
 ### 3.2 権限（最小権限。サーバー側で検証し、拒否は監査に記録）
 
@@ -317,7 +317,7 @@ P0 = 合成 Shadow PoV の成立に必須、P1 = 限定運用の準備、P2 = �
 
 ### 5.12 Capability Graph & Scenario Match（CGSM。Slice 1 実装済み・Flag 配下）
 
-[ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（**Accepted**、2026-11-17）で設計を承認し、**Slice 1（CG-01〜04、S1〜S3）、Slice 2（S4〜S6・資産・介入・副担当）、Slice 3（案どうし・再計画の前後の差分）を実装した**（Flag 既定 無効。実装状況は同 ADR の末尾）。**Project & Role の要求能力マップ・補完の計画（CG-05）・本人向け（CG-06）は着手の指示を待つ。** 決定は `09_decision_required.md` の DR-11〜17（確定済み。描画は軽量な階層図、利用できない資産は件数と匿名参照のみ）。
+[ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（**Accepted**、2026-11-17）で設計を承認し、**Slice 1（CG-01〜04、S1〜S3）、Slice 2（S4〜S6・資産・介入・副担当）、Slice 3（案どうし・再計画の前後の差分）、Slice 3b（Project & Role の要求能力マップ）を実装した**（Flag 既定 無効。実装状況は同 ADR の末尾）。**補完の計画（CG-05）・本人向け（CG-06）は着手の指示を待つ。** 決定は `09_decision_required.md` の DR-11〜17（確定済み。描画は軽量な階層図、利用できない資産は件数と匿名参照のみ）。
 
 | ID | 要件（案） | 優先 | 状態 |
 |---|---|---|---|
@@ -330,6 +330,7 @@ P0 = 合成 Shadow PoV の成立に必須、P1 = 限定運用の準備、P2 = �
 | FR-CG-7 | Feature Flag `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH`（既定 無効）。無効時は、既存の S1〜S6 の生成・画面・API・計算結果に差分を出さない | P0 | ✅ |
 | FR-CG-8 | Scenario 差分に、能力充足・追加支援・未確認の変化を重ねて表示する（CG-07） | P1 | 🚩（案の比較と再計画の前後。変わった点だけを示し、優劣は判断しない） |
 | FR-CG-9 | 不足に対する補完（支援者・Role の分担・資産の再利用・レビューの追加）の提示（CG-05） | P1 | 📋 |
+| FR-CG-11 | Project & Role に、要求能力マップ（案件 → Role → 必要スキル・絶対条件・作業）を、Role 条件に書かれたとおりに示す。人・根拠・点数は含めず、誰が満たせるかは案ごとの根拠ネットワークで確認する | P1 | 🚩（画面のみ。新しい API は無い） |
 | FR-CG-10 | 本人専用の機会マップ（CG-06）。公開した希望・Stretch の機会だけを表示し、他人の順位を見せない | P1 | ⛔（DR-06 認証と G1 承認の後） |
 
 境界: Network の関係・接点・親密度・紹介経路・私的 Second Brain は入力にしない（ADR-011）。成果・根拠の更新（CG-08）は TSTE-008 の KPI 枠（FR-058/059）に統合する。
@@ -459,7 +460,7 @@ SQLAlchemy + Alembic（最新: `20261116_0010`）。run・決裁・確認・監�
 | NFR-04 | 応答時間 | PoV 規模（10〜20 名・3 案件・最大 6 案）で 10 秒以内。計測して再設定 | 📋（未計測） |
 | NFR-05 | 説明可能性 | 全案に根拠・Hard 判定・未確認・Trade-off を表示 | ✅ |
 | NFR-06 | 監査 | 生成・閲覧・Override・決裁・拒否・本人操作・Role Card の編集を追跡。内容は保存しない | ✅ |
-| NFR-07 | Fail Closed | 目的・許諾・権限が不明な参照は拒否 | 部分的（⚠ 本番以外で無指定は `pl`） |
+| NFR-07 | Fail Closed | 目的・許諾・権限が不明な参照は拒否 | 部分的（本番は閉じた。⚠ 本番以外で無指定は `pl`） |
 | NFR-08 | 不確実性 | 不明・期限切れ・承諾待ちを区別して表示 | ✅ |
 | NFR-09 | アクセシビリティ | キーボード操作、色以外での状態表示 | 部分的（色以外の表示はデスクトップ幅で目視確認。キーボード操作は未確認） |
 | NFR-10 | Rollback | 新機能を OFF にすると従前に戻る | 🚩 S4〜S6 は Flag で無効化できる。TSTE 全体・Track A のフラグは 🔨 |
@@ -572,7 +573,7 @@ AT-13/14（S1〜S6、S6 のメンバー固定）、AT-15（レビュー欠員）
 
 | 項目 | 内容 |
 |---|---|
-| 認証 | ヘッダー自己申告のデモ用。本番以外で無指定は `pl`（DR-06） |
+| 認証 | ヘッダー自己申告のデモ用。本番以外で無指定は `pl`。**本番は常に閉じている**（DR-06、ADR-016） |
 | 回帰ベースライン | 既存の失敗: Network 画面テスト 6 件、`providers.tsx` の型エラー、`tests/api` の 16 件（401）、ruff 31 件・mypy 1 件・eslint 5 件（DR-07）。TSTE 配下は緑 |
 | バージョン管理 | このフォルダは git 管理外。Rollback できない |
 | ストレージ | 作業環境のディスク空きが不足することがある。**空きがない状態で文書を更新すると、内容が失われる恐れがある**（実際に 1 回、この文書が空になり、復元した）。重要ファイルの更新は、書き込み後に置き換える方式にする（DR-10） |
@@ -620,11 +621,13 @@ AT-13/14（S1〜S6、S6 のメンバー固定）、AT-15（レビュー欠員）
 | 8b | Capability Graph（ADR-015）Slice 1: 説明ビュー・読み取り専用の投影（S1〜S3）・`alias_of` 辞書 | 🚩 完了（2026-11-17） | — |
 | 8c | Capability Graph Slice 2: S4〜S6・資産・介入・副担当のノード | 🚩 完了（2026-11-17） | — |
 | 8d | Capability Graph Slice 3: 差分の重ね表示（CG-07。案の比較・再計画の前後） | 🚩 完了（2026-11-17） | — |
-| 8e | Capability Graph Slice 4 以降: Project & Role の要求能力マップ・補完の計画（CG-05） | 📋 | **着手の指示待ち** |
-| 9 | 認証方針（DR-06）、回帰ベースライン・git（DR-07）、Flag の範囲拡張（DR-08） | 📋 | 決定が必要 |
+| 8e | Capability Graph Slice 3b: Project & Role の要求能力マップ（`/tste/projects`） | 🚩 完了（2026-11-17） | — |
+| 8f | Capability Graph Slice 4 以降: 補完の計画（CG-05）、本人向けの機会マップ（CG-06。認証の後） | 📋 | **着手の指示待ち** |
+| 9 | 認証方針（DR-06）: **本番を閉じた（ADR-016 段階 0。完了）**。方式の決定と実装（段階 1〜）、Flag の範囲拡張（DR-08） | 🔨 段階 0 完了 | **DR-06a〜e の決定が必要** |
 | 10 | Team Work Agreement（Track A の低リスク側） | 📋 | — |
 | 11 | People Support（ADR-014） | 📋 | **G1 承認 + DR-06** |
 | 12 | 実データ・Pilot | ⛔ | G3 |
+| 13 | TCI（ADR-017）・DFI（ADR-018）。TSTE とは別の bounded context（本書の範囲外。登録のみ） | 📋 Proposed。DFI の S0（純ドメイン）のみ実装済み（2026-11-17）。TCI は未着手 | **DR-18〜29 の決定。DFI S1 以降・TCI は指示待ち** |
 
 ---
 

@@ -575,6 +575,9 @@ export function tsteErrorText(error: unknown, fallback: string): string {
       return "必須条件を満たさない構成のため、推薦として記録できません。";
     }
     if (error.status === 422) return "入力内容を確認してください。";
+    if (error.code === "TSTE_AUTH_NOT_CONFIGURED") {
+      return "この環境では本人確認がまだ設定されていないため、チーム設計は使えません。";
+    }
     if (error.status === 401) return "ロールが指定されていません。";
   }
   return fallback;
