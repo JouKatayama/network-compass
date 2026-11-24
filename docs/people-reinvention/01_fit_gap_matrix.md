@@ -229,9 +229,9 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 
 ## 9. 追加提案: Decision Flow Intelligence（DFI、2026-11-17）
 
-提案書 `Accenture_People_Reinvention_OS_DFI_Integration_Spec_v1.md`（DFI-REQ-001。未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-018](../architecture/adr/ADR-018-dfi-decision-flow-intelligence.md)（**Proposed**）、決める項目は `09_decision_required.md` の D-6。**コードは未着手。**
+提案書 `Accenture_People_Reinvention_OS_DFI_Integration_Spec_v1.md`（DFI-REQ-001。未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-018](../architecture/adr/ADR-018-dfi-decision-flow-intelligence.md)（**Proposed**）、決める項目は `09_decision_required.md` の D-6。**S0〜S4 は Flag 配下で実装済み（2026-11-18）。下の表の「状態」の列は S0 の時点の記述のままで、更新していない。最新の対応は [dfi-acceptance.md](../testing/dfi-acceptance.md)。**
 
-**S0（純ドメイン）は 2026-11-17 に実装済み**（`app/dfi/domain/`。状態遷移・L1〜L4 の分類候補・算出の期限超過・合成ポリシー。テストは [dfi-acceptance.md](../testing/dfi-acceptance.md)）。API・画面・DB・Flag・委任・継続できる作業・分析は未着手。ルートの衝突は無い（`/api/v1/dfi`・`/dfi`）。
+**S0（純ドメイン）は 2026-11-17 に実装済み**（`app/dfi/domain/`。状態遷移・L1〜L4 の分類候補・算出の期限超過・合成ポリシー。テストは [dfi-acceptance.md](../testing/dfi-acceptance.md)）。API・画面・DB・Flag・委任・継続できる作業・分析は、その後 S1〜S4 として実装した（2026-11-18）。ルートの衝突は無い（`/api/v1/dfi`・`/dfi`）。
 
 | ID | 機能 | 提案優先 | 状態 | 現行との差・備考 |
 |---|---|---|---|---|

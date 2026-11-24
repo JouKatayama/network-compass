@@ -1,6 +1,6 @@
 # ADR-016: TSTE の本人確認と権限を、自己申告のヘッダーから「検証された本人確認」へ移す
 
-**Status:** **Proposed** — 2026-11-18 に、推奨案（A: OIDC + BFF）で進める指示があり、**段階 1・2 を実装した**（合成データ・偽の IdP のみ）。DR-06b〜e は推奨どおりの暫定。**段階 3（BFF のセッション）と段階 4（実際の IdP）は未着手。署名検証の実装（暗号ライブラリの採否）が段階 4 の前提**
+**Status:** **Proposed** — 2026-11-18 に、推奨案（A: OIDC + BFF）で進める指示があり、**段階 1・2 を実装した**（合成データ・偽の IdP のみ）。DR-06b〜e は推奨どおりの暫定。**段階 3 は Web 側の一部（セッション Cookie→Bearer の転送、Origin 確認、ログアウト）だけ実装した。ログインとセッションの発行・期限、段階 4（実際の IdP）は未着手。署名検証の実装（暗号ライブラリの採否）が段階 4 の前提**
 **Date:** 2026-11-17
 **Relates to:** ADR-011（TSTE の隔離）、ADR-014（People Support。認証が前提）、`09_decision_required.md`（DR-06）、PROS-NFR-02（RBAC+ABAC+Purpose）、PROS-NFR-08（Fail Closed）
 **Source:** `services/api/app/api/routes/tste.py`（`get_gate`）、`app/api/dependencies.py`（`resolve_current_person_id`）、`apps/web/lib/api/tste.ts`、`apps/web/lib/server/tste-proxy.ts`
@@ -106,7 +106,8 @@
 - **署名検証は差し込み式で、同梱していない。** クレーム（issuer・audience・期限・nbf・iat・アルゴリズムの許可表・`none` 禁止・`crit` 拒否・サイズ上限・グループの形）は自前で検査する。署名そのものは `SignatureVerifier` が行い、`True` 以外・例外は拒否。テストは HS256 の偽の IdP（`tests/auth/idp.py`）で行い、本番コードには含めない。**実際の RS256／ES256（JWKS）には、実績のある暗号ライブラリが要る。依存の追加は未決定で、段階 4 の前提。**
 - **仮名:** `u-` + HMAC-SHA256（`iss`＋`sub`）の先頭 32 桁。鍵は 32 バイト以上で、`NETWORK_COMPASS_OIDC_PSEUDONYM_KEY`（設定の表示には出ない）。IdP の実 ID は TSTE・DFI に入らない。
 - **本人の結び付き:** `oidc` の `member` は、`tste_identity_links`（仮名→`person_id`）に結び付いた人だけ。無ければ 403 `TSTE_PERSON_NOT_LINKED`。`X-TSTE-Actor` は無視する。**この表の登録・管理の操作は無い**（データ所有者が管理する前提で、読み取りだけ。DR-06c）。
-- **未着手:** 段階 3（BFF のセッション Cookie・Origin 確認・ログアウト・期限。現在の Next の中継は、これまでどおりブラウザのヘッダーを転送する）、段階 4（実際の IdP）。Network 本体の認証との共通化（DR-06e）、`tste_graph` と Network 側のルートは変更していない。
+- **段階 3 の実装済み部分（Web 側。2026-11-24 にコミット）:** `apps/web/lib/server/identity-forward.ts`。`oidc` のとき、httpOnly の Cookie `nc_session` を Bearer に変えて API へ転送し、ブラウザが名乗った本人のヘッダー（アクター）は捨てる（ロールだけは、付与された中から選ぶために転送し、API が検査する）。状態を変える要求は、同じサイト（または設定で許可した Origin）からだけ通す（`NETWORK_COMPASS_ALLOWED_ORIGINS`）。`POST /api/session/logout` は Cookie を消す。TSTE・DFI の中継の両方が使う。`demo` は、本番以外でだけ名乗りのヘッダーを通し、本番では 401。受入テストは `apps/web/tests/identity-forward.test.ts`。
+- **未着手:** ログイン（IdP への遷移とコード交換）と、`nc_session` の発行・期限・更新、IdP 側での失効（`logout` は Cookie を消すだけ）。段階 4（実際の IdP）。Network 本体の認証との共通化（DR-06e）、`tste_graph` と Network 側のルートは変更していない。**今のままでは、`oidc` で Cookie を発行する経路が無いので、ブラウザから `oidc` で通す手段は無い（API への直接の Bearer だけ）。**
 
 ## 追記（2026-11-17）: TCI・DFI から見た範囲
 

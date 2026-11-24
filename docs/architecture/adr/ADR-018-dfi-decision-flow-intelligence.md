@@ -1,6 +1,6 @@
 # ADR-018: Decision Flow Intelligence（DFI）— 判断の要否・権限・待ち時間の作業を扱う別 bounded context
 
-**Status:** **Proposed（未承認）** — 設計の提案。**S0（純ドメイン）のみ 2026-11-17 に実装済み**（ユーザーの着手の指示による。ADR の承認ではない）。S1 以降は、承認と、`09_decision_required.md` の DR-18〜DR-29（DFI に関わる項目）の決定が前提
+**Status:** **Proposed（未承認）** — 設計の提案。**S0〜S4 を、Feature Flag 配下で実装済み**（S0 は 2026-11-17、S1〜S4 は 2026-11-18。ユーザーの着手の指示による。**ADR の承認ではない**）。最新の対応は [dfi-acceptance.md](../../testing/dfi-acceptance.md)。S5（TCI からの導線）は未着手。実データでの利用は、承認と、`09_decision_required.md` の DR-18〜DR-29（DFI に関わる項目）の決定が前提
 **Date:** 2026-11-17
 **Relates to:** ADR-011（TSTE の隔離）、ADR-016（本人確認）、ADR-017（TCI）、HC-T4・T5・T7
 **Source:** `Accenture_People_Reinvention_OS_DFI_Integration_Spec_v1.md`（DFI-REQ-001、提案 v1.0、2026-11-17。未承認・未実装）、`docs/people-reinvention/01_fit_gap_matrix.md` §9
@@ -97,6 +97,12 @@ AT-DFI-01〜32 は `docs/testing/` の対応表に載せ、実在検査の対象
 - TSTE の「決裁」と DFI の「判断依頼」が、利用者に混同されない用語設計が要る。
 - DFI の判断記録が「承認」に見えないよう、語・表示・Export のすべてで保つ必要がある（Critical Stop 条件）。
 
+## 実装状況（S1〜S4、2026-11-18）
+
+S0 のあとに、API（`app/api/routes/dfi.py`。判断依頼の作成・提出・取下げ・取消・再申請・情報依頼・合意の記録・辞退の記録・エスカレーション、履歴、監査、作業、出典、分析）、DB 3 表（移行 0011）、画面 `/dfi`、委任（合成の台帳）、継続できる作業（読み取りのみ）、集約分析を実装した。Flag は `NETWORK_COMPASS_DFI`（API と Web の両方、既定 無効）と、分析の `NETWORK_COMPASS_DFI_ANALYTICS`（既定 無効）。少数セルの閾値 `NETWORK_COMPASS_DFI_MIN_CELL` は未設定が既定（DR-29(a)）。受入テストの対応・変異の検出数・限界（同時実行の排他制御は未実装など）は [dfi-acceptance.md](../../testing/dfi-acceptance.md)。認証は ADR-016 の差し込み口を使う（`NETWORK_COMPASS_DFI_AUTH`。`demo` は本番以外のみ）。
+
+以下は S0 の時点の記録（その時点で「無い」とあるものは、上のとおり S1〜S4 で実装した）。
+
 ## 実装状況（S0、2026-11-17）
 
 実装した範囲: `app/dfi/domain/`（`base`・`enums`・`policy`・`request`・`flow`・`fixtures`）。API・画面・DB・Feature Flag・監査の保存は無い（S1 以降）。受入テストの対応は [dfi-acceptance.md](../../testing/dfi-acceptance.md)。
@@ -109,7 +115,7 @@ S0 での判断（本文からの差分）:
 - **「承認」の語を使えない検査を入れた**（禁止トークンに `approved`・`approval`・`approve`・`score`・`speed` など）。
 - **イベントは構造化した値だけ**を持つ。質問文・理由の本文は保存しない（理由は必須だが、画面に出す S1 で別に扱う）。
 - **日付は UTC で決める。** 時計はタイムゾーン付きでなければ拒否する。
-- **未実装:** 委任（S2）、継続できる作業（S3。DR-27）、集約分析（S4。DR-29）、TCI からの導線（S5）。冪等キーと版による楽観制御は S1。
+- **S0 の時点の未実装:** 委任（S2）、継続できる作業（S3。DR-27）、集約分析（S4。DR-29）は、のちに実装した。TCI からの導線（S5）は未着手。冪等キーと版による楽観制御は S1 の予定だった（同時実行の排他制御は、現在も未実装）。
 
 ## Alternatives considered
 

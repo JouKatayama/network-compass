@@ -26,8 +26,8 @@ Accepted (2026-11-17):
 
 Proposed (not yet approved):
 
-- ADR-016 TSTE verified identity (replace self-asserted role headers) — **Proposed; stage 0 (production closed) done 2026-11-17**
+- ADR-016 TSTE verified identity (replace self-asserted role headers) — **Proposed; stage 0 (production closed) 2026-11-17, stages 1-2 (fake IdP only) 2026-11-18, stage 3 web side only (cookie to bearer, origin check, logout; no login or session issuing yet)**
 - ADR-017 Team Context Intelligence (TCI) as a separate bounded context — **Proposed; no code yet**
-- ADR-018 Decision Flow Intelligence (DFI) as a separate bounded context — **Proposed; S0 (pure domain, no API/UI/DB) implemented 2026-11-17**
+- ADR-018 Decision Flow Intelligence (DFI) as a separate bounded context — **Proposed; S0-S4 implemented behind flags (S0 2026-11-17, S1-S4 2026-11-18); not an approval of the ADR**
 
 Any conflicting architectural change requires a new ADR proposal.
