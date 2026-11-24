@@ -13,6 +13,7 @@
 | 2026-11-16 | DR-01〜DR-05 の推奨をそのまま確定（ユーザー承認）。DR-01 = HC-T2 を維持、DR-02 = S6 を正式な 6 案目、DR-03 = Support 側を `SupportCase` に改名、DR-04 = Feasibility の語彙は現行維持、DR-05 = Support 担当ロールは Track A のときだけ新設 |
 | 2026-11-16 | ADR-013 を Accepted。ADR-014 は設計方針のみ Accepted（実装は G1 と DR-06 の後） |
 | 2026-11-16 | ADR-013 Slice 2〜4（What-if 10 種、`keep_team_fixed`、AssetRef、S4・S5）を実装。ADR-013 は全スライス完了 |
+| 2026-11-18 | **DR-06a: 認証方式は推奨 A（OIDC + BFF）で進める（ユーザー指示）。** ADR-016 は Proposed のまま、段階 1・2（差し込み口・`demo` の明示・偽の IdP での OIDC 検査・ロール対応・仮名化・本人の結び付き）を実装。DR-06b〜e は推奨どおりの暫定: b = ロールは IdP のグループを設定の表で対応づけ、c = HMAC の仮名と結び付きの表（管理はデータ所有者、操作は未実装）、d・e = 未実装。**署名検証の暗号ライブラリの採否が段階 4 の前提（未決）** |
 | 2026-11-17 | 提案書 `TSTE_Capability_Graph_Matching_Integration_v1.md`（CGSM）の取り込み方針を確認: 登録（Fit-Gap §7・DR-11〜17）、ADR-015 を **Proposed** で起案、最初の Slice は CG-02 + CG-04（+ `alias_of` のみの CG-01）、状態の語彙は既存を正本、TSTE-008 を先に整備。**コードは未着手** |
 | 2026-11-17 | DFI S0（純ドメイン。`app/dfi/domain/`）を実装（DR-28 = (a)）。ADR-018 は Proposed のまま。DR-26（状態の語）・DR-19（境界テスト）は推奨どおり暫定で適用。API・画面・DB・Flag は無い。S1 以降は指示待ち |
 | 2026-11-17 | 提案書 TCI-REQ-001・DFI-REQ-001 を取り込み: Fit-Gap §8・§9 に登録、ADR-017・018 を **Proposed** で起案、決める項目 DR-18〜29 を D-6 に追加。**コードは未着手。** 着手の順序（DR-28）はユーザーの指示待ち |

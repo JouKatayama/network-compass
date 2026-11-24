@@ -1,5 +1,5 @@
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
@@ -34,6 +34,31 @@ def _optional_positive_int(name: str) -> int | None:
     return value
 
 
+AUTH_MODES = ("demo", "oidc")
+DEFAULT_ALGORITHMS = ("RS256", "ES256")
+
+
+def _auth_mode(name: str) -> str | None:
+    raw = os.environ.get(name, "").strip().lower()
+    if not raw:
+        return None
+    if raw not in AUTH_MODES:
+        raise ValueError(f"{name} must be one of: {', '.join(AUTH_MODES)}")
+    return raw
+
+
+def _role_map(name: str) -> tuple[tuple[str, str], ...]:
+    """'group=role,group=role' -> pairs. A malformed entry stops the start, never skipped."""
+    raw = os.environ.get(name, "").strip()
+    pairs = []
+    for entry in (e.strip() for e in raw.split(",") if e.strip()):
+        group, sep, role = entry.partition("=")
+        if not sep or not group.strip() or not role.strip():
+            raise ValueError(f"{name} entries must look like group=role")
+        pairs.append((group.strip(), role.strip()))
+    return tuple(pairs)
+
+
 class ApiEnvironment(StrEnum):
     DEVELOPMENT = "development"
     TEST = "test"
@@ -55,6 +80,26 @@ class ApiSettings:
     dfi_analytics: bool = False
     # DR-29: the smallest cell the analysis may show. Unset until Privacy and the Data Owner decide.
     dfi_min_cell: int | None = None
+    # ADR-016: how the callers of TSTE and DFI are identified. Unset means "demo" outside
+    # production and "not configured" (everything refused) in production. Production never
+    # accepts "demo".
+    tste_auth: str | None = None
+    dfi_auth: str | None = None
+    oidc_issuer: str = ""
+    oidc_audience: str = ""
+    oidc_algorithms: tuple[str, ...] = DEFAULT_ALGORITHMS
+    # A secret. Kept out of repr so it cannot reach a log line.
+    oidc_pseudonym_key: str = field(default="", repr=False)
+    # Which group of the identity provider grants which role in each context.
+    tste_role_map: tuple[tuple[str, str], ...] = ()
+    dfi_role_map: tuple[tuple[str, str], ...] = ()
+
+    def __post_init__(self) -> None:
+        for mode in (self.tste_auth, self.dfi_auth):
+            if mode is not None and mode not in AUTH_MODES:
+                raise ValueError(f"auth mode must be one of: {', '.join(AUTH_MODES)}")
+            if mode == "demo" and self.environment is ApiEnvironment.PRODUCTION:
+                raise ValueError("the demo identity cannot be enabled in production")
 
     @classmethod
     def from_environment(cls) -> "ApiSettings":
@@ -98,4 +143,17 @@ class ApiSettings:
             dfi_analytics=os.environ.get("NETWORK_COMPASS_DFI_ANALYTICS", "").strip().lower()
             in ("1", "true", "yes", "on"),
             dfi_min_cell=_optional_positive_int("NETWORK_COMPASS_DFI_MIN_CELL"),
+            tste_auth=_auth_mode("NETWORK_COMPASS_TSTE_AUTH"),
+            dfi_auth=_auth_mode("NETWORK_COMPASS_DFI_AUTH"),
+            oidc_issuer=os.environ.get("NETWORK_COMPASS_OIDC_ISSUER", "").strip(),
+            oidc_audience=os.environ.get("NETWORK_COMPASS_OIDC_AUDIENCE", "").strip(),
+            oidc_algorithms=tuple(
+                a.strip()
+                for a in os.environ.get("NETWORK_COMPASS_OIDC_ALGORITHMS", "").split(",")
+                if a.strip()
+            )
+            or DEFAULT_ALGORITHMS,
+            oidc_pseudonym_key=os.environ.get("NETWORK_COMPASS_OIDC_PSEUDONYM_KEY", "").strip(),
+            tste_role_map=_role_map("NETWORK_COMPASS_TSTE_ROLE_MAP"),
+            dfi_role_map=_role_map("NETWORK_COMPASS_DFI_ROLE_MAP"),
         )

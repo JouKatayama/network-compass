@@ -653,3 +653,13 @@ class DfiAuditEventRecord(Base):
     )
     actor_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class TsteIdentityLinkRecord(Base):
+    """Pseudonymous login identity -> dataset person. Kept by the data owner, not the person."""
+
+    __tablename__ = "tste_identity_links"
+
+    actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    person_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

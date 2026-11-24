@@ -11,8 +11,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, Query, Request, status
 from pydantic import BaseModel, ValidationError
 
+from app.api.auth_gate import authenticate, pick_role
 from app.api.dependencies import DatabaseSession
 from app.api.errors import ApiError
+from app.auth.modes import effective_auth_mode
 from app.dfi.application.access import AccessDeniedError, AccessGate
 from app.dfi.application.service import JudgmentService, UnknownRequestError
 from app.dfi.application.views import (
@@ -41,7 +43,7 @@ from app.infrastructure.persistence.dfi import (
     SqlAlchemyDfiEventStore,
     SqlAlchemyDfiRequestStore,
 )
-from app.settings import ApiEnvironment, ApiSettings
+from app.settings import ApiSettings
 
 router = APIRouter(prefix="/dfi", tags=["dfi"])
 # Registered only when the analysis has its own flag on (ADR-018).
@@ -64,14 +66,25 @@ def get_gate(
         Header(alias="X-DFI-Actor", description="Pseudonymous actor id.", max_length=64),
     ] = None,
 ) -> AccessGate:
-    """Demo-grade identity (synthetic data only). No role is assumed when none is given."""
+    """The verified identity (oidc), or a demo claim outside production. No role is assumed."""
     settings: ApiSettings = request.app.state.settings
-    if settings.environment is ApiEnvironment.PRODUCTION:
+    mode = effective_auth_mode(settings, settings.dfi_auth)
+    if mode is None:
         raise ApiError(
             status.HTTP_401_UNAUTHORIZED,
             "DFI_AUTH_NOT_CONFIGURED",
             "DFI authentication is not configured for this environment.",
         )
+    if mode == "oidc":
+        identity = authenticate(request, prefix="DFI")
+        granted = pick_role(identity, dict(settings.dfi_role_map), role, prefix="DFI")
+        try:
+            verified = Actor(role=DfiRole(granted), actor_id=identity.subject)
+        except (ValueError, ValidationError):
+            raise ApiError(
+                status.HTTP_403_FORBIDDEN, "DFI_ROLE_NOT_GRANTED", "That role is not available."
+            ) from None
+        return AccessGate(SqlAlchemyDfiAuditStore(session), verified)
     if not role or not actor_id:
         raise ApiError(
             status.HTTP_401_UNAUTHORIZED,

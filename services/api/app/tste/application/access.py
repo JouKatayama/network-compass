@@ -34,9 +34,14 @@ class AccessGate:
         *,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         new_id: Callable[[], str] = lambda: f"audit-{uuid4().hex}",
+        person_id: str | None = None,
+        person_linked_only: bool = False,
     ) -> None:
         self._store = store
         self.actor = actor
+        # Set only when identity is verified: the dataset person this login is linked to.
+        self.person_id = person_id
+        self.person_linked_only = person_linked_only
         self._now = now
         self._new_id = new_id
 

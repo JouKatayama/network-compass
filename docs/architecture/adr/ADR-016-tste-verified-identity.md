@@ -1,6 +1,6 @@
 # ADR-016: TSTE の本人確認と権限を、自己申告のヘッダーから「検証された本人確認」へ移す
 
-**Status:** **Proposed（未承認）** — 設計の提案。**本番を閉じる暫定対応（段階 0）だけ、2026-11-17 に実装済み。** それ以降の段階（認証方式の実装）は、DR-06a〜e の決定と承認の後
+**Status:** **Proposed** — 2026-11-18 に、推奨案（A: OIDC + BFF）で進める指示があり、**段階 1・2 を実装した**（合成データ・偽の IdP のみ）。DR-06b〜e は推奨どおりの暫定。**段階 3（BFF のセッション）と段階 4（実際の IdP）は未着手。署名検証の実装（暗号ライブラリの採否）が段階 4 の前提**
 **Date:** 2026-11-17
 **Relates to:** ADR-011（TSTE の隔離）、ADR-014（People Support。認証が前提）、`09_decision_required.md`（DR-06）、PROS-NFR-02（RBAC+ABAC+Purpose）、PROS-NFR-08（Fail Closed）
 **Source:** `services/api/app/api/routes/tste.py`（`get_gate`）、`app/api/dependencies.py`（`resolve_current_person_id`）、`apps/web/lib/api/tste.ts`、`apps/web/lib/server/tste-proxy.ts`
@@ -96,6 +96,17 @@
 - IdP とプロトコルが決まったとき（DR-06a）。B のほうが適すと分かったとき。
 - Network 本体と TSTE で身元を共通にする方針が決まったとき（DR-06e）。TCI・DFI の権限モデル（DR-21）が決まったとき。
 - Privacy / Security / Legal から、仮名化・保存期間の指示が出たとき。
+
+## 実装状況（段階 1・2、2026-11-18）
+
+実装した範囲: 共通の `app/auth/`（`Identity`・`Authenticator`・OIDC のクレーム検査・仮名化・ロール選択）、`app/api/auth_gate.py`、TSTE と DFI のゲート（`get_gate`）、`tste_identity_links`（移行 0012、読み取りのみ）。受入テストは `tests/auth/`（114 件。変異 45 種中 42 種を検出、残り 3 種は他の検査が先に守る等価な変更）。
+
+- **差し込み口:** `Identity` は仮名の subject と IdP のグループだけを持ち、context のロールを含まない（DR-21 に沿う）。TSTE と DFI が、それぞれのロール対応表（`NETWORK_COMPASS_TSTE_ROLE_MAP`・`NETWORK_COMPASS_DFI_ROLE_MAP`、`group=role,...`）で変換する。複数のロールを持つ人は、付与された中からだけ選べる。
+- **設定:** `NETWORK_COMPASS_TSTE_AUTH`・`NETWORK_COMPASS_DFI_AUTH`（`demo`／`oidc`／未設定）。未設定は、本番以外で `demo`、本番では全拒否（401 `*_AUTH_NOT_CONFIGURED`）。**本番で `demo` は設定の構築時に拒否**。本番で `oidc` かつ検証部品が無ければ、起動を拒否する。
+- **署名検証は差し込み式で、同梱していない。** クレーム（issuer・audience・期限・nbf・iat・アルゴリズムの許可表・`none` 禁止・`crit` 拒否・サイズ上限・グループの形）は自前で検査する。署名そのものは `SignatureVerifier` が行い、`True` 以外・例外は拒否。テストは HS256 の偽の IdP（`tests/auth/idp.py`）で行い、本番コードには含めない。**実際の RS256／ES256（JWKS）には、実績のある暗号ライブラリが要る。依存の追加は未決定で、段階 4 の前提。**
+- **仮名:** `u-` + HMAC-SHA256（`iss`＋`sub`）の先頭 32 桁。鍵は 32 バイト以上で、`NETWORK_COMPASS_OIDC_PSEUDONYM_KEY`（設定の表示には出ない）。IdP の実 ID は TSTE・DFI に入らない。
+- **本人の結び付き:** `oidc` の `member` は、`tste_identity_links`（仮名→`person_id`）に結び付いた人だけ。無ければ 403 `TSTE_PERSON_NOT_LINKED`。`X-TSTE-Actor` は無視する。**この表の登録・管理の操作は無い**（データ所有者が管理する前提で、読み取りだけ。DR-06c）。
+- **未着手:** 段階 3（BFF のセッション Cookie・Origin 確認・ログアウト・期限。現在の Next の中継は、これまでどおりブラウザのヘッダーを転送する）、段階 4（実際の IdP）。Network 本体の認証との共通化（DR-06e）、`tste_graph` と Network 側のルートは変更していない。
 
 ## 追記（2026-11-17）: TCI・DFI から見た範囲
 

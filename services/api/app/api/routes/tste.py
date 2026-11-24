@@ -4,15 +4,18 @@ from fastapi import APIRouter, Body, Depends, Header, Query, Request, status
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, ValidationError
 
+from app.api.auth_gate import authenticate, pick_role
 from app.api.dependencies import DatabaseSession
 from app.api.errors import ApiError
+from app.auth.modes import effective_auth_mode
 from app.infrastructure.persistence.tste_decisions import (
     SqlAlchemyTsteAuditStore,
     SqlAlchemyTsteDecisionStore,
 )
+from app.infrastructure.persistence.tste_identity import SqlAlchemyTsteIdentityLinkStore
 from app.infrastructure.persistence.tste_person import SqlAlchemyTstePersonStore
 from app.infrastructure.persistence.tste_runs import SqlAlchemyTsteRunStore
-from app.settings import ApiEnvironment, ApiSettings
+from app.settings import ApiSettings
 from app.tste.application.access import AccessDeniedError, AccessGate
 from app.tste.application.decision_service import (
     DecisionBlockedError,
@@ -121,15 +124,35 @@ def get_gate(
         Header(alias="X-TSTE-Actor", description="Optional pseudonymous actor id.", max_length=64),
     ] = None,
 ) -> AccessGate:
-    """Demo-grade identity (MVP0, fictitious data). SSO and real roles arrive with MVP2."""
+    """Who is calling: the verified identity (oidc), or a demo claim outside production."""
     settings: ApiSettings = request.app.state.settings
-    if settings.environment is ApiEnvironment.PRODUCTION:
-        # No verified identity exists yet (ADR-016), so a role claimed in a header proves
-        # nothing. Stay closed, as the Network side already does.
+    mode = effective_auth_mode(settings, settings.tste_auth)
+    if mode is None:
+        # Nothing is configured in production, and a role claimed in a header proves nothing.
         raise ApiError(
             status.HTTP_401_UNAUTHORIZED,
             "TSTE_AUTH_NOT_CONFIGURED",
             "TSTE authentication is not configured for this environment.",
+        )
+    if mode == "oidc":
+        identity = authenticate(request, prefix="TSTE")
+        granted = pick_role(identity, dict(settings.tste_role_map), role, prefix="TSTE")
+        try:
+            verified_role = TsteRole(granted)
+        except ValueError:
+            raise ApiError(
+                status.HTTP_403_FORBIDDEN, "TSTE_ROLE_NOT_GRANTED", "That role is not available."
+            ) from None
+        person = (
+            SqlAlchemyTsteIdentityLinkStore(session).person_for(identity.subject)
+            if verified_role is TsteRole.MEMBER
+            else None
+        )
+        return AccessGate(
+            SqlAlchemyTsteAuditStore(session),
+            Actor(role=verified_role, actor_id=identity.subject),
+            person_id=person,
+            person_linked_only=True,
         )
     if role is None:
         role = TsteRole.PL.value
@@ -435,6 +458,15 @@ class RunRequestsResponse(BaseModel):
 
 def me(gate: AccessGate) -> str:
     """The signed-in person is the actor id. A member can only ever act as themselves."""
+    if gate.person_linked_only:
+        # Verified identity: only the person this login is linked to, never one it names.
+        if gate.person_id is None:
+            raise ApiError(
+                status.HTTP_403_FORBIDDEN,
+                "TSTE_PERSON_NOT_LINKED",
+                "This login is not linked to a person in the dataset.",
+            )
+        return gate.person_id
     if gate.actor.actor_id is None:
         raise ApiError(
             status.HTTP_400_BAD_REQUEST,

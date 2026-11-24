@@ -19,8 +19,9 @@ from app.api.routes.dfi import analytics_router as dfi_analytics_router
 from app.api.routes.dfi import router as dfi_router
 from app.api.routes.tste_graph import router as capability_graph_router
 from app.application.people import InvalidSearchCursorError
+from app.auth.identity import Authenticator
 from app.infrastructure.database import Base, create_database_engine, create_session_factory
-from app.settings import ApiSettings
+from app.settings import ApiEnvironment, ApiSettings
 
 LOGGER = logging.getLogger(__name__)
 
@@ -67,8 +68,17 @@ def create_app(
     *,
     settings: ApiSettings | None = None,
     session_factory: sessionmaker[Session] | None = None,
+    authenticator: Authenticator | None = None,
 ) -> FastAPI:
     active_settings = settings or ApiSettings.from_environment()
+    if (
+        active_settings.environment is ApiEnvironment.PRODUCTION
+        and "oidc" in (active_settings.tste_auth, active_settings.dfi_auth)
+        and authenticator is None
+    ):
+        raise RuntimeError(
+            "oidc is configured for production but no signature verifier is installed"
+        )
     owned_engine: Engine | None = None
     if session_factory is None:
         owned_engine = create_database_engine()
@@ -97,6 +107,7 @@ def create_app(
         lifespan=lifespan,
     )
     application.state.settings = active_settings
+    application.state.authenticator = authenticator
     application.state.session_factory = active_session_factory
     application.add_middleware(
         CORSMiddleware,

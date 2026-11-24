@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { proxyNetworkCompassApi } from "./api-proxy";
-
-// Demo-grade role claim (ADR-016 is not decided). It is forwarded, never trusted here.
-const FORWARDED = ["x-dfi-role", "x-dfi-actor"] as const;
+import {
+  identityHeaders,
+  originRefusal,
+  refusedInProduction,
+} from "./identity-forward";
 
 export function dfiHeaders(request: Request): Record<string, string> {
-  const headers: Record<string, string> = {};
-  for (const name of FORWARDED) {
-    const value = request.headers.get(name);
-    if (value) headers[name] = value;
-  }
-  return headers;
+  return identityHeaders(request, "dfi") ?? {};
 }
 
 export function proxyDfi(
@@ -19,11 +16,12 @@ export function proxyDfi(
   path: string,
   init?: RequestInit,
 ): Promise<NextResponse> {
+  const refused = originRefusal(request);
+  if (refused) return Promise.resolve(refused);
+  const identity = identityHeaders(request, "dfi");
+  if (identity === null) return Promise.resolve(refusedInProduction());
   return proxyNetworkCompassApi(path, {
     ...init,
-    headers: {
-      ...dfiHeaders(request),
-      ...(init?.headers as Record<string, string>),
-    },
+    headers: { ...identity, ...(init?.headers as Record<string, string>) },
   });
 }

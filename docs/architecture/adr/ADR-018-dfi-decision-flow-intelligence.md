@@ -104,7 +104,7 @@ AT-DFI-01〜32 は `docs/testing/` の対応表に載せ、実在検査の対象
 S0 での判断（本文からの差分）:
 
 - **DR-26 は推奨どおりに実装した（暫定）。** 状態は `agreed_on_record` / `declined_on_record` で「承認」の語を使わない。`overdue` は保存せず、期限と時計から算出する（`is_overdue`）。コード上の名前は `JudgmentRequest` などで、TSTE の `DecisionRequest` と重ねない。DR-26 が別の決定になった場合は、名前と語を直す。
-- **DR-19 は、context 単位の境界テストで先行した**（`tests/dfi/test_boundary.py`。標準ライブラリ・pydantic・`app.dfi` だけを許可）。TSTE への import は禁止で、逆向きは TSTE 側の許可リストが既に禁じている。全体の許可表への一般化は未了。
+- **DR-19 は、context 単位の境界テストで先行した**（`tests/dfi/test_boundary.py`。標準ライブラリ・pydantic・`app.dfi` だけを許可）。TSTE への import は禁止で、逆向きは TSTE 側の許可リストが既に禁じている。全体の許可表も `tests/test_context_boundaries.py` で検査する（2026-11-18）: TSTE・DFI・TCI（予約）・ネットワーク側の相互参照、各 context のアダプタ（API ルート・永続化）が他の context を参照しないこと、合成ルート（`main.py`・`api/router.py`）はアダプタまでしか参照しないこと。DR-19 の決定そのものは未決のまま、推奨 (a) に沿った先行実装。
 - **審査者の資格はポリシーの担当ロールで決める。** 申請者は自分の申請を審査できない。エスカレーション先のロールは、エスカレーション後だけ記録できる。ポリシー未登録・競合・L4（正式承認）は、誰も記録できない（`needs_policy_review`・`security_or_contract_gate`）。
 - **「承認」の語を使えない検査を入れた**（禁止トークンに `approved`・`approval`・`approve`・`score`・`speed` など）。
 - **イベントは構造化した値だけ**を持つ。質問文・理由の本文は保存しない（理由は必須だが、画面に出す S1 で別に扱う）。
