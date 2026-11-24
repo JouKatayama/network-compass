@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 import { AppProviders } from "../app/providers";
 import { NetworkScreen } from "../features/network/network-screen";
@@ -65,19 +71,25 @@ function renderScreen() {
   );
 }
 
+// Every URL gets the same body, except the rail's "who am I" call, which gets a 404 as in the other screens' tests.
+function stubFetchWithBody(body: unknown) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) =>
+      String(input) === "/api/people/me"
+        ? new Response("not found", { status: 404 })
+        : new Response(JSON.stringify(body), { status: 200 }),
+    ),
+  );
+}
+
 describe("NetworkScreen", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
   it("shows loading and then the normal graph foundation", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(
-        async () =>
-          new Response(JSON.stringify(networkFixture), { status: 200 }),
-      ),
-    );
+    stubFetchWithBody(networkFixture);
     renderScreen();
 
     expect(
@@ -92,7 +104,7 @@ describe("NetworkScreen", () => {
       ),
     );
     expect(screen.getByRole("button", { name: "拡大" })).toBeVisible();
-    expect(screen.getByText("久しぶり")).toBeVisible();
+    expect(screen.getByText("久しぶりのつながり")).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: "1-hop" }));
     expect(screen.getByTestId("network-graph-canvas")).toHaveTextContent(
@@ -101,13 +113,7 @@ describe("NetworkScreen", () => {
   });
 
   it("renders a neutral empty state", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(
-        async () =>
-          new Response(JSON.stringify(emptyNetworkFixture), { status: 200 }),
-      ),
-    );
+    stubFetchWithBody(emptyNetworkFixture);
     renderScreen();
 
     expect(
@@ -117,12 +123,7 @@ describe("NetworkScreen", () => {
 
   it("communicates partial evidence and a practical 60-person view without calling it weak", async () => {
     const largeNetwork = createLargeNetworkFixture();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(
-        async () => new Response(JSON.stringify(largeNetwork), { status: 200 }),
-      ),
-    );
+    stubFetchWithBody(largeNetwork);
     renderScreen();
 
     expect(
@@ -190,7 +191,9 @@ describe("NetworkScreen", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: "Ren Ito" }),
     ).toBeVisible();
-    expect(screen.getByText("久しぶりのつながり")).toBeVisible();
+    expect(
+      within(screen.getByRole("dialog")).getByText("久しぶりのつながり"),
+    ).toBeVisible();
     expect(
       screen.getByText("Aurora Projectで一緒に取り組みました"),
     ).toBeVisible();
@@ -417,7 +420,7 @@ describe("NetworkScreen", () => {
       await screen.findByRole("heading", { level: 2, name: "Yui Mori" }),
     ).toBeVisible();
     expect(screen.getByText("まだ直接話したことはありません")).toBeVisible();
-    expect(screen.getByText("つながり方")).toBeVisible();
+    expect(screen.getByText("つながりの経路")).toBeVisible();
     expect(screen.getByText(/まだ直接話した記録はありません/)).toBeVisible();
     expect(screen.queryByText("Aurora Project")).not.toBeInTheDocument();
   });

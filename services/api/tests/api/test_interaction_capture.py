@@ -86,7 +86,7 @@ def interaction_api() -> Iterator[InteractionApiFixture]:
             calculated_at=dataset.generated_at,
         )
     app = create_app(
-        settings=ApiSettings(environment=ApiEnvironment.TEST),
+        settings=ApiSettings(environment=ApiEnvironment.TEST, development_persona="P001"),
         session_factory=factory,
     )
     with TestClient(app) as client:

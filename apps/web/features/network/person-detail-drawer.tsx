@@ -216,6 +216,12 @@ export function PersonDetailDrawer({
   const [capturing, setCapturing] = useState(false);
   const [captureStatus, setCaptureStatus] = useState("");
   const [activeTab, setActiveTab] = useState<DrawerTab>("overview");
+  // The progress, the failure notice and the retry live in the expand tab, so the always-visible
+  // button takes the reader there; otherwise a failure would only reach screen readers.
+  const expandFromActionBar = () => {
+    setActiveTab("expand");
+    onExpand();
+  };
   const detailQuery = useQuery({
     queryFn: ({ signal }) => fetchPersonDetail(personId, signal),
     queryKey: ["person-detail", personId],
@@ -660,7 +666,7 @@ export function PersonDetailDrawer({
             <button
               className="expand-connections-button"
               disabled={expanded || expanding}
-              onClick={onExpand}
+              onClick={expandFromActionBar}
               type="button"
             >
               <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16">

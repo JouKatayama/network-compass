@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 // NC-DEBUG: module-level ping (fires when this JS module is executed by the browser)
 if (typeof window !== "undefined") {
-  fetch(`/api/nc-ping?phase=module-loaded&nextR=${encodeURIComponent(String((self as Record<string, unknown>).__next_r ?? "UNDEFINED"))}`).catch(() => {});
+  fetch(`/api/nc-ping?phase=module-loaded&nextR=${encodeURIComponent(String((self as unknown as Record<string, unknown>).__next_r ?? "UNDEFINED"))}`).catch(() => {});
 }
 
 import { LocaleProvider } from "../lib/i18n/locale-context";

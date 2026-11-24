@@ -48,7 +48,7 @@ def test_fixed_seed_is_byte_reproducible_and_seed_changes_output() -> None:
 
     assert first == second
     assert first != changed
-    assert generate_dataset("demo").dataset_version == DEMO_VERSION == "demo-v0.1.1"
+    assert generate_dataset("demo").dataset_version == DEMO_VERSION == "demo-v0.1.2"
     assert person_by_code(generate_dataset("demo"), "P001").id == UUID(
         "81f756dc-7afd-56b9-80d7-378231cb4c0f"
     )
