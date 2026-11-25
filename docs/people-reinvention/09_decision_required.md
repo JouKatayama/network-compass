@@ -13,6 +13,7 @@
 | 2026-11-16 | DR-01〜DR-05 の推奨をそのまま確定（ユーザー承認）。DR-01 = HC-T2 を維持、DR-02 = S6 を正式な 6 案目、DR-03 = Support 側を `SupportCase` に改名、DR-04 = Feasibility の語彙は現行維持、DR-05 = Support 担当ロールは Track A のときだけ新設 |
 | 2026-11-16 | ADR-013 を Accepted。ADR-014 は設計方針のみ Accepted（実装は G1 と DR-06 の後） |
 | 2026-11-16 | ADR-013 Slice 2〜4（What-if 10 種、`keep_team_fixed`、AssetRef、S4・S5）を実装。ADR-013 は全スライス完了 |
+| 2026-11-25 | **DR-06（署名検証の方法）: 実績のある JWT ライブラリを API に追加する案 A に決定（ユーザー）。** PyJWT 2.15.1（`pyjwt[crypto]`、`cryptography` を伴う）を追加し、JWKS による RS256／ES256 系の検証を実装（`app/auth/jwks.py`、設定 `NETWORK_COMPASS_OIDC_JWKS_URL`）。実際の IdP との接続はまだ。**未決: 社内の許可パッケージの確認（Security）、IdP の issuer・audience・JWKS の URL・グループの claim 名、ログインの方式（段階 3 の残り）、DR-06b〜e の確定** |
 | 2026-11-24 | ADR-016 の Web 側（段階 3 の一部。セッション Cookie→Bearer の転送、Origin 確認、ログアウト。`oidc` のときは名乗られたアクターを転送しない）を、段階 1・2 とともにコミット。**ログイン・セッションの発行と期限・実際の IdP は未着手**で、`oidc` をブラウザから通す手段はまだ無い。あわせて、要件書・ADR・Fit-Gap の、認証と DFI の実装状況の記述のずれを直した |
 | 2026-11-18 | DFI S1〜S4（判断依頼の API と画面、DB 3 表と移行 0011、委任（合成の台帳）、継続できる作業（読み取りのみ）、少数セルの抑止つきの集約分析）を、Flag 配下で実装（DR-28）。DR-27 は推奨どおり、DR-29 は閾値を未設定のまま。**ADR-018 は Proposed のまま（承認ではない）**。対応は `docs/testing/dfi-acceptance.md` |
 | 2026-11-18 | **DR-06a: 認証方式は推奨 A（OIDC + BFF）で進める（ユーザー指示）。** ADR-016 は Proposed のまま、段階 1・2（差し込み口・`demo` の明示・偽の IdP での OIDC 検査・ロール対応・仮名化・本人の結び付き）を実装。DR-06b〜e は推奨どおりの暫定: b = ロールは IdP のグループを設定の表で対応づけ、c = HMAC の仮名と結び付きの表（管理はデータ所有者、操作は未実装）、d・e = 未実装。**署名検証の暗号ライブラリの採否が段階 4 の前提（未決）** |

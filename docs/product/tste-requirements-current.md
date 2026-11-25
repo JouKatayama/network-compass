@@ -625,7 +625,7 @@ AT-13/14（S1〜S6、S6 のメンバー固定）、AT-15（レビュー欠員）
 | 8d | Capability Graph Slice 3: 差分の重ね表示（CG-07。案の比較・再計画の前後） | 🚩 完了（2026-11-17） | — |
 | 8e | Capability Graph Slice 3b: Project & Role の要求能力マップ（`/tste/projects`） | 🚩 完了（2026-11-17） | — |
 | 8f | Capability Graph Slice 4 以降: 補完の計画（CG-05）、本人向けの機会マップ（CG-06。認証の後） | 📋 | **着手の指示待ち** |
-| 9 | 認証方針（DR-06）: 本番を閉じた（ADR-016 段階 0。完了）。DR-06a は推奨 A（OIDC + BFF）で進める（2026-11-18、ユーザー指示）。**段階 1・2 は実装済み、段階 3 は Web 側の一部**（Cookie→Bearer、Origin 確認、ログアウト）。ログイン・セッションの発行と期限、段階 4（実際の IdP）は未着手。Flag の範囲拡張（DR-08） | 🔨 段階 1・2 完了、段階 3 一部 | **署名検証の暗号ライブラリの採否（段階 4 の前提）、DR-06b〜e の確定、ログインの方式** |
+| 9 | 認証方針（DR-06）: 本番を閉じた（ADR-016 段階 0。完了）。DR-06a は推奨 A（OIDC + BFF）で進める（2026-11-18、ユーザー指示）。**段階 1・2 は実装済み、段階 3 は Web 側の一部**（Cookie→Bearer、Origin 確認、ログアウト）。ログイン・セッションの発行と期限、段階 4（実際の IdP）は未着手。Flag の範囲拡張（DR-08） | 🔨 段階 1・2 完了、段階 3 一部。署名検証（PyJWT・JWKS）は実装済み（2026-11-25。IdP 未接続） | **Security の許可パッケージの確認、IdP の情報（issuer・audience・JWKS の URL・グループの claim 名）、DR-06b〜e の確定、ログインの方式** |
 | 10 | Team Work Agreement（Track A の低リスク側） | 📋 | — |
 | 11 | People Support（ADR-014） | 📋 | **G1 承認 + DR-06** |
 | 12 | 実データ・Pilot | ⛔ | G3 |
