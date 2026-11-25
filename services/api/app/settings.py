@@ -87,6 +87,8 @@ class ApiSettings:
     dfi_auth: str | None = None
     oidc_issuer: str = ""
     oidc_audience: str = ""
+    # Where the provider publishes its signing keys. https only; unset means no verifier.
+    oidc_jwks_url: str = ""
     oidc_algorithms: tuple[str, ...] = DEFAULT_ALGORITHMS
     # A secret. Kept out of repr so it cannot reach a log line.
     oidc_pseudonym_key: str = field(default="", repr=False)
@@ -100,6 +102,8 @@ class ApiSettings:
                 raise ValueError(f"auth mode must be one of: {', '.join(AUTH_MODES)}")
             if mode == "demo" and self.environment is ApiEnvironment.PRODUCTION:
                 raise ValueError("the demo identity cannot be enabled in production")
+        if self.oidc_jwks_url and not self.oidc_jwks_url.startswith("https://"):
+            raise ValueError("NETWORK_COMPASS_OIDC_JWKS_URL must be an https URL")
 
     @classmethod
     def from_environment(cls) -> "ApiSettings":
@@ -147,6 +151,7 @@ class ApiSettings:
             dfi_auth=_auth_mode("NETWORK_COMPASS_DFI_AUTH"),
             oidc_issuer=os.environ.get("NETWORK_COMPASS_OIDC_ISSUER", "").strip(),
             oidc_audience=os.environ.get("NETWORK_COMPASS_OIDC_AUDIENCE", "").strip(),
+            oidc_jwks_url=os.environ.get("NETWORK_COMPASS_OIDC_JWKS_URL", "").strip(),
             oidc_algorithms=tuple(
                 a.strip()
                 for a in os.environ.get("NETWORK_COMPASS_OIDC_ALGORITHMS", "").split(",")
