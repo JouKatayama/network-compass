@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
+
+import { useStorageItem } from "../browser-storage";
 
 export type Locale = "ja" | "en";
 export type T = { ja: string; en: string };
@@ -22,20 +18,15 @@ const LocaleContext = createContext<LocaleCtx>({
 });
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>("ja");
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("nc-locale");
-      if (saved === "en") setLocale("en");
-    } catch {
-      // ignore — SSR or privacy mode
-    }
-  }, []);
+  // Japanese on the server and while hydrating; the saved choice applies right after.
+  // A choice made in this tab wins even if storage is blocked.
+  const saved = useStorageItem("local", "nc-locale");
+  const [chosen, setChosen] = useState<Locale | null>(null);
+  const locale: Locale = chosen ?? (saved === "en" ? "en" : "ja");
 
   const toggle = () => {
     const next: Locale = locale === "ja" ? "en" : "ja";
-    setLocale(next);
+    setChosen(next);
     try {
       localStorage.setItem("nc-locale", next);
     } catch {

@@ -2,9 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useMemo } from "react";
 
 import { fetchPersonDetail } from "../../../lib/api/people";
+import { useProjectSkillNames } from "../../../lib/browser-storage";
 import { AppRail } from "../../../features/shared/app-rail";
 
 const STATE_LABEL: Record<string, string> = {
@@ -59,15 +60,7 @@ export default function PersonPage({
     queryFn: ({ signal }) => fetchPersonDetail(personId, signal),
   });
 
-  const [projectSkillNames, setProjectSkillNames] = useState<string[]>([]);
-  useEffect(() => {
-    try {
-      const stored = sessionStorage.getItem("nc_project_skill_names");
-      if (stored) setProjectSkillNames(JSON.parse(stored) as string[]);
-    } catch {
-      // ignore
-    }
-  }, []);
+  const projectSkillNames = useProjectSkillNames();
 
   const matchedProjectSkills = useMemo(() => {
     if (!detail || projectSkillNames.length === 0) return [];

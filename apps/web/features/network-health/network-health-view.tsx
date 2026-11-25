@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchNetworkHealth } from "../../lib/api/network-health";
-import { useLocale, useT } from "../../lib/i18n/locale-context";
+import { useT } from "../../lib/i18n/locale-context";
 import { health as healthT } from "../../lib/i18n/translations";
 import { AppRail } from "../shared/app-rail";
 
@@ -12,7 +12,6 @@ function pct(value: number): string {
 }
 
 export function NetworkHealthView() {
-  const { locale } = useLocale();
   const t = useT();
 
   function strengthLabel(value: number): string {

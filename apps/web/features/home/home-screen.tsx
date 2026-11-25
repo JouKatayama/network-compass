@@ -2,9 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useProjectSkillNames } from "../../lib/browser-storage";
 import { fetchActionOutcomes } from "../../lib/api/action-outcomes";
 import { fetchHomeFeed } from "../../lib/api/home-feed";
 import { fetchMe, fetchNetworkGaps } from "../../lib/api/me";
@@ -108,19 +108,6 @@ function timingBadge(
   return locale === "ja"
     ? `約${Math.floor(days / 365)}年ぶり`
     : `~${Math.floor(days / 365)} years`;
-}
-
-function useProjectSkillNames(): string[] {
-  const [names, setNames] = useState<string[]>([]);
-  useEffect(() => {
-    try {
-      const stored = sessionStorage.getItem("nc_project_skill_names");
-      if (stored) setNames(JSON.parse(stored) as string[]);
-    } catch {
-      // ignore
-    }
-  }, []);
-  return names;
 }
 
 function ReconnectCard({

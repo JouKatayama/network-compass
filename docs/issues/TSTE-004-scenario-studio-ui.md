@@ -112,3 +112,5 @@ PL が3案（将来5案）を横並びで比較し、理由・不足・Trade-off
 - `app/providers.tsx` の型エラー（NC-DEBUG コード）により `tsc` と `next build` が失敗
 - Vitest の `network-screen.test.tsx` 6件が失敗
 - ESLint（プロジェクト全体）に既存の指摘 5件
+
+（2026-11-24 に、上の 3 件はすべて解消した。NC-DEBUG のコードと `/api/nc-ping`・`.nc-hydration-log.txt` も撤去し、`tsc`・`next build`・eslint・ruff・mypy は指摘なし。）
