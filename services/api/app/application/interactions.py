@@ -133,9 +133,7 @@ class InteractionCaptureService:
             for pid in command.other_person_ids:
                 person = self._fact_store.get_person(pid)
                 if person is None:
-                    raise InteractionPersonNotFoundError(
-                        "an interaction participant was not found"
-                    )
+                    raise InteractionPersonNotFoundError("an interaction participant was not found")
                 other_persons.append(person)
 
             existing = self._fact_store.get_interaction_by_source(
@@ -214,9 +212,7 @@ class InteractionCaptureService:
         if calculated_at - command.occurred_at > MAXIMUM_CAPTURE_AGE:
             raise InvalidInteractionError("the interaction is outside the capture window")
         if current_person.joined_at > command.occurred_at:
-            raise InvalidInteractionError(
-                "the interaction predates the current person's join date"
-            )
+            raise InvalidInteractionError("the interaction predates the current person's join date")
         for other_person in other_persons:
             if other_person.joined_at > command.occurred_at:
                 raise InvalidInteractionError(

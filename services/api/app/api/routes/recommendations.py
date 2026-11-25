@@ -76,7 +76,9 @@ FEEDBACK_RESPONSES = {
 def get_recommendations(
     current_person_id: CurrentPersonId,
     session: DatabaseSession,
-    type: str | None = Query(default=None, description="Filter by recommendation type (e.g. 'investment')"),
+    type: str | None = Query(
+        default=None, description="Filter by recommendation type (e.g. 'investment')"
+    ),
 ) -> RecommendationsResponseSchema:
     service = PersonalRecommendationQueryService(
         SqlAlchemyFactRepository(session),

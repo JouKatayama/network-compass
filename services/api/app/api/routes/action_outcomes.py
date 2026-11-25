@@ -23,11 +23,13 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
 
 _WINDOW_MIN_DAYS = 14
 _WINDOW_MAX_DAYS = 90
-_DEEPENED_STATES = frozenset({
-    RelationshipState.ACTIVE,
-    RelationshipState.CLOSE,
-    RelationshipState.RECONNECTED,
-})
+_DEEPENED_STATES = frozenset(
+    {
+        RelationshipState.ACTIVE,
+        RelationshipState.CLOSE,
+        RelationshipState.RECONNECTED,
+    }
+)
 
 
 @router.get(
@@ -66,9 +68,8 @@ def get_action_outcomes(
         1
         for p in profiles
         if current_person_id in (p.pair.person_a_id, p.pair.person_b_id)
-        and (
-            p.pair.person_b_id if p.pair.person_a_id == current_person_id else p.pair.person_a_id
-        ) in contacted_ids
+        and (p.pair.person_b_id if p.pair.person_a_id == current_person_id else p.pair.person_a_id)
+        in contacted_ids
         and p.state in _DEEPENED_STATES
     )
 

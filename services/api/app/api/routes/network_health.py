@@ -6,7 +6,6 @@ from fastapi import APIRouter, status
 from app.api.dependencies import CurrentPersonId, DatabaseSession
 from app.domain.enums import RelationshipState
 from app.infrastructure.persistence.repositories import (
-    SqlAlchemyFactRepository,
     SqlAlchemyRelationshipProfileRepository,
 )
 from app.models.errors import ErrorResponseSchema
@@ -45,44 +44,38 @@ def get_network_health(
     profiles = SqlAlchemyRelationshipProfileRepository(session).list_all()
     now = datetime.now(UTC)
 
-    relevant = [p for p in profiles if current_person_id in (p.pair.person_a_id, p.pair.person_b_id)]
+    relevant = [
+        p for p in profiles if current_person_id in (p.pair.person_a_id, p.pair.person_b_id)
+    ]
 
     total = len(relevant)
     active_count = sum(
-        1 for p in relevant if p.state in (RelationshipState.ACTIVE, RelationshipState.CLOSE, RelationshipState.RECONNECTED)
+        1
+        for p in relevant
+        if p.state
+        in (RelationshipState.ACTIVE, RelationshipState.CLOSE, RelationshipState.RECONNECTED)
     )
-    close_count = sum(
-        1 for p in relevant if p.state == RelationshipState.CLOSE
-    )
-    dormant_count = sum(
-        1 for p in relevant if p.state == RelationshipState.DORMANT
-    )
-    weak_tie_count = sum(
-        1 for p in relevant if p.state == RelationshipState.WEAK
-    )
+    close_count = sum(1 for p in relevant if p.state == RelationshipState.CLOSE)
+    dormant_count = sum(1 for p in relevant if p.state == RelationshipState.DORMANT)
+    weak_tie_count = sum(1 for p in relevant if p.state == RelationshipState.WEAK)
     active_ratio = active_count / total if total > 0 else 0.0
 
     reconnect_due = sum(
-        1 for p in relevant
+        1
+        for p in relevant
         if p.last_meaningful_interaction_at is not None
         and (now - p.last_meaningful_interaction_at) > timedelta(days=_RECONNECT_DUE_DAYS)
     )
 
     renewal_count = sum(
-        1 for p in relevant
-        if p.state == RelationshipState.RECONNECTED
-        and (now - p.calculated_at) < timedelta(days=90)
+        1
+        for p in relevant
+        if p.state == RelationshipState.RECONNECTED and (now - p.calculated_at) < timedelta(days=90)
     )
 
-    avg_strength = (
-        sum(p.relationship_strength for p in relevant) / total if total > 0 else 0.0
-    )
-    avg_reciprocity = (
-        sum(p.reciprocity for p in relevant) / total if total > 0 else 0.0
-    )
-    avg_channel_diversity = (
-        sum(p.channel_diversity for p in relevant) / total if total > 0 else 0.0
-    )
+    avg_strength = sum(p.relationship_strength for p in relevant) / total if total > 0 else 0.0
+    avg_reciprocity = sum(p.reciprocity for p in relevant) / total if total > 0 else 0.0
+    avg_channel_diversity = sum(p.channel_diversity for p in relevant) / total if total > 0 else 0.0
 
     return NetworkHealthSchema(
         total_connections=total,

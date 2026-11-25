@@ -3,7 +3,6 @@ from uuid import UUID
 
 from app.models.domain import DomainSchema
 
-
 BusinessNetworkingTier = Literal["direct", "intro", "nurture"]
 
 

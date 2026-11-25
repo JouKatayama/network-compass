@@ -619,6 +619,7 @@ class TsteSupportRequestRecord(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     payload: Mapped[str] = mapped_column(Text, nullable=False)
 
+
 class DfiRequestRecord(Base):
     """A judgment request (DFI, ADR-018). Standalone: no foreign keys into other contexts."""
 

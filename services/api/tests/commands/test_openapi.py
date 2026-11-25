@@ -105,8 +105,7 @@ def test_openapi_artifact_is_current_and_scoped_to_nc016() -> None:
 
     home_feed = document["paths"]["/api/v1/me/home-feed"]["get"]
     assert any(
-        parameter["name"] == "X-Network-Compass-Persona"
-        for parameter in home_feed["parameters"]
+        parameter["name"] == "X-Network-Compass-Persona" for parameter in home_feed["parameters"]
     )
     for error_status in ("401", "422", "500"):
         response_schema = home_feed["responses"][error_status]["content"]["application/json"][
@@ -116,8 +115,7 @@ def test_openapi_artifact_is_current_and_scoped_to_nc016() -> None:
 
     network_ramp = document["paths"]["/api/v1/me/network-ramp"]["get"]
     assert any(
-        parameter["name"] == "X-Network-Compass-Persona"
-        for parameter in network_ramp["parameters"]
+        parameter["name"] == "X-Network-Compass-Persona" for parameter in network_ramp["parameters"]
     )
     for error_status in ("401", "422", "500"):
         response_schema = network_ramp["responses"][error_status]["content"]["application/json"][

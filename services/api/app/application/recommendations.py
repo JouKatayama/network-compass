@@ -1,4 +1,5 @@
-# HC-R1: relationship_strength is private to the focal user. Never expose raw scores in API responses.
+# HC-R1: relationship_strength is private to the focal user.
+# Never expose raw scores in API responses.
 # HC-R2: do not derive or surface predictions of individual negative outcomes from graph data.
 # HC-R3: recommendation data must not flow to HR evaluation or performance management pipelines.
 # HC-R4: individual graph data must not be aggregated for organizational surveillance.
@@ -57,9 +58,10 @@ def _is_suppressed(
 ) -> bool:
     for event in feedback_events:
         if event.feedback_type == RecommendationFeedbackType.REDUCE_SIMILAR:
-            if event.reason_code == candidate_reason_code:
-                if (now - event.occurred_at) < timedelta(days=_REDUCE_SIMILAR_COOLDOWN):
-                    return True
+            if event.reason_code == candidate_reason_code and (now - event.occurred_at) < timedelta(
+                days=_REDUCE_SIMILAR_COOLDOWN
+            ):
+                return True
         elif event.subject_person_id == candidate_person_id:
             days = _PERSON_COOLDOWN.get(event.feedback_type, 0)
             if days > 0 and (now - event.occurred_at) < timedelta(days=days):
@@ -208,7 +210,9 @@ class PersonalRecommendationQueryService:
 
         # RECONNECT
         reconnect_recs = self._engine.recommend(current_person_id, profiles, limit=limit)
-        reconnect_results = _enrich(reconnect_recs, people_by_id, org_by_id, skill_names_by_person_id)
+        reconnect_results = _enrich(
+            reconnect_recs, people_by_id, org_by_id, skill_names_by_person_id
+        )
 
         # DISCOVER
         participations = self._fact_reader.list_project_participations()
@@ -227,12 +231,15 @@ class PersonalRecommendationQueryService:
 
         # Sort across categories by Effect × Confidence (AI Design Principle 3: honest uncertainty).
         # historical_depth proxies effect; category confidence multiplier proxies confidence.
-        # This surfaces the highest-confidence + highest-effect suggestions first regardless of category.
+        # This surfaces the highest-confidence + highest-effect suggestions first,
+        # regardless of category.
         all_results_list = [*reconnect_results, *discover_results]
         all_results_list.sort(
-            key=lambda rp: -(
-                (rp.recommendation.historical_depth or 0.0)
-                * _CATEGORY_CONFIDENCE.get(rp.recommendation.category, 0.5)
+            key=lambda rp: (
+                -(
+                    (rp.recommendation.historical_depth or 0.0)
+                    * _CATEGORY_CONFIDENCE.get(rp.recommendation.category, 0.5)
+                )
             )
         )
         all_results: tuple[RecommendedPerson, ...] = tuple(all_results_list)
@@ -291,7 +298,11 @@ class PersonalRecommendationQueryService:
             person = people_by_id.get(other_id)
             if person is None:
                 continue
-            org = org_by_id.get(person.primary_organization_unit_id) if person.primary_organization_unit_id else None
+            org = (
+                org_by_id.get(person.primary_organization_unit_id)
+                if person.primary_organization_unit_id
+                else None
+            )
             reason_text = (
                 "スキル面で将来一緒に仕事できる可能性がある方です。"
                 "関係がまだ浅い今のうちに声をかけておきましょう。"

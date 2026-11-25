@@ -335,7 +335,8 @@ def test_group_capture_exceeding_max_returns_422(
 ) -> None:
     dataset = interaction_api.dataset
     people = [
-        p for p in dataset.people
+        p
+        for p in dataset.people
         if ExternalIdentifier("synthetic", "P001") not in p.external_identifiers
     ][:6]
     response = interaction_api.client.post(

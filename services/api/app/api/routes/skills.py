@@ -13,6 +13,4 @@ def list_skills(
 ) -> SkillsResponseSchema:
     repo = SqlAlchemyFactRepository(session)
     skills = repo.list_skills()
-    return SkillsResponseSchema(
-        skills=[SkillSchema(skill_id=s.id, name=s.name) for s in skills]
-    )
+    return SkillsResponseSchema(skills=[SkillSchema(skill_id=s.id, name=s.name) for s in skills])

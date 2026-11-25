@@ -134,7 +134,11 @@ def _compute_score(
             and ctx_current.org_unit_id is not None
             and ctx_current.org_unit_id == ctx_other.org_unit_id
         ):
-            return DISCOVER_ORG_PROXIMITY_SCORE, RecommendationReasonCode.ORG_PROXIMITY, _ORG_PROXIMITY_TEXT
+            return (
+                DISCOVER_ORG_PROXIMITY_SCORE,
+                RecommendationReasonCode.ORG_PROXIMITY,
+                _ORG_PROXIMITY_TEXT,
+            )
         return 0.0, RecommendationReasonCode.ORG_PROXIMITY, ""
 
     if mutual_connections > 0:

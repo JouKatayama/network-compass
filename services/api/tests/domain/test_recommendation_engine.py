@@ -156,11 +156,15 @@ class TestRecommendationEngine:
         assert recs[0].reason_text == "最近疎遠になりつつある方です"
 
     def test_strong_past_deep_relationship_text(self) -> None:
-        profile = _profile(P1, P2, current_activation=0.35, dormancy_ratio=0.3, historical_depth=0.8)
+        profile = _profile(
+            P1, P2, current_activation=0.35, dormancy_ratio=0.3, historical_depth=0.8
+        )
         recs = self.engine.recommend(P1, [profile])
         assert recs[0].reason_text == "以前、深くつながっていた方です"
 
     def test_strong_past_moderate_relationship_text(self) -> None:
-        profile = _profile(P1, P2, current_activation=0.35, dormancy_ratio=0.3, historical_depth=0.5)
+        profile = _profile(
+            P1, P2, current_activation=0.35, dormancy_ratio=0.3, historical_depth=0.5
+        )
         recs = self.engine.recommend(P1, [profile])
         assert recs[0].reason_text == "かつて深く関わっていた方です"

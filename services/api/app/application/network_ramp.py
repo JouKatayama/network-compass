@@ -97,16 +97,12 @@ class NetworkRampQueryService:
             return _NOT_ELIGIBLE
 
         meaningful_peer_ids = {
-            _other_id(p, current_person_id)
-            for p in my_profiles
-            if p.state in _MEANINGFUL_STATES
+            _other_id(p, current_person_id) for p in my_profiles if p.state in _MEANINGFUL_STATES
         }
 
         all_people = self._fact_reader.list_people()
         candidates = [
-            p
-            for p in all_people
-            if p.id != current_person_id and p.id not in meaningful_peer_ids
+            p for p in all_people if p.id != current_person_id and p.id not in meaningful_peer_ids
         ]
 
         memberships = self._fact_reader.list_community_memberships()
@@ -133,9 +129,7 @@ class NetworkRampQueryService:
 
         person_by_id = {p.id: p for p in all_people}
         recommendations = tuple(
-            _enrich(c, person_by_id)
-            for c in raw_candidates
-            if c.person_id in person_by_id
+            _enrich(c, person_by_id) for c in raw_candidates if c.person_id in person_by_id
         )
 
         return NetworkRampResult(

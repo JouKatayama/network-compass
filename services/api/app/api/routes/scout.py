@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, status
 
 from app.api.dependencies import CurrentPersonId, DatabaseSession
 from app.api.errors import ApiError
+from app.domain.entities import PersonSkill
 from app.infrastructure.persistence.repositories import SqlAlchemyFactRepository
 from app.models.people import NamedContextSchema, PersonIdentitySchema
 from app.models.scout import ScoutPersonSchema, ScoutSearchResponseSchema, ScoutSkillSchema
@@ -37,7 +38,7 @@ def scout_search(
     people_by_id = {p.id: p for p in repo.list_people()}
     org_by_id = {u.id: u for u in repo.list_organization_units()}
     all_skills = repo.list_person_skills()
-    public_skills_by_person: dict[UUID, list] = {}
+    public_skills_by_person: dict[UUID, list[PersonSkill]] = {}
     for ps in all_skills:
         if ps.is_public:
             public_skills_by_person.setdefault(ps.person_id, []).append(ps)
@@ -47,7 +48,11 @@ def scout_search(
         person = people_by_id.get(pid)
         if person is None:
             continue
-        org = org_by_id.get(person.primary_organization_unit_id) if person.primary_organization_unit_id else None
+        org = (
+            org_by_id.get(person.primary_organization_unit_id)
+            if person.primary_organization_unit_id
+            else None
+        )
         public_skills = [
             ScoutSkillSchema(skill_id=ps.skill_id, name=skills_by_id[ps.skill_id].name)
             for ps in public_skills_by_person.get(pid, [])

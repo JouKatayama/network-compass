@@ -269,9 +269,7 @@ def test_group_capture_creates_one_event_and_upserts_each_pair() -> None:
     facts = FakeFactStore()
     profiles = FakeProfileStore()
 
-    result = _service(facts, profiles).capture(
-        _command(other_person_ids=(OTHER_ID, THIRD_ID))
-    )
+    result = _service(facts, profiles).capture(_command(other_person_ids=(OTHER_ID, THIRD_ID)))
 
     assert not result.replayed
     assert result.other_person_ids == (OTHER_ID, THIRD_ID)

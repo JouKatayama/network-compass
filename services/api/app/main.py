@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from uuid import uuid4
@@ -203,4 +203,3 @@ def create_app(
 
 
 app = create_app()
-

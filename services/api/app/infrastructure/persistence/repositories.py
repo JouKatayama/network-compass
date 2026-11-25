@@ -18,14 +18,13 @@ from app.domain.entities import (
     ProjectParticipation,
     Skill,
 )
-from app.domain.enums import Visibility
+from app.domain.enums import RecommendationFeedbackType, RecommendationType, Visibility
 from app.domain.facts import CanonicalFactSet
 from app.domain.interactions import InteractionEvent
-from app.domain.relationships import RelationshipContext, RelationshipProfile
-from app.domain.value_objects import Confidence, ExternalIdentifier, PersonPair, normalize_utc
-from app.domain.enums import RecommendationFeedbackType, RecommendationType
 from app.domain.recommendation import RecommendationReasonCode
 from app.domain.recommendation_feedback import RecommendationFeedbackEvent
+from app.domain.relationships import RelationshipContext, RelationshipProfile
+from app.domain.value_objects import Confidence, ExternalIdentifier, PersonPair, normalize_utc
 from app.infrastructure.persistence.models import (
     ActivityRecord,
     CollaborationOutcomeEventRecord,
@@ -392,8 +391,7 @@ class SqlAlchemyFactRepository:
 
     def list_people_with_public_skill(self, skill_id: UUID) -> tuple[UUID, ...]:
         rows = self._session.execute(
-            select(PersonSkillRecord.person_id)
-            .where(
+            select(PersonSkillRecord.person_id).where(
                 PersonSkillRecord.skill_id == skill_id,
                 PersonSkillRecord.is_public == True,  # noqa: E712
             )
@@ -910,9 +908,7 @@ class RecommendationFeedbackRepository:
         )
         self._session.flush()
 
-    def list_for_person(
-        self, current_person_id: UUID
-    ) -> tuple[RecommendationFeedbackEvent, ...]:
+    def list_for_person(self, current_person_id: UUID) -> tuple[RecommendationFeedbackEvent, ...]:
         rows = self._session.execute(
             select(RecommendationFeedbackRecord)
             .where(RecommendationFeedbackRecord.current_person_id == current_person_id)
@@ -1015,6 +1011,5 @@ class ProfileViewRepository:
             .limit(limit)
         ).all()
         return tuple(
-            (row.viewer_id, _database_utc(row.latest_view, field_name="viewed_at"))
-            for row in rows
+            (row.viewer_id, _database_utc(row.latest_view, field_name="viewed_at")) for row in rows
         )

@@ -7,22 +7,22 @@ from app.api.dependencies import CurrentPersonId, DatabaseSession
 from app.api.errors import ApiError
 from app.application.network_gap import NetworkGapQueryService
 from app.domain.enums import CollaborationOutcomeType
+from app.infrastructure.database import transaction_boundary
 from app.infrastructure.persistence.repositories import (
     CollaborationOutcomeRepository,
     ProfileViewRepository,
     SqlAlchemyFactRepository,
     SqlAlchemyRelationshipProfileRepository,
 )
-from app.infrastructure.database import transaction_boundary
 from app.models.my_skills import (
     AddSkillRequestSchema,
     MySkillSchema,
     MySkillsResponseSchema,
     ToggleSkillVisibilitySchema,
 )
-from app.models.profile_views import ProfileViewerSchema, ProfileViewsResponseSchema
 from app.models.network_gap import NetworkGapItemSchema, NetworkGapResponseSchema
 from app.models.people import PersonIdentitySchema
+from app.models.profile_views import ProfileViewerSchema, ProfileViewsResponseSchema
 from app.models.project_compatibility import (
     CollaborationOutcomeRequestSchema,
     CollaborationOutcomeResponseSchema,
@@ -241,7 +241,7 @@ def post_collaboration_outcome(
             status.HTTP_400_BAD_REQUEST,
             "INVALID_EVENT_TYPE",
             f"Unknown event type: {request.event_type}",
-        )
+        ) from None
 
     repo = CollaborationOutcomeRepository(session)
     event_id = uuid4()

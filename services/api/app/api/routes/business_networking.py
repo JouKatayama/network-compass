@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Query, status
@@ -50,7 +50,7 @@ _MAX_PER_TIER = 5
 def get_business_networking_candidates(
     current_person_id: CurrentPersonId,
     session: DatabaseSession,
-    skill_id: UUID = Query(..., description="Target skill domain UUID"),
+    skill_id: Annotated[UUID, Query(description="Target skill domain UUID")],
 ) -> BusinessNetworkingCandidatesSchema:
     fact_repo = SqlAlchemyFactRepository(session)
     profile_repo = SqlAlchemyRelationshipProfileRepository(session)
@@ -113,7 +113,11 @@ def get_business_networking_candidates(
                 tier=tier,  # type: ignore[arg-type]
                 reason_text=reason_text,
             )
-        org = orgs.get(person.primary_organization_unit_id) if person.primary_organization_unit_id else None
+        org = (
+            orgs.get(person.primary_organization_unit_id)
+            if person.primary_organization_unit_id
+            else None
+        )
         return BusinessNetworkingPersonSchema(
             person_id=person_id,
             display_name=person.display_name,

@@ -79,8 +79,7 @@ class NetworkGapEngine:
             different_count = sum(
                 1
                 for pid in hop1_ids
-                if (p := people_by_id.get(pid)) is not None
-                and p.location != current_location
+                if (p := people_by_id.get(pid)) is not None and p.location != current_location
             )
             ratio = different_count / len(hop1_ids)
             if ratio < _LOCATION_DIVERSITY_THRESHOLD:

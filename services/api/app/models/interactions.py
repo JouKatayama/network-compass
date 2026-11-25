@@ -1,12 +1,12 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-InteractionContextTag = Literal["social", "business", "project"]
-
 from pydantic import AwareDatetime, Field, model_validator
 
 from app.domain.enums import DurationBucket, InteractionType
 from app.models.domain import DomainSchema
+
+InteractionContextTag = Literal["social", "business", "project"]
 
 AnalogCaptureType = Literal[
     InteractionType.OFFICE_CHAT,
