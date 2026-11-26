@@ -201,6 +201,33 @@ a:focus-visible {
   background: var(--surface-raised);
 }
 
+.session-action {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--accent-bright);
+  cursor: pointer;
+  display: flex;
+  font-size: 0.78rem;
+  font-weight: 700;
+  justify-content: center;
+  margin: 0.25rem 0.75rem;
+  padding: 0.45rem 0.75rem;
+  text-decoration: none;
+}
+
+.session-action:hover {
+  background: var(--surface-soft);
+}
+
+.session-error {
+  color: var(--danger);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  margin: 0 0.75rem 0.25rem;
+}
+
 .locale-active {
   color: var(--accent);
 }

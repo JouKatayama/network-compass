@@ -12,6 +12,24 @@ export const nav = {
   settings: { ja: "設定", en: "Settings" } satisfies T,
 };
 
+/** Sign-in button in the rail (only when this deployment signs people in) */
+export const session = {
+  login: { ja: "ログイン", en: "Sign in" } satisfies T,
+  logout: { ja: "ログアウト", en: "Sign out" } satisfies T,
+  denied: {
+    ja: "ログインが取り消されました。",
+    en: "Sign-in was cancelled.",
+  } satisfies T,
+  state: {
+    ja: "ログインを完了できませんでした。もう一度お試しください。",
+    en: "Sign-in could not be completed. Please try again.",
+  } satisfies T,
+  exchange: {
+    ja: "ログインできませんでした。時間をおいて、もう一度お試しください。",
+    en: "Sign-in failed. Please try again in a little while.",
+  } satisfies T,
+};
+
 /** Home screen */
 export const home = {
   kicker: { ja: "HOME", en: "HOME" } satisfies T,

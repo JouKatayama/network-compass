@@ -3,11 +3,31 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 import { useLocale, useT } from "../../lib/i18n/locale-context";
-import { nav } from "../../lib/i18n/translations";
+import { nav, session } from "../../lib/i18n/translations";
 import { fetchMe } from "../../lib/api/me";
+import {
+  fetchSessionStatus,
+  loginErrorFrom,
+  signOut,
+  type LoginErrorCode,
+} from "../../lib/api/session";
+
+function watchAddress(onChange: () => void): () => void {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+}
+
+// The sign-in route sends a failed attempt back to "/" with a short reason on the address.
+function useLoginError(): LoginErrorCode | null {
+  return useSyncExternalStore(
+    watchAddress,
+    () => loginErrorFrom(window.location.search),
+    () => null,
+  );
+}
 
 function CompassMark() {
   return (
@@ -46,7 +66,20 @@ export function AppRail() {
     staleTime: 5 * 60 * 1000,
   });
 
+  const { data: sessionStatus } = useQuery({
+    queryFn: ({ signal }) => fetchSessionStatus(signal),
+    queryKey: ["session-status"],
+    retry: false,
+    staleTime: 60 * 1000,
+  });
+  const loginError = useLoginError();
+
   const initials = me ? getInitials(me.displayName) : "";
+
+  const leave = async () => {
+    // A full reload, so nothing cached for the person who just left stays on the screen.
+    if (await signOut()) window.location.reload();
+  };
 
   return (
     <aside aria-label="メインナビゲーション" className="app-rail">
@@ -237,6 +270,25 @@ export function AppRail() {
           EN
         </span>
       </button>
+
+      {sessionStatus?.login &&
+        (sessionStatus.signedIn ? (
+          <button className="session-action" onClick={leave} type="button">
+            {t(session.logout)}
+          </button>
+        ) : (
+          <a
+            className="session-action"
+            href={`/api/session/login?returnTo=${encodeURIComponent(pathname ?? "/")}`}
+          >
+            {t(session.login)}
+          </a>
+        ))}
+      {loginError && (
+        <p className="session-error" role="alert">
+          {t(session[loginError])}
+        </p>
+      )}
 
       <div
         aria-label={me ? `${me.displayName}のプロフィール` : "プロフィール"}
