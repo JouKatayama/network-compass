@@ -662,5 +662,5 @@ class TsteIdentityLinkRecord(Base):
     __tablename__ = "tste_identity_links"
 
     actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    person_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    person_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

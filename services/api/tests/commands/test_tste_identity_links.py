@@ -170,6 +170,24 @@ def test_a_person_can_have_only_one_login(env: Env) -> None:
     assert env.rows() == {pseudonym("employee-1"): "p-c"}
 
 
+def test_the_database_itself_refuses_a_second_login_even_if_planning_missed_it(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    base = ("--dataset", DS, "--commit", "--operator", OPERATOR)
+    env.run("apply", "--file", env.file("subject,person_id\nemployee-1,p-c\n"), *base)
+    # As in a race with another run: planning is shown an empty table, the write then collides.
+    monkeypatch.setattr(command.SqlAlchemyTsteIdentityLinkStore, "all_links", lambda self: {})
+    code, out = env.run(
+        "apply",
+        "--file",
+        env.file("subject,person_id\nemployee-9,p-c\nemployee-8,p-a\n"),
+        *base,
+    )
+    assert code == 2 and "nothing written: the database refused" in out
+    assert env.rows() == {pseudonym("employee-1"): "p-c"}  # not even the valid row went in
+    assert len(env.audit()) == 1
+
+
 def test_a_failure_while_committing_leaves_no_trace(
     env: Env, monkeypatch: pytest.MonkeyPatch
 ) -> None:
