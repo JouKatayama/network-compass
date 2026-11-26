@@ -226,6 +226,7 @@ a:focus-visible {
   font-size: 0.7rem;
   line-height: 1.4;
   margin: 0 0.75rem 0.25rem;
+  word-break: auto-phrase;
 }
 
 .locale-active {
