@@ -1,8 +1,9 @@
 """DR-19: one allowlist for who may import whom across bounded contexts.
 
 Contexts: TSTE (app/tste), DFI (app/dfi), TCI (app/tci, reserved) and the Network side (everything
-else). Each context also has thin adapters (an API route module, a persistence module) that may
-touch their own context and shared infrastructure, but never another context. The per-context
+else). Each context also has thin adapters (an API route module, a persistence module, an offline
+command named <context>_...) that may touch their own context and shared infrastructure, but never
+another context. The per-context
 tests (tests/tste, tests/dfi) still check the stricter rule inside each package; this one checks
 the seams between them.
 """
@@ -38,6 +39,11 @@ def module_kind(module: str) -> str:
     if parts[1:3] == ["infrastructure", "persistence"] and len(parts) > 3:
         for context in CONTEXTS:
             if parts[3] == context or parts[3].startswith(f"{context}_"):
+                return f"adapter:{context}"
+    # An offline command of one context (python -m app.commands.tste_...) is that context's adapter.
+    if parts[1] == "commands" and len(parts) > 2:
+        for context in CONTEXTS:
+            if parts[2].startswith(f"{context}_"):
                 return f"adapter:{context}"
     return "other"
 
@@ -123,6 +129,21 @@ def test_a_module_imports_only_what_its_context_allows(path: Path) -> None:
         ("main.py", "from app.api.routes.dfi import router", False),
         ("main.py", "from app.api.routes.tste_graph import router", False),
         ("application/people.py", "from app.domain.enums import Visibility", False),
+        ("commands/tste_identity_links.py", "from app.tste.domain.governance import Action", False),
+        (
+            "commands/tste_identity_links.py",
+            "from app.infrastructure.persistence.tste_identity import Store",
+            False,
+        ),
+        ("commands/tste_identity_links.py", "from app.dfi.domain.flow import submit", True),
+        (
+            "commands/tste_identity_links.py",
+            "from app.infrastructure.persistence.dfi import X",
+            True,
+        ),
+        ("commands/demo_reset.py", "from app.tste.domain.models import Task", True),
+        ("commands/demo_reset.py", "from app.infrastructure.persistence.tste_runs import X", True),
+        ("commands/dfi_something.py", "from app.tste.domain.models import Task", True),
     ],
 )
 def test_the_detector_flags_cross_context_imports_and_only_those(

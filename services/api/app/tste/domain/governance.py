@@ -37,6 +37,8 @@ class Action(StrEnum):
     VIEW_SUPPORT_REQUESTS = "view_support_requests"
     EDIT_ROLE_CARD = "edit_role_card"
     VIEW_KPI = "view_kpi"
+    # Only the offline command that loads the links writes this; no role can do it through the API.
+    MANAGE_IDENTITY_LINKS = "manage_identity_links"
 
 
 _DECIDERS = frozenset(

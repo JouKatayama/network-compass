@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.auth.pseudonym import pseudonymize
@@ -49,7 +49,7 @@ def settings(**changes: Any) -> ApiSettings:
 
 
 class Rig:
-    def __init__(self, client: TestClient, session_factory: sessionmaker) -> None:
+    def __init__(self, client: TestClient, session_factory: sessionmaker[Session]) -> None:
         self.client = client
         self.sessions = session_factory
 
@@ -283,8 +283,9 @@ def test_production_with_oidc_and_no_verifier_does_not_start() -> None:
 
 def test_production_never_accepts_the_demo_identity() -> None:
     for field in ("tste_auth", "dfi_auth"):
+        changes: dict[str, Any] = {field: "demo"}
         with pytest.raises(ValueError):
-            ApiSettings(environment=ApiEnvironment.PRODUCTION, **{field: "demo"})
+            ApiSettings(environment=ApiEnvironment.PRODUCTION, **changes)
 
 
 def test_production_with_a_verifier_trusts_the_token_and_nothing_else() -> None:
