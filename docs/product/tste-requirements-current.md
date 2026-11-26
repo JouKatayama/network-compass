@@ -625,7 +625,7 @@ AT-13/14（S1〜S6、S6 のメンバー固定）、AT-15（レビュー欠員）
 | 8d | Capability Graph Slice 3: 差分の重ね表示（CG-07。案の比較・再計画の前後） | 🚩 完了（2026-11-17） | — |
 | 8e | Capability Graph Slice 3b: Project & Role の要求能力マップ（`/tste/projects`） | 🚩 完了（2026-11-17） | — |
 | 8f | Capability Graph Slice 4 以降: 補完の計画（CG-05）、本人向けの機会マップ（CG-06。認証の後） | 📋 | **着手の指示待ち** |
-| 9 | 認証方針（DR-06）: 本番を閉じた（ADR-016 段階 0。完了）。DR-06a は推奨 A（OIDC + BFF）で進める（2026-11-18、ユーザー指示）。**段階 1〜3 は実装済み**（Cookie→Bearer、Origin 確認、ログアウト、ログイン〈認可コード＋PKCE〉とセッションの発行）。署名検証（PyJWT・JWKS）も実装済み。偽の IdP との通し検証は済み（2026-11-25）。ログインと本人（`person_id`）の結び付きの登録は、データ所有者がオフラインのコマンド（`python -m app.commands.tste_identity_links`）で行う案 A を暫定で実装済み（2026-11-25）。段階 4（実際の IdP）は未着手。Flag の範囲拡張（DR-08） | 🔨 段階 1〜3、署名検証、結び付きの登録コマンドが完了。IdP 未接続。更新トークン・アイドル失効・IdP 側の失効は無い | **Security の許可パッケージの確認、IdP の情報（製品・issuer・audience・JWKS の URL・認可と token の URL・クライアント ID・グループの claim 名）、DR-06b〜e の確定、DR-06c の残り（運用する人・鍵の保管・CSV の扱い・DB の一意制約・保存期間）** |
+| 9 | 認証方針（DR-06）: 本番を閉じた（ADR-016 段階 0。完了）。DR-06a は推奨 A（OIDC + BFF）で進める（2026-11-18、ユーザー指示）。**段階 1〜3 は実装済み**（Cookie→Bearer、Origin 確認、ログアウト、ログイン〈認可コード＋PKCE〉とセッションの発行）。署名検証（PyJWT・JWKS）も実装済み。偽の IdP との通し検証は済み（2026-11-25）。ログインと本人（`person_id`）の結び付きの登録は、データ所有者がオフラインのコマンド（`python -m app.commands.tste_identity_links`）で行う案 A を暫定で実装済み（2026-11-25）。段階 4（実際の IdP）は未着手。Flag の範囲拡張（DR-08） | 🔨 段階 1〜3、署名検証、結び付きの登録コマンドが完了。IdP 未接続。更新トークン・アイドル失効・IdP 側の失効は無い | **Security の許可パッケージの確認、IdP の情報（製品・issuer・audience・JWKS の URL・認可と token の URL・クライアント ID・グループの claim 名）、DR-06b〜e の確定、DR-06c の残り（運用する人・鍵の保管・CSV の扱い・保存期間。DB の一意制約は 0013 で実装済み）** |
 | 10 | Team Work Agreement（Track A の低リスク側） | 📋 | — |
 | 11 | People Support（ADR-014） | 📋 | **G1 承認 + DR-06** |
 | 12 | 実データ・Pilot | ⛔ | G3 |
