@@ -13,6 +13,7 @@
 | 2026-11-16 | DR-01〜DR-05 の推奨をそのまま確定（ユーザー承認）。DR-01 = HC-T2 を維持、DR-02 = S6 を正式な 6 案目、DR-03 = Support 側を `SupportCase` に改名、DR-04 = Feasibility の語彙は現行維持、DR-05 = Support 担当ロールは Track A のときだけ新設 |
 | 2026-11-16 | ADR-013 を Accepted。ADR-014 は設計方針のみ Accepted（実装は G1 と DR-06 の後） |
 | 2026-11-16 | ADR-013 Slice 2〜4（What-if 10 種、`keep_team_fixed`、AssetRef、S4・S5）を実装。ADR-013 は全スライス完了 |
+| 2026-11-25 | ADR-016 の段階 3 を完了: ログイン（認可コード＋PKCE）とセッションの発行（`/api/session/login`・`/callback`、httpOnly の `nc_session`）を実装。トークンのグループの claim 名を `NETWORK_COMPASS_OIDC_GROUPS_CLAIM` で変えられるようにし（既定 `groups`）、`.env.example` に認証の環境変数を追記。自己署名 https の偽の IdP・実際の API・実際の Next で通し検証した（ブラウザ操作は未確認）。**限界: 更新トークンなし（期限で再ログイン）、アイドル失効なし、IdP 側の失効なし、ログインのボタンなし。DR-06d（セッションの期限・アイドル）は、この方式を暫定とする** |
 | 2026-11-25 | **DR-06（署名検証の方法）: 実績のある JWT ライブラリを API に追加する案 A に決定（ユーザー）。** PyJWT 2.15.1（`pyjwt[crypto]`、`cryptography` を伴う）を追加し、JWKS による RS256／ES256 系の検証を実装（`app/auth/jwks.py`、設定 `NETWORK_COMPASS_OIDC_JWKS_URL`）。実際の IdP との接続はまだ。**未決: 社内の許可パッケージの確認（Security）、IdP の issuer・audience・JWKS の URL・グループの claim 名、ログインの方式（段階 3 の残り）、DR-06b〜e の確定** |
 | 2026-11-24 | ADR-016 の Web 側（段階 3 の一部。セッション Cookie→Bearer の転送、Origin 確認、ログアウト。`oidc` のときは名乗られたアクターを転送しない）を、段階 1・2 とともにコミット。**ログイン・セッションの発行と期限・実際の IdP は未着手**で、`oidc` をブラウザから通す手段はまだ無い。あわせて、要件書・ADR・Fit-Gap の、認証と DFI の実装状況の記述のずれを直した |
 | 2026-11-18 | DFI S1〜S4（判断依頼の API と画面、DB 3 表と移行 0011、委任（合成の台帳）、継続できる作業（読み取りのみ）、少数セルの抑止つきの集約分析）を、Flag 配下で実装（DR-28）。DR-27 は推奨どおり、DR-29 は閾値を未設定のまま。**ADR-018 は Proposed のまま（承認ではない）**。対応は `docs/testing/dfi-acceptance.md` |

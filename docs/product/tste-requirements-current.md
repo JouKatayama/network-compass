@@ -7,7 +7,7 @@
 | 位置づけ | **現在実装している／実装を決定した範囲の要件を 1 本にまとめたもの。** 元の要件仮説 `tste-requirements-v1.md`（TSTE-REQ-001）と、統合コンテキスト v3.0（ACI-PROS-CLAUDE-003、未承認ドラフト）を、承認済みの ADR（011〜014）と実際のコードで突き合わせて整理した |
 | ステータス | **内部設計文書。合成データのみ。** Accenture の正式な施策・承認済み人事方針・実績を表明するものではない。実社員データの利用、人事・Staffing への書込み、自動人事決定は承認されていない |
 | 正本の優先順位 | ①実際に動くコード・テスト → ②承認済み ADR・Hard Constraints → ③本書 → ④TSTE-REQ-001 / v3.0 の記述 |
-| 関連文書 | `tste-requirements-v1.md`、`docs/people-reinvention/01_fit_gap_matrix.md`・`09_decision_required.md`、ADR-011〜014、ADR-015（Capability Graph。Slice 1〜3 実装済み）、ADR-016（本人確認。Proposed。段階 1・2 実装済み、段階 3 は Web 側の一部）、ADR-017（TCI。Proposed。未着手）、ADR-018（DFI。Proposed。S0〜S4 を Flag 配下で実装。承認ではない）。ADR-017・018 は TSTE の範囲外の追加提案、`product-principles.md`、`docs/issues/TSTE-001〜009` |
+| 関連文書 | `tste-requirements-v1.md`、`docs/people-reinvention/01_fit_gap_matrix.md`・`09_decision_required.md`、ADR-011〜014、ADR-015（Capability Graph。Slice 1〜3 実装済み）、ADR-016（本人確認。Proposed。段階 1〜3 と署名検証を実装済み。実際の IdP は未接続）、ADR-017（TCI。Proposed。未着手）、ADR-018（DFI。Proposed。S0〜S4 を Flag 配下で実装。承認ではない）。ADR-017・018 は TSTE の範囲外の追加提案、`product-principles.md`、`docs/issues/TSTE-001〜009` |
 
 ## 0. 読み方
 
@@ -625,7 +625,7 @@ AT-13/14（S1〜S6、S6 のメンバー固定）、AT-15（レビュー欠員）
 | 8d | Capability Graph Slice 3: 差分の重ね表示（CG-07。案の比較・再計画の前後） | 🚩 完了（2026-11-17） | — |
 | 8e | Capability Graph Slice 3b: Project & Role の要求能力マップ（`/tste/projects`） | 🚩 完了（2026-11-17） | — |
 | 8f | Capability Graph Slice 4 以降: 補完の計画（CG-05）、本人向けの機会マップ（CG-06。認証の後） | 📋 | **着手の指示待ち** |
-| 9 | 認証方針（DR-06）: 本番を閉じた（ADR-016 段階 0。完了）。DR-06a は推奨 A（OIDC + BFF）で進める（2026-11-18、ユーザー指示）。**段階 1・2 は実装済み、段階 3 は Web 側の一部**（Cookie→Bearer、Origin 確認、ログアウト）。ログイン・セッションの発行と期限、段階 4（実際の IdP）は未着手。Flag の範囲拡張（DR-08） | 🔨 段階 1・2 完了、段階 3 一部。署名検証（PyJWT・JWKS）は実装済み（2026-11-25。IdP 未接続） | **Security の許可パッケージの確認、IdP の情報（issuer・audience・JWKS の URL・グループの claim 名）、DR-06b〜e の確定、ログインの方式** |
+| 9 | 認証方針（DR-06）: 本番を閉じた（ADR-016 段階 0。完了）。DR-06a は推奨 A（OIDC + BFF）で進める（2026-11-18、ユーザー指示）。**段階 1〜3 は実装済み**（Cookie→Bearer、Origin 確認、ログアウト、ログイン〈認可コード＋PKCE〉とセッションの発行）。署名検証（PyJWT・JWKS）も実装済み。偽の IdP との通し検証は済み（2026-11-25）。段階 4（実際の IdP）は未着手。Flag の範囲拡張（DR-08） | 🔨 段階 1〜3 と署名検証が完了。IdP 未接続。更新トークン・アイドル失効・IdP 側の失効は無い | **Security の許可パッケージの確認、IdP の情報（製品・issuer・audience・JWKS の URL・認可と token の URL・クライアント ID・グループの claim 名）、DR-06b〜e の確定** |
 | 10 | Team Work Agreement（Track A の低リスク側） | 📋 | — |
 | 11 | People Support（ADR-014） | 📋 | **G1 承認 + DR-06** |
 | 12 | 実データ・Pilot | ⛔ | G3 |

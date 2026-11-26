@@ -1,6 +1,6 @@
 # ADR-016: TSTE の本人確認と権限を、自己申告のヘッダーから「検証された本人確認」へ移す
 
-**Status:** **Proposed** — 2026-11-18 に、推奨案（A: OIDC + BFF）で進める指示があり、**段階 1・2 を実装した**（合成データ・偽の IdP のみ）。DR-06b〜e は推奨どおりの暫定。**段階 3 は Web 側の一部（セッション Cookie→Bearer の転送、Origin 確認、ログアウト）だけ実装した。ログインとセッションの発行・期限は未着手。2026-11-25 に、署名検証（JWKS・RS256／ES256 など。PyJWT）を実装した（段階 4 の部品。実際の IdP との接続はまだ無い）**
+**Status:** **Proposed** — 2026-11-18 に、推奨案（A: OIDC + BFF）で進める指示があり、**段階 1・2 を実装した**（合成データ・偽の IdP のみ）。DR-06b〜e は推奨どおりの暫定。**段階 3 は実装した（セッション Cookie→Bearer の転送、Origin 確認、ログアウト、2026-11-25 にログイン〈認可コード＋PKCE〉とセッションの発行）。更新トークン・アイドルでの失効・IdP 側での失効は無い。同日、署名検証（JWKS・RS256／ES256 など。PyJWT）も実装した（段階 4 の部品）。偽の IdP との通し検証は済み。実際の IdP との接続はまだ無い**
 **Date:** 2026-11-17
 **Relates to:** ADR-011（TSTE の隔離）、ADR-014（People Support。認証が前提）、`09_decision_required.md`（DR-06）、PROS-NFR-02（RBAC+ABAC+Purpose）、PROS-NFR-08（Fail Closed）
 **Source:** `services/api/app/api/routes/tste.py`（`get_gate`）、`app/api/dependencies.py`（`resolve_current_person_id`）、`apps/web/lib/api/tste.ts`、`apps/web/lib/server/tste-proxy.ts`
@@ -108,7 +108,10 @@
 - **仮名:** `u-` + HMAC-SHA256（`iss`＋`sub`）の先頭 32 桁。鍵は 32 バイト以上で、`NETWORK_COMPASS_OIDC_PSEUDONYM_KEY`（設定の表示には出ない）。IdP の実 ID は TSTE・DFI に入らない。
 - **本人の結び付き:** `oidc` の `member` は、`tste_identity_links`（仮名→`person_id`）に結び付いた人だけ。無ければ 403 `TSTE_PERSON_NOT_LINKED`。`X-TSTE-Actor` は無視する。**この表の登録・管理の操作は無い**（データ所有者が管理する前提で、読み取りだけ。DR-06c）。
 - **段階 3 の実装済み部分（Web 側。2026-11-24 にコミット）:** `apps/web/lib/server/identity-forward.ts`。`oidc` のとき、httpOnly の Cookie `nc_session` を Bearer に変えて API へ転送し、ブラウザが名乗った本人のヘッダー（アクター）は捨てる（ロールだけは、付与された中から選ぶために転送し、API が検査する）。状態を変える要求は、同じサイト（または設定で許可した Origin）からだけ通す（`NETWORK_COMPASS_ALLOWED_ORIGINS`）。`POST /api/session/logout` は Cookie を消す。TSTE・DFI の中継の両方が使う。`demo` は、本番以外でだけ名乗りのヘッダーを通し、本番では 401。受入テストは `apps/web/tests/identity-forward.test.ts`。
-- **未着手:** ログイン（IdP への遷移とコード交換）と、`nc_session` の発行・期限・更新、IdP 側での失効（`logout` は Cookie を消すだけ）。段階 4（実際の IdP）。Network 本体の認証との共通化（DR-06e）、`tste_graph` と Network 側のルートは変更していない。**今のままでは、`oidc` で Cookie を発行する経路が無いので、ブラウザから `oidc` で通す手段は無い（API への直接の Bearer だけ）。**
+- **ログインとセッションの発行（2026-11-25）:** `apps/web/lib/server/oidc-login.ts` と `/api/session/login`・`/api/session/callback`。認可コード＋PKCE（S256）。`GET /api/session/login?returnTo=/…` が、IdP の認可 URL へ送る（`state` とコード検証子は、短命〈10 分〉の httpOnly Cookie `nc_login` に持つ。パスは `/api/session` だけ）。戻り先は、このサイトのパスだけ（`//host`・`\`・制御文字・`/api/session` は `/` に直す）。`callback` は、`state` が一致し、証明の形が正しいときだけ、サーバー側でコードをトークンに交換する（`state` が違えば IdP へは問い合わせない）。リダイレクトなし、5 秒、応答 16 KB まで。トークンは JWT の形で 3800 文字以下、`token_type` は bearer、`expires_in` は有限の正の数でなければ、セッションを作らない。通れば httpOnly の `nc_session` に入れる（有効期間は `expires_in`。60 秒〜8 時間に収める）。失敗は、理由の短い符号（`denied`・`state`・`exchange`）だけを付けて `/` に戻す。ブラウザにトークンは渡らない。設定は Web 側の `NETWORK_COMPASS_OIDC_AUTHORIZE_URL`・`TOKEN_URL`・`CLIENT_ID`・`REDIRECT_URI`・`SCOPE`・`CLIENT_SECRET`（`.env.example`）。登録済みの `REDIRECT_URI` だけを使い、`Host` ヘッダーからは作らない。いずれかが欠けると、ルートは 404（存在しないのと同じ）。受入テストは `apps/web/tests/oidc-login.test.ts`（34 件。変異 33 種のうち 32 種を検出。残る 1 種は、型の検査が `Number.isFinite` と重なる同値な変異）。
+- **通し検証（2026-11-25、使い捨て）:** 自己署名の https で動く偽の IdP（RS256）、実際の API（PyJWT・JWKS）、実際の Next で、ログイン〈302→302→302→200〉、ロール `pl` での API 呼び出し（200）、付与されていない `admin` の名乗り（403）、署名を壊したトークン（401）、claim を書き換えたトークン（401）、でたらめの `code`・`state` のコールバック（`login_error=state`）、ログアウト後（401）を確認した。**ブラウザでの操作は、まだ確認していない。**
+- **この方式の限界:** 更新トークンを使わないので、トークンの有効期限でセッションが終わり、再ログインになる。アイドルでの失効は無い。ログアウトは Cookie を消すだけで、IdP 側のセッションとトークンは失効しない（段階 4）。AppRail などに、ログインのボタンはまだ無い（URL で `/api/session/login` を開く）。トークンは Cookie に入れるので、大きなトークン（グループが多い人）は入らず、ログインに失敗する。
+- **未着手:** 段階 4（実際の IdP との接続）。Network 本体の認証との共通化（DR-06e）。`tste_graph` と Network 側のルートは変更していない。
 
 ## 追記（2026-11-17）: TCI・DFI から見た範囲
 
