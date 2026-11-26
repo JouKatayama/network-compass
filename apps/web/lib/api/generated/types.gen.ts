@@ -27,7 +27,8 @@ export type Action =
   | "request_support"
   | "view_support_requests"
   | "edit_role_card"
-  | "view_kpi";
+  | "view_kpi"
+  | "manage_identity_links";
 
 /**
  * ActionOutcomesSchema

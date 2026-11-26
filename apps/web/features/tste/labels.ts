@@ -201,6 +201,7 @@ export const ACTION_LABEL: Record<string, string> = {
   confirm_decision: "決裁の確認",
   edit_role_card: "Role 条件の編集",
   export_data: "データの書き出し",
+  manage_identity_links: "ログインと本人の結び付きの管理（データ所有者）",
   manage_own_inputs: "自分の希望・支援の管理",
   record_decision: "決裁の記録",
   request_support: "支援の依頼",
