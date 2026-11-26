@@ -90,6 +90,8 @@ class ApiSettings:
     # Where the provider publishes its signing keys. https only; unset means no verifier.
     oidc_jwks_url: str = ""
     oidc_algorithms: tuple[str, ...] = DEFAULT_ALGORITHMS
+    # The token claim that lists the person's groups (some providers call it "roles").
+    oidc_groups_claim: str = "groups"
     # A secret. Kept out of repr so it cannot reach a log line.
     oidc_pseudonym_key: str = field(default="", repr=False)
     # Which group of the identity provider grants which role in each context.
@@ -104,6 +106,8 @@ class ApiSettings:
                 raise ValueError("the demo identity cannot be enabled in production")
         if self.oidc_jwks_url and not self.oidc_jwks_url.startswith("https://"):
             raise ValueError("NETWORK_COMPASS_OIDC_JWKS_URL must be an https URL")
+        if not 0 < len(self.oidc_groups_claim) <= 64:
+            raise ValueError("NETWORK_COMPASS_OIDC_GROUPS_CLAIM must be 1 to 64 characters")
 
     @classmethod
     def from_environment(cls) -> "ApiSettings":
@@ -152,6 +156,8 @@ class ApiSettings:
             oidc_issuer=os.environ.get("NETWORK_COMPASS_OIDC_ISSUER", "").strip(),
             oidc_audience=os.environ.get("NETWORK_COMPASS_OIDC_AUDIENCE", "").strip(),
             oidc_jwks_url=os.environ.get("NETWORK_COMPASS_OIDC_JWKS_URL", "").strip(),
+            oidc_groups_claim=os.environ.get("NETWORK_COMPASS_OIDC_GROUPS_CLAIM", "").strip()
+            or "groups",
             oidc_algorithms=tuple(
                 a.strip()
                 for a in os.environ.get("NETWORK_COMPASS_OIDC_ALGORITHMS", "").split(",")

@@ -435,6 +435,36 @@ def test_the_key_set_url_is_read_from_the_environment(monkeypatch: pytest.Monkey
     assert ApiSettings.from_environment().oidc_jwks_url == ""
 
 
+def test_the_groups_claim_defaults_to_groups_and_can_be_renamed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("NETWORK_COMPASS_OIDC_GROUPS_CLAIM", raising=False)
+    assert ApiSettings.from_environment().oidc_groups_claim == "groups"
+    monkeypatch.setenv("NETWORK_COMPASS_OIDC_GROUPS_CLAIM", " roles ")
+    assert ApiSettings.from_environment().oidc_groups_claim == "roles"
+    monkeypatch.setenv("NETWORK_COMPASS_OIDC_GROUPS_CLAIM", "   ")
+    assert ApiSettings.from_environment().oidc_groups_claim == "groups"
+    for bad in ("", "x" * 65):
+        with pytest.raises(ValueError):
+            ApiSettings(oidc_groups_claim=bad)
+
+
+def test_the_configured_groups_claim_is_the_one_that_grants_roles(
+    rs_a: Pair, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Only the network fetch is replaced; the authenticator is the one the factory builds.
+    monkeypatch.setattr("app.auth.factory.HttpJwksFetcher", lambda url: KeySet(rs_a.jwk()))
+    far = 4_102_444_800
+    payload = {**claims(exp=far, iat=0), "roles": ["grp-pl"], "groups": ["grp-admin"]}
+    head = b64(json.dumps({"alg": "RS256", "kid": "rsa-a"}).encode())
+    body = b64(json.dumps(payload).encode())
+    token = f"{head}.{body}.{b64(rs_a.sign(f'{head}.{body}'.encode()))}"
+    for claim, expected in (("roles", {"grp-pl"}), ("groups", {"grp-admin"})):
+        auth = build_authenticator(settings(oidc_groups_claim=claim))
+        assert auth is not None
+        assert auth.authenticate(bearer(token)).groups == frozenset(expected)
+
+
 def test_nothing_is_built_unless_oidc_is_asked_for_and_a_key_set_is_named() -> None:
     assert build_authenticator(settings(oidc_jwks_url="")) is None
     assert build_authenticator(settings(tste_auth=None, dfi_auth=None)) is None

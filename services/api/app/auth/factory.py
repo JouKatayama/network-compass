@@ -22,6 +22,7 @@ def build_authenticator(settings: ApiSettings) -> Authenticator | None:
         audience=settings.oidc_audience,
         allowed_algorithms=frozenset(settings.oidc_algorithms),
         pseudonym_key=key,
+        groups_claim=settings.oidc_groups_claim,
     )
     verifier = JwksSignatureVerifier(
         HttpJwksFetcher(settings.oidc_jwks_url), algorithms=settings.oidc_algorithms
