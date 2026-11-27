@@ -1,0 +1,42 @@
+{
+  "recommendation": {
+    "recommendationId": "tci-rec-3c50ad523dc166bc",
+    "itemKind": "knowledge",
+    "projectId": "project-demo-a",
+    "targetRef": "asset-customer-faq",
+    "title": "顧客問い合わせ対応メモ（架空）",
+    "itemLabel": "資料",
+    "reuseStatus": "permitted",
+    "reasonCodes": [
+      "TASK_SKILL_RELEVANCE"
+    ],
+    "reasonText": "担当タスク「顧客要望の整理」に必要なスキルに関連します。",
+    "taskId": "task-a-4",
+    "taskTitle": "顧客要望の整理",
+    "evidence": [
+      {
+        "sourceRef": "src-asset-faq",
+        "title": "資産台帳: 顧客問い合わせ対応メモ",
+        "version": "1",
+        "updatedAt": "2026-10-20"
+      }
+    ],
+    "permissionScope": "same_project_member",
+    "expiresAt": null
+  },
+  "why": [
+    "何が: 資料「顧客問い合わせ対応メモ（架空）」",
+    "なぜ: 担当タスク「顧客要望の整理」に必要なスキルに関連します。",
+    "誰に: あなた（この案件の参加者）に、あなたの担当から",
+    "いつ: 2026-11-17 時点",
+    "どの情報に基づいて: 資産台帳: 顧客問い合わせ対応メモ（版 1）"
+  ],
+  "unknownFields": [
+    "資料の中身が今の作業に合うかは、出典を開いて確認してください。"
+  ],
+  "policyVersion": "tci-policy-1",
+  "asOf": "2026-11-17",
+  "dataClass": "synthetic",
+  "mode": "shadow",
+  "disclaimer": "これは架空データです。実在の人物・案件・資料の評価ではありません。Shadow Mode: 画面に出すだけで、配置・評価・承認には使いません。"
+}

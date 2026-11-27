@@ -1,0 +1,252 @@
+export type BlockKind =
+  | "goal_and_context"
+  | "my_assignments"
+  | "decisions"
+  | "must_read"
+  | "review_method";
+export type ItemKind = "knowledge" | "work";
+export type ReasonCode =
+  "KNOWLEDGE_REUSE" | "TASK_SKILL_RELEVANCE" | "PROJECT_ONBOARDING";
+
+export interface EvidenceRef {
+  sourceRef: string;
+  title: string;
+  version: string;
+  updatedAt: string;
+}
+
+export interface BriefItem {
+  text: string;
+  evidence: EvidenceRef;
+  accessScope: string;
+}
+
+export interface BriefBlock {
+  kind: BlockKind;
+  title: string;
+  items: BriefItem[];
+  unknown: boolean;
+  note: string | null;
+}
+
+export interface BriefView {
+  projectId: string;
+  projectName: string;
+  blocks: BriefBlock[];
+  unknownFields: BlockKind[];
+  policyVersion: string;
+  asOf: string;
+  accessScope: string;
+  dataClass: "synthetic";
+  mode: "shadow";
+  disclaimer: string;
+}
+
+export interface Recommendation {
+  recommendationId: string;
+  itemKind: ItemKind;
+  projectId: string;
+  targetRef: string;
+  title: string;
+  itemLabel: string;
+  reuseStatus: string | null;
+  reasonCodes: ReasonCode[];
+  reasonText: string;
+  taskId: string | null;
+  taskTitle: string | null;
+  evidence: EvidenceRef[];
+  permissionScope: string;
+  expiresAt: string | null;
+}
+
+export interface RecommendationList {
+  projectId: string;
+  items: Recommendation[];
+  hasMore: boolean;
+  policyVersion: string;
+  asOf: string;
+  dataClass: "synthetic";
+  mode: "shadow";
+  disclaimer: string;
+}
+
+export interface Explanation {
+  recommendation: Recommendation;
+  why: string[];
+  unknownFields: string[];
+  policyVersion: string;
+  asOf: string;
+  disclaimer: string;
+}
+
+export interface ProjectLabel {
+  projectId: string;
+  name: string;
+}
+
+export interface ProjectList {
+  projects: ProjectLabel[];
+  disclaimer: string;
+}
+
+export interface TciFeatures {
+  tci: boolean;
+}
+
+// ---- demo identity (ADR-016 is not decided; this is a claim, not a login) -------------------
+
+export const DEMO_MEMBERS: readonly { id: string; label: string }[] = [
+  { id: "member-demo-01", label: "メンバー 01（デモ）" },
+  { id: "member-demo-02", label: "メンバー 02（デモ）" },
+  { id: "member-demo-03", label: "メンバー 03（デモ）" },
+  { id: "member-demo-04", label: "メンバー 04（デモ）" },
+];
+
+const ACTOR_KEY = "tci-actor";
+const IDENTITY_EVENT = "tci-identity-change";
+const DEFAULT_ACTOR = "member-demo-01";
+
+export function getTciActor(): string {
+  if (typeof window === "undefined") return DEFAULT_ACTOR;
+  try {
+    const stored = window.sessionStorage.getItem(ACTOR_KEY)?.trim();
+    return stored ? stored : DEFAULT_ACTOR;
+  } catch {
+    return DEFAULT_ACTOR;
+  }
+}
+
+export function setTciActor(actor: string): void {
+  try {
+    window.sessionStorage.setItem(ACTOR_KEY, actor.trim());
+  } catch {
+    // storage unavailable: the default stays in effect
+  }
+  window.dispatchEvent(new Event(IDENTITY_EVENT));
+}
+
+export function subscribeTciIdentity(onChange: () => void): () => void {
+  window.addEventListener(IDENTITY_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(IDENTITY_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function identityHeaders(): Record<string, string> {
+  return { "X-TCI-Actor": getTciActor(), "X-TCI-Role": "member" };
+}
+
+// ---- requests ----------------------------------------------------------------------------
+
+export class TciApiError extends Error {
+  readonly status: number;
+  readonly code: string | null;
+
+  constructor(what: string, status: number, code: string | null) {
+    super(`Failed to ${what}`);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+/** What a person should read when a request fails. Never echoes server detail. */
+export function tciErrorText(error: unknown, fallback: string): string {
+  if (error instanceof TciApiError) {
+    if (error.code === "TCI_AUTH_NOT_CONFIGURED") {
+      return "この環境では本人確認がまだ設定されていないため、チームの文脈は使えません。";
+    }
+    if (error.status === 404) return "見つかりませんでした。";
+    if (error.status === 403)
+      return "このロールには、この操作は許可されていません。";
+    if (error.status === 401) return "操作者IDを指定してください。";
+  }
+  return fallback;
+}
+
+async function failure(res: Response, what: string): Promise<TciApiError> {
+  let code: string | null = null;
+  try {
+    const body = (await res.json()) as { error?: { code?: string } };
+    code = body.error?.code ?? null;
+  } catch {
+    // body is not JSON
+  }
+  return new TciApiError(what, res.status, code);
+}
+
+async function readJson<T>(res: Response, what: string): Promise<T> {
+  if (!res.ok) throw await failure(res, what);
+  return (await res.json()) as T;
+}
+
+function get(url: string, signal?: AbortSignal): Promise<Response> {
+  return fetch(url, {
+    headers: { Accept: "application/json", ...identityHeaders() },
+    signal,
+  });
+}
+
+const BASE = "/api/tci";
+
+export async function fetchTciFeatures(
+  signal?: AbortSignal,
+): Promise<TciFeatures> {
+  try {
+    const res = await fetch("/api/tci/features", { signal });
+    if (!res.ok) return { tci: false };
+    const body = (await res.json()) as Partial<TciFeatures>;
+    return { tci: body.tci === true };
+  } catch {
+    return { tci: false };
+  }
+}
+
+export async function fetchTciProjects(
+  signal?: AbortSignal,
+): Promise<ProjectList> {
+  return readJson<ProjectList>(
+    await get(`${BASE}/me/projects`, signal),
+    "fetch projects",
+  );
+}
+
+export async function fetchTciBrief(
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<BriefView> {
+  return readJson<BriefView>(
+    await get(
+      `${BASE}/projects/${encodeURIComponent(projectId)}/brief`,
+      signal,
+    ),
+    "fetch brief",
+  );
+}
+
+export async function fetchTciRecommendations(
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<RecommendationList> {
+  return readJson<RecommendationList>(
+    await get(
+      `${BASE}/projects/${encodeURIComponent(projectId)}/recommendations`,
+      signal,
+    ),
+    "fetch recommendations",
+  );
+}
+
+export async function fetchTciExplanation(
+  recommendationId: string,
+  signal?: AbortSignal,
+): Promise<Explanation> {
+  return readJson<Explanation>(
+    await get(
+      `${BASE}/recommendations/${encodeURIComponent(recommendationId)}/explanation`,
+      signal,
+    ),
+    "fetch explanation",
+  );
+}

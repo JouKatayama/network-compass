@@ -198,22 +198,22 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 
 ## 8. 追加提案: Team Context Intelligence（TCI、2026-11-17）
 
-提案書 `Accenture_People_Reinvention_OS_TCI_Implementation_Spec_v1.md`（TCI-REQ-001。未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-017](../architecture/adr/ADR-017-tci-team-context-intelligence.md)（**Proposed**）、決める項目は `09_decision_required.md` の D-6（DR-18〜29）。**コードは未着手。**
+提案書 `Accenture_People_Reinvention_OS_TCI_Implementation_Spec_v1.md`（TCI-REQ-001。未承認・未実装）を現行コードと突き合わせた結果。設計は [ADR-017](../architecture/adr/ADR-017-tci-team-context-intelligence.md)（**Proposed**）、決める項目は `09_decision_required.md` の D-6（DR-18〜29）。**Slice 1 は 2026-11-27 に、推奨の決定（DR-19・22・23・24・25）を暫定で適用して実装した（Flag `NETWORK_COMPASS_TCI`。承認ではない）。** 対応は [tci-acceptance.md](../testing/tci-acceptance.md)。
 
 リポジトリに TCI のコード・文書・ルートは無い（`/api/v1/tci`・`/tci` に衝突なし）。
 
 | ID | 機能 | 提案優先 | 状態 | 現行との差・備考 |
 |---|---|---|---|---|
 | TCI-FR-001 | Team Member Brief | P0 | not_found | Role・Task は既存（`ProjectOverview`）。**人物の公開情報と、案件の参加者の出どころが無い**（DR-23）。既存 `/people/search` は本人起点の関係情報つきで流用できない |
-| TCI-FR-002 | Project Catch-up | P0 | partial（素材のみ） | 案件・Role・Task は既存。決定事項・必読資料・出典と更新日は無い |
-| TCI-FR-003 | Recommended Knowledge | P0 | partial（素材のみ） | `AssetRef`（`reuse_rights`・`availability()`・`is_visible()`）。目的は TSTE 用の `scenario_comparison` のみで、TCI 用の目的が別に要る。**メンバー向けは件数も出さない**（TSTE は DR-15 で件数と匿名参照。閲覧者別、DR-22） |
-| TCI-FR-004 | Why Recommended | P0 | partial（形式は既存） | `reason_codes.py` の「コード＋文言＋出典」。TCI 用に名前空間を分ける |
+| TCI-FR-002 | Project Catch-up | P0 | implemented（暫定。Flag 配下） | 案件・Role・Task は既存。決定事項・必読資料・出典と更新日は無い |
+| TCI-FR-003 | Recommended Knowledge | P0 | implemented（暫定。Flag 配下） | `AssetRef`（`reuse_rights`・`availability()`・`is_visible()`）。目的は TSTE 用の `scenario_comparison` のみで、TCI 用の目的が別に要る。**メンバー向けは件数も出さない**（TSTE は DR-15 で件数と匿名参照。閲覧者別、DR-22） |
+| TCI-FR-004 | Why Recommended | P0 | implemented（暫定。Flag 配下） | `reason_codes.py` の「コード＋文言＋出典」。TCI 用に名前空間を分ける |
 | TCI-FR-005 | Team Directory | P0 | not_found | 人物の絞り込みは、既存の人物検索と役割が重なる。案件・Role に結びつく範囲に絞る（DR-24） |
 | TCI-FR-006 | Onboarding Brief | P0 | not_found | 既存の Network Ramp（`/me/network-ramp`）は**関係プロフィールに基づく**別物。名称の混同に注意 |
 | TCI-FR-007〜010 | 出典の詳細・公開の設定・通知設定・フィードバック | P0 | not_found | 公開の設定は TSTE の `SharedPreference`・`Purpose`（撤回は FR-057）と同じ考え方だが、**TCI 用の目的は別**。フィードバックは人物評価・TSTE に使わない |
-| TCI-FR-011 | 決定論的な推薦 | P0 | pattern 既存 | `snapshot_hash`・規則の版・同入力同出力の検査の流儀 |
-| TCI-FR-012・013 | スコープ確認、import・API の境界検査 | P0 | partial | `test_boundary.py` は `app/tste` だけを守る。**全体の許可表に一般化する**（DR-19） |
-| TCI-FR-014 | 合成・Shadow の表示 | P0 | pattern 既存 | TSTE の表示（`isFictitious`・Shadow Mode）に倣う |
+| TCI-FR-011 | 決定論的な推薦 | P0 | implemented（暫定。Flag 配下） | `snapshot_hash`・規則の版・同入力同出力の検査の流儀 |
+| TCI-FR-012・013 | スコープ確認、import・API の境界検査 | P0 | implemented（暫定。DR-19 の許可表を全体に広げた） | `test_boundary.py` は `app/tste` だけを守る。**全体の許可表に一般化する**（DR-19） |
+| TCI-FR-014 | 合成・Shadow の表示 | P0 | implemented（暫定。全画面・全応答に常時表示。Export は無い） | TSTE の表示（`isFictitious`・Shadow Mode）に倣う |
 | TCI-FR-015〜022 | まとめ・イベント時・定型質問・Work Agreement・機会マップ・訂正・履歴・専門家の受付 | P1 | not_found | **イベントの源が無い**。機会マップは CG-06、Work Agreement は FR-A9 と重なる。専門家の受付は `SupportOffer`（TSTE 用途）を流用せず、別の公開目的が要る |
 | TCI-FR-023〜026 | 社内文書検索・Teams／Outlook・LLM・People Support の窓口 | HOLD | — | 接続しない |
 

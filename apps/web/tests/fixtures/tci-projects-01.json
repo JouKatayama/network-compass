@@ -1,0 +1,11 @@
+{
+  "projects": [
+    {
+      "projectId": "project-demo-a",
+      "name": "AI 設計プロジェクト（架空）"
+    }
+  ],
+  "dataClass": "synthetic",
+  "mode": "shadow",
+  "disclaimer": "これは架空データです。実在の人物・案件・資料の評価ではありません。Shadow Mode: 画面に出すだけで、配置・評価・承認には使いません。"
+}

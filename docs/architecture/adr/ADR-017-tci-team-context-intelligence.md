@@ -1,6 +1,6 @@
 # ADR-017: Team Context Intelligence（TCI）— 仕事の文脈を、許可された範囲で届ける別 bounded context
 
-**Status:** **Proposed（未承認）** — 設計の提案。**コードは未着手。** 承認と、`09_decision_required.md` の DR-18〜DR-29（TCI に関わる項目）の決定が前提
+**Status:** **Proposed（未承認）** — 設計の提案。**Slice 1 は 2026-11-27 に、ユーザーの指示で、推奨の決定（DR-19・22・23・24・25）を暫定で適用して実装した（承認ではない）。** 承認と、`09_decision_required.md` の DR-18〜DR-29（TCI に関わる項目）の決定が、引き続き前提
 **Date:** 2026-11-17
 **Relates to:** ADR-011（TSTE の隔離）、ADR-013（AssetRef）、ADR-015（Capability Graph）、ADR-016（本人確認）、ADR-018（DFI）、HC-R1〜R4、HC-T1〜T7
 **Source:** `Accenture_People_Reinvention_OS_TCI_Implementation_Spec_v1.md`（TCI-REQ-001、提案 v1.0、2026-11-17。未承認・未実装）、`docs/people-reinvention/01_fit_gap_matrix.md` §8
@@ -54,7 +54,7 @@
 | Slice | 内容 | 前提 |
 |---|---|---|
 | 0 | 本 ADR の承認、DR の決定、Fit-Gap §8、受入テスト対応表への AT-TCI の登録 | 本 ADR |
-| 1 | 合成フィクスチャ、案件の概要（Catch-up）、担当 Role と責任、推薦理由（コード＋出典）、権限内の資産。決定論・出典・Flag・存在秘匿 | Slice 0 |
+| 1 | 合成フィクスチャ、案件の概要（Catch-up）、担当 Role と責任、推薦理由（コード＋出典）、権限内の資産。決定論・出典・Flag・存在秘匿 | Slice 0。**実装済み（2026-11-27。暫定）** |
 | 2 | フィードバック（役に立った・不要・誤情報）、通知設定（アプリ内のみ）。**フィードバックは人物評価・TSTE に使わない** | Slice 1 |
 | 3 | 本人が公開した職務プロフィール（目的 × 対象 × 期限 × 撤回）と、Team Member Brief の人物欄、専門家の受付 | **DR-06 認証の決定、G1 承認** |
 | — | 日次・週次のまとめ、イベント時の推薦、定型質問（Ask） | イベントの源が無いため後回し |
@@ -96,3 +96,19 @@
 ## 決める項目（`09_decision_required.md` D-6）
 
 DR-18（取り込み方針）、DR-19（import の許可表）、DR-20（共通の不変条件）、DR-21（認証の範囲）、DR-22（閲覧者別の秘匿）、DR-23（参加者の出どころ）、DR-24（最初の範囲）、DR-25（ルート・Flag）、DR-28（着手の順序）
+
+## 実装状況（Slice 1、2026-11-27。暫定）
+
+実装した範囲: 案件の Catch-up（五つのブロック）、あなたの担当 Role と責任、推薦理由（コード＋出典）、権限内の資産、理由の説明。**読み取りだけ**で、書き込み・通知・ほかのシステムへの送信は無い。対応表は [tci-acceptance.md](../../testing/tci-acceptance.md)。
+
+- **配置:** `app/tci/{domain,application}`、`app/api/routes/tci.py`、`app/infrastructure/persistence/tci.py`、移行 `20261127_0014`（`tci_audit_events` の 1 表）、画面 `/tci`（`apps/web/features/tci/`）。TSTE にも DFI にも変更は無い（`main.py`・`settings.py` の Flag の分岐と、本人確認の文脈名 `tci` の追加だけ）。
+- **Flag と認証:** `NETWORK_COMPASS_TCI`（既定 無効。API と Web の両方）、`NETWORK_COMPASS_TCI_AUTH`（`demo` / `oidc`。本番は `demo` 不可、未設定なら拒否）、`NETWORK_COMPASS_TCI_ROLE_MAP`。ロールは `member`（自分の案件の文脈）と `admin`（監査だけ）。`oidc` では、案件の参加者の表に載っていないため、何も見えない（DR-21 まで閉じた側に倒れる）。
+- **DR-19:** import の許可表は `tests/test_context_boundaries.py` で全体に広げた（TCI を含む）。TCI の中は、標準ライブラリ・pydantic・`app.tci` だけ。
+- **DR-22:** メンバー向けは、再利用が承認され、目的・期限・出典が揃った資産だけを出す。承認前・期限切れ・目的なし・権利不明・出典の取消し・別案件の資産は、名称・存在・件数・所有者のどれも出ない。所有者の項目は、モデルに無い。
+- **DR-23:** 案件・Role・Task・資料・参加者は、TCI 自身の合成データ。TSTE のデータとは、識別子の整合を検査するテストだけでつなぐ。
+- **存在の秘匿:** 参加していない案件・存在しない案件・知らない人・他人の推薦 ID は、すべて同じ 404（コード・文言が同一）。
+- **推薦:** 人ではなく、**資料**を、その人の担当（タスク・必要なスキル）と照らして出す。理由は `KNOWLEDGE_REUSE`・`TASK_SKILL_RELEVANCE`・`PROJECT_ONBOARDING`（参画から 30 日以内の人に、有効な必読資料）。順序は、担当の並び → 識別子で固定し、点数・順位・人気を持たない。表示は 5 件まで。推薦の ID は、同じ人・対象・方針の版なら同じ。
+- **出典:** 出典のない文は出さない。出典が取消し・期限切れ・別案件なら、その文も推薦も、次の表示から消える（保存した写しを持たない）。空になったブロックは「情報未確認」と表示する。
+- **監査:** 誰が・何を・許可されたか・対象の ID だけ。見せた内容は残さない。許可されなかった操作も残る。
+- **まだ無いもの:** 本人が公開する職務プロフィール・Team Member Brief・専門家の受付（Slice 3。DR-06 の後）、フィードバック・通知設定（Slice 2）、まとめ・イベント・定型質問。実際の資料・権限との接続。
+- **検査:** バックエンド 146 件（変異 19 種がすべて検出される）、画面 37 件（`tci-workspace.test.tsx`・`tci-proxy.test.ts`）。Edge で、メンバーの切替、理由の開閉、他案件が見えないこと、390px 幅を確認した。

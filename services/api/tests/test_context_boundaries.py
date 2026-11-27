@@ -1,11 +1,10 @@
 """DR-19: one allowlist for who may import whom across bounded contexts.
 
-Contexts: TSTE (app/tste), DFI (app/dfi), TCI (app/tci, reserved) and the Network side (everything
-else). Each context also has thin adapters (an API route module, a persistence module, an offline
-command named <context>_...) that may touch their own context and shared infrastructure, but never
-another context. The per-context
-tests (tests/tste, tests/dfi) still check the stricter rule inside each package; this one checks
-the seams between them.
+Contexts: TSTE (app/tste), DFI (app/dfi), TCI (app/tci) and the Network side (everything else).
+Each context also has thin adapters (an API route module, a persistence module, an offline command
+named <context>_...) that may touch their own context and shared infrastructure, but never another
+context. The per-context tests (tests/tste, tests/dfi, tests/tci) still check the stricter rule
+inside each package; this one checks the seams between them.
 """
 
 import ast
@@ -92,7 +91,7 @@ def sources() -> list[Path]:
 
 def test_the_scan_covers_every_context_and_both_adapter_kinds() -> None:
     kinds = {file_kind(rel(p)) for p in sources()}
-    assert {"tste", "dfi", "adapter:tste", "adapter:dfi", "other"} <= kinds
+    assert {"tste", "dfi", "tci", "adapter:tste", "adapter:dfi", "adapter:tci", "other"} <= kinds
 
 
 @pytest.mark.parametrize("path", sources(), ids=rel)
@@ -144,6 +143,25 @@ def test_a_module_imports_only_what_its_context_allows(path: Path) -> None:
         ("commands/demo_reset.py", "from app.tste.domain.models import Task", True),
         ("commands/demo_reset.py", "from app.infrastructure.persistence.tste_runs import X", True),
         ("commands/dfi_something.py", "from app.tste.domain.models import Task", True),
+        ("tci/domain/x.py", "from app.tste.domain.models import Task", True),
+        ("tci/domain/x.py", "import app.dfi.domain.flow", True),
+        ("tci/application/x.py", "from app.infrastructure.persistence.tci import X", True),
+        ("api/routes/tci.py", "from app.tste.application.access import AccessGate", True),
+        ("api/routes/tci.py", "from app.dfi.domain.flow import submit", True),
+        ("api/routes/dfi.py", "from app.tci.application.service import ContextService", True),
+        ("api/routes/tste.py", "from app.api.routes import tci", True),
+        (
+            "infrastructure/persistence/tci.py",
+            "from app.infrastructure.persistence import dfi",
+            True,
+        ),
+        ("application/people.py", "from app.tci.domain.context import build_brief", True),
+        ("tci/domain/x.py", "from app.tci.domain.models import Source", False),
+        ("api/routes/tci.py", "from app.tci.domain.views import BriefView", False),
+        ("api/routes/tci.py", "from app.infrastructure.persistence.tci import X", False),
+        ("api/routes/tci.py", "from app.api.auth_gate import authenticate", False),
+        ("infrastructure/persistence/tci.py", "from app.tci.domain.governance import X", False),
+        ("main.py", "from app.api.routes.tci import router", False),
     ],
 )
 def test_the_detector_flags_cross_context_imports_and_only_those(

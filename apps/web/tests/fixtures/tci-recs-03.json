@@ -1,0 +1,61 @@
+{
+  "projectId": "project-demo-a",
+  "items": [
+    {
+      "recommendationId": "tci-rec-69f435d94d589d9d",
+      "itemKind": "work",
+      "projectId": "project-demo-a",
+      "targetRef": "src-a-must-1",
+      "title": "設計方針メモ（架空）",
+      "itemLabel": "必読資料",
+      "reuseStatus": null,
+      "reasonCodes": [
+        "PROJECT_ONBOARDING"
+      ],
+      "reasonText": "案件に新しく参画したため、まず読む資料です。",
+      "taskId": null,
+      "taskTitle": null,
+      "evidence": [
+        {
+          "sourceRef": "src-a-must-1",
+          "title": "設計方針メモ（架空）",
+          "version": "3",
+          "updatedAt": "2026-11-12"
+        }
+      ],
+      "permissionScope": "same_project_member",
+      "expiresAt": null
+    },
+    {
+      "recommendationId": "tci-rec-3c50ad523dc166bc",
+      "itemKind": "knowledge",
+      "projectId": "project-demo-a",
+      "targetRef": "asset-customer-faq",
+      "title": "顧客問い合わせ対応メモ（架空）",
+      "itemLabel": "資料",
+      "reuseStatus": "permitted",
+      "reasonCodes": [
+        "TASK_SKILL_RELEVANCE"
+      ],
+      "reasonText": "担当タスク「顧客要望の整理」に必要なスキルに関連します。",
+      "taskId": "task-a-4",
+      "taskTitle": "顧客要望の整理",
+      "evidence": [
+        {
+          "sourceRef": "src-asset-faq",
+          "title": "資産台帳: 顧客問い合わせ対応メモ",
+          "version": "1",
+          "updatedAt": "2026-10-20"
+        }
+      ],
+      "permissionScope": "same_project_member",
+      "expiresAt": null
+    }
+  ],
+  "hasMore": false,
+  "policyVersion": "tci-policy-1",
+  "asOf": "2026-11-17",
+  "dataClass": "synthetic",
+  "mode": "shadow",
+  "disclaimer": "これは架空データです。実在の人物・案件・資料の評価ではありません。Shadow Mode: 画面に出すだけで、配置・評価・承認には使いません。"
+}

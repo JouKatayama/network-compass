@@ -80,11 +80,14 @@ class ApiSettings:
     dfi_analytics: bool = False
     # DR-29: the smallest cell the analysis may show. Unset until Privacy and the Data Owner decide.
     dfi_min_cell: int | None = None
+    # ADR-017: the TCI routes exist only when this is on.
+    tci: bool = False
     # ADR-016: how the callers of TSTE and DFI are identified. Unset means "demo" outside
     # production and "not configured" (everything refused) in production. Production never
     # accepts "demo".
     tste_auth: str | None = None
     dfi_auth: str | None = None
+    tci_auth: str | None = None
     oidc_issuer: str = ""
     oidc_audience: str = ""
     # Where the provider publishes its signing keys. https only; unset means no verifier.
@@ -97,9 +100,10 @@ class ApiSettings:
     # Which group of the identity provider grants which role in each context.
     tste_role_map: tuple[tuple[str, str], ...] = ()
     dfi_role_map: tuple[tuple[str, str], ...] = ()
+    tci_role_map: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
-        for mode in (self.tste_auth, self.dfi_auth):
+        for mode in (self.tste_auth, self.dfi_auth, self.tci_auth):
             if mode is not None and mode not in AUTH_MODES:
                 raise ValueError(f"auth mode must be one of: {', '.join(AUTH_MODES)}")
             if mode == "demo" and self.environment is ApiEnvironment.PRODUCTION:
@@ -151,8 +155,11 @@ class ApiSettings:
             dfi_analytics=os.environ.get("NETWORK_COMPASS_DFI_ANALYTICS", "").strip().lower()
             in ("1", "true", "yes", "on"),
             dfi_min_cell=_optional_positive_int("NETWORK_COMPASS_DFI_MIN_CELL"),
+            tci=os.environ.get("NETWORK_COMPASS_TCI", "").strip().lower()
+            in ("1", "true", "yes", "on"),
             tste_auth=_auth_mode("NETWORK_COMPASS_TSTE_AUTH"),
             dfi_auth=_auth_mode("NETWORK_COMPASS_DFI_AUTH"),
+            tci_auth=_auth_mode("NETWORK_COMPASS_TCI_AUTH"),
             oidc_issuer=os.environ.get("NETWORK_COMPASS_OIDC_ISSUER", "").strip(),
             oidc_audience=os.environ.get("NETWORK_COMPASS_OIDC_AUDIENCE", "").strip(),
             oidc_jwks_url=os.environ.get("NETWORK_COMPASS_OIDC_JWKS_URL", "").strip(),
@@ -167,4 +174,5 @@ class ApiSettings:
             oidc_pseudonym_key=os.environ.get("NETWORK_COMPASS_OIDC_PSEUDONYM_KEY", "").strip(),
             tste_role_map=_role_map("NETWORK_COMPASS_TSTE_ROLE_MAP"),
             dfi_role_map=_role_map("NETWORK_COMPASS_DFI_ROLE_MAP"),
+            tci_role_map=_role_map("NETWORK_COMPASS_TCI_ROLE_MAP"),
         )

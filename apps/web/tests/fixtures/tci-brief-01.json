@@ -1,0 +1,133 @@
+{
+  "projectId": "project-demo-a",
+  "projectName": "AI 設計プロジェクト（架空）",
+  "blocks": [
+    {
+      "kind": "goal_and_context",
+      "title": "目的・背景",
+      "items": [
+        {
+          "text": "顧客向けの AI 設計支援ツールを、年度末までに試験導入する。",
+          "evidence": {
+            "sourceRef": "src-a-goal",
+            "title": "プロジェクト概要（架空）",
+            "version": "2",
+            "updatedAt": "2026-11-10"
+          },
+          "accessScope": "same_project_member"
+        },
+        {
+          "text": "現在の設計の進め方は人ごとに違う。まず、設計レビューの型をそろえる。",
+          "evidence": {
+            "sourceRef": "src-a-context",
+            "title": "背景メモ（架空）",
+            "version": "1",
+            "updatedAt": "2026-10-20"
+          },
+          "accessScope": "same_project_member"
+        }
+      ],
+      "unknown": false,
+      "note": null
+    },
+    {
+      "kind": "my_assignments",
+      "title": "あなたの担当",
+      "items": [
+        {
+          "text": "AI 設計担当: 設計案を作り、レビューに出す。",
+          "evidence": {
+            "sourceRef": "src-a-role-1",
+            "title": "Role Card: AI 設計担当（架空）",
+            "version": "1",
+            "updatedAt": "2026-10-20"
+          },
+          "accessScope": "same_project_member"
+        },
+        {
+          "text": "担当タスク: 設計案の作成（レビュー担当: レビュー担当）",
+          "evidence": {
+            "sourceRef": "src-a-task-1",
+            "title": "作業一覧: 設計案の作成（架空）",
+            "version": "1",
+            "updatedAt": "2026-10-20"
+          },
+          "accessScope": "same_project_member"
+        },
+        {
+          "text": "担当タスク: 設計メモの更新（レビュー担当: レビュー担当）",
+          "evidence": {
+            "sourceRef": "src-a-task-3",
+            "title": "作業一覧: 設計メモの更新（架空）",
+            "version": "1",
+            "updatedAt": "2026-10-20"
+          },
+          "accessScope": "same_project_member"
+        }
+      ],
+      "unknown": false,
+      "note": null
+    },
+    {
+      "kind": "decisions",
+      "title": "決まっていること",
+      "items": [
+        {
+          "text": "設計レビューは、毎週水曜に行う。",
+          "evidence": {
+            "sourceRef": "src-a-dec-1",
+            "title": "決定記録: レビューの曜日（架空）",
+            "version": "1",
+            "updatedAt": "2026-11-10"
+          },
+          "accessScope": "same_project_member"
+        }
+      ],
+      "unknown": false,
+      "note": null
+    },
+    {
+      "kind": "must_read",
+      "title": "必読資料",
+      "items": [
+        {
+          "text": "設計方針メモ（架空）",
+          "evidence": {
+            "sourceRef": "src-a-must-1",
+            "title": "設計方針メモ（架空）",
+            "version": "3",
+            "updatedAt": "2026-11-12"
+          },
+          "accessScope": "same_project_member"
+        }
+      ],
+      "unknown": false,
+      "note": null
+    },
+    {
+      "kind": "review_method",
+      "title": "レビューの方法",
+      "items": [
+        {
+          "text": "設計成果物は、レビュー担当の Role が、週 1 回確認して結果を返す。",
+          "evidence": {
+            "sourceRef": "src-a-review",
+            "title": "レビュー運用メモ（架空）",
+            "version": "1",
+            "updatedAt": "2026-10-20"
+          },
+          "accessScope": "same_project_member"
+        }
+      ],
+      "unknown": false,
+      "note": null
+    }
+  ],
+  "unknownFields": [],
+  "policyVersion": "tci-policy-1",
+  "asOf": "2026-11-17",
+  "accessScope": "same_project_member",
+  "dataClass": "synthetic",
+  "mode": "shadow",
+  "disclaimer": "これは架空データです。実在の人物・案件・資料の評価ではありません。Shadow Mode: 画面に出すだけで、配置・評価・承認には使いません。"
+}

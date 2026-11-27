@@ -17,6 +17,7 @@ from app.api.errors import ApiError
 from app.api.router import api_router
 from app.api.routes.dfi import analytics_router as dfi_analytics_router
 from app.api.routes.dfi import router as dfi_router
+from app.api.routes.tci import router as tci_router
 from app.api.routes.tste_graph import router as capability_graph_router
 from app.application.people import InvalidSearchCursorError
 from app.auth.factory import build_authenticator
@@ -77,7 +78,8 @@ def create_app(
     )
     if (
         active_settings.environment is ApiEnvironment.PRODUCTION
-        and "oidc" in (active_settings.tste_auth, active_settings.dfi_auth)
+        and "oidc"
+        in (active_settings.tste_auth, active_settings.dfi_auth, active_settings.tci_auth)
         and active_authenticator is None
     ):
         raise RuntimeError(
@@ -204,6 +206,8 @@ def create_app(
         application.include_router(dfi_router, prefix="/api/v1")
         if active_settings.dfi_analytics:
             application.include_router(dfi_analytics_router, prefix="/api/v1")
+    if active_settings.tci:
+        application.include_router(tci_router, prefix="/api/v1")
     return application
 
 

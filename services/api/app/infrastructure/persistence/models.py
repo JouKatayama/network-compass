@@ -656,6 +656,19 @@ class DfiAuditEventRecord(Base):
     payload: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class TciAuditEventRecord(Base):
+    """Structured access events (allowed and denied). Never stores what a person was shown."""
+
+    __tablename__ = "tci_audit_events"
+
+    event_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    actor_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class TsteIdentityLinkRecord(Base):
     """Pseudonymous login identity -> dataset person. Kept by the data owner, not the person."""
 

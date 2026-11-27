@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 // httpOnly cookie, this server turns it into a bearer token, and whatever identity headers the
 // browser sent are dropped. In "demo" mode (never in production) the old claim headers pass.
 
-export type Context = "tste" | "dfi";
+export type Context = "tste" | "dfi" | "tci";
 export type Env = Record<string, string | undefined>;
 
 export const SESSION_COOKIE = "nc_session";
