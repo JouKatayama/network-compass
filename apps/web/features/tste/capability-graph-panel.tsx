@@ -57,7 +57,7 @@ export const EVIDENCE_STATUS_PRESENTATION: Record<
   verified: { glyph: "✓", label: "確認済み", tone: "ok" },
 };
 
-const SUPPORT_STATUS_PRESENTATION: Record<
+export const SUPPORT_STATUS_PRESENTATION: Record<
   AcceptanceStatus,
   StatusPresentation
 > = {

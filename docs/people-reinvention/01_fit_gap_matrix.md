@@ -181,7 +181,7 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 | CG-02 | Role Capability Coverage | P0 | implemented（Flag 配下） | 既存の `SkillCoverageStatus` を正本に、案ごとの投影の `roles` で示す。`blocked` は Skill の状態にせず Role の判定として別に出す。専用エンドポイントは作らない（担当者は案ごとに決まる） |
 | CG-03 | Evidence Provenance | P0 | implemented（Flag 配下） | 根拠の状態（確認済み・未確認・期限切れ・確認者なし）、確認日、期限、出典を、閲覧が許された者にだけ表示 |
 | CG-04 | Read-only Scenario Graph | P0 | implemented（Flag 配下。S1〜S6） | `GET /scenarios/{run_id}/capability-graph`。判定を写すだけ。資産は利用できるものだけ名称つきで、利用できないものは匿名参照と件数のみ。副担当は合意が未取得の案として示す |
-| CG-05 | Complementary Capability Plan | P1 | planned | S4/S5 は実装済みのため接続は可能。設計が要る |
+| CG-05 | Complementary Capability Plan | P1 | implemented（暫定。Flag 配下） | `domain/capability_plan.py`。足りないスキルごとに、その案とほかの案がすでに持つ補完（支援・資産・副担当・レビュー）を並べる。新しい依頼や配置は作らない。補完を作る提案は未決 |
 | CG-06 | My Opportunity Map | P1 | planned | `/tste/me`（TSTE-007）と重なる。本人専用は認証（DR-06）が前提 |
 | CG-07 | Scenario Diff Overlay | P1 | implemented（Flag 配下） | `GET /capability-graph/diff`。案どうし・再計画の前後を突き合わせ、変わった点だけを示す（優劣・点数は出さない） |
 | CG-08 | Learning/Outcome Feedback | P2 | planned | TSTE-008 の KPI 枠（FR-058/059）と重なるため統合する |

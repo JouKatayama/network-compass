@@ -1,0 +1,88 @@
+{
+  "planVersion": "complements-1",
+  "projectionVersion": "capgraph-2",
+  "taxonomyVersion": "skill-map-v1",
+  "rulesVersion": "tste-rules-3",
+  "snapshotHash": "570ca449982889987ffd829624cc1dfa64506a88bed5c8117d62e601f3ef9aa3",
+  "dataClass": "synthetic",
+  "runId": "run-0ed253cdfa324a3da97faf0c3329a363",
+  "scenarioId": "S-E17FA764",
+  "feasibility": "awaiting_approval",
+  "gaps": [
+    {
+      "roleId": "role-customer",
+      "roleTitle": "顧客調整",
+      "skillId": "ROL-CUSTCOORD",
+      "coverage": "unconfirmed",
+      "requiredLevel": "L3",
+      "severity": "hard",
+      "verifiedLevel": null,
+      "here": [
+        {
+          "kind": "asset",
+          "ref": "asset-customer-agent",
+          "label": "顧客調整ドラフト Agent（架空）",
+          "status": "requires_approval",
+          "hoursPerWeek": null
+        },
+        {
+          "kind": "review",
+          "ref": "review_cadence-4",
+          "label": "「AI設計」のレビュー枠を週2回、固定の時間帯で設ける",
+          "status": "proposed",
+          "hoursPerWeek": null
+        }
+      ],
+      "elsewhere": [
+        {
+          "scenarioId": "S-1689D7EF",
+          "complement": {
+            "kind": "backup",
+            "ref": "p-a",
+            "label": "Aさん（架空）",
+            "status": "pending",
+            "hoursPerWeek": null
+          }
+        }
+      ]
+    },
+    {
+      "roleId": "role-knowledge",
+      "roleTitle": "知識移転",
+      "skillId": "BEH-KNOWLEDGE",
+      "coverage": "unconfirmed",
+      "requiredLevel": "L3",
+      "severity": "hard",
+      "verifiedLevel": null,
+      "here": [
+        {
+          "kind": "asset",
+          "ref": "asset-km-template",
+          "label": "ナレッジ移転テンプレート（架空）",
+          "status": "usable",
+          "hoursPerWeek": null
+        },
+        {
+          "kind": "asset",
+          "ref": "asset-wiki-agent",
+          "label": "Wiki 整理 Agent（架空）",
+          "status": "pending_confirmation",
+          "hoursPerWeek": null
+        },
+        {
+          "kind": "review",
+          "ref": "review_cadence-4",
+          "label": "「AI設計」のレビュー枠を週2回、固定の時間帯で設ける",
+          "status": "proposed",
+          "hoursPerWeek": null
+        }
+      ],
+      "elsewhere": []
+    }
+  ],
+  "gapsWithoutAnyComplement": 0,
+  "warnings": [
+    "これは架空データであり、実際の配置・人事判断ではありません。",
+    "補完の候補は、判定を変えません。判定に数えているのは、承諾済みの支援だけです。副担当は本人の合意がなく、資産は再利用の承認が済むまで、見直しは実施されるまで、確定した補完ではありません。"
+  ]
+}

@@ -101,6 +101,7 @@
 | AT-CG-12 | S6 は人員固定。承諾待ちの介入は `feasible` でなく、仮説効果に数値を出さない | ✅ | `test_capability_graph.py::test_a_realign_scenario_keeps_the_team_and_never_shows_a_pending_change_as_done`、`test_capability_graph.py::test_expected_effects_are_a_direction_and_a_confidence_never_a_number`、`test_realign.py`、`tste-capability-graph.test.tsx::shows working-style changes with their status and keeps the team as it is`、`tste-capability-graph.test.tsx::gives the expected changes as a direction and a hypothesis, never a number` |
 | AT-CG-13 | 本人の希望が非公開でも不利益な推定・順位変化を作らない | ✅（投影は本人の希望を使わない） | `test_capability_graph.py::test_a_person_private_declaration_never_reaches_the_projection`、`test_generation.py::test_undisclosed_preference_content_does_not_change_results` |
 | AT-CG-14 | 認証未実装のまま実データを取り込めない | ✅（接続コードが無いことで成立。DR-06 まで維持） | — |
+| AT-CG-15（補完の計画。ADR-015 Slice 4） | 補完の計画が、足りないスキルだけを対象にし、その案とほかの案が実際に持つ補完だけを、実際の状態のまま並べる。新しいものを作らず、判定を変えず、順位・点数・「最良」を持たない。権限・Flag・監査は根拠ネットワークと同じ | ✅ | `test_capability_plan.py`（全体。規則ごとの変異 12 種が検出される）、`tste-capability-plan.test.tsx`、`test_schema_forbidden_fields.py` |
 
 副担当（S5）の検査: `test_capability_graph.py::test_stand_ins_are_proposals_nobody_has_agreed_to_and_change_no_judgement`、`test_capability_graph.py::test_a_stand_in_is_never_shown_as_the_person_holding_the_role`、`tste-capability-graph.test.tsx::shows stand-ins as proposals nobody has agreed to`。S4 の資産件数との整合: `test_capability_graph.py::test_the_opportunity_scenario_lists_the_assets_it_counts`。
 

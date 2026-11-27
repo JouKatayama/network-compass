@@ -14,6 +14,7 @@ from app.tste.application.capability_service import (
 from app.tste.application.scenario_service import UnknownRunError
 from app.tste.domain.capability_diff import ProjectionDiff
 from app.tste.domain.capability_graph import GraphProjection
+from app.tste.domain.capability_plan import ComplementPlan
 from app.tste.domain.governance import Action
 
 router = APIRouter(prefix="/tste", tags=["tste-capability-graph"])
@@ -55,6 +56,24 @@ def capability_graph_diff(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "TSTE_GRAPH_DIFF_MISMATCH",
             "The two runs belong to different datasets.",
+        ) from None
+
+
+@router.get("/scenarios/{run_id}/capability-graph/complements", response_model=ComplementPlan)
+def capability_complements(
+    run_id: str, scenario_id: ScenarioQuery, graphs: GraphService, gate: Gate
+) -> ComplementPlan:
+    # Authorise before looking anything up, so a refusal says nothing about whether the run exists.
+    allow(gate, Action.VIEW_RUN, run_id=run_id, detail="capability_complements")
+    try:
+        return graphs.complements(run_id, scenario_id)
+    except UnknownRunError:
+        raise _run_not_found() from None
+    except UnknownScenarioError:
+        raise ApiError(
+            status.HTTP_404_NOT_FOUND,
+            "TSTE_SCENARIO_NOT_FOUND",
+            "The scenario was not found in this run.",
         ) from None
 
 

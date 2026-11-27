@@ -24,6 +24,7 @@ import {
 import { AppRail } from "../shared/app-rail";
 import { CompareDiffSection } from "./capability-diff-panel";
 import { CapabilityGraphSection } from "./capability-graph-panel";
+import { CapabilityPlanSection } from "./capability-plan-panel";
 import { ComparePanel } from "./compare-panel";
 import { ConditionPanel } from "./condition-panel";
 import { ConstraintPanel } from "./constraint-panel";
@@ -444,11 +445,19 @@ export function ScenarioStudio() {
             ) : null}
 
             {active ? (
-              <CapabilityGraphSection
-                key={`${stored.runId}-${active.scenarioId}`}
-                runId={stored.runId}
-                scenarioId={active.scenarioId}
-              />
+              <>
+                <CapabilityGraphSection
+                  key={`${stored.runId}-${active.scenarioId}`}
+                  runId={stored.runId}
+                  scenarioId={active.scenarioId}
+                />
+                <CapabilityPlanSection
+                  key={`plan-${stored.runId}-${active.scenarioId}`}
+                  runId={stored.runId}
+                  scenarioId={active.scenarioId}
+                  scenarios={stored.run.scenarios}
+                />
+              </>
             ) : null}
             <ComparePanel
               lookup={lookup}

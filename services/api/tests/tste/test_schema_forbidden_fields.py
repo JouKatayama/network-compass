@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from app.tste.domain import (
     capability_diff,
     capability_graph,
+    capability_plan,
     dataset,
     decision,
     evaluation,
@@ -53,6 +54,7 @@ def model_classes() -> list[type[BaseModel]]:
         kpi,
         capability_graph,
         capability_diff,
+        capability_plan,
     ):
         for _, member in inspect.getmembers(module, inspect.isclass):
             if (

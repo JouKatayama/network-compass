@@ -319,7 +319,7 @@ P0 = 合成 Shadow PoV の成立に必須、P1 = 限定運用の準備、P2 = �
 
 ### 5.12 Capability Graph & Scenario Match（CGSM。Slice 1 実装済み・Flag 配下）
 
-[ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（**Accepted**、2026-11-17）で設計を承認し、**Slice 1（CG-01〜04、S1〜S3）、Slice 2（S4〜S6・資産・介入・副担当）、Slice 3（案どうし・再計画の前後の差分）、Slice 3b（Project & Role の要求能力マップ）を実装した**（Flag 既定 無効。実装状況は同 ADR の末尾）。**補完の計画（CG-05）・本人向け（CG-06）は着手の指示を待つ。** 決定は `09_decision_required.md` の DR-11〜17（確定済み。描画は軽量な階層図、利用できない資産は件数と匿名参照のみ）。
+[ADR-015](../architecture/adr/ADR-015-tste-capability-graph-projection.md)（**Accepted**、2026-11-17）で設計を承認し、**Slice 1（CG-01〜04、S1〜S3）、Slice 2（S4〜S6・資産・介入・副担当）、Slice 3（案どうし・再計画の前後の差分）、Slice 3b（Project & Role の要求能力マップ）を実装した**（Flag 既定 無効。実装状況は同 ADR の末尾）。**補完の計画（CG-05）は 2026-11-27 に暫定で実装した。本人向け（CG-06）は DR-06 の後。** 決定は `09_decision_required.md` の DR-11〜17（確定済み。描画は軽量な階層図、利用できない資産は件数と匿名参照のみ）。
 
 | ID | 要件（案） | 優先 | 状態 |
 |---|---|---|---|
@@ -331,7 +331,7 @@ P0 = 合成 Shadow PoV の成立に必須、P1 = 限定運用の準備、P2 = �
 | FR-CG-6 | 人物の総合点・相性・ランキング・成功確率を、API・画面・ログのどこにも作らない。人物間のエッジ（類似・友人・関係の強さなど）を作らない。ノードの色や大きさで人物の優劣を表さない | P0 | 🚩 |
 | FR-CG-7 | Feature Flag `NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH`（既定 無効）。無効時は、既存の S1〜S6 の生成・画面・API・計算結果に差分を出さない | P0 | ✅ |
 | FR-CG-8 | Scenario 差分に、能力充足・追加支援・未確認の変化を重ねて表示する（CG-07） | P1 | 🚩（案の比較と再計画の前後。変わった点だけを示し、優劣は判断しない） |
-| FR-CG-9 | 不足に対する補完（支援者・Role の分担・資産の再利用・レビューの追加）の提示（CG-05） | P1 | 📋 |
+| FR-CG-9 | 不足に対する補完（支援者・Role の分担・資産の再利用・レビューの追加）の提示（CG-05）。**その案とほかの案がすでに持っている補完を並べるだけ**で、新しい依頼や配置は作らず、判定を変えず、どれが良いかも示さない | P1 | 🚩（暫定。`GET …/capability-graph/complements`。補完を作る提案は未決） |
 | FR-CG-11 | Project & Role に、要求能力マップ（案件 → Role → 必要スキル・絶対条件・作業）を、Role 条件に書かれたとおりに示す。人・根拠・点数は含めず、誰が満たせるかは案ごとの根拠ネットワークで確認する | P1 | 🚩（画面のみ。新しい API は無い） |
 | FR-CG-10 | 本人専用の機会マップ（CG-06）。公開した希望・Stretch の機会だけを表示し、他人の順位を見せない | P1 | ⛔（DR-06 認証と G1 承認の後） |
 
@@ -624,7 +624,8 @@ AT-13/14（S1〜S6、S6 のメンバー固定）、AT-15（レビュー欠員）
 | 8c | Capability Graph Slice 2: S4〜S6・資産・介入・副担当のノード | 🚩 完了（2026-11-17） | — |
 | 8d | Capability Graph Slice 3: 差分の重ね表示（CG-07。案の比較・再計画の前後） | 🚩 完了（2026-11-17） | — |
 | 8e | Capability Graph Slice 3b: Project & Role の要求能力マップ（`/tste/projects`） | 🚩 完了（2026-11-17） | — |
-| 8f | Capability Graph Slice 4 以降: 補完の計画（CG-05）、本人向けの機会マップ（CG-06。認証の後） | 📋 | **着手の指示待ち** |
+| 8f | Capability Graph Slice 4: 補完の計画（CG-05） | 🚩 | **2026-11-27 に暫定で実装（Flag 配下）**。補完を作る提案は未決 |
+| 8g | Capability Graph Slice 5: 本人向けの機会マップ（CG-06） | ⛔ | DR-06 認証と G1 承認の後 |
 | 9 | 認証方針（DR-06）: 本番を閉じた（ADR-016 段階 0。完了）。DR-06a は推奨 A（OIDC + BFF）で進める（2026-11-18、ユーザー指示）。**段階 1〜3 は実装済み**（Cookie→Bearer、Origin 確認、ログアウト、ログイン〈認可コード＋PKCE〉とセッションの発行）。署名検証（PyJWT・JWKS）も実装済み。偽の IdP との通し検証は済み（2026-11-25）。ログインと本人（`person_id`）の結び付きの登録は、データ所有者がオフラインのコマンド（`python -m app.commands.tste_identity_links`）で行う案 A を暫定で実装済み（2026-11-25）。段階 4（実際の IdP）は未着手。Flag の範囲拡張（DR-08） | 🔨 段階 1〜3、署名検証、結び付きの登録コマンドが完了。IdP 未接続。更新トークン・アイドル失効・IdP 側の失効は無い | **Security の許可パッケージの確認、IdP の情報（製品・issuer・audience・JWKS の URL・認可と token の URL・クライアント ID・グループの claim 名）、DR-06b〜e の確定、DR-06c の残り（運用する人・鍵の保管・CSV の扱い・保存期間。DB の一意制約は 0013 で実装済み）** |
 | 10 | Team Work Agreement（Track A の低リスク側） | 📋 | — |
 | 11 | People Support（ADR-014） | 📋 | **G1 承認 + DR-06** |

@@ -1,6 +1,7 @@
 from app.tste.application.scenario_service import ScenarioService
 from app.tste.domain.capability_diff import ProjectionDiff, diff_projections
 from app.tste.domain.capability_graph import GraphProjection, build_projection
+from app.tste.domain.capability_plan import ComplementPlan, plan_complements
 from app.tste.domain.skill_map import SKILL_MAP_V1, SkillDictionary
 
 
@@ -33,6 +34,14 @@ class CapabilityGraphService:
             self.projection(from_run_id, from_scenario_id),
             self.projection(to_run_id, to_scenario_id),
         )
+
+    def complements(self, run_id: str, scenario_id: str) -> ComplementPlan:
+        stored = self._scenarios.get_run(run_id)
+        ids = [s.scenario_id for s in stored.run.scenarios]
+        if scenario_id not in ids:
+            raise UnknownScenarioError(scenario_id)
+        graphs = {sid: self.projection(run_id, sid) for sid in ids}
+        return plan_complements(graphs[scenario_id], list(graphs.values()))
 
     def projection(self, run_id: str, scenario_id: str) -> GraphProjection:
         stored = self._scenarios.get_run(run_id)

@@ -870,6 +870,48 @@ export interface ProjectionDiff {
   interventionsAfter: number;
 }
 
+export type ComplementKind = "support" | "asset" | "backup" | "review";
+
+export interface Complement {
+  kind: ComplementKind;
+  ref: string;
+  label: string;
+  status: string;
+  hoursPerWeek: number | null;
+}
+
+export interface ComplementElsewhere {
+  scenarioId: string;
+  complement: Complement;
+}
+
+export interface GapPlan {
+  roleId: string;
+  roleTitle: string;
+  skillId: string;
+  coverage: SkillCoverageStatus;
+  requiredLevel: EvidenceLevel;
+  severity: Severity;
+  verifiedLevel: EvidenceLevel | null;
+  here: Complement[];
+  elsewhere: ComplementElsewhere[];
+}
+
+export interface ComplementPlan {
+  planVersion: string;
+  projectionVersion: string;
+  taxonomyVersion: string;
+  rulesVersion: string;
+  snapshotHash: string;
+  dataClass: string;
+  runId: string;
+  scenarioId: string;
+  feasibility: string;
+  gaps: GapPlan[];
+  gapsWithoutAnyComplement: number;
+  warnings: string[];
+}
+
 export interface TsteFeatures {
   capabilityGraph: boolean;
 }
@@ -921,6 +963,20 @@ export async function fetchTsteCapabilityGraph(
       signal,
     ),
     "fetch capability graph",
+  );
+}
+
+export async function fetchTsteCapabilityPlan(
+  runId: string,
+  scenarioId: string,
+  signal?: AbortSignal,
+): Promise<ComplementPlan> {
+  return readJson<ComplementPlan>(
+    await get(
+      `/api/tste/scenarios/${encodeURIComponent(runId)}/capability-graph/complements?scenarioId=${encodeURIComponent(scenarioId)}`,
+      signal,
+    ),
+    "fetch capability plan",
   );
 }
 
