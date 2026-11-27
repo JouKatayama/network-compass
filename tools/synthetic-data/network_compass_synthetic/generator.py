@@ -91,16 +91,7 @@ LOCATIONS = ("Tokyo", "Osaka", "Fukuoka", "Sapporo", "Remote Japan")
 
 ACCENTURE_VERSION = "accenture-v0.1.2"
 
-ACCENTURE_AVATAR_PHOTO_IDS: tuple[int | None, ...] = (
-    10285637, 5506103,  4594134, 37495815, 29384024,  # A001-A005 JP
-    10509825, 31084774, 5506102,  37952576, 7958240,  # A006-A010 JP
-    18411170, 32151404, 21541920, 32151402, 27788635, # A011-A015 JP
-    8767210,  7541463,  37618303, 37956123, 21053323, # A016-A020 JP
-    18898990, 18285583, 29384032, 8518919,  5624783,  # A021-A025 CN/JP
-    8767209,  37114778, 38335280, 31084784, 16749990, # A026-A030 JP/KR/Western/Indian
-    31085308, 38480951, 12422409, 7956384,  13801472, # A031-A035 JP/CN/KR-AM/Western
-    10285572, 5506107,  27363513, None,     None,     # A036-A040 JP / edge cases
-)
+ACCENTURE_AVATAR_SLOTS_WITHOUT_PHOTO = frozenset({21, 25, 27, 32, 34, 39, 40})
 
 ACCENTURE_ORG_SPECS = (
     _OrganizationSpec("ACN_TECH", "Technology / AI & Data", 12),
@@ -1236,15 +1227,10 @@ class _AccentureBuilder:
             else:
                 days_since_joining = 800 + _stable_number(self.seed, f"joined:{code}", 700)
                 hire_type = HireType.OTHER
-            photo_id = ACCENTURE_AVATAR_PHOTO_IDS[index - 1]
             avatar_url = (
                 None
-                if photo_id is None
-                else (
-                    f"https://images.pexels.com/photos/{photo_id}"
-                    f"/pexels-photo-{photo_id}.jpeg"
-                    f"?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop"
-                )
+                if index in ACCENTURE_AVATAR_SLOTS_WITHOUT_PHOTO
+                else f"/avatars/a{index:03d}.jpg"
             )
             people.append(
                 Person(
