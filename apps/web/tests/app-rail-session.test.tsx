@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -100,6 +100,16 @@ describe("a failed sign-in", () => {
     mockFetch({ [SESSION]: { login: true, signedIn: false } });
     renderWithClient(<AppRail />);
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  });
+
+  it("can be closed, and closing it leaves the sign-in button alone", async () => {
+    window.history.replaceState(null, "", "/?login_error=denied");
+    mockFetch({ [SESSION]: { login: true, signedIn: false } });
+    renderWithClient(<AppRail />);
+    const alert = await screen.findByRole("alert");
+    fireEvent.click(within(alert).getByRole("button", { name: "閉じる" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ログイン" })).toBeInTheDocument();
   });
 
   it("is not part of the server-rendered page, so hydration agrees with it", () => {

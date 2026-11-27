@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { useLocale, useT } from "../../lib/i18n/locale-context";
 import { nav, session } from "../../lib/i18n/translations";
@@ -73,6 +73,7 @@ export function AppRail() {
     staleTime: 60 * 1000,
   });
   const loginError = useLoginError();
+  const [dismissedError, setDismissedError] = useState(false);
 
   const initials = me ? getInitials(me.displayName) : "";
 
@@ -284,9 +285,17 @@ export function AppRail() {
             {t(session.login)}
           </a>
         ))}
-      {loginError && (
+      {loginError && !dismissedError && (
         <p className="session-error" role="alert">
-          {t(session[loginError])}
+          <span>{t(session[loginError])}</span>
+          <button
+            aria-label={t(session.dismiss)}
+            className="session-error-close"
+            onClick={() => setDismissedError(true)}
+            type="button"
+          >
+            ×
+          </button>
         </p>
       )}
 

@@ -16,6 +16,7 @@ export const nav = {
 export const session = {
   login: { ja: "ログイン", en: "Sign in" } satisfies T,
   logout: { ja: "ログアウト", en: "Sign out" } satisfies T,
+  dismiss: { ja: "閉じる", en: "Close" } satisfies T,
   denied: {
     ja: "ログインが取り消されました。",
     en: "Sign-in was cancelled.",
