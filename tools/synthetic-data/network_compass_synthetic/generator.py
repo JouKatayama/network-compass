@@ -1435,7 +1435,7 @@ class _AccentureBuilder:
                 source=source,
                 confidence=Confidence(confidence),
                 created_at=occurred_at + timedelta(minutes=5),
-                conversation_participant_count=(conversation_participant_count or len(participants)),
+                conversation_participant_count=conversation_participant_count or len(participants),
                 duration_bucket=duration_bucket,
                 activity_id=activity_id,
                 community_id=community_id,

@@ -701,7 +701,8 @@ def validate_dataset(dataset: SyntheticDataset) -> ValidationReport:
         _check(
             "SYNTHETIC_IDENTITIES",
             synthetic_identities_only,
-            "Every identity uses synthetic external IDs and a reserved or placeholder avatar domain.",
+            "Every identity uses synthetic external IDs and a reserved or placeholder avatar "
+            "domain.",
         )
     )
     forbidden_keys = sorted(collect_keys(dataset) & FORBIDDEN_KEYS)
