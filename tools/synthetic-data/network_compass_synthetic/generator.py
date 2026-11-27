@@ -172,7 +172,7 @@ ACCENTURE_PEOPLE_NAMES = (
     "Abe Ryusei",        # A024 - 2-hop via A005 日本人
     "Chen Mei",          # A025 - 2-hop via A006 中国人
     "Saito Shun",        # A026 - ring 日本人
-    "Park Sooyeon",      # A027 - ring 韓国人
+    "Zhang Min",         # A027 - ring 中国人
     "Michael Torres",    # A028 - ring 欧米系
     "Kikuchi Yoko",      # A029 - ring 日本人
     "Arjun Sharma",      # A030 - ring インド系
