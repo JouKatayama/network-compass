@@ -333,6 +333,18 @@ export async function deleteTciFeedback(
   if (!res.ok) throw await failure(res, "take back feedback");
 }
 
+/** Takes back every reaction the member has given. Only theirs. */
+export async function deleteAllTciFeedback(
+  signal?: AbortSignal,
+): Promise<void> {
+  const res = await fetch(`${BASE}/me/feedback`, {
+    headers: { Accept: "application/json", ...identityHeaders() },
+    method: "DELETE",
+    signal,
+  });
+  if (!res.ok) throw await failure(res, "take back all feedback");
+}
+
 export async function fetchTciSettings(
   signal?: AbortSignal,
 ): Promise<TciSettings> {

@@ -8,6 +8,7 @@ import {
   fetchTciBrief,
   fetchTciExplanation,
   fetchTciFeatures,
+  deleteAllTciFeedback,
   deleteTciFeedback,
   fetchTciFeedback,
   fetchTciProjects,
@@ -344,6 +345,14 @@ function RecommendationsPanel({ projectId }: { projectId: string }) {
       putTciFeedback(v.id, v.label),
     onSuccess: refresh,
   });
+  const [confirming, setConfirming] = useState(false);
+  const clearAll = useMutation({
+    mutationFn: () => deleteAllTciFeedback(),
+    onSuccess: async () => {
+      setConfirming(false);
+      await refresh();
+    },
+  });
   const restore = useMutation({
     mutationFn: (id: string) => deleteTciFeedback(id),
     onSuccess: refresh,
@@ -361,6 +370,53 @@ function RecommendationsPanel({ projectId }: { projectId: string }) {
       <p className="tste-muted tste-note">
         「役に立った」「不要」「誤情報」は、あなただけに保存します。資料についての反応で、人の評価や配置には使いません。「誤情報」を付けた資料は、あなたの一覧から隠れます。ほかの人の一覧は変わらず、下の「隠した資料」からいつでも戻せます。ほかの反応では、表示は変わりません。
       </p>
+      <p className="tste-muted tste-note">
+        反応は、最後に更新してから 90
+        日を過ぎたものを、運用者が消します（期間は仮置きです）。自分で消すこともできます。
+      </p>
+      <div className="tste-actions-row">
+        {confirming ? (
+          <>
+            <span>
+              これまでの反応をすべて消します。隠した資料は、一覧に戻ります。
+            </span>
+            <button
+              disabled={clearAll.isPending}
+              onClick={() => clearAll.mutate()}
+              type="button"
+            >
+              消す
+            </button>
+            <button
+              disabled={clearAll.isPending}
+              onClick={() => setConfirming(false)}
+              type="button"
+            >
+              やめる
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={() => {
+              clearAll.reset();
+              setConfirming(true);
+            }}
+            type="button"
+          >
+            自分の反応をすべて消す
+          </button>
+        )}
+      </div>
+      {clearAll.isError ? (
+        <p className="tste-error" role="alert">
+          {tciErrorText(clearAll.error, "反応を消せませんでした。")}
+        </p>
+      ) : null}
+      {clearAll.isSuccess && !confirming ? (
+        <p className="tste-muted" role="status">
+          これまでの反応を、すべて消しました。
+        </p>
+      ) : null}
       {give.isError ? (
         <p className="tste-error" role="alert">
           {tciErrorText(give.error, "反応を保存できませんでした。")}

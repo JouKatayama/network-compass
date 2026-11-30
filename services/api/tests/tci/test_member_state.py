@@ -23,7 +23,7 @@ from app.tci.application.service import ContextService, NotVisibleError
 from app.tci.domain.enums import ItemKind
 from app.tci.domain.fixtures import SYNTHETIC_TCI_V1 as DATA
 from app.tci.domain.governance import Actor, TciAction, TciAuditEvent, TciRole
-from app.tci.domain.preferences import FeedbackBody, FeedbackLabel, Settings
+from app.tci.domain.preferences import RETENTION_DAYS, FeedbackBody, FeedbackLabel, Settings
 from tests.tci.memory import MemoryFeedback, MemoryPreferences
 from tests.tci.test_api import make_client, who
 
@@ -247,6 +247,37 @@ def test_taking_back_something_you_are_not_shown_is_refused_like_an_unknown_id(
     assert (OTHER, other) in world.feedback.rows
 
 
+def test_a_member_can_take_back_everything_and_only_their_own(world: World) -> None:
+    mine, theirs = first_id(world, ME), first_id(world, OTHER)
+    for rid in [r.recommendation_id for r in world.service(ME).recommendations(A).items]:
+        world.service(ME).give_feedback(rid, FeedbackLabel.USEFUL)
+    world.service(OTHER).give_feedback(theirs, FeedbackLabel.WRONG_INFO)
+    world.service(ME).withdraw_all_feedback()
+    assert list(world.feedback.rows) == [(OTHER, theirs)]
+    assert mine in [r.recommendation_id for r in world.service(ME).recommendations(A).items]
+    world.service(ME).withdraw_all_feedback()  # nothing left is not an error
+
+
+def test_taking_back_everything_returns_the_hidden_items_and_leaves_the_choice_of_kinds(
+    world: World,
+) -> None:
+    service = world.service()
+    service.save_settings(Settings(shown_kinds=(ItemKind.WORK,)))
+    rid = first_id(world)
+    service.give_feedback(rid, FeedbackLabel.WRONG_INFO)
+    assert service.recommendations(A).hidden
+    service.withdraw_all_feedback()
+    assert service.recommendations(A).hidden == ()
+    assert service.settings().shown_kinds == (ItemKind.WORK,)
+
+
+def test_an_administrator_cannot_take_back_everything(world: World) -> None:
+    world.service().give_feedback(first_id(world), FeedbackLabel.USEFUL)
+    with pytest.raises(AccessDeniedError):
+        world.service("admin-demo", TciRole.ADMIN).withdraw_all_feedback()
+    assert len(world.feedback.rows) == 1
+
+
 def test_an_administrator_cannot_take_feedback_back(world: World) -> None:
     rid = first_id(world)
     world.service().give_feedback(rid, FeedbackLabel.WRONG_INFO)
@@ -298,9 +329,11 @@ def test_the_audit_holds_codes_and_never_the_label_or_the_choice(world: World) -
         ("edit_settings", "settings"),
     }
     service.withdraw_feedback(rid)
-    assert ("submit_feedback", "feedback_withdrawn") in {
-        (e.action.value, e.detail) for e in world.trail.events
-    }
+    service.withdraw_all_feedback()
+    assert {
+        ("submit_feedback", "feedback_withdrawn"),
+        ("submit_feedback", "feedback_withdrawn_all"),
+    } <= {(e.action.value, e.detail) for e in world.trail.events}
     text = " ".join(e.model_dump_json() for e in world.trail.events)
     for word in ("wrong_info", "useful", "not_needed", "knowledge", '"work"'):
         assert word not in text
@@ -450,6 +483,18 @@ def test_over_the_wire_a_wrong_item_moves_to_hidden_and_comes_back_when_taken_ba
     assert on.get(f"{BASE}/projects/{A}/feedback", headers=who(ME)).json()["entries"] == []
 
 
+def test_over_the_wire_everything_can_be_taken_back_for_the_caller_alone(on: TestClient) -> None:
+    mine, theirs = rec_id(on, ME), rec_id(on, OTHER)
+    put_feedback(on, mine, "wrong_info")
+    put_feedback(on, theirs, "useful", OTHER)
+    gone = on.delete(f"{BASE}/me/feedback", headers=who(ME))
+    assert gone.status_code == 204 and gone.content == b""
+    assert on.get(f"{BASE}/projects/{A}/feedback", headers=who(ME)).json()["entries"] == []
+    other = on.get(f"{BASE}/projects/{A}/feedback", headers=who(OTHER)).json()["entries"]
+    assert other == [{"recommendationId": theirs, "label": "useful"}]
+    assert on.delete(f"{BASE}/me/feedback", headers=who("admin-demo", "admin")).status_code == 403
+
+
 def test_taking_back_over_the_wire_refuses_unknown_ids_and_administrators(
     on: TestClient,
 ) -> None:
@@ -566,6 +611,21 @@ def test_removing_an_answer_removes_that_members_row_only(session: Session) -> N
     assert store.given_by("member-b", ["rec-1"]) == {"rec-1": FeedbackLabel.WRONG_INFO}
 
 
+def test_removing_all_answers_removes_that_members_rows_only(session: Session) -> None:
+    store = SqlAlchemyTciFeedbackStore(session)
+    store.put("member-a", "rec-1", FeedbackLabel.USEFUL, NOW)
+    store.put("member-a", "rec-2", FeedbackLabel.WRONG_INFO, NOW)
+    store.put("member-b", "rec-1", FeedbackLabel.USEFUL, NOW)
+    store.remove_all("member-a")
+    store.remove_all("member-nobody")
+    assert store.given_by("member-a", ["rec-1", "rec-2"]) == {}
+    assert store.given_by("member-b", ["rec-1"]) == {"rec-1": FeedbackLabel.USEFUL}
+
+
+def test_the_retention_period_is_the_provisional_ninety_days() -> None:
+    assert RETENTION_DAYS == 90
+
+
 def test_the_preference_table_keeps_one_choice_per_member(session: Session) -> None:
     store = SqlAlchemyTciPreferenceStore(session)
     assert store.shown_kinds("member-a") is None
@@ -585,6 +645,7 @@ EXPECTED_OPERATIONS = {
     ("GET", "/projects/{project_id}/feedback"),
     ("PUT", "/recommendations/{recommendation_id}/feedback"),
     ("DELETE", "/recommendations/{recommendation_id}/feedback"),
+    ("DELETE", "/me/feedback"),
     ("GET", "/me/settings"),
     ("PUT", "/me/settings"),
     ("GET", "/audit"),
@@ -608,6 +669,7 @@ def test_the_operations_are_exactly_these_and_include_no_inbox_or_counselling_wi
 
 OWNERS = {
     "tci/",
+    "commands/tci_",
     "api/routes/tci.py",
     "infrastructure/persistence/tci.py",
     "infrastructure/persistence/models.py",

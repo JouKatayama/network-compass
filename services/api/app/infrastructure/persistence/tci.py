@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.infrastructure.persistence.models import (
@@ -65,6 +65,29 @@ class SqlAlchemyTciFeedbackStore:
         if row is not None:
             self._session.delete(row)
             self._session.commit()
+
+    def remove_all(self, actor_id: str) -> None:
+        self._session.execute(
+            delete(TciFeedbackRecord).where(TciFeedbackRecord.actor_id == actor_id)
+        )
+        self._session.commit()
+
+    def count_older_than(self, cutoff: datetime) -> int:
+        return int(
+            self._session.scalar(
+                select(func.count())
+                .select_from(TciFeedbackRecord)
+                .where(TciFeedbackRecord.updated_at < cutoff)
+            )
+            or 0
+        )
+
+    def delete_older_than(self, cutoff: datetime) -> int:
+        """For the retention command. It does not commit: the command settles it."""
+        removed = self._session.execute(
+            delete(TciFeedbackRecord).where(TciFeedbackRecord.updated_at < cutoff)
+        )
+        return int(removed.rowcount)  # type: ignore[attr-defined]
 
     def given_by(
         self, actor_id: str, recommendation_ids: Sequence[str]

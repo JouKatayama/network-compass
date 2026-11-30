@@ -133,6 +133,11 @@ class ContextService:
         rec = self._find_recommendation(TciAction.SUBMIT_FEEDBACK, recommendation_id)
         self._feedback.remove(self._actor_id, rec.recommendation_id)
 
+    def withdraw_all_feedback(self) -> None:
+        """Take back everything this member has said. Only theirs; nothing names an item."""
+        self._gate.require(TciAction.SUBMIT_FEEDBACK, detail="feedback_withdrawn_all")
+        self._feedback.remove_all(self._actor_id)
+
     def feedback(self, project_id: str) -> FeedbackList:
         """What this member said about what they are shown in this project. Nobody else's."""
         self._gate.require(TciAction.VIEW_FEEDBACK, target_id=project_id, detail="feedback")

@@ -73,6 +73,11 @@ function server(
   );
   const routes = {
     "/api/tci/features": { tci: true },
+    "/api/tci/me/feedback": () => {
+      if (fail.feedback) return new Response("{}", { status: 500 });
+      state.entries = [];
+      return new Response(null, { status: 204 });
+    },
     "/api/tci/me/projects": PROJECTS,
     "/api/tci/projects/project-demo-a/brief": BRIEF,
     "/api/tci/projects/project-demo-a/recommendations": () => {
@@ -322,6 +327,79 @@ describe("TciWorkspace — a wrong-information reaction sets the item aside", ()
     expect(titles()).toEqual(before.filter((_, i) => i !== 1));
   });
 });
+describe("TciWorkspace — taking every reaction back, and how long they are kept", () => {
+  const clear = () =>
+    screen.getByRole("button", { name: "自分の反応をすべて消す" });
+
+  it("says how long reactions are kept, that the period is provisional, and that the member can clear them", async () => {
+    await open();
+    expect(
+      screen.getByText(
+        /最後に更新してから 90 日を過ぎたものを、運用者が消します（期間は仮置きです）。自分で消すこともできます/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("asks before it deletes, and nothing is sent until the member agrees", async () => {
+    const id = RECS.items[0]?.recommendationId ?? "";
+    const { fetchMock, state } = await open({
+      given: [{ label: "useful", recommendationId: id }],
+    });
+    fireEvent.click(clear());
+    expect(
+      screen.getByText(/これまでの反応をすべて消します/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "やめる" }));
+    expect(clear()).toBeInTheDocument();
+    expect(state.entries).toHaveLength(1);
+    expect(
+      fetchMock.mock.calls.filter(([, init]) => init?.method === "DELETE"),
+    ).toHaveLength(0);
+  });
+
+  it("deletes everything on agreement, brings hidden items back and confirms it", async () => {
+    const first = RECS.items[0]?.recommendationId ?? "";
+    const second = RECS.items[1]?.recommendationId ?? "";
+    const { fetchMock, state } = await open({
+      given: [
+        { label: "wrong_info", recommendationId: first },
+        { label: "useful", recommendationId: second },
+      ],
+    });
+    expect(cards().length).toBe(RECS.items.length - 1);
+    fireEvent.click(clear());
+    fireEvent.click(screen.getByRole("button", { name: "消す" }));
+    await waitFor(() => expect(cards().length).toBe(RECS.items.length));
+    expect(state.entries).toEqual([]);
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "これまでの反応を、すべて消しました。",
+    );
+    const deletes = fetchMock.mock.calls.filter(
+      ([, init]) => init?.method === "DELETE",
+    );
+    expect(deletes.map(([url]) => String(url))).toEqual([
+      "/api/tci/me/feedback",
+    ]);
+    for (const card of cards())
+      for (const name of ["役に立った", "不要", "誤情報"])
+        expect(buttonIn(card, name)).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("shows a safe message and keeps the reactions when it cannot delete", async () => {
+    const id = RECS.items[0]?.recommendationId ?? "";
+    const { state } = await open(
+      { given: [{ label: "useful", recommendationId: id }] },
+      { feedback: true },
+    );
+    fireEvent.click(clear());
+    fireEvent.click(screen.getByRole("button", { name: "消す" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "反応を消せませんでした。",
+    );
+    expect(state.entries).toHaveLength(1);
+  });
+});
+
 describe("TciWorkspace — which kinds the list shows", () => {
   const box = (name: string) => screen.findByRole("checkbox", { name });
 

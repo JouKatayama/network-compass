@@ -161,10 +161,39 @@ describe("the TCI proxy lets through only the reads and the writes the screen us
     expect(init.body).toBeUndefined();
   });
 
+  it("forwards DELETE of all the member's reactions", async () => {
+    const api = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", api);
+    const response = await call("DELETE", "me/feedback", {
+      ...MY_ORIGIN,
+      "x-tci-actor": "member-demo-01",
+      "x-tci-role": "member",
+    });
+    expect(response.status).toBe(204);
+    const [url, init] = api.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://127.0.0.1:8000/api/v1/tci/me/feedback");
+    expect(init.method).toBe("DELETE");
+    expect(init.body).toBeUndefined();
+  });
+
+  it("refuses a DELETE of all reactions that does not come from this site", async () => {
+    const api = stubApi();
+    const elsewhere: Record<string, string>[] = [
+      {},
+      { origin: "https://evil.example" },
+    ];
+    for (const headers of elsewhere) {
+      expect((await call("DELETE", "me/feedback", headers)).status).toBe(403);
+    }
+    expect(api).not.toHaveBeenCalled();
+  });
+
   it.each([
     "audit",
     "me/projects",
     "me/settings",
+    "me/feedback/extra",
+    "me/feedback/..",
     "projects/project-demo-a/feedback",
     "projects/project-demo-a/recommendations",
     "recommendations/x/explanation",

@@ -182,6 +182,14 @@ def withdraw_feedback(recommendation_id: str, service: Service) -> None:
         raise _not_found() from None
 
 
+@router.delete("/me/feedback", status_code=status.HTTP_204_NO_CONTENT)
+def withdraw_all_feedback(service: Service) -> None:
+    try:
+        service.withdraw_all_feedback()
+    except AccessDeniedError:
+        raise _forbidden() from None
+
+
 @router.get("/me/settings", response_model=Settings)
 def my_settings(service: Service) -> Settings:
     try:

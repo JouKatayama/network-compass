@@ -13,6 +13,9 @@ from pydantic import field_validator
 from app.tci.domain.base import Identifier, TciModel
 from app.tci.domain.enums import ItemKind
 
+# Provisional, until Privacy decides: a reaction is dropped when it has not been touched this long.
+RETENTION_DAYS = 90
+
 
 class FeedbackLabel(StrEnum):
     USEFUL = "useful"

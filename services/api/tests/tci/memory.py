@@ -19,6 +19,10 @@ class MemoryFeedback:
     def remove(self, actor_id: str, recommendation_id: str) -> None:
         self.rows.pop((actor_id, recommendation_id), None)
 
+    def remove_all(self, actor_id: str) -> None:
+        for key in [k for k in self.rows if k[0] == actor_id]:
+            del self.rows[key]
+
     def given_by(
         self, actor_id: str, recommendation_ids: Sequence[str]
     ) -> dict[str, FeedbackLabel]:

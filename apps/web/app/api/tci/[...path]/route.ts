@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 // Exactly the endpoints the screen uses. The audit is not among them: nothing under /tci that
 // is not listed here is reachable from the browser. The only writes are a member's own feedback
-// and display choice (PUT), and taking one reaction back (DELETE). All answer for the caller alone.
+// and display choice (PUT), and taking one reaction, or all of them, back (DELETE). All answer for the caller alone.
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^me\/projects$/ },
   { method: "GET", pattern: /^projects\/[\w-]+\/brief$/ },
@@ -17,6 +17,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "PUT", pattern: /^recommendations\/[\w-]+\/feedback$/ },
   { method: "PUT", pattern: /^me\/settings$/ },
   { method: "DELETE", pattern: /^recommendations\/[\w-]+\/feedback$/ },
+  { method: "DELETE", pattern: /^me\/feedback$/ },
 ];
 
 async function forward(
