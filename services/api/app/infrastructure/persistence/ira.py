@@ -99,6 +99,13 @@ class SqlAlchemyIraStore:
                 delete(IraWindowRecord).where(IraWindowRecord.pseudonym.in_(pseudonyms))
             )
 
+    def clear(self, *, counters: bool) -> None:
+        """Empty the participants and windows; the counters too only when asked."""
+        self._session.execute(delete(IraWindowRecord))
+        self._session.execute(delete(IraParticipantRecord))
+        if counters:
+            self._session.execute(delete(IraCounterRecord))
+
     def counters(self) -> dict[CellKey, Cell]:
         rows = self._session.scalars(select(IraCounterRecord))
         return {

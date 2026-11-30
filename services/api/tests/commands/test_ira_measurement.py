@@ -525,3 +525,74 @@ def test_a_failure_while_closing_leaves_the_windows_and_the_counters_as_they_wer
     code, out = env.run("close", "--commit", "--operator", OPERATOR, at=later)
     assert code == command.EXIT_REFUSED and "nothing written" in out
     assert (env.count(IraWindowRecord), env.count(IraCounterRecord)) == (2, 0)
+
+
+# ---- the command: purge (end of the PoV) ----
+
+
+def seeded_pov(env: Env, factory: sessionmaker[Session]) -> None:
+    people = add_people(factory, HireType.GRADUATE, 3)
+    env.commit("register", people)
+    open_a_counted_window(factory, people[0], TODAY)
+    put_counters(factory, {CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, "2026-10"): Cell(12, 5)})
+
+
+def test_a_purge_dry_run_says_what_would_go_and_removes_nothing(
+    env: Env, factory: sessionmaker[Session]
+) -> None:
+    seeded_pov(env, factory)
+    code, out = env.run("purge")
+    assert code == command.EXIT_OK and "dry run" in out
+    assert "participants 3" in out and "open windows 1" in out and "counters 0 (kept)" in out
+    assert (env.count(IraParticipantRecord), env.count(IraWindowRecord)) == (3, 1)
+
+
+def test_a_purge_removes_participants_and_windows_and_keeps_the_result(
+    env: Env, factory: sessionmaker[Session]
+) -> None:
+    seeded_pov(env, factory)
+    code, out = env.run("purge", "--commit", "--operator", OPERATOR)
+    assert code == command.EXIT_OK and "purged: participants 3, windows 1, counters 0" in out
+    assert (env.count(IraParticipantRecord), env.count(IraWindowRecord)) == (0, 0)
+    assert env.count(IraCounterRecord) == 1
+    later = NOW + timedelta(days=60)
+    assert "nothing to change" in env.run("purge", "--commit", "--operator", OPERATOR, at=later)[1]
+
+
+def test_the_counters_go_only_when_asked_to(env: Env, factory: sessionmaker[Session]) -> None:
+    seeded_pov(env, factory)
+    code, out = env.run("purge", "--include-counters", "--commit", "--operator", OPERATOR)
+    assert code == command.EXIT_OK and "counters 1" in out
+    assert [
+        env.count(IraParticipantRecord),
+        env.count(IraWindowRecord),
+        env.count(IraCounterRecord),
+    ] == [0, 0, 0]
+
+
+def test_a_purge_needs_an_operator_and_leaves_everything_without_one(
+    env: Env, factory: sessionmaker[Session]
+) -> None:
+    seeded_pov(env, factory)
+    assert env.run("purge", "--commit")[0] == command.EXIT_USAGE
+    assert env.run("purge", "--include-counters", "--commit", "--operator", "a b")[0] == (
+        command.EXIT_USAGE
+    )
+    assert (env.count(IraParticipantRecord), env.count(IraCounterRecord)) == (3, 1)
+
+
+def test_a_purge_that_fails_leaves_everything_as_it_was(
+    env: Env, factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seeded_pov(env, factory)
+    original = SqlAlchemyIraStore.clear
+
+    def half_then_fail(self: SqlAlchemyIraStore, *, counters: bool) -> None:
+        original(self, counters=counters)
+        raise RuntimeError("the database is gone")
+
+    monkeypatch.setattr(SqlAlchemyIraStore, "clear", half_then_fail)
+    code, out = env.run("purge", "--include-counters", "--commit", "--operator", OPERATOR)
+    assert code == command.EXIT_REFUSED and "nothing written" in out
+    assert (env.count(IraParticipantRecord), env.count(IraWindowRecord)) == (3, 1)
+    assert env.count(IraCounterRecord) == 1

@@ -39,6 +39,7 @@ class IraStore(Protocol):
     def due_windows(self, today: date) -> list[Window]: ...
     def count_windows(self) -> int: ...
     def delete_windows(self, pseudonyms: list[str]) -> None: ...
+    def clear(self, *, counters: bool) -> None: ...
     def counters(self) -> dict[CellKey, Cell]: ...
     def put_counters(self, cells: dict[CellKey, Cell]) -> None: ...
 
@@ -56,6 +57,19 @@ class Status:
     participants: dict[Cohort, int]
     open_windows: int
     due_windows: int
+
+
+@dataclass(frozen=True, slots=True)
+class Purge:
+    """What ending the PoV removes, as counts."""
+
+    participants: int
+    windows: int
+    counters: int
+
+    @property
+    def total(self) -> int:
+        return self.participants + self.windows + self.counters
 
 
 class NotConfigured(Exception):
@@ -142,6 +156,22 @@ class EffectMeasurement:
             open_windows=self._store.count_windows(),
             due_windows=len(self._store.due_windows(today)),
         )
+
+    def pending_purge(self, *, include_counters: bool) -> Purge:
+        return Purge(
+            participants=sum(self._store.participants_by_cohort().values()),
+            windows=self._store.count_windows(),
+            counters=len(self._store.counters()) if include_counters else 0,
+        )
+
+    def purge(self, *, include_counters: bool) -> Purge:
+        """End of the PoV: drop who took part and every open window, uncounted.
+
+        The counters are the result, so they stay unless the operator asks for them to go too.
+        """
+        removed = self.pending_purge(include_counters=include_counters)
+        self._store.clear(counters=include_counters)
+        return removed
 
     def report(self, *, by_month: bool = False) -> Report:
         """The small-cell rule always applies: there is no way to lower it from here."""

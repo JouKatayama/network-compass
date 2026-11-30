@@ -5,6 +5,7 @@
     python -m app.commands.ira_measurement status
     python -m app.commands.ira_measurement close    [--commit --operator ID]
     python -m app.commands.ira_measurement report   [--by-month]
+    python -m app.commands.ira_measurement purge    [--include-counters] [--commit --operator ID]
 
 The input is a CSV with one column, `person_id`, of people who agreed through the HR form. It is
 read from outside the repository, and no person id or pseudonym is ever printed. Nothing is written
@@ -77,6 +78,13 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("status", help="counts only: participants, open and due windows")
     close = sub.add_parser("close", help="fold windows past their end into the counters")
     commit_options(close)
+    purge = sub.add_parser("purge", help="end of the PoV: drop participants and open windows")
+    purge.add_argument(
+        "--include-counters",
+        action="store_true",
+        help="also delete the counters, which are the result and otherwise stay",
+    )
+    commit_options(purge)
     report = sub.add_parser("report", help="the counters, small cells hidden, no totals")
     report.add_argument("--by-month", action="store_true", help="by month, not the whole PoV")
     return parser
@@ -310,6 +318,34 @@ def _close(
     )
 
 
+def _purge(args: argparse.Namespace, settings: ApiSettings, session: Session, out: TextIO) -> int:
+    operator = _operator(args)
+    service = _service(settings, session)
+    pending = service.pending_purge(include_counters=args.include_counters)
+    print(
+        f"purge{'' if args.commit else ' (dry run)'}: participants {pending.participants}, "
+        f"open windows {pending.windows} (dropped, not counted), "
+        f"counters {pending.counters} ({'deleted' if args.include_counters else 'kept'})",
+        file=out,
+    )
+
+    def write() -> None:
+        service.purge(include_counters=args.include_counters)
+
+    return _settle(
+        session,
+        out,
+        operator=operator,
+        issues=[],
+        writes=pending.total,
+        done=(
+            f"purged: participants {pending.participants}, windows {pending.windows}, "
+            f"counters {pending.counters}."
+        ),
+        action=write,
+    )
+
+
 def _cell_line(row: ReportCell) -> str:
     persons = HIDDEN if row.persons is None else str(row.persons)
     contacted = HIDDEN if row.contacted is None else str(row.contacted)
@@ -357,6 +393,8 @@ def run(
                 return _status(settings, session, out, now.date())
             if args.command == "close":
                 return _close(args, settings, session, out, now.date())
+            if args.command == "purge":
+                return _purge(args, settings, session, out)
             print_report(_service(settings, session).report(by_month=args.by_month), out)
             return EXIT_OK
     except UsageError as error:
