@@ -80,6 +80,8 @@ class RecommendationList(TciModel):
     has_more: bool
     policy_version: Identifier
     as_of: date
+    # What this member marked as wrong and so set aside. Only theirs; it can be brought back.
+    hidden: tuple[Recommendation, ...] = ()
     data_class: str = "synthetic"
     mode: str = "shadow"
     disclaimer: str = f"{SYNTHETIC_DISCLAIMER}{SHADOW_DISCLAIMER}"

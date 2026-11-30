@@ -93,11 +93,20 @@ class ContextService:
         self._gate.require(TciAction.VIEW_RECOMMENDATIONS, target_id=project_id)
         ctx = self._visible(TciAction.VIEW_RECOMMENDATIONS, project_id)
         shown = self._shown_kinds()
-        items = tuple(r for r in all_recommendations(self._dataset, ctx) if r.item_kind in shown)
+        candidates = tuple(
+            r for r in all_recommendations(self._dataset, ctx) if r.item_kind in shown
+        )
+        marked = self._feedback.given_by(self._actor_id, [r.recommendation_id for r in candidates])
+        # Only what this member marked wrong goes away, and only from their own list.
+        items = tuple(
+            r for r in candidates if marked.get(r.recommendation_id) is not FeedbackLabel.WRONG_INFO
+        )
+        hidden = tuple(r for r in candidates if r not in items)
         return RecommendationList(
             project_id=project_id,
             items=items[:MAX_SHOWN],
             has_more=len(items) > MAX_SHOWN,
+            hidden=hidden,
             policy_version=self._dataset.policy_version,
             as_of=self._dataset.as_of,
         )
@@ -115,6 +124,14 @@ class ContextService:
         rec = self._find_recommendation(TciAction.SUBMIT_FEEDBACK, recommendation_id)
         self._feedback.put(self._actor_id, rec.recommendation_id, label, self._now())
         return FeedbackEntry(recommendation_id=rec.recommendation_id, label=label)
+
+    def withdraw_feedback(self, recommendation_id: str) -> None:
+        """Take back what this member said about one item. Nothing to take back is not an error."""
+        self._gate.require(
+            TciAction.SUBMIT_FEEDBACK, target_id=recommendation_id, detail="feedback_withdrawn"
+        )
+        rec = self._find_recommendation(TciAction.SUBMIT_FEEDBACK, recommendation_id)
+        self._feedback.remove(self._actor_id, rec.recommendation_id)
 
     def feedback(self, project_id: str) -> FeedbackList:
         """What this member said about what they are shown in this project. Nobody else's."""

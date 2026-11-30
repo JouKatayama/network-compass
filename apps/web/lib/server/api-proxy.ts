@@ -19,7 +19,10 @@ export async function proxyNetworkCompassApi(
         ...init?.headers,
       },
     });
-    return new NextResponse(await response.text(), {
+    const text = await response.text();
+    // A response with one of these statuses must not carry a body, not even an empty one.
+    const bodyless = [204, 205, 304].includes(response.status);
+    return new NextResponse(bodyless ? null : text, {
       headers: { "content-type": "application/json" },
       status: response.status,
     });

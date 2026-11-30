@@ -63,6 +63,8 @@ export interface RecommendationList {
   projectId: string;
   items: Recommendation[];
   hasMore: boolean;
+  /** What the member marked as wrong and so set aside. Theirs alone; it can be brought back. */
+  hidden?: Recommendation[];
   policyVersion: string;
   asOf: string;
   dataClass: "synthetic";
@@ -313,6 +315,22 @@ export async function putTciFeedback(
     ),
     "save feedback",
   );
+}
+
+/** Takes back the member's reaction to one item. Nothing left to take back is not an error. */
+export async function deleteTciFeedback(
+  recommendationId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  const res = await fetch(
+    `${BASE}/recommendations/${encodeURIComponent(recommendationId)}/feedback`,
+    {
+      headers: { Accept: "application/json", ...identityHeaders() },
+      method: "DELETE",
+      signal,
+    },
+  );
+  if (!res.ok) throw await failure(res, "take back feedback");
 }
 
 export async function fetchTciSettings(

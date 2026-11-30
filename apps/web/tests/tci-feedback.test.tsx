@@ -52,6 +52,12 @@ function server(
       `/api/tci/recommendations/${item.recommendationId}/feedback`,
       (init?: RequestInit) => {
         if (fail.feedback) return new Response("{}", { status: 500 });
+        if (init?.method === "DELETE") {
+          state.entries = state.entries.filter(
+            (e) => e.recommendationId !== item.recommendationId,
+          );
+          return new Response(null, { status: 204 });
+        }
         const { label } = JSON.parse(String(init?.body)) as {
           label: FeedbackLabel;
         };
@@ -69,10 +75,19 @@ function server(
     "/api/tci/features": { tci: true },
     "/api/tci/me/projects": PROJECTS,
     "/api/tci/projects/project-demo-a/brief": BRIEF,
-    "/api/tci/projects/project-demo-a/recommendations": () => ({
-      ...RECS,
-      items: RECS.items.filter((i) => state.kinds.includes(i.itemKind)),
-    }),
+    "/api/tci/projects/project-demo-a/recommendations": () => {
+      const wrong = new Set(
+        state.entries
+          .filter((e) => e.label === "wrong_info")
+          .map((e) => e.recommendationId),
+      );
+      const ofKind = RECS.items.filter((i) => state.kinds.includes(i.itemKind));
+      return {
+        ...RECS,
+        hidden: ofKind.filter((i) => wrong.has(i.recommendationId)),
+        items: ofKind.filter((i) => !wrong.has(i.recommendationId)),
+      };
+    },
     [FEEDBACK_PATH]: () => ({
       dataClass: "synthetic",
       entries: state.entries,
@@ -155,9 +170,9 @@ describe("TciWorkspace — feedback on what was shown", () => {
         "true",
       ),
     );
-    fireEvent.click(buttonIn(cards()[0] as HTMLElement, "誤情報"));
+    fireEvent.click(buttonIn(cards()[0] as HTMLElement, "不要"));
     await waitFor(() =>
-      expect(buttonIn(cards()[0] as HTMLElement, "誤情報")).toHaveAttribute(
+      expect(buttonIn(cards()[0] as HTMLElement, "不要")).toHaveAttribute(
         "aria-pressed",
         "true",
       ),
@@ -182,17 +197,19 @@ describe("TciWorkspace — feedback on what was shown", () => {
     );
   });
 
-  it("says it is kept for the member alone, is not about a person, and changes nothing shown", async () => {
+  it("says it is kept for the member alone, is not about a person, and what a wrong-information reaction does", async () => {
     await open();
     expect(
       screen.getByText(/あなただけに保存します.*人の評価や配置には使いません/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/いまのところ、反応で表示は変わりません/),
+      screen.getByText(
+        /「誤情報」を付けた資料は、あなたの一覧から隠れます.*ほかの人の一覧は変わらず.*いつでも戻せます.*ほかの反応では、表示は変わりません/,
+      ),
     ).toBeInTheDocument();
   });
 
-  it("does not change what is listed when a reaction is given", async () => {
+  it("does not change what is listed when a reaction other than wrong information is given", async () => {
     await open();
     const titles = () => cards().map((c) => c.querySelector("h4")?.textContent);
     const before = titles();
@@ -222,6 +239,89 @@ describe("TciWorkspace — feedback on what was shown", () => {
   });
 });
 
+describe("TciWorkspace — a wrong-information reaction sets the item aside", () => {
+  const titles = () => cards().map((c) => c.querySelector("h4")?.textContent);
+
+  it("takes that card out of the list at once, says so, and keeps it under 'hidden'", async () => {
+    await open();
+    const first = RECS.items[0];
+    const total = cards().length;
+    fireEvent.click(buttonIn(cards()[0] as HTMLElement, "誤情報"));
+    await waitFor(() => expect(cards().length).toBe(total - 1));
+    expect(titles().join()).not.toContain(first?.title ?? "?");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      `「${first?.title}」を、あなたの一覧から隠しました`,
+    );
+    expect(screen.getByText("隠した資料（1 件）")).toBeInTheDocument();
+    expect(screen.getAllByTestId("tci-hidden")[0]).toHaveTextContent(
+      first?.title ?? "?",
+    );
+  });
+
+  it("shows no 'hidden' section when nothing is set aside", async () => {
+    await open();
+    expect(screen.queryByText(/隠した資料（\d+ 件）/)).toBeNull();
+    expect(screen.queryAllByTestId("tci-hidden")).toHaveLength(0);
+  });
+
+  it("brings the item back to the list with one button, which takes the reaction back", async () => {
+    const id = RECS.items[0]?.recommendationId ?? "";
+    const { fetchMock, state } = await open({
+      given: [{ label: "wrong_info", recommendationId: id }],
+    });
+    expect(cards().length).toBe(RECS.items.length - 1);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `「${RECS.items[0]?.title}」を一覧に戻す`,
+      }),
+    );
+    await waitFor(() => expect(cards().length).toBe(RECS.items.length));
+    expect(state.entries).toEqual([]);
+    const deletes = fetchMock.mock.calls.filter(
+      ([, init]) => init?.method === "DELETE",
+    );
+    expect(deletes.map(([url]) => String(url))).toEqual([
+      `/api/tci/recommendations/${id}/feedback`,
+    ]);
+    expect(screen.queryByText(/隠した資料（\d+ 件）/)).toBeNull();
+  });
+
+  it("brings it back, too, when another reaction replaces the wrong-information one", async () => {
+    const id = RECS.items[0]?.recommendationId ?? "";
+    await open({ given: [{ label: "wrong_info", recommendationId: id }] });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `「${RECS.items[0]?.title}」を一覧に戻す`,
+      }),
+    );
+    await waitFor(() => expect(cards().length).toBe(RECS.items.length));
+  });
+
+  it("shows a safe message when the item cannot be brought back", async () => {
+    const id = RECS.items[0]?.recommendationId ?? "";
+    await open(
+      { given: [{ label: "wrong_info", recommendationId: id }] },
+      { feedback: true },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `「${RECS.items[0]?.title}」を一覧に戻す`,
+      }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "表示に戻せませんでした。",
+    );
+    expect(cards().length).toBe(RECS.items.length - 1);
+  });
+
+  it("sets aside only the one item and leaves the others as they were", async () => {
+    await open();
+    const before = titles();
+    fireEvent.click(buttonIn(cards()[1] as HTMLElement, "誤情報"));
+    await waitFor(() => expect(cards().length).toBe(before.length - 1));
+    expect(titles()).toEqual(before.filter((_, i) => i !== 1));
+  });
+});
 describe("TciWorkspace — which kinds the list shows", () => {
   const box = (name: string) => screen.findByRole("checkbox", { name });
 

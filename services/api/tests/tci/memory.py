@@ -16,6 +16,9 @@ class MemoryFeedback:
     ) -> None:
         self.rows[(actor_id, recommendation_id)] = (label, at)
 
+    def remove(self, actor_id: str, recommendation_id: str) -> None:
+        self.rows.pop((actor_id, recommendation_id), None)
+
     def given_by(
         self, actor_id: str, recommendation_ids: Sequence[str]
     ) -> dict[str, FeedbackLabel]:

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 // Exactly the endpoints the screen uses. The audit is not among them: nothing under /tci that
 // is not listed here is reachable from the browser. The only writes are a member's own feedback
-// and display choice, both PUT, both answered for the caller alone.
+// and display choice (PUT), and taking one reaction back (DELETE). All answer for the caller alone.
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^me\/projects$/ },
   { method: "GET", pattern: /^projects\/[\w-]+\/brief$/ },
@@ -16,6 +16,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^me\/settings$/ },
   { method: "PUT", pattern: /^recommendations\/[\w-]+\/feedback$/ },
   { method: "PUT", pattern: /^me\/settings$/ },
+  { method: "DELETE", pattern: /^recommendations\/[\w-]+\/feedback$/ },
 ];
 
 async function forward(
@@ -31,6 +32,8 @@ async function forward(
   }
   const target = `/api/v1/tci/${path.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
   if (request.method === "GET") return proxyTci(request, target);
+  if (request.method === "DELETE")
+    return proxyTci(request, target, { method: "DELETE" });
   return proxyTci(request, target, {
     body: await request.text(),
     headers: { "Content-Type": "application/json" },
@@ -40,3 +43,4 @@ async function forward(
 
 export const GET = forward;
 export const PUT = forward;
+export const DELETE = forward;

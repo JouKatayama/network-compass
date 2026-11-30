@@ -28,7 +28,12 @@ function call(
   headers: Record<string, string> = {},
   body?: string,
 ) {
-  const handler = method === "PUT" ? route.PUT : route.GET;
+  const handler =
+    method === "PUT"
+      ? route.PUT
+      : method === "DELETE"
+        ? route.DELETE
+        : route.GET;
   return handler(
     new Request(`http://localhost:3100/api/tci/${path}`, {
       body,
@@ -41,7 +46,7 @@ function call(
 
 const MY_ORIGIN = { origin: "http://localhost:3100" };
 
-describe("the TCI proxy lets through only the reads and the two writes the screen uses", () => {
+describe("the TCI proxy lets through only the reads and the writes the screen uses", () => {
   it.each([
     "me/projects",
     "projects/project-demo-a/brief",
@@ -78,11 +83,11 @@ describe("the TCI proxy lets through only the reads and the two writes the scree
     expect(api).not.toHaveBeenCalled();
   });
 
-  it("exposes a handler for GET and PUT and for no other method", () => {
+  it("exposes a handler for GET, PUT and DELETE and for no other method", () => {
     const exported = Object.keys(route).filter((k) =>
       ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(k),
     );
-    expect(exported.sort()).toEqual(["GET", "PUT"]);
+    expect(exported.sort()).toEqual(["DELETE", "GET", "PUT"]);
   });
 
   it.each([
@@ -134,6 +139,56 @@ describe("the TCI proxy lets through only the reads and the two writes the scree
     ];
     for (const headers of elsewhere) {
       const response = await call("PUT", path, headers, body);
+      expect(response.status).toBe(403);
+    }
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it("forwards DELETE of one reaction with no body, and passes the empty answer through", async () => {
+    const api = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", api);
+    const path = "recommendations/tci-rec-0123456789abcdef/feedback";
+    const response = await call("DELETE", path, {
+      ...MY_ORIGIN,
+      "x-tci-actor": "member-demo-01",
+      "x-tci-role": "member",
+    });
+    expect(response.status).toBe(204);
+    expect(await response.text()).toBe("");
+    const [url, init] = api.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(`http://127.0.0.1:8000/api/v1/tci/${path}`);
+    expect(init.method).toBe("DELETE");
+    expect(init.body).toBeUndefined();
+  });
+
+  it.each([
+    "audit",
+    "me/projects",
+    "me/settings",
+    "projects/project-demo-a/feedback",
+    "projects/project-demo-a/recommendations",
+    "recommendations/x/explanation",
+    "recommendations/x/feedback/extra",
+    "recommendations/x/feedback/../../audit",
+    "recommendations",
+  ])("answers 404 for DELETE %s without asking the API", async (path) => {
+    const api = stubApi();
+    expect((await call("DELETE", path, MY_ORIGIN)).status).toBe(404);
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it("refuses a DELETE that does not come from this site", async () => {
+    const api = stubApi();
+    const elsewhere: Record<string, string>[] = [
+      {},
+      { origin: "https://evil.example" },
+    ];
+    for (const headers of elsewhere) {
+      const response = await call(
+        "DELETE",
+        "recommendations/tci-rec-0123456789abcdef/feedback",
+        headers,
+      );
       expect(response.status).toBe(403);
     }
     expect(api).not.toHaveBeenCalled();

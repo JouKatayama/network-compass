@@ -60,6 +60,12 @@ class SqlAlchemyTciFeedbackStore:
             row.updated_at = at
         self._session.commit()
 
+    def remove(self, actor_id: str, recommendation_id: str) -> None:
+        row = self._session.get(TciFeedbackRecord, (actor_id, recommendation_id))
+        if row is not None:
+            self._session.delete(row)
+            self._session.commit()
+
     def given_by(
         self, actor_id: str, recommendation_ids: Sequence[str]
     ) -> dict[str, FeedbackLabel]:

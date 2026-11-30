@@ -8,6 +8,7 @@ import {
   fetchTciBrief,
   fetchTciExplanation,
   fetchTciFeatures,
+  deleteTciFeedback,
   fetchTciFeedback,
   fetchTciProjects,
   fetchTciRecommendations,
@@ -328,13 +329,24 @@ function RecommendationsPanel({ projectId }: { projectId: string }) {
     queryKey: ["tci-feedback", actor, projectId],
     staleTime: 0,
   });
-  const give = useMutation({
-    mutationFn: (v: { id: string; label: FeedbackLabel }) =>
-      putTciFeedback(v.id, v.label),
-    onSuccess: () =>
+  // A reaction of "wrong" moves the item out of the list, so the list is read again too.
+  const refresh = () =>
+    Promise.all([
       client.invalidateQueries({
         queryKey: ["tci-feedback", actor, projectId],
       }),
+      client.invalidateQueries({
+        queryKey: ["tci-recommendations", actor, projectId],
+      }),
+    ]);
+  const give = useMutation({
+    mutationFn: (v: { id: string; label: FeedbackLabel; title: string }) =>
+      putTciFeedback(v.id, v.label),
+    onSuccess: refresh,
+  });
+  const restore = useMutation({
+    mutationFn: (id: string) => deleteTciFeedback(id),
+    onSuccess: refresh,
   });
   const given = new Map(
     (feedback.data?.entries ?? []).map((e) => [e.recommendationId, e.label]),
@@ -347,11 +359,22 @@ function RecommendationsPanel({ projectId }: { projectId: string }) {
       </p>
       <SettingsPanel projectId={projectId} />
       <p className="tste-muted tste-note">
-        「役に立った」「不要」「誤情報」は、あなただけに保存します。資料についての反応で、人の評価や配置には使いません。いまのところ、反応で表示は変わりません。
+        「役に立った」「不要」「誤情報」は、あなただけに保存します。資料についての反応で、人の評価や配置には使いません。「誤情報」を付けた資料は、あなたの一覧から隠れます。ほかの人の一覧は変わらず、下の「隠した資料」からいつでも戻せます。ほかの反応では、表示は変わりません。
       </p>
       {give.isError ? (
         <p className="tste-error" role="alert">
           {tciErrorText(give.error, "反応を保存できませんでした。")}
+        </p>
+      ) : null}
+      {restore.isError ? (
+        <p className="tste-error" role="alert">
+          {tciErrorText(restore.error, "表示に戻せませんでした。")}
+        </p>
+      ) : null}
+      {give.isSuccess && give.variables?.label === "wrong_info" ? (
+        <p className="tste-muted" role="status">
+          「{give.variables.title}
+          」を、あなたの一覧から隠しました。下の「隠した資料」から戻せます。
         </p>
       ) : null}
       {recs.isLoading ? (
@@ -375,7 +398,11 @@ function RecommendationsPanel({ projectId }: { projectId: string }) {
               item={item}
               key={item.recommendationId}
               onGive={(label) =>
-                give.mutate({ id: item.recommendationId, label })
+                give.mutate({
+                  id: item.recommendationId,
+                  label,
+                  title: item.title,
+                })
               }
               saving={
                 give.isPending && give.variables?.id === item.recommendationId
@@ -388,6 +415,30 @@ function RecommendationsPanel({ projectId }: { projectId: string }) {
         <p className="tste-muted tste-note">
           ほかにも候補があります。表示は 5 件までです。
         </p>
+      ) : null}
+      {recs.data?.hidden?.length ? (
+        <details className="tste-card">
+          <summary>隠した資料（{recs.data.hidden.length} 件）</summary>
+          <p className="tste-muted tste-note">
+            「誤情報」と付けて、あなたの一覧から隠した資料です。ほかの人の一覧には、そのまま出ています。
+          </p>
+          <ul className="tste-plain-list">
+            {recs.data.hidden.map((item) => (
+              <li data-testid="tci-hidden" key={item.recommendationId}>
+                <span className="tste-graph-kind">{item.itemLabel}</span>{" "}
+                {item.title}{" "}
+                <button
+                  aria-label={`「${item.title}」を一覧に戻す`}
+                  disabled={restore.isPending}
+                  onClick={() => restore.mutate(item.recommendationId)}
+                  type="button"
+                >
+                  一覧に戻す
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
     </section>
   );

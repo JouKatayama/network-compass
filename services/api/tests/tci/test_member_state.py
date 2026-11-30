@@ -143,19 +143,116 @@ def test_feedback_cannot_be_given_with_an_unknown_label() -> None:
 # ---- feedback is about the information and moves nothing else ----
 
 
-@pytest.mark.parametrize("label", list(FeedbackLabel))
-def test_feedback_changes_nothing_about_what_is_shown(world: World, label: FeedbackLabel) -> None:
+@pytest.mark.parametrize("label", [FeedbackLabel.USEFUL, FeedbackLabel.NOT_NEEDED])
+def test_feedback_other_than_wrong_info_changes_nothing_about_what_is_shown(
+    world: World, label: FeedbackLabel
+) -> None:
     before = world.service().recommendations(A)
     for item in before.items:
         world.service().give_feedback(item.recommendation_id, label)
     assert world.service().recommendations(A) == before
 
 
-def test_wrong_information_is_recorded_but_does_not_hide_anything_yet(world: World) -> None:
+# ---- wrong information sets an item aside, for that member only ----
+
+
+def test_an_item_marked_wrong_leaves_the_members_list_and_is_kept_apart(world: World) -> None:
+    rid = first_id(world)
+    before = world.service().recommendations(A)
+    world.service().give_feedback(rid, FeedbackLabel.WRONG_INFO)
+    after = world.service().recommendations(A)
+    assert rid not in [r.recommendation_id for r in after.items]
+    assert [r.recommendation_id for r in after.hidden] == [rid]
+    assert [r.recommendation_id for r in after.items] == [
+        r.recommendation_id for r in before.items if r.recommendation_id != rid
+    ]
+
+
+def test_only_wrong_info_sets_an_item_aside(world: World) -> None:
+    for label in (FeedbackLabel.USEFUL, FeedbackLabel.NOT_NEEDED):
+        world.service().give_feedback(first_id(world), label)
+        listed = world.service().recommendations(A)
+        assert listed.hidden == ()
+
+
+def test_another_label_brings_the_item_back(world: World) -> None:
+    rid = first_id(world)
+    service = world.service()
+    service.give_feedback(rid, FeedbackLabel.WRONG_INFO)
+    service.give_feedback(rid, FeedbackLabel.USEFUL)
+    listed = service.recommendations(A)
+    assert rid in [r.recommendation_id for r in listed.items] and listed.hidden == ()
+
+
+def test_the_next_candidate_takes_the_place_of_one_set_aside(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.tci.application.service.MAX_SHOWN", 1)
+    service = world.service()
+    first = service.recommendations(A)
+    assert len(first.items) == 1 and first.has_more
+    service.give_feedback(first.items[0].recommendation_id, FeedbackLabel.WRONG_INFO)
+    after = service.recommendations(A)
+    assert len(after.items) == 1 and not after.has_more
+    assert after.items[0].recommendation_id != first.items[0].recommendation_id
+    assert [r.recommendation_id for r in after.hidden] == [first.items[0].recommendation_id]
+
+
+def test_setting_an_item_aside_is_invisible_to_every_other_member(world: World) -> None:
+    before = world.service(OTHER).recommendations(A)
+    for item in world.service(ME).recommendations(A).items:
+        world.service(ME).give_feedback(item.recommendation_id, FeedbackLabel.WRONG_INFO)
+    assert world.service(ME).recommendations(A).items == ()
+    assert world.service(OTHER).recommendations(A) == before
+    assert world.service(OTHER).recommendations(A).hidden == ()
+
+
+def test_the_hidden_list_follows_the_members_choice_of_kinds(world: World) -> None:
+    service = world.service()
+    work = first_id(world, kind=ItemKind.WORK)
+    service.give_feedback(work, FeedbackLabel.WRONG_INFO)
+    service.save_settings(Settings(shown_kinds=(ItemKind.KNOWLEDGE,)))
+    assert service.recommendations(A).hidden == ()
+    service.save_settings(Settings())
+    assert [r.recommendation_id for r in service.recommendations(A).hidden] == [work]
+
+
+def test_taking_back_the_reaction_returns_the_item_and_removes_the_row(world: World) -> None:
+    rid = first_id(world)
+    service = world.service()
+    service.give_feedback(rid, FeedbackLabel.WRONG_INFO)
+    service.withdraw_feedback(rid)
+    assert world.feedback.rows == {}
+    listed = service.recommendations(A)
+    assert rid in [r.recommendation_id for r in listed.items] and listed.hidden == ()
+    service.withdraw_feedback(rid)  # nothing left to take back is not an error
+
+
+def test_taking_back_touches_only_that_members_row(world: World) -> None:
+    mine, theirs = first_id(world, ME), first_id(world, OTHER)
+    world.service(ME).give_feedback(mine, FeedbackLabel.WRONG_INFO)
+    world.service(OTHER).give_feedback(theirs, FeedbackLabel.WRONG_INFO)
+    world.service(ME).withdraw_feedback(mine)
+    assert list(world.feedback.rows) == [(OTHER, theirs)]
+
+
+def test_taking_back_something_you_are_not_shown_is_refused_like_an_unknown_id(
+    world: World,
+) -> None:
+    other = first_id(world, OTHER)
+    world.service(OTHER).give_feedback(other, FeedbackLabel.WRONG_INFO)
+    for rid in (other, "tci-rec-nothing"):
+        with pytest.raises(NotVisibleError):
+            world.service(ME).withdraw_feedback(rid)
+    assert (OTHER, other) in world.feedback.rows
+
+
+def test_an_administrator_cannot_take_feedback_back(world: World) -> None:
     rid = first_id(world)
     world.service().give_feedback(rid, FeedbackLabel.WRONG_INFO)
-    ids = [r.recommendation_id for r in world.service().recommendations(A).items]
-    assert rid in ids
+    with pytest.raises(AccessDeniedError):
+        world.service("admin-demo", TciRole.ADMIN).withdraw_feedback(rid)
+    assert len(world.feedback.rows) == 1
 
 
 def test_other_members_lists_are_unaffected_by_my_feedback(world: World) -> None:
@@ -199,6 +296,10 @@ def test_the_audit_holds_codes_and_never_the_label_or_the_choice(world: World) -
     assert {(e.action.value, e.detail) for e in mine} == {
         ("submit_feedback", "feedback"),
         ("edit_settings", "settings"),
+    }
+    service.withdraw_feedback(rid)
+    assert ("submit_feedback", "feedback_withdrawn") in {
+        (e.action.value, e.detail) for e in world.trail.events
     }
     text = " ".join(e.model_dump_json() for e in world.trail.events)
     for word in ("wrong_info", "useful", "not_needed", "knowledge", '"work"'):
@@ -332,6 +433,34 @@ def test_a_bad_label_or_an_extra_field_is_refused(on: TestClient) -> None:
     assert on.get(f"{BASE}/projects/{A}/feedback", headers=who(ME)).json()["entries"] == []
 
 
+def test_over_the_wire_a_wrong_item_moves_to_hidden_and_comes_back_when_taken_back(
+    on: TestClient,
+) -> None:
+    rid = rec_id(on)
+    assert put_feedback(on, rid, "wrong_info").status_code == 200
+    url = f"{BASE}/projects/{A}/recommendations"
+    body = on.get(url, headers=who(ME)).json()
+    assert rid not in [i["recommendationId"] for i in body["items"]]
+    assert [i["recommendationId"] for i in body["hidden"]] == [rid]
+    assert on.get(url, headers=who(OTHER)).json()["hidden"] == []
+    deleted = on.delete(f"{BASE}/recommendations/{rid}/feedback", headers=who(ME))
+    assert deleted.status_code == 204 and deleted.content == b""
+    again = on.get(url, headers=who(ME)).json()
+    assert rid in [i["recommendationId"] for i in again["items"]] and again["hidden"] == []
+    assert on.get(f"{BASE}/projects/{A}/feedback", headers=who(ME)).json()["entries"] == []
+
+
+def test_taking_back_over_the_wire_refuses_unknown_ids_and_administrators(
+    on: TestClient,
+) -> None:
+    rid = rec_id(on)
+    theirs = on.delete(f"{BASE}/recommendations/{rec_id(on, OTHER)}/feedback", headers=who(ME))
+    unknown = on.delete(f"{BASE}/recommendations/tci-rec-nothing/feedback", headers=who(ME))
+    assert theirs.status_code == unknown.status_code == 404
+    admin = on.delete(f"{BASE}/recommendations/{rid}/feedback", headers=who("admin-demo", "admin"))
+    assert admin.status_code == 403
+
+
 def test_an_administrator_is_refused_everywhere_here(on: TestClient) -> None:
     admin = who("admin-demo", "admin")
     rid = rec_id(on)
@@ -426,6 +555,17 @@ def test_a_later_answer_replaces_the_earlier_one_for_that_member_only(session: S
     assert store.given_by("member-b", ["rec-1"]) == {"rec-1": FeedbackLabel.USEFUL}
 
 
+def test_removing_an_answer_removes_that_members_row_only(session: Session) -> None:
+    store = SqlAlchemyTciFeedbackStore(session)
+    store.put("member-a", "rec-1", FeedbackLabel.WRONG_INFO, NOW)
+    store.put("member-b", "rec-1", FeedbackLabel.WRONG_INFO, NOW)
+    store.remove("member-a", "rec-1")
+    store.remove("member-a", "rec-1")
+    store.remove("member-c", "rec-9")
+    assert store.given_by("member-a", ["rec-1"]) == {}
+    assert store.given_by("member-b", ["rec-1"]) == {"rec-1": FeedbackLabel.WRONG_INFO}
+
+
 def test_the_preference_table_keeps_one_choice_per_member(session: Session) -> None:
     store = SqlAlchemyTciPreferenceStore(session)
     assert store.shown_kinds("member-a") is None
@@ -444,6 +584,7 @@ EXPECTED_OPERATIONS = {
     ("GET", "/recommendations/{recommendation_id}/explanation"),
     ("GET", "/projects/{project_id}/feedback"),
     ("PUT", "/recommendations/{recommendation_id}/feedback"),
+    ("DELETE", "/recommendations/{recommendation_id}/feedback"),
     ("GET", "/me/settings"),
     ("PUT", "/me/settings"),
     ("GET", "/audit"),
