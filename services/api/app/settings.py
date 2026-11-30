@@ -34,6 +34,22 @@ def _optional_positive_int(name: str) -> int | None:
     return value
 
 
+MIN_IRA_KEY_BYTES = 32
+
+
+def _optional_per_mille(name: str) -> int | None:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return None
+    try:
+        value = int(raw)
+    except ValueError as error:
+        raise ValueError(f"{name} must be an integer between 0 and 1000") from error
+    if not 0 <= value <= 1000:
+        raise ValueError(f"{name} must be an integer between 0 and 1000")
+    return value
+
+
 AUTH_MODES = ("demo", "oidc")
 DEFAULT_ALGORITHMS = ("RS256", "ES256")
 
@@ -97,6 +113,11 @@ class ApiSettings:
     oidc_groups_claim: str = "groups"
     # A secret. Kept out of repr so it cannot reach a log line.
     oidc_pseudonym_key: str = field(default="", repr=False)
+    # ADR-019: the secret that makes the measurement's pseudonyms and arms. A secret, so no repr.
+    ira_key: str = field(default="", repr=False)
+    # ADR-019: the share of participants who get no recommendations, in thousandths. No default:
+    # it waits for the size of the PoV, and nobody is put into an arm until it is set.
+    ira_holdout_per_mille: int | None = None
     # Which group of the identity provider grants which role in each context.
     tste_role_map: tuple[tuple[str, str], ...] = ()
     dfi_role_map: tuple[tuple[str, str], ...] = ()
@@ -112,6 +133,10 @@ class ApiSettings:
             raise ValueError("NETWORK_COMPASS_OIDC_JWKS_URL must be an https URL")
         if not 0 < len(self.oidc_groups_claim) <= 64:
             raise ValueError("NETWORK_COMPASS_OIDC_GROUPS_CLAIM must be 1 to 64 characters")
+        if self.ira_key and len(self.ira_key.encode()) < MIN_IRA_KEY_BYTES:
+            raise ValueError(f"NETWORK_COMPASS_IRA_KEY must be at least {MIN_IRA_KEY_BYTES} bytes")
+        if self.ira_holdout_per_mille is not None and not 0 <= self.ira_holdout_per_mille <= 1000:
+            raise ValueError("NETWORK_COMPASS_IRA_HOLDOUT_PER_MILLE must be between 0 and 1000")
 
     @classmethod
     def from_environment(cls) -> "ApiSettings":
@@ -172,6 +197,8 @@ class ApiSettings:
             )
             or DEFAULT_ALGORITHMS,
             oidc_pseudonym_key=os.environ.get("NETWORK_COMPASS_OIDC_PSEUDONYM_KEY", "").strip(),
+            ira_key=os.environ.get("NETWORK_COMPASS_IRA_KEY", "").strip(),
+            ira_holdout_per_mille=_optional_per_mille("NETWORK_COMPASS_IRA_HOLDOUT_PER_MILLE"),
             tste_role_map=_role_map("NETWORK_COMPASS_TSTE_ROLE_MAP"),
             dfi_role_map=_role_map("NETWORK_COMPASS_DFI_ROLE_MAP"),
             tci_role_map=_role_map("NETWORK_COMPASS_TCI_ROLE_MAP"),

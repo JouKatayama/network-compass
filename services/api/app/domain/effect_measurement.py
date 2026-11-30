@@ -2,7 +2,7 @@
 
 ADR-019, option B. For one person and one observation window it keeps only two yes/no facts: were
 they shown recommendations, and did they record any contact. When the window closes those two
-facts are added to a counter (arm x cohort x week) and the person's own record is dropped. What
+facts are added to a counter (arm x cohort x month) and the person's own record is dropped. What
 may be read is the counters, with small cells hidden and no totals. Nothing here says who was
 recommended, who contacted whom, or how any one person behaved. It is a reference figure, never
 proof that the app caused anything.
@@ -76,9 +76,12 @@ def arm_of(key: bytes, person_id: UUID, *, holdout_per_mille: int) -> Arm:
     return Arm.HOLDOUT if bucket < holdout_per_mille else Arm.RECOMMENDED
 
 
-def week_of(day: date) -> date:
-    """The Monday of the week."""
-    return day - timedelta(days=day.weekday())
+POV = "all"
+
+
+def period_of(day: date) -> str:
+    """The month a window opened in, as stored. Reports may roll months up to the whole PoV."""
+    return f"{day.year:04d}-{day.month:02d}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,7 +120,7 @@ class Window:
 class CellKey:
     arm: Arm
     cohort: Cohort
-    week: date
+    period: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,9 +138,19 @@ def add_closed(cells: Mapping[CellKey, Cell], window: Window) -> dict[CellKey, C
     result = dict(cells)
     if window.arm is Arm.RECOMMENDED and not window.recommended:
         return result
-    key = CellKey(window.arm, window.cohort, week_of(window.opened_on))
+    key = CellKey(window.arm, window.cohort, period_of(window.opened_on))
     before = result.get(key, Cell())
     result[key] = Cell(before.persons + 1, before.contacted + (1 if window.contacted else 0))
+    return result
+
+
+def roll_up(cells: Mapping[CellKey, Cell]) -> dict[CellKey, Cell]:
+    """Add every month together, per arm and cohort. Done before hiding, never after."""
+    result: dict[CellKey, Cell] = {}
+    for key, cell in cells.items():
+        whole = CellKey(key.arm, key.cohort, POV)
+        before = result.get(whole, Cell())
+        result[whole] = Cell(before.persons + cell.persons, before.contacted + cell.contacted)
     return result
 
 
@@ -154,7 +167,7 @@ class ReportCell:
 
     arm: Arm
     cohort: Cohort
-    week: date
+    period: str
     persons: int | None
     contacted: int | None
 
@@ -164,7 +177,7 @@ class Comparison:
     """Only where both arms show their numbers. Percentage points; a reference, not proof."""
 
     cohort: Cohort
-    week: date
+    period: str
     difference_points: float
 
 
@@ -188,21 +201,21 @@ def build_report(cells: Mapping[CellKey, Cell], *, min_cell: int = MIN_CELL) -> 
 
     There are no totals and no per-person rows, so nothing hidden can be recovered by subtraction.
     """
-    ordered = sorted(cells, key=lambda k: (k.week, k.cohort.value, k.arm.value))
+    ordered = sorted(cells, key=lambda k: (k.period, k.cohort.value, k.arm.value))
     rows: list[ReportCell] = []
     visible: dict[CellKey, tuple[int, int]] = {}
     for key in ordered:
         persons, contacted = _shown(cells[key], min_cell)
-        rows.append(ReportCell(key.arm, key.cohort, key.week, persons, contacted))
+        rows.append(ReportCell(key.arm, key.cohort, key.period, persons, contacted))
         if persons is not None and contacted is not None:
             visible[key] = (persons, contacted)
     comparisons: list[Comparison] = []
     for key in ordered:
         if key.arm is not Arm.RECOMMENDED or key not in visible:
             continue
-        other = CellKey(Arm.HOLDOUT, key.cohort, key.week)
+        other = CellKey(Arm.HOLDOUT, key.cohort, key.period)
         if other not in visible:
             continue
         (rp, rc), (hp, hc) = visible[key], visible[other]
-        comparisons.append(Comparison(key.cohort, key.week, round((rc / rp - hc / hp) * 100, 1)))
+        comparisons.append(Comparison(key.cohort, key.period, round((rc / rp - hc / hp) * 100, 1)))
     return Report(min_cell, tuple(rows), tuple(comparisons), (NOT_PROOF, SMALL_CELLS))

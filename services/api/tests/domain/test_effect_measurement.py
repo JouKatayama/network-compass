@@ -21,14 +21,16 @@ from app.domain.effect_measurement import (
     build_report,
     cohort_of,
     fold,
+    period_of,
     pseudonym,
-    week_of,
+    roll_up,
 )
 from app.domain.enums import HireType
 
 KEY = b"k" * 32
 OTHER_KEY = b"z" * 32
 MONDAY = date(2026, 11, 23)
+NOVEMBER = "2026-11"
 FORBIDDEN = {
     "person", "people", "user", "name", "id", "pseudonym", "score", "rank", "ranking", "total",
     "overall", "who", "contact_with", "target",
@@ -107,7 +109,10 @@ def test_the_pseudonym_does_not_give_away_the_arm() -> None:
     held = [n for n in range(400) if arm_of(KEY, pid(n), holdout_per_mille=500) is Arm.HOLDOUT]
     kept = [n for n in range(400) if n not in held]
     assert held and kept
-    low = lambda ns: sum(int(pseudonym(KEY, pid(n))[0], 16) < 8 for n in ns) / len(ns)  # noqa: E731
+
+    def low(numbers: list[int]) -> float:
+        return sum(int(pseudonym(KEY, pid(n))[0], 16) < 8 for n in numbers) / len(numbers)
+
     assert abs(low(held) - low(kept)) < 0.15
 
 
@@ -162,7 +167,7 @@ def test_a_window_holds_two_facts_and_no_one_else() -> None:
 # ---- folding closed windows into counters ----
 
 
-def test_closed_windows_are_added_to_their_arm_cohort_and_week() -> None:
+def test_closed_windows_are_added_to_their_arm_cohort_and_month() -> None:
     cells = fold(
         [
             closed(Arm.RECOMMENDED, recommended=True, contacted=True),
@@ -170,21 +175,56 @@ def test_closed_windows_are_added_to_their_arm_cohort_and_week() -> None:
             closed(Arm.HOLDOUT, recommended=False, contacted=True),
         ]
     )
-    assert cells[CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, MONDAY)] == Cell(2, 1)
-    assert cells[CellKey(Arm.HOLDOUT, Cohort.GRADUATE, MONDAY)] == Cell(1, 1)
+    assert cells[CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, NOVEMBER)] == Cell(2, 1)
+    assert cells[CellKey(Arm.HOLDOUT, Cohort.GRADUATE, NOVEMBER)] == Cell(1, 1)
 
 
 def test_a_recommended_arm_window_in_which_nothing_was_shown_is_not_counted() -> None:
     assert fold([closed(Arm.RECOMMENDED, recommended=False, contacted=True)]) == {}
 
 
-def test_the_week_is_the_monday_and_adding_leaves_the_input_alone() -> None:
-    assert week_of(date(2026, 11, 29)) == MONDAY
+def test_the_month_is_the_one_the_window_opened_in_and_adding_leaves_the_input_alone() -> None:
+    assert period_of(date(2026, 11, 29)) == NOVEMBER
+    assert period_of(date(2026, 1, 1)) == "2026-01"
     before: dict[CellKey, Cell] = {}
     after = add_closed(
         before, closed(Arm.HOLDOUT, recommended=False, contacted=False, day=date(2026, 11, 26))
     )
-    assert before == {} and list(after) == [CellKey(Arm.HOLDOUT, Cohort.GRADUATE, MONDAY)]
+    assert before == {} and list(after) == [CellKey(Arm.HOLDOUT, Cohort.GRADUATE, NOVEMBER)]
+
+
+def test_months_roll_up_to_the_whole_pov_per_arm_and_cohort_and_never_across_them() -> None:
+    cells = {
+        CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, "2026-10"): Cell(6, 2),
+        CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, "2026-11"): Cell(7, 3),
+        CellKey(Arm.HOLDOUT, Cohort.GRADUATE, "2026-11"): Cell(5, 1),
+        CellKey(Arm.RECOMMENDED, Cohort.EXPERIENCED, "2026-11"): Cell(4, 4),
+    }
+    assert roll_up(cells) == {
+        CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, "all"): Cell(13, 5),
+        CellKey(Arm.HOLDOUT, Cohort.GRADUATE, "all"): Cell(5, 1),
+        CellKey(Arm.RECOMMENDED, Cohort.EXPERIENCED, "all"): Cell(4, 4),
+    }
+    assert roll_up({}) == {}
+
+
+def test_months_too_small_to_show_become_readable_once_they_are_added_up() -> None:
+    months = {
+        CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, f"2026-{m:02d}"): Cell(9, 4) for m in (9, 10, 11)
+    }
+    by_month = build_report(months)
+    assert all(row.persons is None for row in by_month.cells)
+    whole = build_report(roll_up(months)).cells[0]
+    assert (whole.persons, whole.contacted, whole.period) == (27, 12, "all")
+
+
+def test_adding_up_never_lets_a_hidden_month_be_worked_back_from_the_whole() -> None:
+    months = {
+        CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, "2026-10"): Cell(30, 12),
+        CellKey(Arm.RECOMMENDED, Cohort.GRADUATE, "2026-11"): Cell(3, 1),
+    }
+    report = build_report(roll_up(months))
+    assert [row.period for row in report.cells] == ["all"]
 
 
 def test_the_two_cohorts_are_never_added_together() -> None:
@@ -200,7 +240,7 @@ def test_the_two_cohorts_are_never_added_together() -> None:
 def cell(
     arm: Arm, persons: int, contacted: int, cohort: Cohort = Cohort.GRADUATE
 ) -> tuple[CellKey, Cell]:
-    return CellKey(arm, cohort, MONDAY), Cell(persons, contacted)
+    return CellKey(arm, cohort, NOVEMBER), Cell(persons, contacted)
 
 
 def report_of(*pairs: tuple[CellKey, Cell]) -> Report:
@@ -294,7 +334,7 @@ def test_whatever_the_counters_hold_no_shown_number_is_below_ten_or_leaves_a_res
     rng = random.Random(7)
     for _ in range(300):
         cells = {
-            CellKey(arm, Cohort.GRADUATE, MONDAY + timedelta(weeks=w)): Cell(p, rng.randint(0, p))
+            CellKey(arm, Cohort.GRADUATE, f"2026-{w + 1:02d}"): Cell(p, rng.randint(0, p))
             for w in range(3)
             for arm in Arm
             for p in [rng.randint(0, 60)]

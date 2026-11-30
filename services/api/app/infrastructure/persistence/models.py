@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -688,6 +689,44 @@ class TciPreferenceRecord(Base):
     actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     shown_kinds: Mapped[str] = mapped_column(String(64), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class IraParticipantRecord(Base):
+    """Someone who agreed to take part in the recommendation-effect measurement (ADR-019).
+
+    Only a pseudonym and a cohort. The key that makes the pseudonym is not in the database.
+    """
+
+    __tablename__ = "ira_participants"
+
+    pseudonym: Mapped[str] = mapped_column(String(32), primary_key=True)
+    cohort: Mapped[str] = mapped_column(String(16), nullable=False)
+    registered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class IraWindowRecord(Base):
+    """One participant's two yes/no facts for one observation window. Deleted when it closes."""
+
+    __tablename__ = "ira_windows"
+
+    pseudonym: Mapped[str] = mapped_column(String(32), primary_key=True)
+    arm: Mapped[str] = mapped_column(String(16), nullable=False)
+    cohort: Mapped[str] = mapped_column(String(16), nullable=False)
+    opened_on: Mapped[date] = mapped_column(Date, nullable=False)
+    recommended: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    contacted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+class IraCounterRecord(Base):
+    """What the measurement keeps for good: counts per arm, cohort and month. No person."""
+
+    __tablename__ = "ira_counters"
+
+    arm: Mapped[str] = mapped_column(String(16), primary_key=True)
+    cohort: Mapped[str] = mapped_column(String(16), primary_key=True)
+    period: Mapped[str] = mapped_column(String(7), primary_key=True)
+    persons: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    contacted: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
 
 class TsteIdentityLinkRecord(Base):
