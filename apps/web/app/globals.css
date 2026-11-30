@@ -4782,6 +4782,29 @@ a:focus-visible {
   text-decoration: underline;
 }
 
+.insight-card-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.insight-dismiss {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.72rem;
+  padding: 0.25rem 0;
+}
+
+.insight-dismiss:hover,
+.insight-dismiss:focus-visible {
+  color: var(--text);
+  text-decoration: underline;
+}
 .explore-filter-chip {
   align-items: center;
   background: color-mix(in srgb, var(--surface) 60%, transparent);

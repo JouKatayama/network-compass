@@ -2,20 +2,36 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useState } from "react";
 
 import { fetchInsights, insightHref } from "../../lib/api/insights";
 import { useT } from "../../lib/i18n/locale-context";
 import { home } from "../../lib/i18n/translations";
+import {
+  DISMISS_DAYS,
+  dismissedIds,
+  dismissInsight,
+} from "../../lib/insight-dismissals";
 
-/** Shown to the person alone. Nothing is recorded about seeing it or following it. */
+/**
+ * Shown to the person alone. Nothing is recorded about seeing it or following it. Setting one
+ * aside is remembered in this browser only; it is never sent anywhere.
+ */
 export function InsightsSection() {
   const t = useT();
+  // Also kept here, so that the card goes away even if the browser refuses to store the mark.
+  const [setAside, setSetAside] = useState<readonly string[]>([]);
   const { data } = useQuery({
     queryFn: ({ signal }) => fetchInsights(signal),
     queryKey: ["insights"],
     staleTime: 5 * 60 * 1000,
   });
-  if (!data || data.items.length === 0) return null;
+  if (!data) return null;
+  const hidden = dismissedIds();
+  const items = data.items.filter(
+    (item) => !hidden.has(item.insightId) && !setAside.includes(item.insightId),
+  );
+  if (items.length === 0) return null;
   return (
     <section
       aria-labelledby="insights-heading"
@@ -27,8 +43,13 @@ export function InsightsSection() {
         </h2>
       </div>
       <p className="insights-notice">{data.notice}</p>
+      <p className="insights-notice">
+        「今は表示しない」を選ぶと、このブラウザにだけ印が残ります。
+        {DISMISS_DAYS}
+        日たつと消え、まだ当てはまるときは、また表示されます。
+      </p>
       <ul className="insights-list">
-        {data.items.map((item) => {
+        {items.map((item) => {
           const href = insightHref(item.action);
           return (
             <li className="insight-card" key={item.insightId}>
@@ -39,11 +60,24 @@ export function InsightsSection() {
                 </span>
                 {item.basis}
               </p>
-              {href ? (
-                <Link className="insight-action" href={href}>
-                  {item.action.label} →
-                </Link>
-              ) : null}
+              <div className="insight-card-actions">
+                {href ? (
+                  <Link className="insight-action" href={href}>
+                    {item.action.label} →
+                  </Link>
+                ) : null}
+                <button
+                  aria-label={`${item.headline}を今は表示しない`}
+                  className="insight-dismiss"
+                  onClick={() => {
+                    dismissInsight(item.insightId);
+                    setSetAside((ids) => [...ids, item.insightId]);
+                  }}
+                  type="button"
+                >
+                  今は表示しない
+                </button>
+              </div>
             </li>
           );
         })}
