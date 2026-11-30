@@ -346,16 +346,18 @@ function RecommendationsPanel({ projectId }: { projectId: string }) {
     onSuccess: refresh,
   });
   const [confirming, setConfirming] = useState(false);
+  const restore = useMutation({
+    mutationFn: (id: string) => deleteTciFeedback(id),
+    onSuccess: refresh,
+  });
   const clearAll = useMutation({
     mutationFn: () => deleteAllTciFeedback(),
     onSuccess: async () => {
       setConfirming(false);
+      give.reset();
+      restore.reset();
       await refresh();
     },
-  });
-  const restore = useMutation({
-    mutationFn: (id: string) => deleteTciFeedback(id),
-    onSuccess: refresh,
   });
   const given = new Map(
     (feedback.data?.entries ?? []).map((e) => [e.recommendationId, e.label]),

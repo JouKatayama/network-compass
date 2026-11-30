@@ -385,6 +385,21 @@ describe("TciWorkspace — taking every reaction back, and how long they are kep
         expect(buttonIn(card, name)).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("drops the earlier 'set aside' notice once everything is erased", async () => {
+    await open();
+    const first = RECS.items[0];
+    fireEvent.click(buttonIn(cards()[0] as HTMLElement, "誤情報"));
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      `「${first?.title}」を、あなたの一覧から隠しました`,
+    );
+    fireEvent.click(clear());
+    fireEvent.click(screen.getByRole("button", { name: "消す" }));
+    await waitFor(() => expect(cards().length).toBe(RECS.items.length));
+    const status = await screen.findByRole("status");
+    expect(status).toHaveTextContent("これまでの反応を、すべて消しました。");
+    expect(screen.queryByText(/あなたの一覧から隠しました/)).toBeNull();
+  });
+
   it("shows a safe message and keeps the reactions when it cannot delete", async () => {
     const id = RECS.items[0]?.recommendationId ?? "";
     const { state } = await open(
