@@ -43,3 +43,6 @@ tools/synthetic-data/output/
 
 # Claude Code: personal permission settings for this machine
 .claude/settings.local.json
+
+# Claude Code (personal settings and permissions)
+.claude/

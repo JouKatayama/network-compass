@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Compass — 離職の「原因」を減らす実現方法</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060A17;--bg2:#090E20;
+  --purple:#A100FF;--blue:#00C8FF;
+  --green:#00FF87;--orange:#FF8C00;--red:#FF3B5C;
+  --white:#FFF;--gray:rgba(255,255,255,.66);--gray2:rgba(255,255,255,.34);
+  --card:rgba(10,18,50,.65);--border:rgba(161,0,255,.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--white);font-family:'Noto Sans JP',sans-serif;overflow-x:hidden;line-height:1.6;}
+strong{color:#fff;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 56px;display:flex;align-items:center;justify-content:space-between;background:rgba(6,10,23,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(161,0,255,.12);}
+.nav-brand{display:flex;align-items:center;gap:12px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;}
+.nav-icon{width:32px;height:32px;background:var(--purple);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;}
+.nav-links{display:flex;gap:24px;list-style:none;}
+.nav-links a{color:var(--gray);text-decoration:none;font-size:12.5px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:#fff;}
+.nav-pill{background:var(--purple);color:#fff;border:none;padding:9px 22px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s;font-family:'Noto Sans JP',sans-serif;}
+.nav-pill:hover{background:#be3bff;transform:translateY(-1px);box-shadow:0 8px 24px rgba(161,0,255,.4);}
+
+.scroll-nav{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:999;display:flex;flex-direction:column;gap:8px;}
+.sdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);cursor:pointer;transition:all .3s;}
+.sdot.active{background:var(--purple);box-shadow:0 0 10px var(--purple);transform:scale(1.4);}
+
+/* SECTIONS */
+.sec{padding:120px 80px 90px;position:relative;overflow:hidden;}
+.sec:nth-of-type(even){background:var(--bg2);}
+.sec-label{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--purple);margin-bottom:13px;display:flex;align-items:center;gap:10px;}
+.sec-label::before{content:'';width:24px;height:1px;background:var(--purple);}
+.sec-h{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:clamp(26px,3.4vw,44px);font-weight:800;line-height:1.2;letter-spacing:-.02em;margin-bottom:16px;}
+.sec-desc{font-size:15px;color:var(--gray);max-width:720px;line-height:1.85;}
+.grad{background:linear-gradient(135deg,var(--purple) 0%,var(--blue) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.rev{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease;}
+.rev.vis{opacity:1;transform:none;}
+
+/* HERO */
+#hero{min-height:100vh;padding:0;display:flex;align-items:center;justify-content:center;background:var(--bg);}
+#hero-canvas{position:absolute;inset:0;z-index:0;}
+.hero-inner{position:relative;z-index:1;text-align:center;max-width:980px;padding:0 40px;}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(161,0,255,.1);border:1px solid rgba(161,0,255,.3);border-radius:100px;padding:8px 20px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#d28bff;margin-bottom:28px;animation:fadeUp .8s .1s both;}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+.hero-h{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:clamp(40px,6.4vw,82px);font-weight:800;line-height:1.08;letter-spacing:-.04em;margin-bottom:18px;animation:fadeUp .9s .25s both;}
+.hero-sub{font-size:clamp(14px,1.7vw,19px);color:var(--gray);margin-bottom:20px;animation:fadeUp .9s .35s both;}
+.hero-body{font-size:clamp(13px,1.4vw,15px);color:var(--gray);max-width:700px;margin:0 auto 44px;line-height:1.9;animation:fadeUp .9s .45s both;}
+.hero-stats{display:flex;gap:56px;justify-content:center;flex-wrap:wrap;animation:fadeUp .9s .6s both;}
+.hs{text-align:center;}
+.hs-val{font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:800;display:block;margin-bottom:3px;}
+.hs-lbl{font-size:11px;color:var(--gray);letter-spacing:.05em;}
+.hero-scroll{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:1;animation:fadeUp .9s 1s both;}
+.scroll-ring{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:bob 2.2s infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(9px);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+
+/* NOTICE */
+.notice{margin-top:30px;display:flex;gap:14px;align-items:flex-start;background:rgba(255,140,0,.07);border:1px solid rgba(255,140,0,.25);border-radius:12px;padding:14px 20px;font-size:12.5px;color:var(--gray);line-height:1.7;max-width:1000px;}
+.notice b{color:var(--orange);}
+
+/* STATUS CHIPS */
+.st{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:100px;white-space:nowrap;}
+.st-ok{background:rgba(0,255,135,.13);color:var(--green);}
+.st-flag{background:rgba(255,140,0,.14);color:var(--orange);}
+.st-plan{background:rgba(0,200,255,.13);color:var(--blue);}
+.st-idea{background:rgba(161,0,255,.2);color:#d28bff;}
+.st-no{background:rgba(255,59,92,.14);color:var(--red);}
+
+/* COMPARE */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px;}
+.cmp-col{border-radius:20px;padding:34px;position:relative;overflow:hidden;}
+.cmp-col.no{background:rgba(255,59,92,.05);border:1px solid rgba(255,59,92,.2);}
+.cmp-col.yes{background:rgba(0,255,135,.05);border:1px solid rgba(0,255,135,.2);}
+.cmp-badge{font-size:11px;font-weight:700;letter-spacing:.12em;padding:6px 14px;border-radius:100px;margin-bottom:20px;display:inline-block;}
+.no .cmp-badge{background:rgba(255,59,92,.15);color:var(--red);}
+.yes .cmp-badge{background:rgba(0,255,135,.15);color:var(--green);}
+.cmp-h{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:19px;font-weight:700;margin-bottom:20px;}
+.flow{display:flex;flex-direction:column;gap:0;}
+.flow-step{display:flex;gap:14px;align-items:flex-start;position:relative;padding-bottom:16px;}
+.flow-step:last-child{padding-bottom:0;}
+.flow-step::before{content:'';position:absolute;left:8px;top:20px;bottom:0;width:1px;background:rgba(255,255,255,.12);}
+.flow-step:last-child::before{display:none;}
+.flow-dot{width:17px;height:17px;border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;}
+.no .flow-dot{background:rgba(255,59,92,.2);border:1px solid rgba(255,59,92,.5);color:var(--red);}
+.yes .flow-dot{background:rgba(0,255,135,.2);border:1px solid rgba(0,255,135,.5);color:var(--green);}
+.flow-t{font-size:13.5px;color:var(--gray);line-height:1.6;}
+.flow-t b{color:#fff;}
+.cmp-foot{margin-top:22px;padding:14px 18px;border-radius:10px;font-size:12.5px;line-height:1.7;color:var(--gray);}
+.no .cmp-foot{background:rgba(255,59,92,.09);border:1px solid rgba(255,59,92,.18);}
+.yes .cmp-foot{background:rgba(0,255,135,.09);border:1px solid rgba(0,255,135,.18);}
+
+/* CAUSE CARDS */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:48px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 24px;position:relative;overflow:hidden;transition:all .3s;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,var(--purple));}
+.card:hover{transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.35);}
+.c-red{--c:var(--red);}.c-orange{--c:var(--orange);}.c-blue{--c:var(--blue);}.c-purple{--c:var(--purple);}.c-green{--c:var(--green);}
+.card-no{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:800;color:var(--c);letter-spacing:.1em;margin-bottom:10px;}
+.card-h{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:18px;font-weight:700;line-height:1.35;margin-bottom:8px;}
+.card-q{font-size:12.5px;color:var(--gray2);font-style:italic;margin-bottom:16px;line-height:1.6;}
+.card-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--c);margin:14px 0 8px;text-transform:uppercase;}
+.card ul{list-style:none;}
+.card li{font-size:13px;color:var(--gray);line-height:1.6;margin-bottom:8px;padding-left:16px;position:relative;}
+.card li::before{content:'▸';position:absolute;left:0;color:var(--c);font-size:10px;top:3px;}
+.card li .st{margin-left:6px;vertical-align:1px;}
+
+/* RAMP STEPPER */
+.ramp-wrap{margin-top:48px;display:grid;gap:22px;}
+.ramp-row{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px 28px;}
+.ramp-who{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.ramp-who h3{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:16px;font-weight:700;}
+.ramp-who span.sub{font-size:12px;color:var(--gray2);}
+.steps{display:grid;gap:10px;}
+.steps.n4{grid-template-columns:repeat(4,1fr);}
+.steps.n3{grid-template-columns:repeat(3,1fr);}
+.step{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 16px 14px;position:relative;}
+.step::after{content:'';position:absolute;right:-9px;top:50%;width:8px;height:8px;border-top:2px solid rgba(161,0,255,.5);border-right:2px solid rgba(161,0,255,.5);transform:translateY(-50%) rotate(45deg);}
+.step:last-child::after{display:none;}
+.step-k{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--blue);margin-bottom:6px;}
+.step-t{font-size:12.5px;color:var(--gray);line-height:1.6;}
+.step.last{border-color:rgba(0,255,135,.3);background:rgba(0,255,135,.05);}
+.step.last .step-k{color:var(--green);}
+.ramp-note{margin-top:16px;font-size:12.5px;color:var(--gray);line-height:1.75;padding:12px 16px;border-radius:10px;background:rgba(161,0,255,.07);border:1px solid rgba(161,0,255,.2);}
+
+/* ONGOING STRIP */
+.strip{margin-top:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.strip-i{background:rgba(0,200,255,.05);border:1px solid rgba(0,200,255,.18);border-radius:14px;padding:18px;}
+.strip-i h4{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;color:var(--blue);}
+.strip-i p{font-size:12.5px;color:var(--gray);line-height:1.65;}
+
+/* FEATURE MOCKS */
+.mock{background:#0d1530;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;margin-top:16px;font-size:12px;}
+.mock-tag{font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--gray2);margin-bottom:10px;text-transform:uppercase;}
+.m-person{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.m-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));flex-shrink:0;}
+.m-name{font-weight:700;font-size:12.5px;}
+.m-sub{color:var(--gray2);font-size:11px;}
+.m-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(161,0,255,.2);color:#d28bff;margin-right:6px;}
+.m-badge.b{background:rgba(0,200,255,.15);color:var(--blue);}
+.m-reason{color:var(--gray);line-height:1.6;margin-bottom:10px;}
+.m-btn{display:inline-block;background:var(--purple);color:#fff;font-size:11px;font-weight:700;padding:6px 14px;border-radius:6px;}
+.dim{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;margin-bottom:7px;}
+.dim-l{font-size:11px;color:var(--gray);}
+.dim-b{height:7px;border-radius:100px;background:rgba(255,255,255,.07);position:relative;}
+.dim-r{position:absolute;top:-2px;bottom:-2px;border-radius:4px;background:rgba(0,200,255,.22);border:1px dashed rgba(0,200,255,.5);}
+.dim-f{position:absolute;top:0;bottom:0;left:0;border-radius:100px;background:linear-gradient(90deg,var(--purple),var(--blue));}
+
+/* FEATURE LIST */
+.feat-list{margin-top:48px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.feat{display:grid;grid-template-columns:44px 1fr;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:all .3s;}
+.feat:hover{transform:translateY(-3px);border-color:rgba(161,0,255,.4);}
+.feat-n{width:44px;height:44px;border-radius:12px;background:rgba(161,0,255,.15);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:15px;color:#d28bff;}
+.feat h4{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.feat p{font-size:12.5px;color:var(--gray);line-height:1.7;}
+.feat .why{margin-top:8px;font-size:11.5px;color:var(--blue);line-height:1.6;}
+.feat .why::before{content:'離職要因への効き方 ▸ ';font-weight:700;}
+
+/* HIGH PERFORMER */
+.hp-box{margin-top:44px;background:linear-gradient(135deg,rgba(161,0,255,.1),rgba(0,200,255,.07));border:1px solid rgba(161,0,255,.28);border-radius:20px;padding:34px 38px;}
+.hp-box .q{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:clamp(17px,2.2vw,24px);font-weight:700;line-height:1.45;margin-bottom:12px;}
+.hp-box p{font-size:14px;color:var(--gray);line-height:1.85;}
+.principle{margin-top:0;}
+.p-num{font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:800;line-height:1;color:rgba(255,255,255,.06);position:absolute;top:10px;right:18px;}
+.dont{margin-top:26px;border-radius:16px;padding:22px 26px;background:rgba(255,59,92,.06);border:1px solid rgba(255,59,92,.22);}
+.dont h4{font-size:13px;color:var(--red);font-weight:700;letter-spacing:.08em;margin-bottom:10px;}
+.dont-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 24px;}
+.dont-g div{font-size:12.5px;color:var(--gray);padding-left:18px;position:relative;line-height:1.6;}
+.dont-g div::before{content:'✕';position:absolute;left:0;color:var(--red);font-size:11px;font-weight:800;}
+
+/* TEAM SIDE */
+.tstat{display:flex;flex-direction:column;gap:6px;margin-top:14px;}
+.tstat .row{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--gray);}
+
+/* GOV */
+.gov-l,.gov-r{border-radius:18px;padding:30px;}
+.gov-l{background:rgba(255,140,0,.06);border:1px solid rgba(255,140,0,.22);}
+.gov-r{background:rgba(0,255,135,.05);border:1px solid rgba(0,255,135,.2);}
+.gov-h{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;}
+.gov-l .gov-h{color:var(--orange);}.gov-r .gov-h{color:var(--green);}
+.concern{font-size:13px;color:var(--gray);line-height:1.7;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);}
+.concern:last-child{border-bottom:none;}
+.concern b{color:#fff;display:block;margin-bottom:2px;}
+.hc{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px;color:var(--gray);line-height:1.65;}
+.hc:last-child{border-bottom:none;}
+.hc code{font-family:'Space Grotesk',sans-serif;font-weight:800;color:var(--green);font-size:12px;}
+.hc b{color:#fff;}
+.callout{margin-top:24px;background:rgba(0,200,255,.06);border:1px solid rgba(0,200,255,.22);border-radius:14px;padding:20px 26px;font-size:13.5px;color:var(--gray);line-height:1.8;}
+.callout b{color:var(--blue);}
+
+/* MEASURE */
+.layer{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px 24px;position:relative;overflow:hidden;}
+.layer::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c);}
+.layer-who{font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--c);margin-bottom:8px;text-transform:uppercase;}
+.layer h3{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:17px;font-weight:700;margin-bottom:12px;}
+.layer p{font-size:13px;color:var(--gray);line-height:1.75;margin-bottom:10px;}
+.layer .vis-to{font-size:11.5px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.04);color:var(--gray);margin-top:12px;}
+.formula{margin-top:30px;background:rgba(161,0,255,.07);border:1px solid rgba(161,0,255,.25);border-radius:16px;padding:22px 28px;display:flex;gap:28px;align-items:center;flex-wrap:wrap;}
+.formula .f{font-family:'Space Grotesk',sans-serif;font-size:clamp(14px,1.6vw,19px);font-weight:700;}
+.formula .f small{display:block;font-size:11px;color:var(--gray2);font-weight:500;margin-top:4px;font-family:'Noto Sans JP',sans-serif;}
+
+/* ROADMAP */
+.road{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.ph{border-radius:20px;padding:30px 26px;background:var(--card);border:1px solid var(--border);position:relative;overflow:hidden;}
+.ph::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c);}
+.ph-k{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--c);margin-bottom:6px;}
+.ph h3{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px;}
+.ph .when{font-size:12px;color:var(--gray2);margin-bottom:16px;}
+.ph ul{list-style:none;}
+.ph li{font-size:13px;color:var(--gray);line-height:1.65;margin-bottom:9px;padding-left:16px;position:relative;}
+.ph li::before{content:'▸';position:absolute;left:0;color:var(--c);font-size:10px;top:4px;}
+.ph .gate{margin-top:16px;padding:10px 14px;border-radius:10px;font-size:11.5px;line-height:1.65;background:rgba(255,255,255,.04);color:var(--gray);}
+.gap-box{margin-top:26px;border-radius:16px;padding:22px 26px;background:rgba(0,200,255,.05);border:1px solid rgba(0,200,255,.2);}
+.gap-box h4{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin-bottom:12px;}
+.gap-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 28px;}
+.gap-g div{font-size:12.5px;color:var(--gray);line-height:1.65;display:flex;gap:10px;align-items:flex-start;}
+
+/* CTA */
+#cta{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--bg);}
+.cta-h{font-family:'Space Grotesk','Noto Sans JP',sans-serif;font-size:clamp(28px,4.4vw,56px);font-weight:800;line-height:1.2;letter-spacing:-.03em;margin-bottom:18px;max-width:860px;}
+.dec{margin:38px auto 0;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:900px;text-align:left;width:100%;}
+.dec-i{display:grid;grid-template-columns:34px 1fr;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;}
+.dec-n{width:34px;height:34px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:14px;}
+.dec-i h4{font-size:14px;font-weight:700;margin-bottom:3px;}
+.dec-i p{font-size:12.5px;color:var(--gray);line-height:1.65;}
+footer{padding:30px 80px 50px;font-size:11px;color:var(--gray2);text-align:center;line-height:1.8;background:var(--bg);}
+
+@media(max-width:1100px){
+  nav{padding:12px 24px;}.nav-links{display:none;}
+  .sec{padding:100px 28px 70px;}
+  .grid4,.strip,.steps.n4{grid-template-columns:repeat(2,1fr);}
+  .grid3,.road,.dont-g{grid-template-columns:1fr;}
+  .cmp,.grid2,.feat-list,.gap-g,.dec{grid-template-columns:1fr;}
+  .steps.n3{grid-template-columns:1fr;}.step::after{display:none;}
+  .scroll-nav{display:none;}
+  footer{padding:30px 28px 50px;}
+}
+@media(max-width:640px){.grid4,.strip,.steps.n4{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><div class="nav-icon">NC</div>Network Compass</div>
+  <ul class="nav-links">
+    <li><a href="#reframe">考え方</a></li>
+    <li><a href="#causes">離職要因</a></li>
+    <li><a href="#journey">ジャーニー</a></li>
+    <li><a href="#features">機能</a></li>
+    <li><a href="#talent">優秀層</a></li>
+    <li><a href="#gov">ガバナンス</a></li>
+    <li><a href="#measure">効果測定</a></li>
+    <li><a href="#roadmap">導入</a></li>
+  </ul>
+  <button class="nav-pill" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">決めること</button>
+</nav>
+
+<div class="scroll-nav">
+  <div class="sdot active"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div>
+  <div class="sdot"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div>
+</div>
+
+<!-- HERO -->
+<section class="sec" id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-inner">
+    <div class="hero-chip"><div class="hero-dot"></div>Internal Design Proposal — Synthetic Data Only</div>
+    <h1 class="hero-h">離職を「予測」しない。<br><span class="grad">離職の原因を、減らす。</span></h1>
+    <p class="hero-sub">特に優秀な社員が「ここで続けたい」と思える環境を、本人が主役の機能で作る。</p>
+    <p class="hero-body">
+      Network Compass は、社員の関係・つながりを本人のために可視化するアプリです。<br>
+      個人を特定して追うのではなく、孤立・ミスマッチ・機会の不可視・支えの不足という<strong>離職の上流原因</strong>に、既存機能で手を打つ方法を示します。
+    </p>
+    <div class="hero-stats">
+      <div class="hs"><span class="hs-val" style="color:var(--green);" data-hero="0">0</span><span class="hs-lbl">個人別の離職スコア・リスト</span></div>
+      <div class="hs"><span class="hs-val" style="color:var(--blue);" data-hero="4">0</span><span class="hs-lbl">対応する離職の上流原因</span></div>
+      <div class="hs"><span class="hs-val" style="color:var(--purple);" data-hero="8">0</span><span class="hs-lbl">実装済みの本人向け機能</span></div>
+    </div>
+  </div>
+  <div class="hero-scroll" onclick="document.getElementById('reframe').scrollIntoView({behavior:'smooth'})">
+    <div class="scroll-ring"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M3 8l4 4 4-4" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+</section>
+
+<!-- REFRAME -->
+<section class="sec" id="reframe">
+  <div class="sec-label">Reframe — Predict vs. Reduce</div>
+  <h2 class="sec-h rev">「誰が辞めそうか」ではなく、<br><span class="grad">「なぜ辞めたくなるか」に手を打つ</span></h2>
+  <p class="sec-desc rev">離職リスクの個人予測は、技術的に可能でも採りません。アプリの不変条件 HC-R2 が明確に禁止しており、信頼と効果の両面でも逆効果になりやすいからです。</p>
+
+  <div class="cmp">
+    <div class="cmp-col no rev">
+      <div class="cmp-badge">採らない — 個人を予測して追う</div>
+      <h3 class="cmp-h">監視型</h3>
+      <div class="flow">
+        <div class="flow-step"><div class="flow-dot">1</div><div class="flow-t">関係・行動データから<b>個人の離職リスクスコア</b>を算出</div></div>
+        <div class="flow-step"><div class="flow-dot">2</div><div class="flow-t">上司・HR に「優秀者の要注意リスト」を通知</div></div>
+        <div class="flow-step"><div class="flow-dot">3</div><div class="flow-t">慰留面談・カウンターオファー</div></div>
+        <div class="flow-step"><div class="flow-dot">4</div><div class="flow-t">社員は「見られている」と気づき、<b>接点を記録しなくなる</b></div></div>
+      </div>
+      <div class="cmp-foot"><b style="color:var(--red)">なぜ不採用か</b><br>① HC-R2・R4 に反する ② 気づいた時には意思決定が済んでいることが多い ③ データの質と本人の信頼が同時に壊れる</div>
+    </div>
+    <div class="cmp-col yes rev" style="transition-delay:.1s">
+      <div class="cmp-badge">採る — 原因を減らす</div>
+      <h3 class="cmp-h">環境改善型</h3>
+      <div class="flow">
+        <div class="flow-step"><div class="flow-dot">1</div><div class="flow-t"><b>本人が自分のために</b>つながり・機会・支えを使う</div></div>
+        <div class="flow-step"><div class="flow-dot">2</div><div class="flow-t">孤立・ミスマッチ・機会の不可視・支え不足が<b>構造的に減る</b></div></div>
+        <div class="flow-step"><div class="flow-dot">3</div><div class="flow-t">組織は「個人」ではなく<b>仕組みと集計</b>で改善状況を見る</div></div>
+        <div class="flow-step"><div class="flow-dot">4</div><div class="flow-t">結果として「ここで続けたい」理由が増える</div></div>
+      </div>
+      <div class="cmp-foot"><b style="color:var(--green)">なぜ採用か</b><br>① 不変条件と両立 ② 入社初期から<b>先回り</b>で効く ③ 使うほど本人に価値が返り、利用が続く</div>
+    </div>
+  </div>
+  <div class="notice rev"><span>⚠️</span><div><b>この資料の前提</b>　アプリは合成データで動作する内部設計物です。効果の実測値はなく、離職減少との因果は PoV でも断定しません（要件書 §11）。記載の「効き方」は検証すべき仮説です。</div></div>
+</section>
+
+<!-- CAUSES -->
+<section class="sec" id="causes">
+  <div class="sec-label">4 Root Causes × App</div>
+  <h2 class="sec-h rev">離職の上流にある<span class="grad">4つの原因</span>と、対応する手段</h2>
+  <p class="sec-desc rev">原因は一般的な仮説です。自社の退職理由データ（退職者面談・サーベイ）で、どれが効いているか先に確認してください。</p>
+
+  <div class="grid4">
+    <div class="card c-red rev">
+      <div class="card-no">CAUSE 01</div>
+      <h3 class="card-h">孤立・つながり不足</h3>
+      <div class="card-q">「相談できる人も、助けてくれる人も社内にいない」</div>
+      <div class="card-lbl">対応する機能</div>
+      <ul>
+        <li>Network Ramp（新規参画者の段階別支援）<span class="st st-ok">実装済</span></li>
+        <li>DISCOVER（2-hop の紹介経路つき提案）<span class="st st-ok">実装済</span></li>
+        <li>久しぶりのつながり（RECONNECT）<span class="st st-ok">実装済</span></li>
+        <li>ネットワークギャップ分析<span class="st st-ok">実装済</span></li>
+      </ul>
+    </div>
+    <div class="card c-orange rev" style="transition-delay:.08s">
+      <div class="card-no">CAUSE 02</div>
+      <h3 class="card-h">希望と配属のズレ</h3>
+      <div class="card-q">「やりたいことが、次のアサインに反映されない」</div>
+      <div class="card-lbl">対応する機能</div>
+      <ul>
+        <li>本人が公開した Will・キャリア・Stretch・働き方を案に反映（TSTE）<span class="st st-ok">実装済</span></li>
+        <li>「配置変更なし」案（S6）を同じ土俵で比較<span class="st st-flag">Flag</span></li>
+        <li>本人が確認・辞退できる<span class="st st-ok">実装済</span></li>
+      </ul>
+    </div>
+    <div class="card c-blue rev" style="transition-delay:.16s">
+      <div class="card-no">CAUSE 03</div>
+      <h3 class="card-h">成長機会が見えない</h3>
+      <div class="card-q">「次に何を身につければ、どこへ行けるのか分からない」</div>
+      <div class="card-lbl">対応する機能</div>
+      <ul>
+        <li>Capability Graph（Role の要求能力と充足の可視化）<span class="st st-flag">Flag</span></li>
+        <li>Scout（本人が公開したスキルで探索）<span class="st st-ok">実装済</span></li>
+        <li>メンタリング関係の記録<span class="st st-ok">実装済</span></li>
+        <li>Stretch ＋ 承諾済みメンター<span class="st st-flag">Flag</span></li>
+      </ul>
+    </div>
+    <div class="card c-purple rev" style="transition-delay:.24s">
+      <div class="card-no">CAUSE 04</div>
+      <h3 class="card-h">支えがない・判断待ちで止まる</h3>
+      <div class="card-q">「誰にも頼れず、決まらない判断で仕事が止まる」</div>
+      <div class="card-lbl">対応する機能</div>
+      <ul>
+        <li>Expert／Mentor への支援依頼と本人の承諾<span class="st st-ok">実装済</span></li>
+        <li>DFI（判断待ちの間に進められる仕事の提示）<span class="st st-flag">Flag</span></li>
+        <li>People Support（相談の入口）<span class="st st-plan">未承認</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout rev"><b>読み方</b>　<span class="st st-ok">実装済</span> は合成データで動作・自動テストあり、<span class="st st-flag">Flag</span> は実装済みだが既定無効、<span class="st st-plan">未承認</span> は設計のみ（ADR-014）。原因 01 は本人向けの Network 機能で、原因 02〜04 は TSTE を中心とするチーム設計側の機能です。</div>
+</section>
+
+<!-- JOURNEY -->
+<section class="sec" id="journey">
+  <div class="sec-label">Journey — When it works</div>
+  <h2 class="sec-h rev">入社初期が最も効く。<br><span class="grad">その後は「保つ・広げる」へ</span></h2>
+  <p class="sec-desc rev">Network Ramp は入社から365日以内の新卒・中途を自動で対象にします。フェーズは日数だけでなく、実際の関係の状態で判定されます。</p>
+
+  <div class="ramp-wrap">
+    <div class="ramp-row rev">
+      <div class="ramp-who"><h3>新卒（GRADUATE）</h3><span class="sub">同期中心 → 意図的に外へ広げる</span></div>
+      <div class="steps n4">
+        <div class="step"><div class="step-k">BELONG</div><div class="step-t">同期・チーム・バディなど、近い人との土台づくり</div></div>
+        <div class="step"><div class="step-k">LEARN / CONNECT</div><div class="step-t">近くのロールモデルや先輩と学びの接点を持つ</div></div>
+        <div class="step"><div class="step-k">EXPAND</div><div class="step-t">同期の外、他チーム・コミュニティへ</div></div>
+        <div class="step last"><div class="step-k">ACTIVATE</div><div class="step-t">つながりを実際の相談・協働に活かす</div></div>
+      </div>
+    </div>
+    <div class="ramp-row rev" style="transition-delay:.1s">
+      <div class="ramp-who"><h3>中途（EXPERIENCED）</h3><span class="sub">外部経験は強いが、社内の接点が薄い</span></div>
+      <div class="steps n3">
+        <div class="step"><div class="step-k">LAND / CONNECT</div><div class="step-t">社内の文脈と、専門性が合う人への接点を早期から</div></div>
+        <div class="step"><div class="step-k">EXPAND</div><div class="step-t">部門横断の接点・紹介を広げる</div></div>
+        <div class="step last"><div class="step-k">ACTIVATE</div><div class="step-t">社内の協働・案件に接続する</div></div>
+      </div>
+      <div class="ramp-note"><strong>設計上の配慮：</strong>入社1か月が同期中心なのは想定どおりで、「健全でない」とは扱いません。180日経ったから準備完了、とも判定しません（Time to Network Readiness は長期のプログラム KPI）。既存社員にも「歓迎」の提案が届き、つながる負担を新規参画者だけに負わせません。</div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="strip-i rev"><h4>久しぶりのつながり</h4><p>「X日ぶり」のタイミング表示。以前深かった関係には「以前、深い関係」バッジ。責める言葉は使いません。</p></div>
+    <div class="strip-i rev" style="transition-delay:.07s"><h4>紹介経路</h4><p>2-hop の人には、誰を介せば届くかを表示。知らない人への最初の一歩を下げます。</p></div>
+    <div class="strip-i rev" style="transition-delay:.14s"><h4>ネットワークギャップ</h4><p>「技術本部とのつながりがない」「他拠点が少ない」など、不足を最大3件、本人にだけ静かに提示。</p></div>
+    <div class="strip-i rev" style="transition-delay:.21s"><h4>値の台帳</h4><p>連絡した後に何が起きたかを本人に返し、使うほど価値を実感できるようにします。</p></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="sec" id="features">
+  <div class="sec-label">Feature Map — Implemented</div>
+  <h2 class="sec-h rev">本人が使う、<span class="grad">8つの実装済み機能</span></h2>
+  <p class="sec-desc rev">いずれも本人のための画面です。上司・HR に個人の内容は渡りません（HC-R1・R3）。</p>
+
+  <div class="feat-list">
+    <div class="feat rev"><div class="feat-n">01</div><div>
+      <h4>Network Ramp <span class="st st-ok">/ramp</span></h4>
+      <p>入社日と採用区分から段階を判定し、「次の一手」を提示。対象は入社365日以内。</p>
+      <div class="why">入社初期の孤立を防ぎ、「誰に聞けばいいか」を最短で見つけられる。</div></div></div>
+    <div class="feat rev" style="transition-delay:.05s"><div class="feat-n">02</div><div>
+      <h4>RECONNECT <span class="st st-ok">ホーム</span></h4>
+      <p>休眠した関係をタイミングつきで再提案。理由が人ごとに異なるカードで表示。</p>
+      <div class="why">自然に薄れた関係を取り戻し、支えてくれる人を保つ。</div></div></div>
+    <div class="feat rev"><div class="feat-n">03</div><div>
+      <h4>DISCOVER <span class="st st-ok">ホーム</span></h4>
+      <p>まだ関係がない人を、共通点と紹介経路つきで提案。</p>
+      <div class="why">視野と選択肢を広げ、「ここには自分の居場所が複数ある」感覚を作る。</div></div></div>
+    <div class="feat rev" style="transition-delay:.05s"><div class="feat-n">04</div><div>
+      <h4>ネットワークギャップ分析 <span class="st st-ok">ホーム</span></h4>
+      <p>組織・拠点の軸で、つながりが少ない領域を最大3件提示。</p>
+      <div class="why">キャリアの選択肢が狭まるサイロ化に、本人が自分で気づける。</div></div></div>
+    <div class="feat rev"><div class="feat-n">05</div><div>
+      <h4>Network Health <span class="st st-ok">/network/health</span></h4>
+      <p>活性・深さ・広がり・多様性・双方向性・更新の6次元プロフィール。単一スコアにせず、本人に合った目標レンジと比べる。</p>
+      <div class="why">「他人との比較」ではなく自分のバランスを見られる。点数化・ランキングはしない。</div></div></div>
+    <div class="feat rev" style="transition-delay:.05s"><div class="feat-n">06</div><div>
+      <h4>値の台帳（Action Outcomes） <span class="st st-ok">API</span></h4>
+      <p>連絡した相手との、その後の変化を本人に返す。</p>
+      <div class="why">行動の成果が見えると、つながり行動が続く。</div></div></div>
+    <div class="feat rev"><div class="feat-n">07</div><div>
+      <h4>Scout <span class="st st-ok">/scout</span></h4>
+      <p>本人が「公開する」と選んだスキルでだけ、人を探せる（オプトイン）。</p>
+      <div class="why">成長したい人が、教えられる人・知る人に届く。教える側にも承認欲求の出口。</div></div></div>
+    <div class="feat rev" style="transition-delay:.05s"><div class="feat-n">08</div><div>
+      <h4>メンタリング関係 <span class="st st-ok">接点記録</span></h4>
+      <p>メンタリングセッションを接点の種類として記録し、関係を紫バッジで識別。</p>
+      <div class="why">頻度が低くても大切な構造的な関係を、見失わない。</div></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card c-purple rev">
+      <div class="card-no">MOCK — 合成データのイメージ</div>
+      <h3 class="card-h">ホームのカード（RECONNECT）</h3>
+      <div class="mock">
+        <div class="mock-tag">Home · Reconnect</div>
+        <div class="m-person"><div class="m-av"></div><div><div class="m-name">山本 さん（技術本部）</div><div class="m-sub">アドバイザリ部門 · 東京</div></div></div>
+        <div style="margin-bottom:8px"><span class="m-badge">214日ぶり</span><span class="m-badge b">以前、深い関係</span></div>
+        <div class="m-reason">同じ案件で毎週相談していた関係です。今の課題に近い経験をお持ちです。</div>
+        <span class="m-btn">連絡する</span>
+      </div>
+    </div>
+    <div class="card c-blue rev" style="transition-delay:.1s">
+      <div class="card-no">MOCK — 合成データのイメージ</div>
+      <h3 class="card-h">Network Health（6次元・目標レンジ）</h3>
+      <div class="mock">
+        <div class="mock-tag">Network Health · 本人にだけ表示</div>
+        <div class="dim"><span class="dim-l">活性</span><div class="dim-b"><div class="dim-r" style="left:40%;width:30%"></div><div class="dim-f" style="width:58%"></div></div></div>
+        <div class="dim"><span class="dim-l">深さ</span><div class="dim-b"><div class="dim-r" style="left:30%;width:30%"></div><div class="dim-f" style="width:44%"></div></div></div>
+        <div class="dim"><span class="dim-l">広がり</span><div class="dim-b"><div class="dim-r" style="left:45%;width:30%"></div><div class="dim-f" style="width:28%"></div></div></div>
+        <div class="dim"><span class="dim-l">多様性</span><div class="dim-b"><div class="dim-r" style="left:35%;width:30%"></div><div class="dim-f" style="width:52%"></div></div></div>
+        <div class="dim"><span class="dim-l">双方向性</span><div class="dim-b"><div class="dim-r" style="left:40%;width:35%"></div><div class="dim-f" style="width:63%"></div></div></div>
+        <div class="dim"><span class="dim-l">更新</span><div class="dim-b"><div class="dim-r" style="left:30%;width:30%"></div><div class="dim-f" style="width:36%"></div></div></div>
+        <div class="m-sub" style="margin-top:8px">点線の帯＝本人に合わせた目標レンジ。すべてを最大化しません。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM SIDE -->
+<section class="sec" id="team">
+  <div class="sec-label">Team Side — TSTE / Capability Graph / DFI</div>
+  <h2 class="sec-h rev">配属・成長・支えを、<span class="grad">本人の意思を起点に</span>設計する</h2>
+  <p class="sec-desc rev">Team Design Engine（TSTE）は、人を順位付けせず、仕事・人・資産・支援・本人の希望を組み合わせた<strong>複数の案</strong>を提示します。決めるのは人です。</p>
+
+  <div class="grid3">
+    <div class="card c-orange rev">
+      <div class="card-no">CAUSE 02 — ミスマッチ</div>
+      <h3 class="card-h">本人の希望が、案に入る</h3>
+      <ul>
+        <li>本人が Will・キャリア・Stretch・働き方を<b>目的別に公開・訂正・撤回</b>（既定は非公開）</li>
+        <li>公開しなくても不利益にならない（中立案）</li>
+        <li>自分が関わる推薦を本人が<b>確認・辞退</b>できる</li>
+        <li>「配置変更なし」（S6）も同じ比較単位で出る <span class="st st-flag">Flag</span></li>
+      </ul>
+      <div class="tstat"><div class="row"><span class="st st-ok">実装済</span>FR-015・055・057・070</div></div>
+    </div>
+    <div class="card c-blue rev" style="transition-delay:.08s">
+      <div class="card-no">CAUSE 03 — 機会の不可視</div>
+      <h3 class="card-h">成長の道筋が見える</h3>
+      <ul>
+        <li>Capability Graph：Role の要求能力・根拠・不足・確認待ちを可視化（人物の点数は出さない）</li>
+        <li>Stretch の機会を、承諾済みメンターの支えとセットで提示</li>
+        <li>案の差分で「何が変わるか」を示す</li>
+      </ul>
+      <div class="tstat"><div class="row"><span class="st st-flag">Flag</span>NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH</div><div class="row"><span class="st st-no">保留</span>本人専用の機会マップ（CG-06）は認証確定後</div></div>
+    </div>
+    <div class="card c-purple rev" style="transition-delay:.16s">
+      <div class="card-no">CAUSE 04 — 支えの不足</div>
+      <h3 class="card-h">頼れる人と、待たされない仕事</h3>
+      <ul>
+        <li>PL が Expert に支援を依頼 → <b>本人が承諾</b>して確定。辞退は評価に使わない</li>
+        <li>DFI：判断待ちの間も安全に進められる作業を提示。無回答は承認にならない <span class="st st-flag">Flag</span></li>
+        <li>People Support（相談の入口）は設計のみ <span class="st st-plan">未承認</span></li>
+      </ul>
+      <div class="tstat"><div class="row"><span class="st st-ok">実装済</span>FR-071〜076（支援依頼と承諾）</div></div>
+    </div>
+  </div>
+  <div class="callout rev"><b>重要</b>　TSTE は関係データ（関係の強さ・接点・紹介経路）を<strong>読みません</strong>（HC-T2）。Network と TSTE は別の境界に置かれ、本人のつながりが配属判断に流れることはありません。この2つを混ぜないことが、利用の継続を守ります。</div>
+</section>
+
+<!-- HIGH PERFORMER -->
+<section class="sec" id="talent">
+  <div class="sec-label">For Top Talent — Without A List</div>
+  <h2 class="sec-h rev">特に優秀な社員に届けるために、<br><span class="grad">優秀者リストは作らない</span></h2>
+
+  <div class="hp-box rev">
+    <div class="q">「誰が優秀か」を特定しなくても、優秀層が最も使いたくなる設計にできる。</div>
+    <p>優秀層ほど社外の選択肢が多く、「ここで得られるもの」で残る理由が決まります。つながり・成長機会・自分の意思が反映される実感を、<strong>全員に・本人が選べる形で</strong>用意します。</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card c-green principle rev"><div class="p-num">1</div>
+      <div class="card-no">状況で届く</div>
+      <h3 class="card-h">日付と区分だけで自動対象</h3>
+      <p style="font-size:13px;color:var(--gray);line-height:1.8">Network Ramp の対象は「入社365日以内の新卒・中途」という<strong>状況</strong>だけ。即戦力として期待される中途入社者に、早期から手厚く届きます（人物評価は不要）。</p>
+    </div>
+    <div class="card c-blue principle rev" style="transition-delay:.08s"><div class="p-num">2</div>
+      <div class="card-no">本人が選ぶ</div>
+      <h3 class="card-h">成長意欲は自発的に表明される</h3>
+      <p style="font-size:13px;color:var(--gray);line-height:1.8">Stretch 希望・支援（メンター）の申告・公開スキルは<strong>本人が公開した時だけ</strong>使われます。意欲の高い人ほど自然に使い、見えない人も不利益になりません（HC-T6）。</p>
+    </div>
+    <div class="card c-purple principle rev" style="transition-delay:.16s"><div class="p-num">3</div>
+      <div class="card-no">機会を用意する</div>
+      <h3 class="card-h">囲い込みではなく選択肢を増やす</h3>
+      <p style="font-size:13px;color:var(--gray);line-height:1.8">上司が優秀者を抱え込むのではなく、複数の案・Expert・メンター・他拠点との接点という<strong>選べる機会</strong>を増やします。選ぶのは本人です。</p>
+    </div>
+  </div>
+
+  <div class="dont rev">
+    <h4>やらないこと（設計で禁止）</h4>
+    <div class="dont-g">
+      <div>ハイパフォーマーのフラグ・リスト</div>
+      <div>個人別の離職リスクスコア</div>
+      <div>上司・HR への「要注意者」通知</div>
+      <div>関係性スコアの人事評価・配置への利用</div>
+      <div>接点記録の評価系への連携</div>
+      <div>ノードの大きさで職位や価値を表現</div>
+    </div>
+  </div>
+</section>
+
+<!-- GOVERNANCE -->
+<section class="sec" id="gov">
+  <div class="sec-label">Governance First</div>
+  <h2 class="sec-h rev">信頼を守る設計が、<span class="grad">そのまま効果の前提になる</span></h2>
+  <p class="sec-desc rev">社員が安心して使えなければ、データも効果も生まれません。ガバナンスは制約ではなく、利用継続の条件です。</p>
+
+  <div class="grid2">
+    <div class="gov-l rev">
+      <div class="gov-h">想定される懸念</div>
+      <div class="concern"><b>「結局、監視ツールではないか？」</b>個人の関係グラフは本人のもの。組織の監視に使わない（HC-R4）。</div>
+      <div class="concern"><b>「使うと評価に響くのでは？」</b>接点記録・コーチングデータは評価系に流さない（HC-R3）。</div>
+      <div class="concern"><b>「記録しないと不利になる？」</b>公開しない自由は不利益にならない。非公開を理由とする文言は出力に含めない。</div>
+      <div class="concern"><b>「AI が人を決めるのか？」</b>AI は案を示すだけ。人間決裁・Shadow Mode で、配置確定の操作そのものを持たない（HC-T5）。</div>
+    </div>
+    <div class="gov-r rev" style="transition-delay:.1s">
+      <div class="gov-h">設計上の担保（Hard Constraints）</div>
+      <div class="hc"><code>HC-R1</code><div><b>関係性採点拒否。</b>関係の強さは本人のみ。評価・人事・配置に使わない。</div></div>
+      <div class="hc"><code>HC-R2</code><div><b>個人不利益予測拒否。</b>離職・低パフォーマンスの個人予測を出さない。</div></div>
+      <div class="hc"><code>HC-R3</code><div><b>評価遮断。</b>接点記録を人事評価系に流さない。</div></div>
+      <div class="hc"><code>HC-R4</code><div><b>個人／組織境界。</b>個人のグラフを集約して組織監視に使わない。</div></div>
+      <div class="hc"><code>HC-T1〜7</code><div><b>TSTE。</b>人物スコア・ランキング禁止、関係データ遮断、保護属性の推定禁止、同意と公開範囲、再現性と監査。</div></div>
+    </div>
+  </div>
+  <div class="callout rev"><b>HR が見られるもの</b>　個人の内容は見えません。見られるのは TSTE の Executive Overview の<strong>集計のみ</strong>（母数 n を併記、個人名・仮名ID・自由記述なし。閲覧と拒否は監査に記録）。<br><b>要注意：</b>Network のつながりデータを部門別などに<strong>組織集計して HR に出す</strong>ことは、現在の HC-R4 では認められていません。必要な場合は、最小集計人数（k 匿名）の規則と合わせて、別途 ADR と承認が前提です。</div>
+</section>
+
+<!-- MEASURE -->
+<section class="sec" id="measure">
+  <div class="sec-label">Measurement — 3 Layers</div>
+  <h2 class="sec-h rev">効果は<span class="grad">3つの層</span>に分けて測る</h2>
+  <p class="sec-desc rev">「個人に紐づく層」と「組織が見る層」を厳密に分けます。組織側で見るのは、集計と、アプリの外にある既存の HR データのコホート比較です。</p>
+
+  <div class="grid3">
+    <div class="layer rev" style="--c:var(--purple)">
+      <div class="layer-who">Layer 1 · 本人にだけ</div>
+      <h3>つながりの実感</h3>
+      <p>Network Health の6次元、値の台帳、ギャップ。本人が自分の状態を確認し、次の一手に使う。</p>
+      <p>組織には出ません。</p>
+      <div class="vis-to">見えるのは：本人のみ</div>
+    </div>
+    <div class="layer rev" style="--c:var(--blue);transition-delay:.08s">
+      <div class="layer-who">Layer 2 · 組織が集計で</div>
+      <h3>プロセスの変化</h3>
+      <p>TSTE Executive Overview：決裁までの時間、支援依頼の承諾率と回答までの時間、検証済みスキル充足率など。<strong>試算／記録／未計測</strong>の3区分で、母数を併記。</p>
+      <div class="vis-to">見えるのは：PL・Staffing・HR（個人名なし）<span class="st st-ok" style="margin-left:6px">実装済</span></div>
+    </div>
+    <div class="layer rev" style="--c:var(--green);transition-delay:.16s">
+      <div class="layer-who">Layer 3 · アプリの外で</div>
+      <h3>定着の成果</h3>
+      <p>既存の HR データによる、Ramp 対象コホートの<strong>90日／1年定着率</strong>。比較群または導入前後で見る。本人同意のサーベイ（「ネットワークからの支えを感じるか」）を併用。</p>
+      <div class="vis-to">見えるのは：HR（コホート単位。アプリのデータは使わない）</div>
+    </div>
+  </div>
+
+  <div class="formula rev">
+    <div class="f">IRA = P(接触｜推薦あり) − P(接触｜推薦なし)<small>North Star：アプリがなければ起きなかった接点（ホールドアウト比較で測る設計）</small></div>
+    <div class="f">Time to Network Readiness<small>新規参画者が、使える社内の支えに届くまでの時間（長期のプログラム KPI）</small></div>
+  </div>
+  <div class="notice rev"><span>⚠️</span><div><b>測れないこと</b>　現時点で実測値は存在しません。小規模・90日の PoV では、離職減少の因果効果を断定できません。「仮説を反証するための実験」として設計します。</div></div>
+</section>
+
+<!-- ROADMAP -->
+<section class="sec" id="roadmap">
+  <div class="sec-label">Roadmap</div>
+  <h2 class="sec-h rev">小さく始めて、<span class="grad">承認を取りながら広げる</span></h2>
+  <p class="sec-desc rev">今は合成データ（MVP0）。実データを扱う前に、承認と本人確認が必要です。</p>
+
+  <div class="road">
+    <div class="ph rev" style="--c:var(--green)">
+      <div class="ph-k">PHASE 0 · NOW</div>
+      <h3>設計と測定計画</h3>
+      <div class="when">約 1 か月（承認不要の範囲）</div>
+      <ul>
+        <li>自社の退職理由の上位を確認し、4原因の優先順位を決める</li>
+        <li>Ramp の対象コホート（直近の中途・新卒）と、比較群の取り方を決める</li>
+        <li>Layer 3 の指標（90日・1年定着率、サーベイ設問）を人事と合意</li>
+        <li>合成データのデモで、現場と HRBP が体験レビュー</li>
+      </ul>
+      <div class="gate">ゲート：測定計画の合意</div>
+    </div>
+    <div class="ph rev" style="--c:var(--blue);transition-delay:.08s">
+      <div class="ph-k">PHASE 1 · PoV</div>
+      <h3>90日 Shadow PoV</h3>
+      <div class="when">承認後（小規模コホート）</div>
+      <ul>
+        <li>承認済みデータで、Ramp 対象者に限定して実施</li>
+        <li>TSTE は Shadow Mode（実配置は変えない）</li>
+        <li>認証を SSO へ（現状はヘッダー自己申告。ADR-016）</li>
+        <li>データ分類・保存期間・同意撤回の条件を確定</li>
+      </ul>
+      <div class="gate">ゲート：G1 承認・認証方式・データ分類（DR-06 ほか）</div>
+    </div>
+    <div class="ph rev" style="--c:var(--purple);transition-delay:.16s">
+      <div class="ph-k">PHASE 2 · SCALE</div>
+      <h3>拡張と欠けている手</h3>
+      <div class="when">PoV の結果を踏まえて</div>
+      <ul>
+        <li>People Support（相談の入口）の実装（ADR-014）</li>
+        <li>本人専用の機会マップ（CG-06）</li>
+        <li>本人向け「つながり・キャリアの気づき」の追加</li>
+        <li>Flag 配下機能（S4〜S6・Capability Graph・DFI）の段階的な有効化</li>
+      </ul>
+      <div class="gate">ゲート：Controlled Pilot（SSO・権限・監査）</div>
+    </div>
+  </div>
+
+  <div class="gap-box rev">
+    <h4>現状で足りていないもの（正直な空白）</h4>
+    <div class="gap-g">
+      <div><span class="st st-idea">提案</span><span>本人向けの「キャリア・つながりの気づき」：ギャップの先に、「次の機会」へつなぐ導線（未実装。本人にだけ表示、個人予測なし）</span></div>
+      <div><span class="st st-plan">未承認</span><span>People Support：誰かに話したい時の入口。重大カテゴリは正式窓口へ案内</span></div>
+      <div><span class="st st-no">保留</span><span>実社員データ・SSO・本人確認：現在はデモ用の自己申告ヘッダー</span></div>
+      <div><span class="st st-no">不可</span><span>Network データの組織別集計：HC-R4 により現状は不可。扱うなら別 ADR が必要</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec" id="cta">
+  <div class="sec-label" style="justify-content:center;">Decisions Needed</div>
+  <h2 class="cta-h rev">まず <span class="grad">4つのことだけ</span>、決めてください</h2>
+  <p class="sec-desc rev" style="margin:0 auto;">残りは、承認ゲートに沿って進められます。</p>
+  <div class="dec">
+    <div class="dec-i rev"><div class="dec-n">1</div><div><h4>最優先の離職要因はどれか</h4><p>4原因のうち、自社の退職理由データで最も効いているものを選ぶ。</p></div></div>
+    <div class="dec-i rev" style="transition-delay:.06s"><div class="dec-n">2</div><div><h4>PoV の対象コホート</h4><p>Ramp の対象（中途・新卒のどれ、何名、比較群）。</p></div></div>
+    <div class="dec-i rev" style="transition-delay:.12s"><div class="dec-n">3</div><div><h4>効果測定の方法に合意</h4><p>Layer 3 の定着率とサーベイを人事と取り決め、因果は断定しないと明記。</p></div></div>
+    <div class="dec-i rev" style="transition-delay:.18s"><div class="dec-n">4</div><div><h4>本人向けの気づき機能を追加するか</h4><p>個人予測なし・本人のみ表示の条件で、新規スライスを起こすか。</p></div></div>
+  </div>
+</section>
+
+<footer>
+  Network Compass 内部設計資料 · 合成データのみ。Accenture の正式な施策・承認済み人事方針・実績を表明するものではありません。<br>
+  根拠：docs/product/product-principles.md ／ tste-requirements-current.md ／ kpi-model.md ／ domain/network-ramp.md ／ ADR-011〜018
+</footer>
+
+<script>
+function initHeroCanvas(){
+  const canvas=document.getElementById('hero-canvas'),ctx=canvas.getContext('2d');
+  let W,H;const nodes=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<85;i++){nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.38,vy:(Math.random()-.5)*.38,r:Math.random()*2.2+.6,op:Math.random()*.42+.1,col:Math.random()>.6?'p':'b'});}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<nodes.length;i++){for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[j].x-nodes[i].x,dy=nodes[j].y-nodes[i].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<150){ctx.strokeStyle='rgba(161,0,255,'+((1-d/150)*.09)+')';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();}
+    }}
+    nodes.forEach(n=>{
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle=n.col==='p'?'rgba(161,0,255,'+n.op+')':'rgba(0,200,255,'+(n.op*.65)+')';ctx.fill();
+      n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+function initHeroCounters(){
+  document.querySelectorAll('[data-hero]').forEach(el=>{
+    const end=parseInt(el.dataset.hero,10);
+    if(end===0){el.textContent='0';return;}
+    let s=0;const inc=end/(1400/16);
+    const t=setInterval(()=>{s+=inc;if(s>=end){s=end;clearInterval(t);}el.textContent=Math.floor(s);},16);
+  });
+}
+function initReveal(){
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}});},{threshold:.1});
+  document.querySelectorAll('.rev').forEach(el=>obs.observe(el));
+}
+function initScrollDots(){
+  const secs=['hero','reframe','causes','journey','features','team','talent','gov','measure','roadmap'];
+  const dots=document.querySelectorAll('.sdot');
+  dots.forEach((d,i)=>d.addEventListener('click',()=>{const el=document.getElementById(secs[i]);if(el)el.scrollIntoView({behavior:'smooth'});}));
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const idx=secs.indexOf(e.target.id);if(idx<0)return;
+    dots.forEach(d=>d.classList.remove('active'));if(dots[idx])dots[idx].classList.add('active');
+  });},{threshold:.35});
+  secs.forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+}
+document.addEventListener('DOMContentLoaded',()=>{initHeroCanvas();initHeroCounters();initReveal();initScrollDots();});
+</script>
+</body>
+</html>
