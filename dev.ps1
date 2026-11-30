@@ -1,4 +1,4 @@
-# dev.ps1  -  Network Compass ローカル開発環境 起動スクリプト
+﻿# dev.ps1  -  Network Compass ローカル開発環境 起動スクリプト
 #
 # 使い方:
 #   .\dev.ps1          # 通常起動（初回は DB 初期化+シード、2回目以降はそのまま起動）
