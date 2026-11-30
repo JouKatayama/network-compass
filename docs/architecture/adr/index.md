@@ -22,12 +22,13 @@ Accepted (2026-11-09):
 
 Accepted (2026-11-17):
 
-- ADR-015 TSTE Capability Graph — read-only projection of existing constraint results (CGSM) — **Accepted (Slices 1-3 implemented behind a flag; later slices not started)**
+- ADR-015 TSTE Capability Graph — read-only projection of existing constraint results (CGSM) — **Accepted (Slices 1-4 implemented behind a flag; Slice 5, the member's own opportunity map, waits for identity)**
 
 Proposed (not yet approved):
 
 - ADR-016 TSTE verified identity (replace self-asserted role headers) — **Proposed; stage 0 (production closed) 2026-11-17, stages 1-2 (fake IdP only) 2026-11-18, stage 3 web side only (cookie to bearer, origin check, logout; no login or session issuing yet)**
-- ADR-017 Team Context Intelligence (TCI) as a separate bounded context — **Proposed; no code yet**
+- ADR-017 Team Context Intelligence (TCI) as a separate bounded context — **Proposed; Slices 1-2 implemented behind a flag (2026-11-27 and 2026-11-28); not an approval of the ADR; Slice 3 waits for identity**
 - ADR-018 Decision Flow Intelligence (DFI) as a separate bounded context — **Proposed; S0-S4 implemented behind flags (S0 2026-11-17, S1-S4 2026-11-18); not an approval of the ADR**
+- ADR-019 How to measure the effect of recommendations (IRA) without a personal behaviour log — **Proposed (2026-11-28); no code; needs Privacy and the Network owner to read HC-R4**
 
 Any conflicting architectural change requires a new ADR proposal.
