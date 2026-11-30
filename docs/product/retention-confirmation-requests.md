@@ -7,6 +7,8 @@
 | 前提 | 受け取る人は、このリポジトリを読めない。**各通は、それだけで読めるように書いた** |
 | 関連 | [retention-causes-plan.md](retention-causes-plan.md)、[retention-measurement-plan.md](retention-measurement-plan.md)、[ADR-019](../architecture/adr/ADR-019-recommendation-effect-measurement.md) |
 
+**回答の状況:** 依頼 1 には、ユーザーから 2026-11-28 に回答があった（案 B を採用、HC-R4 の例外を認める、窓 14 日、最小 10 人、運用は人事責任者、同意文は記載のとおり）。内容は [ADR-019](../architecture/adr/ADR-019-recommendation-effect-measurement.md) の「回答と採用」。**Privacy・Network の担当本人の承認が別に必要なら、この依頼は、まだ送る意味がある。** 依頼 2・3 は、未回答。
+
 **共通の注意:** Network Compass は、合成データだけで動く内部の設計物です。**効果の実測値はなく、離職が減る因果は、PoV でも断定しません。** 実データは、どの確認にも使っていません。
 
 ---
