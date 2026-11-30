@@ -12,7 +12,7 @@ API_TESTS = TCI_TESTS.parent
 WEB_TESTS = ROOT / "apps" / "web" / "tests"
 
 BACKEND_REF = re.compile(r"`(test_\w+\.py)(?:::(test_\w+))?`")
-WEB_REF = re.compile(r"`(tci-(?:workspace|proxy)\.test\.tsx?)(?:::([^`]+))?`")
+WEB_REF = re.compile(r"`(tci-(?:workspace|proxy|feedback)\.test\.tsx?)(?:::([^`]+))?`")
 AT_ROW = re.compile(r"^\| (AT-TCI-\d{2}) \|(.*)$", re.MULTILINE)
 DONE = ("✅", "🔶")
 

@@ -26,19 +26,29 @@ function call(
   method: string,
   path: string,
   headers: Record<string, string> = {},
+  body?: string,
 ) {
-  return route.GET(
-    new Request(`http://localhost:3100/api/tci/${path}`, { headers, method }),
+  const handler = method === "PUT" ? route.PUT : route.GET;
+  return handler(
+    new Request(`http://localhost:3100/api/tci/${path}`, {
+      body,
+      headers,
+      method,
+    }),
     { params: Promise.resolve({ path: path.split("?")[0]!.split("/") }) },
   );
 }
 
-describe("the TCI proxy lets through only the four reads the screen uses", () => {
+const MY_ORIGIN = { origin: "http://localhost:3100" };
+
+describe("the TCI proxy lets through only the reads and the two writes the screen uses", () => {
   it.each([
     "me/projects",
     "projects/project-demo-a/brief",
     "projects/project-demo-a/recommendations",
     "recommendations/tci-rec-0123456789abcdef/explanation",
+    "projects/project-demo-a/feedback",
+    "me/settings",
   ])("forwards GET %s", async (path) => {
     const api = stubApi();
     const response = await call("GET", path, {
@@ -68,12 +78,65 @@ describe("the TCI proxy lets through only the four reads the screen uses", () =>
     expect(api).not.toHaveBeenCalled();
   });
 
-  it("exposes no handler for anything that is not a read", () => {
+  it("exposes a handler for GET and PUT and for no other method", () => {
     const exported = Object.keys(route).filter((k) =>
-      ["POST", "PUT", "PATCH", "DELETE"].includes(k),
+      ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(k),
     );
-    expect(exported).toEqual([]);
-    expect(typeof route.GET).toBe("function");
+    expect(exported.sort()).toEqual(["GET", "PUT"]);
+  });
+
+  it.each([
+    ["recommendations/tci-rec-0123456789abcdef/feedback", '{"label":"useful"}'],
+    ["me/settings", '{"shownKinds":["work"]}'],
+  ])("forwards PUT %s with its body and nothing else", async (path, body) => {
+    const api = stubApi();
+    const response = await call(
+      "PUT",
+      path,
+      { ...MY_ORIGIN, "x-tci-actor": "member-demo-01", "x-tci-role": "member" },
+      body,
+    );
+    expect(response.status).toBe(200);
+    const [url, init] = api.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(`http://127.0.0.1:8000/api/v1/tci/${path}`);
+    expect(init.method).toBe("PUT");
+    expect(init.body).toBe(body);
+    expect(init.headers).toMatchObject({
+      "Content-Type": "application/json",
+      "x-tci-actor": "member-demo-01",
+    });
+  });
+
+  it.each([
+    "audit",
+    "me/projects",
+    "projects/project-demo-a/feedback",
+    "projects/project-demo-a/brief",
+    "recommendations/x/explanation",
+    "settings",
+    "me/settings/extra",
+    "recommendations/x/feedback/extra",
+    "projects/../audit",
+  ])("answers 404 for PUT %s without asking the API", async (path) => {
+    const api = stubApi();
+    expect((await call("PUT", path, MY_ORIGIN, "{}")).status).toBe(404);
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["recommendations/tci-rec-0123456789abcdef/feedback", '{"label":"useful"}'],
+    ["me/settings", '{"shownKinds":[]}'],
+  ])("refuses PUT %s that does not come from this site", async (path, body) => {
+    const api = stubApi();
+    const elsewhere: Record<string, string>[] = [
+      {},
+      { origin: "https://evil.example" },
+    ];
+    for (const headers of elsewhere) {
+      const response = await call("PUT", path, headers, body);
+      expect(response.status).toBe(403);
+    }
+    expect(api).not.toHaveBeenCalled();
   });
 
   it("carries the query string through untouched", async () => {

@@ -10,6 +10,7 @@ from app.tci.domain.context import MAX_SHOWN
 from app.tci.domain.fixtures import SYNTHETIC_TCI_V1 as DATA
 from app.tci.domain.governance import Actor, TciAction, TciAuditEvent, TciRole
 from app.tci.domain.models import TciDataset
+from tests.tci.memory import MemoryFeedback, MemoryPreferences
 
 A, B = "project-demo-a", "project-demo-b"
 
@@ -36,7 +37,7 @@ def service(
         now=lambda: datetime(2026, 11, 17, tzinfo=UTC),
         new_id=lambda: f"tci-audit-{next(counter)}",
     )
-    return ContextService(data, gate), store
+    return ContextService(data, gate, MemoryFeedback(), MemoryPreferences()), store
 
 
 def with_extra_assets(count: int) -> TciDataset:

@@ -210,7 +210,7 @@ v3.0 の PROS-FR-003 / PROS-AT-01 は「既存機能が退行しないこと」�
 | TCI-FR-004 | Why Recommended | P0 | implemented（暫定。Flag 配下） | `reason_codes.py` の「コード＋文言＋出典」。TCI 用に名前空間を分ける |
 | TCI-FR-005 | Team Directory | P0 | not_found | 人物の絞り込みは、既存の人物検索と役割が重なる。案件・Role に結びつく範囲に絞る（DR-24） |
 | TCI-FR-006 | Onboarding Brief | P0 | not_found | 既存の Network Ramp（`/me/network-ramp`）は**関係プロフィールに基づく**別物。名称の混同に注意 |
-| TCI-FR-007〜010 | 出典の詳細・公開の設定・通知設定・フィードバック | P0 | not_found | 公開の設定は TSTE の `SharedPreference`・`Purpose`（撤回は FR-057）と同じ考え方だが、**TCI 用の目的は別**。フィードバックは人物評価・TSTE に使わない |
+| TCI-FR-007〜010 | 出典の詳細・公開の設定・通知設定・フィードバック | P0 | partial | **フィードバック（FR-010）は implemented（暫定。Slice 2）**: 本人だけが読め、表示を変えず、人物評価・TSTE に使わない。**通知設定（FR-009）は、通知の仕組みが無いため、実際に効く「表示の選択」を作った**（通知の ON/OFF・静かな時間は未実装）。公開の設定（FR-008）は TSTE の `SharedPreference`・`Purpose`（撤回は FR-057）と同じ考え方だが、**TCI 用の目的は別**で、Slice 3。出典の詳細・誤情報の報告導線（FR-007）は未実装 |
 | TCI-FR-011 | 決定論的な推薦 | P0 | implemented（暫定。Flag 配下） | `snapshot_hash`・規則の版・同入力同出力の検査の流儀 |
 | TCI-FR-012・013 | スコープ確認、import・API の境界検査 | P0 | implemented（暫定。DR-19 の許可表を全体に広げた） | `test_boundary.py` は `app/tste` だけを守る。**全体の許可表に一般化する**（DR-19） |
 | TCI-FR-014 | 合成・Shadow の表示 | P0 | implemented（暫定。全画面・全応答に常時表示。Export は無い） | TSTE の表示（`isFictitious`・Shadow Mode）に倣う |

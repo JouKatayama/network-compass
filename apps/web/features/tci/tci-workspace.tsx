@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useSyncExternalStore } from "react";
 
 import {
@@ -8,15 +8,21 @@ import {
   fetchTciBrief,
   fetchTciExplanation,
   fetchTciFeatures,
+  fetchTciFeedback,
   fetchTciProjects,
   fetchTciRecommendations,
+  fetchTciSettings,
   getTciActor,
+  putTciFeedback,
+  putTciSettings,
   setTciActor,
   subscribeTciIdentity,
   tciErrorText,
   type BriefBlock,
   type BriefView,
   type EvidenceRef,
+  type FeedbackLabel,
+  type ItemKind,
   type ReasonCode,
   type Recommendation,
 } from "../../lib/api/tci";
@@ -177,7 +183,30 @@ function Why({ id }: { id: string }) {
   );
 }
 
-function Card({ item }: { item: Recommendation }) {
+const FEEDBACK_LABEL: Record<FeedbackLabel, string> = {
+  not_needed: "不要",
+  useful: "役に立った",
+  wrong_info: "誤情報",
+};
+
+const FEEDBACK_ORDER: FeedbackLabel[] = ["useful", "not_needed", "wrong_info"];
+
+const KIND_LABEL: Record<ItemKind, string> = {
+  knowledge: "資料・テンプレート",
+  work: "参画時の必読資料",
+};
+
+function Card({
+  item,
+  given,
+  saving,
+  onGive,
+}: {
+  item: Recommendation;
+  given: FeedbackLabel | undefined;
+  saving: boolean;
+  onGive: (label: FeedbackLabel) => void;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <li className="tste-card" data-testid="tci-recommendation">
@@ -211,23 +240,120 @@ function Card({ item }: { item: Recommendation }) {
         </button>
       </div>
       {open ? <Why id={item.recommendationId} /> : null}
+      <div
+        aria-label={`「${item.title}」への反応`}
+        className="tste-actions-row"
+        role="group"
+      >
+        {FEEDBACK_ORDER.map((label) => (
+          <button
+            aria-pressed={given === label}
+            disabled={saving}
+            key={label}
+            onClick={() => onGive(label)}
+            type="button"
+          >
+            {FEEDBACK_LABEL[label]}
+          </button>
+        ))}
+      </div>
     </li>
+  );
+}
+
+function SettingsPanel({ projectId }: { projectId: string }) {
+  const actor = useActor();
+  const client = useQueryClient();
+  const settings = useQuery({
+    queryFn: ({ signal }) => fetchTciSettings(signal),
+    queryKey: ["tci-settings", actor],
+    staleTime: 0,
+  });
+  const save = useMutation({
+    mutationFn: (kinds: ItemKind[]) => putTciSettings(kinds),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["tci-settings", actor] });
+      await client.invalidateQueries({
+        queryKey: ["tci-recommendations", actor, projectId],
+      });
+    },
+  });
+  if (settings.isError)
+    return (
+      <p className="tste-error" role="alert">
+        {tciErrorText(settings.error, "表示の設定を読み込めませんでした。")}
+      </p>
+    );
+  if (!settings.data) return null;
+  const shown = settings.data.shownKinds;
+  const toggle = (kind: ItemKind) =>
+    save.mutate(
+      shown.includes(kind) ? shown.filter((k) => k !== kind) : [...shown, kind],
+    );
+  return (
+    <fieldset className="tste-fieldset" disabled={save.isPending}>
+      <legend>一覧に出す種類</legend>
+      {(Object.keys(KIND_LABEL) as ItemKind[]).map((kind) => (
+        <label className="tste-field tste-field--inline" key={kind}>
+          <input
+            checked={shown.includes(kind)}
+            onChange={() => toggle(kind)}
+            type="checkbox"
+          />{" "}
+          <span>{KIND_LABEL[kind]}</span>
+        </label>
+      ))}
+      <p className="tste-muted tste-note">
+        あなたの一覧にだけ効きます。ほかの人の一覧は変わりません。通知は送りません（通知の仕組みは、まだありません）。
+      </p>
+      {save.isError ? (
+        <p className="tste-error" role="alert">
+          {tciErrorText(save.error, "保存できませんでした。")}
+        </p>
+      ) : null}
+    </fieldset>
   );
 }
 
 function RecommendationsPanel({ projectId }: { projectId: string }) {
   const actor = useActor();
+  const client = useQueryClient();
   const recs = useQuery({
     queryFn: ({ signal }) => fetchTciRecommendations(projectId, signal),
     queryKey: ["tci-recommendations", actor, projectId],
     staleTime: 0,
   });
+  const feedback = useQuery({
+    queryFn: ({ signal }) => fetchTciFeedback(projectId, signal),
+    queryKey: ["tci-feedback", actor, projectId],
+    staleTime: 0,
+  });
+  const give = useMutation({
+    mutationFn: (v: { id: string; label: FeedbackLabel }) =>
+      putTciFeedback(v.id, v.label),
+    onSuccess: () =>
+      client.invalidateQueries({
+        queryKey: ["tci-feedback", actor, projectId],
+      }),
+  });
+  const given = new Map(
+    (feedback.data?.entries ?? []).map((e) => [e.recommendationId, e.label]),
+  );
   return (
     <section aria-labelledby="tci-rec-heading">
       <h2 id="tci-rec-heading">あなたの担当に役立つ資料</h2>
       <p className="tste-muted tste-note">
         あなたの担当と、再利用が承認された資料の組み合わせだけを出します。人どうしを比べたり、並べたりはしません。見つかったことは、承認の代わりになりません。
       </p>
+      <SettingsPanel projectId={projectId} />
+      <p className="tste-muted tste-note">
+        「役に立った」「不要」「誤情報」は、あなただけに保存します。資料についての反応で、人の評価や配置には使いません。いまのところ、反応で表示は変わりません。
+      </p>
+      {give.isError ? (
+        <p className="tste-error" role="alert">
+          {tciErrorText(give.error, "反応を保存できませんでした。")}
+        </p>
+      ) : null}
       {recs.isLoading ? (
         <p className="tste-muted" role="status">
           読み込み中…
@@ -244,7 +370,17 @@ function RecommendationsPanel({ projectId }: { projectId: string }) {
       {recs.data?.items.length ? (
         <ul className="tste-plain-list">
           {recs.data.items.map((item) => (
-            <Card item={item} key={item.recommendationId} />
+            <Card
+              given={given.get(item.recommendationId)}
+              item={item}
+              key={item.recommendationId}
+              onGive={(label) =>
+                give.mutate({ id: item.recommendationId, label })
+              }
+              saving={
+                give.isPending && give.variables?.id === item.recommendationId
+              }
+            />
           ))}
         </ul>
       ) : null}

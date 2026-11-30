@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from app.tci.domain import enums, governance, models, views
+from app.tci.domain import enums, governance, models, preferences, views
 
 FORBIDDEN_TOKENS = {
     # protected attributes / sensitive data
@@ -34,7 +34,7 @@ def tokens(name: str) -> set[str]:
 
 def model_classes() -> list[type[BaseModel]]:
     found: list[type[BaseModel]] = []
-    for module in (models, views, governance):
+    for module in (models, views, governance, preferences):
         for _, member in inspect.getmembers(module, inspect.isclass):
             if (
                 issubclass(member, BaseModel)
@@ -62,7 +62,7 @@ def test_no_forbidden_field_names() -> None:
 
 def test_no_forbidden_enum_values() -> None:
     offenders = []
-    for module in (enums, governance):
+    for module in (enums, governance, preferences):
         for _, member in inspect.getmembers(module, inspect.isclass):
             if issubclass(member, enum.Enum) and member.__module__ == module.__name__:
                 offenders += [

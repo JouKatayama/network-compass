@@ -42,6 +42,12 @@ function routes(extra: Record<string, unknown> = {}, on = true) {
     "/api/tci/me/projects": PROJECTS,
     "/api/tci/projects/project-demo-a/brief": BRIEF,
     "/api/tci/projects/project-demo-a/recommendations": RECS,
+    "/api/tci/projects/project-demo-a/feedback": {
+      dataClass: "synthetic",
+      entries: [],
+      projectId: "project-demo-a",
+    },
+    "/api/tci/me/settings": { shownKinds: ["knowledge", "work"] },
     [`/api/tci/recommendations/${WHY.recommendation.recommendationId}/explanation`]:
       WHY,
     ...extra,

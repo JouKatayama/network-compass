@@ -1,8 +1,9 @@
-"""Team Context Intelligence routes (ADR-017 Slice 1). Registered only when the flag is on.
+"""Team Context Intelligence routes (ADR-017 Slices 1-2). Registered only when the flag is on.
 
-Read-only. Identity is a demo-grade claim in two headers, as in TSTE and DFI, and production stays
-closed until a verified identity exists (ADR-016). A project that does not exist and a project the
-caller is not in get the same answer, so no response says which projects exist.
+Reads, plus a member's own feedback and display choice. Nothing is sent anywhere. Identity is a
+demo-grade claim in two headers, as in TSTE and DFI, and production stays closed until a verified
+identity exists (ADR-016). A project that does not exist and a project the caller is not in get the
+same answer, so no response says which projects exist.
 """
 
 from typing import Annotated
@@ -14,12 +15,17 @@ from app.api.auth_gate import authenticate, pick_role
 from app.api.dependencies import DatabaseSession
 from app.api.errors import ApiError
 from app.auth.modes import effective_auth_mode
-from app.infrastructure.persistence.tci import SqlAlchemyTciAuditStore
+from app.infrastructure.persistence.tci import (
+    SqlAlchemyTciAuditStore,
+    SqlAlchemyTciFeedbackStore,
+    SqlAlchemyTciPreferenceStore,
+)
 from app.settings import ApiSettings
 from app.tci.application.access import AccessDeniedError, AccessGate
 from app.tci.application.service import ContextService, NotVisibleError
 from app.tci.domain.fixtures import SYNTHETIC_TCI_V1
 from app.tci.domain.governance import Actor, TciAction, TciAuditEvent, TciRole
+from app.tci.domain.preferences import FeedbackBody, FeedbackEntry, FeedbackList, Settings
 from app.tci.domain.views import BriefView, Explanation, ProjectList, RecommendationList
 
 router = APIRouter(prefix="/tci", tags=["tci"])
@@ -78,8 +84,13 @@ def get_gate(
 Gate = Annotated[AccessGate, Depends(get_gate)]
 
 
-def get_service(gate: Gate) -> ContextService:
-    return ContextService(SYNTHETIC_TCI_V1, gate)
+def get_service(gate: Gate, session: DatabaseSession) -> ContextService:
+    return ContextService(
+        SYNTHETIC_TCI_V1,
+        gate,
+        SqlAlchemyTciFeedbackStore(session),
+        SqlAlchemyTciPreferenceStore(session),
+    )
 
 
 Service = Annotated[ContextService, Depends(get_service)]
@@ -137,6 +148,42 @@ def recommendation_explanation(recommendation_id: str, service: Service) -> Expl
         raise _forbidden() from None
     except NotVisibleError:
         raise _not_found() from None
+
+
+@router.get("/projects/{project_id}/feedback", response_model=FeedbackList)
+def project_feedback(project_id: str, service: Service) -> FeedbackList:
+    try:
+        return service.feedback(project_id)
+    except AccessDeniedError:
+        raise _forbidden() from None
+    except NotVisibleError:
+        raise _not_found() from None
+
+
+@router.put("/recommendations/{recommendation_id}/feedback", response_model=FeedbackEntry)
+def give_feedback(recommendation_id: str, body: FeedbackBody, service: Service) -> FeedbackEntry:
+    try:
+        return service.give_feedback(recommendation_id, body.label)
+    except AccessDeniedError:
+        raise _forbidden() from None
+    except NotVisibleError:
+        raise _not_found() from None
+
+
+@router.get("/me/settings", response_model=Settings)
+def my_settings(service: Service) -> Settings:
+    try:
+        return service.settings()
+    except AccessDeniedError:
+        raise _forbidden() from None
+
+
+@router.put("/me/settings", response_model=Settings)
+def save_my_settings(body: Settings, service: Service) -> Settings:
+    try:
+        return service.save_settings(body)
+    except AccessDeniedError:
+        raise _forbidden() from None
 
 
 @router.get("/audit", response_model=AuditResponse)

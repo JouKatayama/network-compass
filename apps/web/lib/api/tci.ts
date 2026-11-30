@@ -89,6 +89,23 @@ export interface ProjectList {
   disclaimer: string;
 }
 
+export type FeedbackLabel = "useful" | "not_needed" | "wrong_info";
+
+export interface FeedbackEntry {
+  recommendationId: string;
+  label: FeedbackLabel;
+}
+
+export interface FeedbackList {
+  projectId: string;
+  entries: FeedbackEntry[];
+  dataClass: "synthetic";
+}
+
+export interface TciSettings {
+  shownKinds: ItemKind[];
+}
+
 export interface TciFeatures {
   tci: boolean;
 }
@@ -188,6 +205,24 @@ function get(url: string, signal?: AbortSignal): Promise<Response> {
   });
 }
 
+function send(
+  method: "PUT",
+  url: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
+  return fetch(url, {
+    body: JSON.stringify(body),
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...identityHeaders(),
+    },
+    method,
+    signal,
+  });
+}
+
 const BASE = "/api/tci";
 
 export async function fetchTciFeatures(
@@ -248,5 +283,53 @@ export async function fetchTciExplanation(
       signal,
     ),
     "fetch explanation",
+  );
+}
+
+export async function fetchTciFeedback(
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<FeedbackList> {
+  return readJson<FeedbackList>(
+    await get(
+      `${BASE}/projects/${encodeURIComponent(projectId)}/feedback`,
+      signal,
+    ),
+    "fetch feedback",
+  );
+}
+
+export async function putTciFeedback(
+  recommendationId: string,
+  label: FeedbackLabel,
+  signal?: AbortSignal,
+): Promise<FeedbackEntry> {
+  return readJson<FeedbackEntry>(
+    await send(
+      "PUT",
+      `${BASE}/recommendations/${encodeURIComponent(recommendationId)}/feedback`,
+      { label },
+      signal,
+    ),
+    "save feedback",
+  );
+}
+
+export async function fetchTciSettings(
+  signal?: AbortSignal,
+): Promise<TciSettings> {
+  return readJson<TciSettings>(
+    await get(`${BASE}/me/settings`, signal),
+    "fetch settings",
+  );
+}
+
+export async function putTciSettings(
+  shownKinds: ItemKind[],
+  signal?: AbortSignal,
+): Promise<TciSettings> {
+  return readJson<TciSettings>(
+    await send("PUT", `${BASE}/me/settings`, { shownKinds }, signal),
+    "save settings",
   );
 }

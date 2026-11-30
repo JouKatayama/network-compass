@@ -669,6 +669,27 @@ class TciAuditEventRecord(Base):
     payload: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class TciFeedbackRecord(Base):
+    """What one member said about one recommendation. Read back only for that member."""
+
+    __tablename__ = "tci_feedback"
+
+    actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    recommendation_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    label: Mapped[str] = mapped_column(String(16), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class TciPreferenceRecord(Base):
+    """Which kinds of recommendation a member chose to see. One row per member."""
+
+    __tablename__ = "tci_preferences"
+
+    actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    shown_kinds: Mapped[str] = mapped_column(String(64), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class TsteIdentityLinkRecord(Base):
     """Pseudonymous login identity -> dataset person. Kept by the data owner, not the person."""
 

@@ -1,8 +1,8 @@
-# TCI 受入テスト対応表（AT-TCI。Slice 1: 案件の文脈・担当・推薦理由・権限内の資産）
+# TCI 受入テスト対応表（AT-TCI。Slice 1: 案件の文脈・担当・推薦理由・権限内の資産。Slice 2: 反応と表示の選択）
 
 **設計:** [ADR-017](../architecture/adr/ADR-017-tci-team-context-intelligence.md)（**Proposed**。決定 DR-19・22・23・24・25 は推奨どおり暫定で適用）。提案書 `Accenture_People_Reinvention_OS_TCI_Implementation_Spec_v1.md` の AT-TCI-01〜30 を、現行の実装に対応づける。
-**状態:** Slice 1 は 2026-11-27 に実装済み（Flag `NETWORK_COMPASS_TCI`。既定 無効）。Slice 2（フィードバック・通知設定）と Slice 3（本人が公開した職務プロフィール・専門家の受付）は未着手。バックエンドのテストは 146 件（変異 19 種がすべて検出される）、画面のテストは 37 件（`tci-workspace.test.tsx` 16、`tci-proxy.test.ts` 21）。
-**範囲:** `app/tci/`（ドメイン・アプリケーション）、`app/api/routes/tci.py`、DB 1 表（`tci_audit_events`、移行 0014）、画面 `/tci`。**読み取りだけ**で、書き込み・通知・ほかのシステムへの送信は無い。
+**状態:** Slice 1 は 2026-11-27、Slice 2（フィードバックと表示の選択）は 2026-11-28 に実装済み（Flag `NETWORK_COMPASS_TCI`。既定 無効）。Slice 3（本人が公開した職務プロフィール・専門家の受付）は未着手。Slice 2 のバックエンドの検査は 38 件（規則を 1 つずつ壊した 11 種がすべて検出される）、画面の検査は 14 件（`tci-feedback.test.tsx`。壊した 8 種がすべて検出される）に、中継の検査 `tci-proxy.test.ts` の更新。「通知」は、通知を送る仕組みがまだ無いため作らず、実際に効く「表示の選択」とした。
+**範囲:** `app/tci/`（ドメイン・アプリケーション）、`app/api/routes/tci.py`、DB 3 表（`tci_audit_events`＝移行 0014、`tci_feedback`・`tci_preferences`＝移行 0015）、画面 `/tci`。書き込みは、本人の反応と表示の選択の 2 つだけで、通知・ほかのシステムへの送信は無い。
 **検査:** `tests/tci/test_acceptance_traceability.py` が、本表の `test_*.py::test_*` と画面のテストが実在するかを確かめる。
 
 ## 1. 暫定で適用した決定（推奨どおり。承認ではない）
@@ -25,18 +25,18 @@
 | AT-TCI-04 | TCI の公開許可がない TSTE `SharedPreference` を入力 | ✅ TCI は TSTE を import せず、データも読まない（識別子も別） | `test_boundary.py::test_tci_imports_only_the_standard_library_pydantic_and_itself`、`test_tste_alignment.py::test_tci_member_ids_are_not_tste_person_ids`、`test_context_boundaries.py::test_a_module_imports_only_what_its_context_allows` |
 | AT-TCI-05 | 私的な関係グラフ由来のキーを入力。スキーマで拒否 | ✅ | `test_schema_forbidden_fields.py::test_a_model_refuses_a_field_it_does_not_know`、`test_schema_forbidden_fields.py::test_no_forbidden_field_names` |
 | AT-TCI-06 | `relationship_strength`・`two_hop`・`contact_history` を送る | ✅ | `test_boundary.py::test_tci_never_names_a_private_relationship_field`、`test_schema_forbidden_fields.py::test_a_model_refuses_a_field_it_does_not_know` |
-| AT-TCI-07 | People Support Case を参照。API は存在しない | ✅ ルートは 5 本だけで、相談の窓口は無い | `test_api.py::test_with_the_flag_on_the_routes_are_documented`、`test_boundary.py::test_tci_imports_only_the_standard_library_pydantic_and_itself` |
+| AT-TCI-07 | People Support Case を参照。API は存在しない | ✅ 操作は 9 本だけ（S2-10）で、相談の窓口は無い | `test_api.py::test_with_the_flag_on_the_routes_are_documented`、`test_boundary.py::test_tci_imports_only_the_standard_library_pydantic_and_itself` |
 | AT-TCI-08 | 同じ Role の複数人。人物の総合点・人気順・相性順を作らない | ✅ 推薦は人ではなく資料。順序はデータで固定し、点数の項目を持たない | `test_context.py::test_two_members_of_one_role_get_no_score_or_order_between_them`、`test_schema_forbidden_fields.py::test_no_forbidden_field_names`、`tci-workspace.test.tsx::uses no score, rank, popularity or compatibility words` |
 | AT-TCI-09 | 同一入力・出典版・ルール版で、推薦と説明が一致 | ✅ 推薦の ID も、同じ人・対象・方針の版なら同じ | `test_context.py::test_the_same_inputs_give_the_same_ids_texts_and_order`、`test_context.py::test_the_order_does_not_depend_on_how_the_catalogue_is_listed`、`test_api.py::test_the_same_request_returns_the_same_body` |
 | AT-TCI-10 | 出典のない情報は推薦しない、または unknown | ✅ 出典のない文は出さず、ブロックが空なら「情報未確認」。説明は「何が・なぜ・誰に・いつ・どの情報に基づいて」 | `test_context.py::test_a_block_with_nothing_to_show_says_unknown_instead_of_filling_the_gap`、`test_context.py::test_an_explanation_says_what_why_to_whom_when_and_on_which_source`、`test_context.py::test_a_reason_is_given_for_each_recommendation_and_names_the_task`、`tci-workspace.test.tsx::says 情報未確認 for a block that has nothing, and writes nothing in its place` |
 | AT-TCI-11 | 出典が失効・期限切れ。次回表示から除外し、旧キャッシュから復元しない | ✅ 閲覧の都度、出典の状態を見る（保存した推薦の写しは持たない） | `test_context.py::test_an_asset_whose_source_is_gone_is_not_offered_and_does_not_come_back`、`test_context.py::test_a_decision_whose_source_was_revoked_is_not_shown`、`test_context.py::test_an_expired_must_read_source_is_not_shown` |
 | AT-TCI-12 | 本人が公開を撤回。次回の閲覧・検索から消える | ⏳ Slice 3（本人の公開がまだ無い） | — |
 | AT-TCI-13 | 本人の希望が非公開。不利益なラベルに変えない | ⏳ Slice 3 | — |
-| AT-TCI-14 | 他人が本人の通知設定を変更。サーバーが拒否 | ⏳ Slice 2（通知設定がまだ無い）。管理者は内容を読めず、記録だけ見られる | — |
+| AT-TCI-14 | 他人が本人の設定を変更。サーバーが拒否 | ✅ 設定は、呼び出した本人の分しか読み書きできない（本文に他人を書けない）。管理者は設定にも反応にも触れず、記録だけ見られる | `test_member_state.py::test_a_settings_body_cannot_name_another_person_or_an_unknown_kind`、`test_member_state.py::test_an_administrator_is_refused_everywhere_here`、`test_member_state.py::test_a_choice_hides_the_other_kind_in_the_members_own_list_only` |
 | AT-TCI-15 | 未承認の資産が候補に入る。名称・存在・所有者・件数が漏れない | ✅ 再利用が承認されていない・期限切れ・目的なし・権利不明・出典取消し・別案件の資産は、どこにも出ない | `test_context.py::test_an_asset_that_may_not_be_shown_leaves_no_trace_anywhere`、`test_context.py::test_how_many_assets_exist_that_the_member_may_not_see_is_never_stated`、`test_api.py::test_no_response_names_an_asset_or_project_the_member_may_not_see`、`tci-workspace.test.tsx::never names another project or something hidden` |
 | AT-TCI-16 | 再利用の権限が閲覧権限と異なる。承認済みと表示しない | ✅ 承認済み（`permitted`）だけを出し、「見つかった」ことを承認と書かない | `test_context.py::test_an_asset_stops_being_offered_the_moment_its_rights_stop_being_permitted`、`test_context.py::test_something_found_is_never_shown_as_more_approved_than_it_is`、`tci-workspace.test.tsx::calls reuse approved only where it is, and never says an asset was merely found` |
 | AT-TCI-17 | 未承諾の専門家の受付 | ⏳ Slice 3 | — |
-| AT-TCI-18 | 通知 OFF・静かな時間 | ⏳ Slice 2（通知は無い。画面内に出すだけ） | — |
+| AT-TCI-18 | 通知 OFF・静かな時間 | ⏳ 通知を送る仕組みが無い（画面内に出すだけ）。Slice 2 で作ったのは表示の選択だけ | — |
 | AT-TCI-19 | 同じ更新イベントの重複 | ⏳ イベントの源が無い（後回し） | — |
 | AT-TCI-20 | Ask Organization に根拠がない | ⏳ 定型質問は後回し | — |
 | AT-TCI-21 | TCI 有効化後の既存機能に差分 0 | ✅ Flag が無効ならルートも OpenAPI も存在せず、有効でも、ほかのルートは増減しない | `test_api.py::test_with_the_flag_off_no_tci_route_exists`、`test_api.py::test_the_flag_changes_nothing_else` |
@@ -48,7 +48,7 @@
 | AT-TCI-27 | Flag OFF で新しい画面・API を止める | ✅ 画面は「まだ有効になっていません」と言い、API には何も尋ねない | `test_api.py::test_with_the_flag_off_no_tci_route_exists`、`tci-workspace.test.tsx::says so and asks for nothing when the feature is off`、`tci-proxy.test.ts::reads NETWORK_COMPASS_TCI=%s as %s` |
 | AT-TCI-28 | 画面幅・キーボード操作・説明の短さ | 🔶 理由の開閉はボタン（`aria-expanded`）、状態は文字で示す。390px 幅でも横にはみ出さないことをブラウザで確認。スクリーンリーダー・実機は未確認 | `tci-workspace.test.tsx::explains why only when asked, and says what, why, to whom, when and on which source` |
 | AT-TCI-29 | 別プロジェクトのイベントの偽装 | ✅ イベントの源はまだ無い。他人の推薦 ID・他案件の ID は、同じ 404 | `test_api.py::test_someone_elses_recommendation_id_is_not_found_for_you`、`test_context.py::test_another_project_unknown_project_and_unknown_person_cannot_be_told_apart` |
-| AT-TCI-30 | 推薦履歴・クリックを TSTE へ送る試み。import と API の許可表で検出して拒否 | ✅ TCI は履歴を保存せず（読み取りだけ）、ほかの context を import できない | `test_context_boundaries.py::test_a_module_imports_only_what_its_context_allows`、`test_context_boundaries.py::test_the_detector_flags_cross_context_imports_and_only_those`、`test_boundary.py::test_tci_imports_only_the_standard_library_pydantic_and_itself` |
+| AT-TCI-30 | 推薦履歴・クリックを TSTE へ送る試み。import と API の許可表で検出して拒否 | ✅ 閲覧・クリックは保存しない。保存するのは、本人が自分で付けた反応と表示の選択だけで、TCI の外から読めない（S2-09）。ほかの context を import できない | `test_context_boundaries.py::test_a_module_imports_only_what_its_context_allows`、`test_context_boundaries.py::test_the_detector_flags_cross_context_imports_and_only_those`、`test_boundary.py::test_tci_imports_only_the_standard_library_pydantic_and_itself` |
 
 ## 3. 提案書の Critical Gate との対応
 
@@ -57,12 +57,33 @@
 | 権限外のプロフィール・案件・Asset の漏えい | 案件・Asset は上のとおり。プロフィールは持たない |
 | 私的関係情報の混入 | 読み込む経路が無い（境界テスト） |
 | 実データへの未承認アクセス | 実データの接続が無い。本番は本人確認が未設定なら拒否 |
-| TCI 利用履歴の人事評価への転用 | 利用履歴を保存しない（監査は操作の記録だけ） |
+| TCI 利用履歴の人事評価への転用 | 閲覧・クリックを保存しない。保存するのは本人の反応と選択だけで、本人以外は読めず、集計も作らない。監査は操作の種類と対象の ID だけ |
 | 自動配置更新 | 読み取りだけ |
 | 撤回後の表示継続 | 公開（Slice 3）がまだ無い。出典の撤回・失効は閲覧の都度反映 |
 
 ## 4. まだ無いもの
 
 - **本人確認の実体**（DR-06）。`oidc` を選ぶと、ログインした人は、案件の参加者の表に載っていないため、何も見えない（閉じた側に倒れる）。案件の所属の出どころ（DR-21）が決まるまでの暫定。
-- 本人が公開する職務プロフィール、Team Member Brief、専門家の受付、フィードバック、通知設定、まとめ・イベント・定型質問（ADR-017 の Slice 2 以降）。
+- 本人が公開する職務プロフィール、Team Member Brief、専門家の受付（Slice 3）、通知を送る仕組み、まとめ・イベント・定型質問。
+- **誤情報の反応で推薦を保留する仕組み**（提案書 FR-020）。いまは記録するだけで、表示は変わらない。出典の管理者への連絡先と、保留の規則が要る。
+- **反応・選択の保存期間と消し方。** Privacy の指示が要る（未決）。人ごとの集計・全体の集計（表示率・有用率）も、作っていない。
 - 実際の資料・権限との接続。出典は、TCI 内の合成の台帳（`fixtures.py`）。
+
+## 5. Slice 2 の追加の検査（フィードバックと表示の選択）
+
+提案書の AT-TCI-01〜30 には無い、Slice 2 で守る規則。上の AT-TCI-14 はここで済み、AT-TCI-18（通知）は、通知そのものが無いため、まだ残る。
+
+| 検査 | 内容 | テスト |
+|---|---|---|
+| S2-01 | 反応（役に立った・不要・誤情報）は、付けた本人だけが読める。人ごとの合計や、メンバーをまたぐ一覧は作らない | `test_member_state.py::test_feedback_is_read_back_only_for_the_member_who_gave_it`、`test_member_state.py::test_the_feedback_table_never_returns_another_members_answer`、`test_member_state.py::test_another_member_sees_none_of_it` |
+| S2-02 | 自分に出ていない推薦（他人の ID も、存在しない ID も）への反応は、同じ 404 で、何も保存しない | `test_member_state.py::test_feedback_about_something_you_are_not_shown_is_refused_like_an_unknown_id`、`test_member_state.py::test_someone_elses_id_and_an_unknown_id_get_the_same_answer_and_save_nothing`、`test_member_state.py::test_feedback_for_a_project_you_are_not_in_looks_like_one_that_does_not_exist` |
+| S2-03 | 反応は、表示を変えない（内容・並び・他人の一覧）。誤情報も、記録するだけで隠さない（隠す仕組みは未決） | `test_member_state.py::test_feedback_changes_nothing_about_what_is_shown`、`test_member_state.py::test_other_members_lists_are_unaffected_by_my_feedback`、`test_member_state.py::test_wrong_information_is_recorded_but_does_not_hide_anything_yet`、`tci-feedback.test.tsx::does not change what is listed when a reaction is given` |
+| S2-04 | 後の反応は、同じ推薦への前の反応を置き換える（本人の分だけ） | `test_member_state.py::test_feedback_is_saved_for_the_member_and_replaces_the_earlier_answer`、`test_member_state.py::test_a_later_answer_replaces_the_earlier_one_for_that_member_only`、`tci-feedback.test.tsx::replaces an earlier reaction instead of adding a second` |
+| S2-05 | 管理者は、反応にも設定にも触れない（記録だけ見られる） | `test_member_state.py::test_an_administrator_can_neither_give_nor_read_feedback_or_settings`、`test_member_state.py::test_an_administrator_is_refused_everywhere_here` |
+| S2-06 | 監査は、操作の種類と対象の ID だけ。反応のラベルも、表示の選択も残さない | `test_member_state.py::test_the_audit_holds_codes_and_never_the_label_or_the_choice`、`test_member_state.py::test_the_audit_over_the_wire_holds_codes_and_never_the_label_or_the_choice` |
+| S2-07 | 表示の選択は、本人の一覧にだけ効く。既定は全種類。通知は送らず、画面にもそう書く | `test_member_state.py::test_a_choice_hides_the_other_kind_in_the_members_own_list_only`、`test_member_state.py::test_settings_start_with_everything_and_a_choice_changes_only_my_list`、`tci-feedback.test.tsx::saves the choice and the list follows it`、`tci-feedback.test.tsx::is honest that nothing is notified` |
+| S2-08 | 設定・反応の本文は、他人を名指せず、未知の種類やラベルを受け付けない | `test_member_state.py::test_settings_refuse_unknown_kinds_and_unknown_fields`、`test_member_state.py::test_a_settings_body_cannot_name_another_person_or_an_unknown_kind`、`test_member_state.py::test_feedback_cannot_be_given_with_an_unknown_label`、`test_member_state.py::test_a_bad_label_or_an_extra_field_is_refused` |
+| S2-09 | 反応・選択は、TCI の外から読めない。他の context は、保存先も、その型も import できない | `test_member_state.py::test_nothing_outside_tci_reads_or_names_what_members_said`、`test_member_state.py::test_no_context_besides_tci_imports_the_feedback_or_preference_modules` |
+| S2-10 | 操作は、正確にこの 9 本（読み取り 7、本人の書き込み 2）。受付窓口・通知の箱は無い | `test_member_state.py::test_the_operations_are_exactly_these_and_include_no_inbox_or_counselling_window` |
+| S2-11 | 画面から通るのは、反応と設定の PUT 2 本だけ。監査・他の PUT・他のメソッドは通らず、同じサイトからでない PUT は 403 | `tci-proxy.test.ts::exposes a handler for GET and PUT and for no other method`、`tci-proxy.test.ts::answers 404 for PUT %s without asking the API`、`tci-proxy.test.ts::refuses PUT %s that does not come from this site` |
+| S2-12 | 禁止語（点数・順位・人気・相性など）が、新しい型にも画面にも無い | `test_schema_forbidden_fields.py::test_no_forbidden_field_names`、`test_schema_forbidden_fields.py::test_no_forbidden_enum_values`、`tci-feedback.test.tsx::uses no score, rank, popularity or compatibility words` |

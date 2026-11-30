@@ -4,13 +4,18 @@ import { proxyTci } from "../../../../lib/server/tci-proxy";
 
 export const dynamic = "force-dynamic";
 
-// Exactly the endpoints the screen uses, and only reads. Nothing else under /tci (the audit
-// included) is reachable from the browser.
+// Exactly the endpoints the screen uses. The audit is not among them: nothing under /tci that
+// is not listed here is reachable from the browser. The only writes are a member's own feedback
+// and display choice, both PUT, both answered for the caller alone.
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^me\/projects$/ },
   { method: "GET", pattern: /^projects\/[\w-]+\/brief$/ },
   { method: "GET", pattern: /^projects\/[\w-]+\/recommendations$/ },
   { method: "GET", pattern: /^recommendations\/[\w-]+\/explanation$/ },
+  { method: "GET", pattern: /^projects\/[\w-]+\/feedback$/ },
+  { method: "GET", pattern: /^me\/settings$/ },
+  { method: "PUT", pattern: /^recommendations\/[\w-]+\/feedback$/ },
+  { method: "PUT", pattern: /^me\/settings$/ },
 ];
 
 async function forward(
@@ -25,7 +30,13 @@ async function forward(
     return NextResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
   }
   const target = `/api/v1/tci/${path.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
-  return proxyTci(request, target);
+  if (request.method === "GET") return proxyTci(request, target);
+  return proxyTci(request, target, {
+    body: await request.text(),
+    headers: { "Content-Type": "application/json" },
+    method: request.method,
+  });
 }
 
 export const GET = forward;
+export const PUT = forward;
