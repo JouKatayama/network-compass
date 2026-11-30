@@ -144,6 +144,9 @@ Write-Ok "API ウィンドウを開きました → http://localhost:8000"
 # ─── 7. フロントエンドを新規ウィンドウで起動 ────────────────────────
 Write-Step "7" "フロントエンドを起動 (port 3000)..."
 $webCmd = @"
+# Writes (POST/PUT) are accepted only from the site itself. next dev listens on 0.0.0.0, so the
+# browser's localhost has to be allowed (see NETWORK_COMPASS_ALLOWED_ORIGINS in .env.example).
+`$env:NETWORK_COMPASS_ALLOWED_ORIGINS = 'http://localhost:3000,http://127.0.0.1:3000'
 Set-Location '$WebDir'
 Write-Host ''
 Write-Host '  Network Compass Frontend  (port 3000)' -ForegroundColor Magenta
