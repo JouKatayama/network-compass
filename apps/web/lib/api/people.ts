@@ -49,9 +49,11 @@ export function searchPeopleFiltered(
   query: string,
   skillId: string | null,
   signal?: AbortSignal,
+  organizationId?: string | null,
 ): Promise<PersonSearchPageSchema> {
   const params = new URLSearchParams({ limit: "30", q: query });
   if (skillId) params.set("skillId", skillId);
+  if (organizationId) params.set("organizationId", organizationId);
   return readPeopleResponse<PersonSearchPageSchema>(
     `/api/people/search?${params}`,
     signal,

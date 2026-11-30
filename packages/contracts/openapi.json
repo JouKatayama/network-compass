@@ -2149,6 +2149,100 @@
         "title": "IndicatorKind",
         "type": "string"
       },
+      "InsightActionSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "PEOPLE_SEARCH",
+              "SETTINGS_SKILLS"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "organizationId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizationid"
+          }
+        },
+        "required": [
+          "kind",
+          "label"
+        ],
+        "title": "InsightActionSchema",
+        "type": "object"
+      },
+      "InsightSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/InsightActionSchema"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "insightId": {
+            "title": "Insightid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "ORG_BRIDGE",
+              "SKILL_VISIBILITY"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "insightId",
+          "kind",
+          "headline",
+          "basis",
+          "action"
+        ],
+        "title": "InsightSchema",
+        "type": "object"
+      },
+      "InsightsResponseSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InsightSchema"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "notice": {
+            "title": "Notice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "notice"
+        ],
+        "title": "InsightsResponseSchema",
+        "type": "object"
+      },
       "InteractionCaptureRequestSchema": {
         "additionalProperties": false,
         "properties": {
@@ -6786,6 +6880,58 @@
         "summary": "Get network updates and insight for the home feed",
         "tags": [
           "home"
+        ]
+      }
+    },
+    "/api/v1/me/insights": {
+      "get": {
+        "operationId": "get_insights_api_v1_me_insights_get",
+        "parameters": [
+          {
+            "description": "Development/test-only synthetic persona external ID, for example P001.",
+            "in": "header",
+            "name": "X-Network-Compass-Persona",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Development/test-only synthetic persona external ID, for example P001.",
+              "title": "X-Network-Compass-Persona"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsResponseSchema"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get insights for the current user only (nothing is stored; shown to nobody else)",
+        "tags": [
+          "me"
         ]
       }
     },

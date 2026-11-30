@@ -5,8 +5,10 @@ from fastapi import APIRouter, status
 
 from app.api.dependencies import CurrentPersonId, DatabaseSession
 from app.api.errors import ApiError
+from app.application.insights import InsightsQueryService
 from app.application.network_gap import NetworkGapQueryService
 from app.domain.enums import CollaborationOutcomeType
+from app.domain.insights import NOTICE as INSIGHTS_NOTICE
 from app.infrastructure.database import transaction_boundary
 from app.infrastructure.persistence.repositories import (
     CollaborationOutcomeRepository,
@@ -14,6 +16,7 @@ from app.infrastructure.persistence.repositories import (
     SqlAlchemyFactRepository,
     SqlAlchemyRelationshipProfileRepository,
 )
+from app.models.insights import InsightActionSchema, InsightSchema, InsightsResponseSchema
 from app.models.my_skills import (
     AddSkillRequestSchema,
     MySkillSchema,
@@ -82,6 +85,36 @@ def get_network_gaps(
             )
             for item in report.gaps
         ]
+    )
+
+
+@router.get(
+    "/insights",
+    response_model=InsightsResponseSchema,
+    summary="Get insights for the current user only (nothing is stored; shown to nobody else)",
+)
+def get_insights(
+    current_person_id: CurrentPersonId, session: DatabaseSession
+) -> InsightsResponseSchema:
+    service = InsightsQueryService(
+        SqlAlchemyFactRepository(session), SqlAlchemyRelationshipProfileRepository(session)
+    )
+    return InsightsResponseSchema(
+        items=[
+            InsightSchema(
+                insight_id=item.insight_id,
+                kind=item.kind.value,
+                headline=item.headline,
+                basis=item.basis,
+                action=InsightActionSchema(
+                    kind=item.action.kind.value,
+                    label=item.action.label,
+                    organization_id=item.action.organization_id,
+                ),
+            )
+            for item in service.get_for_current_user(current_person_id)
+        ],
+        notice=INSIGHTS_NOTICE,
     )
 
 

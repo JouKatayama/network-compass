@@ -8,12 +8,19 @@ import { fetchSkills } from "../../lib/api/project-compatibility";
 import { searchPeopleFiltered } from "../../lib/api/people";
 import { AppRail } from "../shared/app-rail";
 
-export function ExploreView() {
+export function ExploreView({
+  initialOrganizationId = null,
+}: {
+  initialOrganizationId?: string | null;
+}) {
   const nameInputId = useId();
   const skillSelectId = useId();
 
   const [query, setQuery] = useState("");
   const [skillId, setSkillId] = useState<string>("");
+  const [organizationId, setOrganizationId] = useState<string | null>(
+    initialOrganizationId,
+  );
 
   const deferredQuery = useDeferredValue(query);
   const deferredSkillId = useDeferredValue(skillId);
@@ -25,13 +32,25 @@ export function ExploreView() {
   });
 
   const { data: results, isFetching } = useQuery({
-    queryKey: ["people-explore", deferredQuery, deferredSkillId],
+    queryKey: [
+      "people-explore",
+      deferredQuery,
+      deferredSkillId,
+      organizationId,
+    ],
     queryFn: ({ signal }) =>
-      searchPeopleFiltered(deferredQuery, deferredSkillId || null, signal),
+      searchPeopleFiltered(
+        deferredQuery,
+        deferredSkillId || null,
+        signal,
+        organizationId,
+      ),
     staleTime: 30_000,
   });
 
   const items = results?.items ?? [];
+  const organizationName = items.find((i) => i.person.organization)?.person
+    .organization?.name;
 
   return (
     <div className="app-shell">
@@ -42,7 +61,11 @@ export function ExploreView() {
           <h1>メンバーを探す</h1>
         </header>
 
-        <div className="explore-filters" role="search" aria-label="メンバー検索フィルター">
+        <div
+          className="explore-filters"
+          role="search"
+          aria-label="メンバー検索フィルター"
+        >
           <div className="explore-filter-group">
             <label className="explore-filter-label" htmlFor={nameInputId}>
               名前で検索
@@ -75,6 +98,23 @@ export function ExploreView() {
               ))}
             </select>
           </div>
+
+          {organizationId ? (
+            <div className="explore-filter-group">
+              <span className="explore-filter-label">本部で絞り込み中</span>
+              <span className="explore-filter-chip">
+                {organizationName ?? "選んだ本部"}
+                <button
+                  aria-label="本部の絞り込みを解除"
+                  className="explore-filter-chip-clear"
+                  onClick={() => setOrganizationId(null)}
+                  type="button"
+                >
+                  ×
+                </button>
+              </span>
+            </div>
+          ) : null}
         </div>
 
         {results && (
@@ -91,7 +131,9 @@ export function ExploreView() {
                   className="explore-person-card"
                   href={`/people/${person.personId}`}
                 >
-                  <span className="explore-person-name">{person.displayName}</span>
+                  <span className="explore-person-name">
+                    {person.displayName}
+                  </span>
                   {person.role && (
                     <span className="explore-person-role">{person.role}</span>
                   )}
@@ -101,7 +143,7 @@ export function ExploreView() {
           </ul>
         ) : results && !isFetching ? (
           <p className="explore-empty">
-            {query || skillId
+            {query || skillId || organizationId
               ? "条件に合うメンバーが見つかりませんでした。"
               : "名前やスキルで絞り込んでください。"}
           </p>

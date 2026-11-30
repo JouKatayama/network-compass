@@ -17,6 +17,7 @@ import {
 import type { RecommendationSchema } from "../../lib/api/generated";
 import { useLocale, useT } from "../../lib/i18n/locale-context";
 import { home, recommendedActions } from "../../lib/i18n/translations";
+import { InsightsSection } from "./insights-section";
 import { AppRail } from "../shared/app-rail";
 
 const REASON_LABELS_JA: Record<string, string> = {
@@ -58,11 +59,9 @@ function formatTimeAgo(isoDate: string, locale: "ja" | "en"): string {
   const diff = Date.now() - new Date(isoDate).getTime();
   const hours = Math.floor(diff / 3_600_000);
   if (hours < 1) return locale === "ja" ? "今" : "just now";
-  if (hours < 24)
-    return locale === "ja" ? `${hours}時間前` : `${hours}h ago`;
+  if (hours < 24) return locale === "ja" ? `${hours}時間前` : `${hours}h ago`;
   const days = Math.floor(diff / 86_400_000);
-  if (days < 30)
-    return locale === "ja" ? `${days}日前` : `${days}d ago`;
+  if (days < 30) return locale === "ja" ? `${days}日前` : `${days}d ago`;
   return locale === "ja"
     ? `${Math.floor(days / 30)}ヶ月前`
     : `${Math.floor(days / 30)}mo ago`;
@@ -76,8 +75,7 @@ function formatLastContact(
   const days = Math.floor(
     (Date.now() - new Date(isoDate).getTime()) / 86_400_000,
   );
-  if (days < 7)
-    return locale === "ja" ? `${days}日前` : `${days}d ago`;
+  if (days < 7) return locale === "ja" ? `${days}日前` : `${days}d ago`;
   if (days < 30)
     return locale === "ja"
       ? `${Math.floor(days / 7)}週間前`
@@ -216,9 +214,7 @@ function ReconnectCard({
             </div>
           )}
         </div>
-        {timeLabel && (
-          <span className="rec-reconnect-time">{timeLabel}</span>
-        )}
+        {timeLabel && <span className="rec-reconnect-time">{timeLabel}</span>}
       </button>
       <div
         className="rec-action-ladder"
@@ -304,8 +300,7 @@ export function HomeScreen() {
   const t = useT();
   const projectSkillNames = useProjectSkillNames();
 
-  const reasonLabels =
-    locale === "ja" ? REASON_LABELS_JA : REASON_LABELS_EN;
+  const reasonLabels = locale === "ja" ? REASON_LABELS_JA : REASON_LABELS_EN;
   const updateLabels =
     locale === "ja" ? UPDATE_TYPE_LABELS_JA : UPDATE_TYPE_LABELS_EN;
   const actions = recommendedActions(locale);
@@ -458,10 +453,7 @@ export function HomeScreen() {
                               )}
                               <div className="ramp-card-codes">
                                 {rec.reasonCodes.map((code) => (
-                                  <span
-                                    className="ramp-reason-code"
-                                    key={code}
-                                  >
+                                  <span className="ramp-reason-code" key={code}>
                                     {reasonLabels[code] ?? code}
                                   </span>
                                 ))}
@@ -487,7 +479,9 @@ export function HomeScreen() {
                   </div>
                   <ul
                     aria-label={
-                      locale === "ja" ? "再接続のおすすめ" : "Reconnect suggestions"
+                      locale === "ja"
+                        ? "再接続のおすすめ"
+                        : "Reconnect suggestions"
                     }
                     className="rec-list-reconnect"
                   >
@@ -510,10 +504,7 @@ export function HomeScreen() {
                   className="rec-section"
                 >
                   <div className="rec-section-header">
-                    <h2
-                      className="rec-section-heading"
-                      id="discover-heading"
-                    >
+                    <h2 className="rec-section-heading" id="discover-heading">
                       {t(home.discoverSection)}
                     </h2>
                   </div>
@@ -596,10 +587,7 @@ export function HomeScreen() {
                   className="rec-section"
                 >
                   <div className="rec-section-header">
-                    <h2
-                      className="rec-section-heading"
-                      id="investment-heading"
-                    >
+                    <h2 className="rec-section-heading" id="investment-heading">
                       {t(home.investSection)}
                     </h2>
                   </div>
@@ -613,9 +601,9 @@ export function HomeScreen() {
                   >
                     {investmentItems.slice(0, 3).map((rec) => {
                       const initials = getInitials(rec.person.displayName);
-                      const skillNames = (
-                        rec.person as { skillNames?: string[] }
-                      ).skillNames ?? [];
+                      const skillNames =
+                        (rec.person as { skillNames?: string[] }).skillNames ??
+                        [];
                       return (
                         <li key={rec.person.personId}>
                           <article className="ramp-home-card investment-card">
@@ -699,12 +687,11 @@ export function HomeScreen() {
                 )}
             </div>
 
+            <InsightsSection />
+
             <div className="home-grid-bottom">
               {networkGaps.length > 0 && (
-                <section
-                  aria-labelledby="gaps-heading"
-                  className="rec-section"
-                >
+                <section aria-labelledby="gaps-heading" className="rec-section">
                   <div className="rec-section-header">
                     <h2 className="rec-section-heading" id="gaps-heading">
                       {t(home.gapsSection)}
@@ -718,7 +705,10 @@ export function HomeScreen() {
                           className={`network-gap-item${gap.severity === "HIGH" ? " network-gap-severity-high" : ""}`}
                         >
                           {gap.severity === "HIGH" && (
-                            <span aria-hidden="true" className="network-gap-warn">
+                            <span
+                              aria-hidden="true"
+                              className="network-gap-warn"
+                            >
                               ⚠
                             </span>
                           )}
@@ -859,8 +849,7 @@ export function HomeScreen() {
                       <>
                         In the past {actionOutcomesData.windowDays} days, of{" "}
                         <em>{actionOutcomesData.contactedCount}</em> people
-                        contacted,{" "}
-                        <em>{actionOutcomesData.deepenedCount}</em>{" "}
+                        contacted, <em>{actionOutcomesData.deepenedCount}</em>{" "}
                         relationships deepened.
                       </>
                     )}
@@ -869,10 +858,7 @@ export function HomeScreen() {
                 </div>
               )}
 
-              <section
-                aria-labelledby="action-heading"
-                className="rec-section"
-              >
+              <section aria-labelledby="action-heading" className="rec-section">
                 <div className="rec-section-header">
                   <h2 className="rec-section-heading" id="action-heading">
                     {t(home.actionsSection)}

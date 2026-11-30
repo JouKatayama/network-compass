@@ -17,6 +17,8 @@ class NetworkGapItem:
     gap_type: Literal["ORG_DIVERSITY", "LOCATION_DIVERSITY"]
     label: str
     severity: Literal["LOW", "MEDIUM", "HIGH"]
+    organization_id: UUID | None = None
+    organization_name: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +72,8 @@ class NetworkGapEngine:
                         gap_type="ORG_DIVERSITY",
                         label=f"{unit.name}とのつながりがない",
                         severity=org_severity,
+                        organization_id=unit.id,
+                        organization_name=unit.name,
                     )
                 )
 

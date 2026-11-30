@@ -67,6 +67,7 @@ export const home = {
     ja: "ネットワークのギャップ",
     en: "Network gaps",
   } satisfies T,
+  insightsSection: { ja: "気づき", en: "Insights" } satisfies T,
   updatesSection: { ja: "最近の動き", en: "Recent activity" } satisfies T,
   actionsSection: {
     ja: "おすすめアクション",
@@ -143,21 +144,30 @@ export const home = {
     ja: "アクティブなつながりは",
     en: "You have",
   } satisfies T,
-  insightActiveSuffix: { ja: "人です。", en: "active connections." } satisfies T,
+  insightActiveSuffix: {
+    ja: "人です。",
+    en: "active connections.",
+  } satisfies T,
   insightTip: {
     ja: "定期的に交流しているつながりの状況を把握しましょう。",
     en: "Keep track of who you're regularly engaging with.",
   } satisfies T,
   activeLabel: { ja: "アクティブ", en: "Active" } satisfies T,
   dormantLabel: { ja: "休眠中", en: "Dormant" } satisfies T,
-  checkRamp: { ja: "ランプを確認する →", en: "Check Network Ramp →" } satisfies T,
+  checkRamp: {
+    ja: "ランプを確認する →",
+    en: "Check Network Ramp →",
+  } satisfies T,
 
   // Value ledger
   ledgerLabel: {
     ja: "行動の成果（Value Ledger）",
     en: "Action record (Value Ledger)",
   } satisfies T,
-  ledgerHeading: { ja: "あなたの行動の記録", en: "Your action record" } satisfies T,
+  ledgerHeading: {
+    ja: "あなたの行動の記録",
+    en: "Your action record",
+  } satisfies T,
   aiNote: {
     ja: "「連絡済み」を記録すると、行動の効果を追跡できます。AIは選択肢を提示するだけ — 行動したのはあなた自身です。",
     en: "Recording contacts lets you track your impact. AI only suggests options — the action is yours.",
@@ -169,7 +179,10 @@ export const recommendedActions = (locale: "ja" | "en") =>
   [
     {
       emoji: "💬",
-      title: locale === "ja" ? "コレーグに声をかけてみる" : "Reach out to a colleague",
+      title:
+        locale === "ja"
+          ? "コレーグに声をかけてみる"
+          : "Reach out to a colleague",
       desc:
         locale === "ja"
           ? "プロジェクトを超えたつながりを育てましょう。"
@@ -185,7 +198,8 @@ export const recommendedActions = (locale: "ja" | "en") =>
     },
     {
       emoji: "👤",
-      title: locale === "ja" ? "プロフィールを充実させる" : "Complete your profile",
+      title:
+        locale === "ja" ? "プロフィールを充実させる" : "Complete your profile",
       desc:
         locale === "ja"
           ? "最新の経験を反映させて、発見されやすくなりましょう。"
@@ -196,7 +210,10 @@ export const recommendedActions = (locale: "ja" | "en") =>
 /** Network Ramp screen */
 export const ramp = {
   kicker: { ja: "NETWORK RAMP", en: "NETWORK RAMP" } satisfies T,
-  title: { ja: "ネットワークを育てましょう", en: "Build your network" } satisfies T,
+  title: {
+    ja: "ネットワークを育てましょう",
+    en: "Build your network",
+  } satisfies T,
   loading: {
     ja: "ネットワークを分析しています",
     en: "Analyzing your network…",
@@ -260,25 +277,49 @@ export const settings = {
   } satisfies T,
   profileSection: { ja: "基本情報", en: "Basic info" } satisfies T,
   skillsSection: { ja: "登録スキル", en: "Your skills" } satisfies T,
-  skillsSectionFull: { ja: "スキル（自己申告）", en: "Skills (self-reported)" } satisfies T,
+  skillsSectionFull: {
+    ja: "スキル（自己申告）",
+    en: "Skills (self-reported)",
+  } satisfies T,
   skillsDesc: {
     ja: "登録したスキルはレコメンドの精度向上に使われます。公開に設定したスキルはスカウトページで他のメンバーから検索できます（Layer B）。",
     en: "Registered skills improve recommendation accuracy. Public skills can be found by other members on the Scout page.",
   } satisfies T,
-  noSkills: { ja: "まだスキルが登録されていません。", en: "No skills registered yet." } satisfies T,
-  skillsListLabel: { ja: "登録済みスキル", en: "Registered skills" } satisfies T,
+  noSkills: {
+    ja: "まだスキルが登録されていません。",
+    en: "No skills registered yet.",
+  } satisfies T,
+  skillsListLabel: {
+    ja: "登録済みスキル",
+    en: "Registered skills",
+  } satisfies T,
   addSkill: { ja: "スキルを追加", en: "Add skill" } satisfies T,
-  addSkillPlaceholder: { ja: "スキル名を入力…", en: "Enter skill name…" } satisfies T,
-  addSkillSearch: { ja: "スキルを検索して追加…", en: "Search to add a skill…" } satisfies T,
-  addableSkillsLabel: { ja: "追加できるスキル", en: "Skills you can add" } satisfies T,
+  addSkillPlaceholder: {
+    ja: "スキル名を入力…",
+    en: "Enter skill name…",
+  } satisfies T,
+  addSkillSearch: {
+    ja: "スキルを検索して追加…",
+    en: "Search to add a skill…",
+  } satisfies T,
+  addableSkillsLabel: {
+    ja: "追加できるスキル",
+    en: "Skills you can add",
+  } satisfies T,
   addHint: {
     ja: "スキルを選択すると即座に登録されます。公開/非公開は各スキルのボタンで切り替えられます。",
     en: "Selecting a skill registers it immediately. Toggle public/private using each skill's button.",
   } satisfies T,
   makePublic: { ja: "公開", en: "Public" } satisfies T,
   makePrivate: { ja: "非公開", en: "Private" } satisfies T,
-  makePublicTitle: { ja: "公開中（クリックで非公開）", en: "Public (click to make private)" } satisfies T,
-  makePrivateTitle: { ja: "非公開（クリックで公開）", en: "Private (click to make public)" } satisfies T,
+  makePublicTitle: {
+    ja: "公開中（クリックで非公開）",
+    en: "Public (click to make private)",
+  } satisfies T,
+  makePrivateTitle: {
+    ja: "非公開（クリックで公開）",
+    en: "Private (click to make public)",
+  } satisfies T,
   windowLabelPrefix: { ja: "過去", en: "Past " } satisfies T,
   windowLabelSuffix: { ja: "日間", en: " days" } satisfies T,
   profileViewsSection: {
@@ -293,7 +334,10 @@ export const settings = {
     ja: "まだ閲覧されていません。",
     en: "No views yet.",
   } satisfies T,
-  noViewsHistory: { ja: "まだ閲覧履歴がありません。", en: "No view history yet." } satisfies T,
+  noViewsHistory: {
+    ja: "まだ閲覧履歴がありません。",
+    en: "No view history yet.",
+  } satisfies T,
   privacyNote: {
     ja: "登録したスキルはあなた自身のレコメンド改善にのみ使用されます。公開スキルはスカウト検索に表示されます。管理職・HRへの集計は行われません（HC-R1）。",
     en: "Your skills are used solely to improve your own recommendations. Public skills appear in Scout search. No aggregation is shared with managers or HR (HC-R1).",
@@ -317,33 +361,54 @@ export const time = {
 /** Connect screen */
 export const connect = {
   kicker: { ja: "CONNECT", en: "CONNECT" } satisfies T,
-  heading: { ja: "関係を深めたい人を探す", en: "Find people to connect with" } satisfies T,
+  heading: {
+    ja: "関係を深めたい人を探す",
+    en: "Find people to connect with",
+  } satisfies T,
   desc: {
     ja: "スキル領域を選ぶと、接点を作るべき人を3段階で表示します。",
     en: "Select a skill area to see people worth connecting with, ranked in 3 tiers.",
   } satisfies T,
   skillLabel: { ja: "スキル領域を選ぶ", en: "Select a skill area" } satisfies T,
-  skillPlaceholder: { ja: "— スキルを選択してください —", en: "— Please select a skill —" } satisfies T,
+  skillPlaceholder: {
+    ja: "— スキルを選択してください —",
+    en: "— Please select a skill —",
+  } satisfies T,
   empty: {
     ja: "スキルを選ぶと、関係を深めたい人が表示されます。",
     en: "Select a skill to see people you could connect with.",
   } satisfies T,
   loading: { ja: "候補を探しています…", en: "Finding candidates…" } satisfies T,
-  loadingLabel: { ja: "候補を探しています", en: "Finding candidates" } satisfies T,
+  loadingLabel: {
+    ja: "候補を探しています",
+    en: "Finding candidates",
+  } satisfies T,
   noResults: {
     ja: "条件に合う候補が見つかりませんでした。",
     en: "No candidates found for this skill.",
   } satisfies T,
   profileLink: { ja: "プロフィールを見る", en: "View profile" } satisfies T,
   recordLink: { ja: "接点を記録 →", en: "Record contact →" } satisfies T,
-  directLabel: { ja: "直接声をかけられる", en: "Reach out directly" } satisfies T,
-  directDesc: { ja: "すでに信頼関係があります。", en: "You already have a trusting relationship." } satisfies T,
-  introLabel: { ja: "紹介経由でつながれる", en: "Connect via introduction" } satisfies T,
+  directLabel: {
+    ja: "直接声をかけられる",
+    en: "Reach out directly",
+  } satisfies T,
+  directDesc: {
+    ja: "すでに信頼関係があります。",
+    en: "You already have a trusting relationship.",
+  } satisfies T,
+  introLabel: {
+    ja: "紹介経由でつながれる",
+    en: "Connect via introduction",
+  } satisfies T,
   introDesc: {
     ja: "共通のつながりから紹介してもらえる可能性があります。",
     en: "A mutual connection may be able to introduce you.",
   } satisfies T,
-  nurtureLabel: { ja: "今から育てたい関係", en: "Nurture this relationship" } satisfies T,
+  nurtureLabel: {
+    ja: "今から育てたい関係",
+    en: "Nurture this relationship",
+  } satisfies T,
   nurtureDesc: {
     ja: "スキルが合致しています。今のうちに接点を作っておきましょう。",
     en: "Skills align. Build a connection while you can.",
@@ -353,22 +418,34 @@ export const connect = {
 /** People search component */
 export const peopleSearch = {
   label: { ja: "人を検索", en: "Search for people" } satisfies T,
-  placeholder: { ja: "名前・役割・スキルで検索", en: "Search by name, role, or skill" } satisfies T,
+  placeholder: {
+    ja: "名前・役割・スキルで検索",
+    en: "Search by name, role, or skill",
+  } satisfies T,
   searching: { ja: "検索中", en: "Searching" } satisfies T,
   error: {
     ja: "検索できませんでした。もう一度お試しください。",
     en: "Search failed. Please try again.",
   } satisfies T,
-  noResults: { ja: "一致する人が見つかりませんでした。", en: "No matching people found." } satisfies T,
+  noResults: {
+    ja: "一致する人が見つかりませんでした。",
+    en: "No matching people found.",
+  } satisfies T,
   resultsLabel: { ja: "人の検索結果", en: "Search results" } satisfies T,
-  limitedProfile: { ja: "プロフィール情報は限定的です", en: "Limited profile information" } satisfies T,
+  limitedProfile: {
+    ja: "プロフィール情報は限定的です",
+    en: "Limited profile information",
+  } satisfies T,
 };
 
 /** Network Health screen */
 export const health = {
   kicker: { ja: "NETWORK HEALTH", en: "NETWORK HEALTH" } satisfies T,
   heading: { ja: "ネットワーク状況", en: "Network health" } satisfies T,
-  loading: { ja: "ネットワーク状況を集計しています", en: "Aggregating your network health…" } satisfies T,
+  loading: {
+    ja: "ネットワーク状況を集計しています",
+    en: "Aggregating your network health…",
+  } satisfies T,
   error: {
     ja: "データを取得できませんでした。再度お試しください。",
     en: "Failed to load data. Please try again.",
@@ -378,28 +455,61 @@ export const health = {
     en: "This is reference information for your own awareness. Connection count does not reflect your value.",
   } satisfies T,
   totalLabel: { ja: "総コネクション数", en: "Total connections" } satisfies T,
-  totalSub: { ja: "把握しているつながりの全体数", en: "All connections tracked" } satisfies T,
-  activeLabel: { ja: "アクティブな関係", en: "Active relationships" } satisfies T,
-  activeSub: { ja: "定期的に交流しているつながり", en: "Connections with regular interaction" } satisfies T,
+  totalSub: {
+    ja: "把握しているつながりの全体数",
+    en: "All connections tracked",
+  } satisfies T,
+  activeLabel: {
+    ja: "アクティブな関係",
+    en: "Active relationships",
+  } satisfies T,
+  activeSub: {
+    ja: "定期的に交流しているつながり",
+    en: "Connections with regular interaction",
+  } satisfies T,
   closeLabel: { ja: "深いつながり", en: "Close connections" } satisfies T,
-  closeSub: { ja: "特に親密な関係（CLOSEステート）", en: "Particularly close relationships (CLOSE state)" } satisfies T,
+  closeSub: {
+    ja: "特に親密な関係（CLOSEステート）",
+    en: "Particularly close relationships (CLOSE state)",
+  } satisfies T,
   dormantLabel: { ja: "休眠中", en: "Dormant" } satisfies T,
-  dormantSub: { ja: "しばらく接点のなかったつながり", en: "Connections without recent interaction" } satisfies T,
+  dormantSub: {
+    ja: "しばらく接点のなかったつながり",
+    en: "Connections without recent interaction",
+  } satisfies T,
   weakLabel: { ja: "浅い繋がり", en: "Weak ties" } satisfies T,
-  weakSub: { ja: "これから深まる可能性があるつながり", en: "Connections with potential to grow" } satisfies T,
+  weakSub: {
+    ja: "これから深まる可能性があるつながり",
+    en: "Connections with potential to grow",
+  } satisfies T,
   reconnectLabel: { ja: "再接触の目安", en: "Reconnect due" } satisfies T,
-  reconnectSub: { ja: "60日以上接点なし（参考）", en: "No contact for 60+ days (reference)" } satisfies T,
+  reconnectSub: {
+    ja: "60日以上接点なし（参考）",
+    en: "No contact for 60+ days (reference)",
+  } satisfies T,
   renewalLabel: { ja: "最近の再活性化", en: "Recent renewals" } satisfies T,
-  renewalSub: { ja: "過去90日間に再びつながった関係", en: "Reconnected in the past 90 days" } satisfies T,
+  renewalSub: {
+    ja: "過去90日間に再びつながった関係",
+    en: "Reconnected in the past 90 days",
+  } satisfies T,
   activeRatioLabel: { ja: "アクティブ率", en: "Active ratio" } satisfies T,
-  activeRatioSub: { ja: "アクティブ ÷ 総コネクション数", en: "Active ÷ total connections" } satisfies T,
-  strengthCardLabel: { ja: "平均的な関係の充実度", en: "Avg. relationship quality" } satisfies T,
+  activeRatioSub: {
+    ja: "アクティブ ÷ 総コネクション数",
+    en: "Active ÷ total connections",
+  } satisfies T,
+  strengthCardLabel: {
+    ja: "平均的な関係の充実度",
+    en: "Avg. relationship quality",
+  } satisfies T,
   strengthCardSub: {
     ja: "接点の質・量・多様性から算出した参考値",
     en: "Reference value from quality, frequency, and diversity",
   } satisfies T,
   reciprocityCardLabel: { ja: "双方向性", en: "Reciprocity" } satisfies T,
-  reciprocityCardSub: { ja: "どちらからも働きかけがあるか", en: "Whether both sides initiate" } satisfies T,
+  reciprocityCardSub: {
+    ja: "どちらからも働きかけがあるか",
+    en: "Whether both sides initiate",
+  } satisfies T,
   channelCardLabel: { ja: "接点の多様性", en: "Channel diversity" } satisfies T,
   channelCardSub: {
     ja: "デジタル＋対面の両方で接点があるか",

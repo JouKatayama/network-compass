@@ -1187,6 +1187,61 @@ export type IndicatorId =
 export type IndicatorKind = "computed" | "recorded" | "not_measured";
 
 /**
+ * InsightActionSchema
+ */
+export type InsightActionSchema = {
+  /**
+   * Kind
+   */
+  kind: "PEOPLE_SEARCH" | "SETTINGS_SKILLS";
+  /**
+   * Label
+   */
+  label: string;
+  /**
+   * Organizationid
+   */
+  organizationId?: string | null;
+};
+
+/**
+ * InsightSchema
+ */
+export type InsightSchema = {
+  action: InsightActionSchema;
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Headline
+   */
+  headline: string;
+  /**
+   * Insightid
+   */
+  insightId: string;
+  /**
+   * Kind
+   */
+  kind: "ORG_BRIDGE" | "SKILL_VISIBILITY";
+};
+
+/**
+ * InsightsResponseSchema
+ */
+export type InsightsResponseSchema = {
+  /**
+   * Items
+   */
+  items: Array<InsightSchema>;
+  /**
+   * Notice
+   */
+  notice: string;
+};
+
+/**
  * InteractionCaptureRequestSchema
  */
 export type InteractionCaptureRequestSchema = {
@@ -3717,6 +3772,41 @@ export type GetHomeFeedApiV1MeHomeFeedGetResponses = {
 
 export type GetHomeFeedApiV1MeHomeFeedGetResponse =
   GetHomeFeedApiV1MeHomeFeedGetResponses[keyof GetHomeFeedApiV1MeHomeFeedGetResponses];
+
+export type GetInsightsApiV1MeInsightsGetData = {
+  body?: never;
+  headers?: {
+    /**
+     * X-Network-Compass-Persona
+     *
+     * Development/test-only synthetic persona external ID, for example P001.
+     */
+    "X-Network-Compass-Persona"?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/me/insights";
+};
+
+export type GetInsightsApiV1MeInsightsGetErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetInsightsApiV1MeInsightsGetError =
+  GetInsightsApiV1MeInsightsGetErrors[keyof GetInsightsApiV1MeInsightsGetErrors];
+
+export type GetInsightsApiV1MeInsightsGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: InsightsResponseSchema;
+};
+
+export type GetInsightsApiV1MeInsightsGetResponse =
+  GetInsightsApiV1MeInsightsGetResponses[keyof GetInsightsApiV1MeInsightsGetResponses];
 
 export type GetCurrentNetworkApiV1MeNetworkGetData = {
   body?: never;

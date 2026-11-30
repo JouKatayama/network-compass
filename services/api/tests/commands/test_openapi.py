@@ -17,6 +17,7 @@ def test_openapi_artifact_is_current_and_scoped_to_nc016() -> None:
         "/api/v1/me/business-networking-candidates",
         "/api/v1/me/collaboration-outcomes",
         "/api/v1/me/home-feed",
+        "/api/v1/me/insights",
         "/api/v1/me/network",
         "/api/v1/me/network/expand",
         "/api/v1/me/network-gaps",
