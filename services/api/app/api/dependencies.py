@@ -6,6 +6,7 @@ from fastapi import Depends, Header, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.errors import ApiError
+from app.application.measurement_gate import MeasurementGate
 from app.infrastructure.persistence.repositories import SqlAlchemyFactRepository
 from app.settings import ApiEnvironment, ApiSettings
 
@@ -59,3 +60,10 @@ def resolve_current_person_id(
 
 
 CurrentPersonId = Annotated[UUID, Depends(resolve_current_person_id)]
+
+
+def get_measurement_gate(request: Request, session: DatabaseSession) -> MeasurementGate:
+    return MeasurementGate(request.app.state.settings, session)
+
+
+Measurement = Annotated[MeasurementGate, Depends(get_measurement_gate)]

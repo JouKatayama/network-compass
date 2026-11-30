@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Query, Response, status
 
-from app.api.dependencies import CurrentPersonId, DatabaseSession
+from app.api.dependencies import CurrentPersonId, DatabaseSession, Measurement
 from app.api.errors import ApiError
 from app.application.recommendations import PersonalRecommendationQueryService
 from app.domain.enums import RecommendationType
@@ -76,6 +76,7 @@ FEEDBACK_RESPONSES = {
 def get_recommendations(
     current_person_id: CurrentPersonId,
     session: DatabaseSession,
+    measurement: Measurement,
     type: str | None = Query(
         default=None, description="Filter by recommendation type (e.g. 'investment')"
     ),
@@ -90,6 +91,7 @@ def get_recommendations(
         recommended = service.get_investment_for_current_user(current_person_id)
     else:
         recommended = service.get_for_current_user(current_person_id)
+    recommended = tuple(measurement.recommendations_for(current_person_id, recommended))
 
     return RecommendationsResponseSchema(
         items=tuple(

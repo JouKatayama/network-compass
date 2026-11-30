@@ -2,7 +2,7 @@ from typing import Any
 
 from fastapi import APIRouter, Response, status
 
-from app.api.dependencies import CurrentPersonId, DatabaseSession
+from app.api.dependencies import CurrentPersonId, DatabaseSession, Measurement
 from app.api.errors import ApiError
 from app.application.interactions import (
     CaptureInteractionCommand,
@@ -72,6 +72,7 @@ def capture_interaction(
     response: Response,
     current_person_id: CurrentPersonId,
     session: DatabaseSession,
+    measurement: Measurement,
 ) -> InteractionCaptureResultSchema:
     service = InteractionCaptureService(
         SqlAlchemyFactRepository(session),
@@ -110,5 +111,6 @@ def capture_interaction(
             "This interaction request was already used with different details.",
         ) from error
 
+    measurement.note_contact(current_person_id)
     response.status_code = status.HTTP_200_OK if result.replayed else status.HTTP_201_CREATED
     return InteractionCaptureResultSchema.model_validate(result)

@@ -27,6 +27,10 @@ This directory is the repository system of record. When documents conflict, use 
 `testing/` defines accepted Vertical Slice 001 evidence plus frozen NC-011/VS002 acceptance criteria,
 testing strategy, and hero E2E behavior.
 
+## Operations
+
+`operations/` is the operator's runbook for the offline commands (retention of TCI reactions, the IRA measurement). Provisional until a production platform is decided.
+
 ## Issues
 
 `issues/` is the ordered implementation backlog. NC-001 through NC-010 are completed; NC-011 is the
