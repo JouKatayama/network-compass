@@ -4,6 +4,7 @@
 
 | ファイル | 範囲 | 件数 |
 |---|---|---|
+| [network-compass-spec.md](network-compass-spec.md) | **全体の要件仕様書（外部レビュー用の 1 本）。まずこれを読む** | — |
 | [A_core.md](A_core.md) | バックエンドのコア: ドメイン、関係性エンジン、推薦、交流の記録、人物、ホーム、投影、Ramp、健全性、API 共通 | 221 |
 | [B_infra.md](B_infra.md) | 設定、起動、OIDC、DB・移行、IRA の測定、運用コマンド、合成データ、開発環境、境界テスト | 232 |
 | [C_tste.md](C_tste.md) | チーム設計（TSTE）。ロール×操作の権限表つき | 261 |

@@ -321,8 +321,11 @@ def test_search_supports_cursor_filters_paths_and_private_activity_visibility(
     assert potential[0]["connectionType"] == "TWO_HOP"
     assert potential[0]["connectionPath"] == [str(p001.id), str(p010.id), str(p067.id)]
 
+    # Only a skill the person made public can be searched on.
     p018_skill_id = next(
-        item.skill_id for item in api_fixture.dataset.person_skills if item.person_id == p018.id
+        item.skill_id
+        for item in api_fixture.dataset.person_skills
+        if item.person_id == p018.id and item.is_public
     )
     filtered = api_fixture.client.get(
         "/api/v1/people/search",

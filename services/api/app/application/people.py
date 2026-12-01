@@ -280,7 +280,7 @@ class PeopleQueryService:
         cursor_after = self._decode_cursor(criteria)
         organizations_by_id = {item.id: item for item in snapshot.organizations}
         memberships_by_person = self._active_memberships(snapshot)
-        skills_by_person = self._skills_by_person(snapshot)
+        skills_by_person = self._skills_by_person(snapshot, current_person_id)
         visible_activities_by_person = self._visible_activities_by_person(
             snapshot,
             current_person_id,
@@ -504,7 +504,7 @@ class PeopleQueryService:
             ),
         )
         memberships_by_person = self._active_memberships(snapshot)
-        skills_by_person = self._skills_by_person(snapshot)
+        skills_by_person = self._skills_by_person(snapshot, current_person_id)
         projects_by_person = self._projects_by_person(snapshot)
         visible_activities_by_person = self._visible_activities_by_person(
             snapshot,
@@ -567,9 +567,12 @@ class PeopleQueryService:
         return result
 
     @staticmethod
-    def _skills_by_person(snapshot: _Snapshot) -> dict[UUID, set[UUID]]:
+    def _skills_by_person(snapshot: _Snapshot, viewer_id: UUID) -> dict[UUID, set[UUID]]:
+        """What the viewer may see: all of their own skills, only the public ones of anyone else."""
         result: dict[UUID, set[UUID]] = defaultdict(set)
         for person_skill in snapshot.person_skills:
+            if person_skill.person_id != viewer_id and not person_skill.is_public:
+                continue
             if person_skill.declared_at <= snapshot.as_of:
                 result[person_skill.person_id].add(person_skill.skill_id)
         return result

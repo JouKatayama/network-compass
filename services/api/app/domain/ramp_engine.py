@@ -33,7 +33,6 @@ PHASE_INSIGHTS: dict[NetworkRampPhase, str] = {
 
 _ACTIVE_STATES = frozenset({RelationshipState.ACTIVE, RelationshipState.CLOSE})
 _ELIGIBILITY_DAYS = 365
-_POPULAR_THRESHOLD = 5
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,7 +67,6 @@ class RampEngine:
         current_person: Person,
         candidates: list[Person],
         communities_by_person: dict[UUID, frozenset[UUID]],
-        active_close_counts: dict[UUID, int],
     ) -> list[RampCandidate]:
         current_communities = communities_by_person.get(current_person.id, frozenset())
         current_org = current_person.primary_organization_unit_id
@@ -87,10 +85,6 @@ class RampEngine:
             if shared > 0:
                 score += shared * 2
                 reason_codes.append("COMMON_COMMUNITY")
-
-            if active_close_counts.get(candidate.id, 0) >= _POPULAR_THRESHOLD:
-                score += 1
-                reason_codes.append("MUTUAL_CONNECTION")
 
             scored.append(
                 RampCandidate(

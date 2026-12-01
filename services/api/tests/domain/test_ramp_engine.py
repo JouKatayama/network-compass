@@ -1,3 +1,4 @@
+import inspect
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
@@ -123,7 +124,6 @@ def test_ramp_score_org_proximity(engine: RampEngine) -> None:
         current,
         [same_org, diff_org],
         communities_by_person={},
-        active_close_counts={},
     )
     # same_org candidate should be ranked first
     assert results[0].person_id == same_org.id
@@ -131,18 +131,14 @@ def test_ramp_score_org_proximity(engine: RampEngine) -> None:
     assert results[0].score >= 3
 
 
-def test_ramp_score_popular_connector(engine: RampEngine) -> None:
+def test_ramp_score_ignores_how_many_relationships_a_candidate_has(engine: RampEngine) -> None:
     current = _person(1, org_id=ORG_A)
-    popular = _person(2, org_id=ORG_B)
-    ordinary = _person(3, org_id=ORG_B)
+    first = _person(2, org_id=ORG_B)
+    second = _person(3, org_id=ORG_B)
 
-    results = engine.score_ramp_candidates(
-        current,
-        [ordinary, popular],
-        communities_by_person={},
-        active_close_counts={popular.id: 7, ordinary.id: 2},
-    )
-    popular_result = next(r for r in results if r.person_id == popular.id)
-    assert "MUTUAL_CONNECTION" in popular_result.reason_codes
-    assert popular_result.score >= 1
-    assert results[0].person_id == popular.id
+    results = engine.score_ramp_candidates(current, [first, second], communities_by_person={})
+
+    assert {r.score for r in results} == {0}
+    assert all(r.reason_codes == () for r in results)
+    assert "active_close_counts" not in inspect.signature(engine.score_ramp_candidates).parameters
+    assert not any("MUTUAL_CONNECTION" in r.reason_codes for r in results)

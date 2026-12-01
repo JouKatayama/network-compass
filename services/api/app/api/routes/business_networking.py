@@ -69,6 +69,8 @@ def get_business_networking_candidates(
     skill_by_id = {s.id: s.name for s in skills.values()}
     skill_names_by_person_id: dict[UUID, list[str]] = {}
     for ps in fact_repo.list_person_skills():
+        if not ps.is_public:
+            continue
         name = skill_by_id.get(ps.skill_id)
         if name is not None:
             skill_names_by_person_id.setdefault(ps.person_id, []).append(name)
@@ -77,7 +79,7 @@ def get_business_networking_candidates(
     persons_with_skill = {
         ps.person_id
         for ps in fact_repo.list_person_skills()
-        if ps.skill_id == skill_id and ps.person_id != current_person_id
+        if ps.skill_id == skill_id and ps.is_public and ps.person_id != current_person_id
     }
     if not persons_with_skill:
         return BusinessNetworkingCandidatesSchema(skill_name=target_skill.name)

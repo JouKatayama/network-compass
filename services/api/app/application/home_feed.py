@@ -94,18 +94,19 @@ class HomeFeedQueryService:
             if person is None:
                 continue
 
-            # RELATIONSHIP_RECONNECTED: recently reconnected
+            # RELATIONSHIP_RECONNECTED: dated by the meeting that ended the gap, which never moves
+            # when the profile is recalculated.
             if (
                 profile.state == RelationshipState.RECONNECTED
-                and profile.calculated_at >= reconnect_cutoff
+                and profile.last_meaningful_interaction_at >= reconnect_cutoff
             ):
                 item = NetworkUpdateItem(
                     type=NetworkUpdateType.RELATIONSHIP_RECONNECTED,
                     person_id=other_id,
-                    occurred_at=profile.calculated_at,
+                    occurred_at=profile.last_meaningful_interaction_at,
                     label=f"{person.display_name}さんと再びつながりました",
                 )
-                candidates.append((profile.calculated_at, _enrich(item, person)))
+                candidates.append((profile.last_meaningful_interaction_at, _enrich(item, person)))
 
             # RELATIONSHIP_DORMANT: last contact drifted into dormant window
             elif (
@@ -120,8 +121,16 @@ class HomeFeedQueryService:
                 )
                 candidates.append((profile.last_meaningful_interaction_at, _enrich(item, person)))
 
-        candidates.sort(key=lambda x: x[0], reverse=True)
-        updates = tuple(enriched for _, enriched in candidates[:_MAX_UPDATES])
+        # One line per person: a reunion says more than the meeting that caused it, and several
+        # meetings with the same person are one line, dated by the latest.
+        best: dict[UUID, tuple[datetime, EnrichedNetworkUpdate]] = {}
+        for when, enriched in candidates:
+            who = enriched.item.person_id
+            held = best.get(who)
+            if held is None or _rank(when, enriched) > _rank(*held):
+                best[who] = (when, enriched)
+        ordered = sorted(best.values(), key=lambda x: x[0], reverse=True)
+        updates = tuple(enriched for _, enriched in ordered[:_MAX_UPDATES])
 
         # Insight
         active_count = sum(1 for p in profiles if p.state in _ACTIVE_STATES)
@@ -129,6 +138,10 @@ class HomeFeedQueryService:
         insight = _build_insight(active_count, dormant_count)
 
         return updates, insight
+
+
+def _rank(when: datetime, enriched: EnrichedNetworkUpdate) -> tuple[bool, datetime]:
+    return (enriched.item.type is NetworkUpdateType.RELATIONSHIP_RECONNECTED, when)
 
 
 def _enrich(item: NetworkUpdateItem, person: Person) -> EnrichedNetworkUpdate:

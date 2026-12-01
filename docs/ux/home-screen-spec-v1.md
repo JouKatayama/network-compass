@@ -155,7 +155,6 @@ feedData.insight (常に存在)
 |---|---|
 | `ORG_PROXIMITY` | 同じ組織 |
 | `COMMON_COMMUNITY` | 共通コミュニティ |
-| `MUTUAL_CONNECTION` | 人気コネクター |
 | `COMMON_SKILL` | 共通スキル |
 
 ### 5.4 再びつながりたい人（RECONNECT セクション）

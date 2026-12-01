@@ -200,6 +200,8 @@ class PersonalRecommendationQueryService:
         skill_by_id = {s.id: s.name for s in self._fact_reader.list_skills()}
         skill_names_by_person_id: dict[UUID, tuple[str, ...]] = {}
         for ps in self._fact_reader.list_person_skills():
+            if not ps.is_public:
+                continue
             name = skill_by_id.get(ps.skill_id)
             if name is not None:
                 skill_names_by_person_id.setdefault(ps.person_id, ())
@@ -273,6 +275,8 @@ class PersonalRecommendationQueryService:
         skill_by_id = {s.id: s.name for s in self._fact_reader.list_skills()}
         skill_names_by_person_id: dict[UUID, tuple[str, ...]] = {}
         for ps in self._fact_reader.list_person_skills():
+            if not ps.is_public:
+                continue
             name = skill_by_id.get(ps.skill_id)
             if name is not None:
                 skill_names_by_person_id.setdefault(ps.person_id, ())

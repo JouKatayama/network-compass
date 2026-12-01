@@ -113,18 +113,10 @@ class NetworkRampQueryService:
             pid: frozenset(coms) for pid, coms in communities_by_person.items()
         }
 
-        all_profiles = self._profile_reader.list_all()
-        active_close_counts: dict[UUID, int] = defaultdict(int)
-        for p in all_profiles:
-            if p.state in _ACTIVE_STATES:
-                active_close_counts[p.pair.person_a_id] += 1
-                active_close_counts[p.pair.person_b_id] += 1
-
         raw_candidates = self._engine.score_ramp_candidates(
             person,
             candidates,
             frozen_communities,
-            dict(active_close_counts),
         )
 
         person_by_id = {p.id: p for p in all_people}

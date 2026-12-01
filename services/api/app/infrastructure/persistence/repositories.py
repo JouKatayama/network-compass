@@ -160,6 +160,7 @@ class SqlAlchemyFactRepository:
                 person_id=item.person_id,
                 skill_id=item.skill_id,
                 declared_at=item.declared_at,
+                is_public=item.is_public,
             )
             for item in facts.person_skills
         )

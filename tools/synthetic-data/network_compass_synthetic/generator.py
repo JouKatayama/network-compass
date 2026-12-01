@@ -588,6 +588,10 @@ class _DemoBuilder:
                 declared_at=max(
                     person.joined_at + timedelta(days=1), REFERENCE_TIME - timedelta(days=450)
                 ),
+                is_public=_stable_number(
+                    self.seed, f"skill-public:{person.id}:{skill.id}", 10
+                )
+                < 7,
             )
         )
 
@@ -1398,6 +1402,10 @@ class _AccentureBuilder:
                 declared_at=max(
                     person.joined_at + timedelta(days=1), REFERENCE_TIME - timedelta(days=450)
                 ),
+                is_public=_stable_number(
+                    self.seed, f"skill-public:{person.id}:{skill.id}", 10
+                )
+                < 7,
             )
         )
 

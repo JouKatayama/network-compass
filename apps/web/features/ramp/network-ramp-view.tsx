@@ -12,13 +12,11 @@ import { AppRail } from "../shared/app-rail";
 const REASON_LABELS_JA: Record<string, string> = {
   ORG_PROXIMITY: "同じ組織",
   COMMON_COMMUNITY: "共通コミュニティ",
-  MUTUAL_CONNECTION: "人気コネクター",
 };
 
 const REASON_LABELS_EN: Record<string, string> = {
   ORG_PROXIMITY: "Same org",
   COMMON_COMMUNITY: "Shared community",
-  MUTUAL_CONNECTION: "Popular connector",
 };
 
 export function NetworkRampView() {
