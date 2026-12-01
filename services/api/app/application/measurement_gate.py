@@ -51,7 +51,8 @@ class MeasurementGate:
         try:
             today = self._today()
             window = self._service.open_window(person_id, today)
-            if window is None:
+            if window is None or not window.is_open(today):
+                # Past its end: nothing is withheld or written until the operator closes it.
                 return items
             if window.arm is Arm.HOLDOUT:
                 self._session.commit()

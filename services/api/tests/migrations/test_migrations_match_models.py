@@ -1,0 +1,80 @@
+"""A database built by the migrations has the same tables and columns as the models describe.
+
+Local development builds tables from the models, so a table or column that has no migration works
+there and fails in a database that was migrated. This test builds one by migration and compares.
+"""
+
+from pathlib import Path
+
+import pytest
+import sqlalchemy as sa
+from alembic import command
+from alembic.autogenerate import compare_metadata
+from alembic.config import Config
+from alembic.migration import MigrationContext
+
+from app.infrastructure.database import Base
+from app.infrastructure.persistence import models  # noqa: F401  (registers every table)
+
+API_ROOT = Path(__file__).resolve().parents[2]
+
+
+def config_for(url: str, monkeypatch: pytest.MonkeyPatch) -> Config:
+    monkeypatch.setenv("DATABASE_URL", url)
+    config = Config(str(API_ROOT / "alembic.ini"))
+    config.set_main_option("script_location", str(API_ROOT / "migrations"))
+    return config
+
+
+def missing_tables_and_columns(engine: sa.Engine) -> list[str]:
+    with engine.connect() as conn:
+        diffs = compare_metadata(MigrationContext.configure(conn), Base.metadata)
+    found: list[str] = []
+    for diff in diffs:
+        for item in diff if isinstance(diff, list) else [diff]:
+            kind = item[0]
+            if kind == "add_table":
+                found.append(f"table {item[1].name} has no migration")
+            elif kind == "add_column":
+                found.append(f"column {item[2]}.{item[3].name} has no migration")
+            elif kind == "remove_table":
+                found.append(f"table {item[1].name} is migrated but not in the models")
+            elif kind == "remove_column":
+                found.append(f"column {item[2]}.{item[3].name} is migrated but not in the models")
+    return found
+
+
+def test_a_migrated_database_has_every_table_and_column_the_models_have(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    url = "sqlite:///" + (tmp_path / "migrated.db").as_posix()
+    command.upgrade(config_for(url, monkeypatch), "head")
+    assert missing_tables_and_columns(sa.create_engine(url)) == []
+
+
+def test_0017_keeps_existing_skills_private_and_can_be_undone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    url = "sqlite:///" + (tmp_path / "step.db").as_posix()
+    config = config_for(url, monkeypatch)
+    command.upgrade(config, "20261129_0016")
+    engine = sa.create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(sa.text("PRAGMA foreign_keys=OFF"))
+        conn.execute(
+            sa.text(
+                "insert into person_skills (person_id, skill_id, declared_at) values (:p, :s, :t)"
+            ),
+            {
+                "p": "00000000000000000000000000000001",
+                "s": "00000000000000000000000000000002",
+                "t": "2026-11-29",
+            },
+        )
+    command.upgrade(config, "head")
+    with engine.connect() as conn:
+        assert conn.execute(sa.text("select is_public from person_skills")).scalar() in (0, False)
+    command.downgrade(config, "20261129_0016")
+    inspector = sa.inspect(sa.create_engine(url))
+    assert "profile_views" not in inspector.get_table_names()
+    assert "is_public" not in [c["name"] for c in inspector.get_columns("person_skills")]

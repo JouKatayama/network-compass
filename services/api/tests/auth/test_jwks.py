@@ -475,6 +475,22 @@ def test_nothing_is_built_unless_oidc_is_asked_for_and_a_key_set_is_named() -> N
     )
 
 
+def test_a_context_that_alone_asks_for_oidc_gets_an_authenticator() -> None:
+    for only in ("tste_auth", "dfi_auth", "tci_auth"):
+        quiet = {"tste_auth": None, "dfi_auth": None, "tci_auth": None}
+        assert isinstance(
+            build_authenticator(settings(**{**quiet, only: "oidc"})), OidcAuthenticator
+        ), only
+
+
+def test_production_starts_with_only_tci_asking_for_oidc_and_refuses_without_a_key_set() -> None:
+    quiet = {"tste_auth": None, "dfi_auth": None, "tci_auth": "oidc"}
+    sessions = memory_sessions()
+    create_app(settings=settings(**quiet), session_factory=sessions)
+    with pytest.raises(RuntimeError):
+        create_app(settings=settings(**quiet, oidc_jwks_url=""), session_factory=sessions)
+
+
 def test_a_half_finished_setup_that_names_a_key_set_fails_at_start() -> None:
     for changes in (
         {"oidc_pseudonym_key": "short"},

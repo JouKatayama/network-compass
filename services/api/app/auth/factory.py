@@ -12,7 +12,9 @@ def build_authenticator(settings: ApiSettings) -> Authenticator | None:
 
     A half-finished setup that does name a key set fails here, at start, rather than per request.
     """
-    if "oidc" not in (settings.tste_auth, settings.dfi_auth) or not settings.oidc_jwks_url:
+    if "oidc" not in (settings.tste_auth, settings.dfi_auth, settings.tci_auth) or (
+        not settings.oidc_jwks_url
+    ):
         return None
     key = settings.oidc_pseudonym_key.encode()
     if len(key) < MIN_KEY_BYTES:

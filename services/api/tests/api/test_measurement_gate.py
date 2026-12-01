@@ -243,6 +243,36 @@ def test_a_closed_window_becomes_a_count_and_the_person_is_no_longer_in_it(
     }
 
 
+def test_a_window_past_its_end_withholds_nothing_until_the_operator_closes_it(
+    everyone_compared: World,
+) -> None:
+    w = everyone_compared
+    w.register()
+    assert w.recommendations() == []
+    opened = datetime.now(UTC).date() - timedelta(days=WINDOW_DAYS + 6)
+    with w.factory() as session:
+        store = SqlAlchemyIraStore(session)
+        old = store.window(pseudonym(KEY.encode(), w.me))
+        assert old is not None
+        store.put_window(Window(old.person, old.arm, old.cohort, opened))
+        session.commit()
+    assert w.recommendations()
+    kept = w.window()
+    assert kept is not None and kept.opened_on == opened and not kept.recommended
+    assert w.contact() == 201
+    kept = w.window()
+    assert kept is not None and not kept.contacted
+    with w.factory() as session:
+        service = EffectMeasurement(
+            SqlAlchemyIraStore(session), key=KEY.encode(), holdout_per_mille=1000
+        )
+        assert service.close_due(datetime.now(UTC).date()) == 1
+        session.commit()
+    assert w.recommendations() == []
+    fresh = w.window()
+    assert fresh is not None and fresh.opened_on == datetime.now(UTC).date()
+
+
 def test_a_failure_in_the_measurement_never_stops_the_request(
     everyone_compared: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
