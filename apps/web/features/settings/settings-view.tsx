@@ -11,7 +11,7 @@ import {
   removeMySkill,
   toggleMySkillVisibility,
 } from "../../lib/api/my-skills";
-import { fetchProfileViews } from "../../lib/api/profile-views";
+import { fetchProfileViews, setProfileViewSharing } from "../../lib/api/profile-views";
 import { useLocale, useT } from "../../lib/i18n/locale-context";
 import { settings as settingsT } from "../../lib/i18n/translations";
 import { AppRail } from "../shared/app-rail";
@@ -68,6 +68,14 @@ export function SettingsView() {
     queryKey: ["profile-views"],
     staleTime: 5 * 60 * 1000,
   });
+
+  const { mutate: changeSharing, isPending: isChangingSharing, isError: sharingFailed } =
+    useMutation({
+      mutationFn: (enabled: boolean) => setProfileViewSharing(enabled),
+      onSuccess: () => {
+        void queryClient.invalidateQueries({ queryKey: ["profile-views"] });
+      },
+    });
 
   const mySkillIds = new Set((mySkillsData?.skills ?? []).map((s) => s.skillId));
 
@@ -256,6 +264,28 @@ export function SettingsView() {
             )}
           </h2>
           <p className="settings-section-desc">{t(settingsT.profileViewsDesc)}</p>
+          <div className="profile-views-sharing">
+            <label>
+              <input
+                checked={profileViewsData?.sharingEnabled ?? false}
+                disabled={isChangingSharing || profileViewsData === undefined}
+                onChange={(event) => changeSharing(event.target.checked)}
+                type="checkbox"
+              />{" "}
+              {t(settingsT.profileViewsSharingLabel)}
+            </label>
+            <p className="settings-section-desc">{t(settingsT.profileViewsSharingDesc)}</p>
+            <p className="settings-section-desc">{t(settingsT.profileViewsSharingStopNote)}</p>
+            {sharingFailed ? (
+              <p className="settings-section-desc" role="alert">
+                {t(settingsT.profileViewsSharingError)}
+              </p>
+            ) : null}
+          </div>
+          {profileViewsData && !profileViewsData.sharingEnabled ? (
+            <p className="profile-views-empty">{t(settingsT.profileViewsOffNote)}</p>
+          ) : null}
+          {profileViewsData?.sharingEnabled ? (
           <div className="profile-views-list" role="list">
             {(profileViewsData?.viewers ?? []).length === 0 ? (
               <p className="profile-views-empty">{t(settingsT.noViewsHistory)}</p>
@@ -293,6 +323,7 @@ export function SettingsView() {
               })
             )}
           </div>
+          ) : null}
         </section>
 
         {/* Privacy note */}

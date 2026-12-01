@@ -23,6 +23,7 @@ def test_openapi_artifact_is_current_and_scoped_to_nc016() -> None:
         "/api/v1/me/network-gaps",
         "/api/v1/me/network-health",
         "/api/v1/me/network-ramp",
+        "/api/v1/me/profile-view-sharing",
         "/api/v1/me/profile-views",
         "/api/v1/me/recommendations",
         "/api/v1/me/recommendations/feedback",

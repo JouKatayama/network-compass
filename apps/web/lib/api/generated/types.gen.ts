@@ -2149,6 +2149,16 @@ export type PreferenceRequest = {
 };
 
 /**
+ * ProfileViewSharingSchema
+ */
+export type ProfileViewSharingSchema = {
+  /**
+   * Enabled
+   */
+  enabled: boolean;
+};
+
+/**
  * ProfileViewerSchema
  */
 export type ProfileViewerSchema = {
@@ -2163,6 +2173,10 @@ export type ProfileViewerSchema = {
  * ProfileViewsResponseSchema
  */
 export type ProfileViewsResponseSchema = {
+  /**
+   * Sharingenabled
+   */
+  sharingEnabled?: boolean;
   /**
    * Viewers
    */
@@ -4018,6 +4032,76 @@ export type ExpandCurrentNetworkApiV1MeNetworkExpandPostResponses = {
 
 export type ExpandCurrentNetworkApiV1MeNetworkExpandPostResponse =
   ExpandCurrentNetworkApiV1MeNetworkExpandPostResponses[keyof ExpandCurrentNetworkApiV1MeNetworkExpandPostResponses];
+
+export type GetProfileViewSharingApiV1MeProfileViewSharingGetData = {
+  body?: never;
+  headers?: {
+    /**
+     * X-Network-Compass-Persona
+     *
+     * Development/test-only synthetic persona external ID, for example P001.
+     */
+    "X-Network-Compass-Persona"?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/me/profile-view-sharing";
+};
+
+export type GetProfileViewSharingApiV1MeProfileViewSharingGetErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetProfileViewSharingApiV1MeProfileViewSharingGetError =
+  GetProfileViewSharingApiV1MeProfileViewSharingGetErrors[keyof GetProfileViewSharingApiV1MeProfileViewSharingGetErrors];
+
+export type GetProfileViewSharingApiV1MeProfileViewSharingGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProfileViewSharingSchema;
+};
+
+export type GetProfileViewSharingApiV1MeProfileViewSharingGetResponse =
+  GetProfileViewSharingApiV1MeProfileViewSharingGetResponses[keyof GetProfileViewSharingApiV1MeProfileViewSharingGetResponses];
+
+export type PutProfileViewSharingApiV1MeProfileViewSharingPutData = {
+  body: ProfileViewSharingSchema;
+  headers?: {
+    /**
+     * X-Network-Compass-Persona
+     *
+     * Development/test-only synthetic persona external ID, for example P001.
+     */
+    "X-Network-Compass-Persona"?: string | null;
+  };
+  path?: never;
+  query?: never;
+  url: "/api/v1/me/profile-view-sharing";
+};
+
+export type PutProfileViewSharingApiV1MeProfileViewSharingPutErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type PutProfileViewSharingApiV1MeProfileViewSharingPutError =
+  PutProfileViewSharingApiV1MeProfileViewSharingPutErrors[keyof PutProfileViewSharingApiV1MeProfileViewSharingPutErrors];
+
+export type PutProfileViewSharingApiV1MeProfileViewSharingPutResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProfileViewSharingSchema;
+};
+
+export type PutProfileViewSharingApiV1MeProfileViewSharingPutResponse =
+  PutProfileViewSharingApiV1MeProfileViewSharingPutResponses[keyof PutProfileViewSharingApiV1MeProfileViewSharingPutResponses];
 
 export type GetProfileViewsApiV1MeProfileViewsGetData = {
   body?: never;

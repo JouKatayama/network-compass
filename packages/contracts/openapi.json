@@ -3826,6 +3826,20 @@
         "title": "PreferenceRequest",
         "type": "object"
       },
+      "ProfileViewSharingSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "ProfileViewSharingSchema",
+        "type": "object"
+      },
       "ProfileViewerSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3848,6 +3862,11 @@
       "ProfileViewsResponseSchema": {
         "additionalProperties": false,
         "properties": {
+          "sharingEnabled": {
+            "default": false,
+            "title": "Sharingenabled",
+            "type": "boolean"
+          },
           "viewers": {
             "items": {
               "$ref": "#/components/schemas/ProfileViewerSchema"
@@ -7292,6 +7311,118 @@
         "summary": "Expand the current person's authorized network projection",
         "tags": [
           "network"
+        ]
+      }
+    },
+    "/api/v1/me/profile-view-sharing": {
+      "get": {
+        "operationId": "get_profile_view_sharing_api_v1_me_profile_view_sharing_get",
+        "parameters": [
+          {
+            "description": "Development/test-only synthetic persona external ID, for example P001.",
+            "in": "header",
+            "name": "X-Network-Compass-Persona",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Development/test-only synthetic persona external ID, for example P001.",
+              "title": "X-Network-Compass-Persona"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileViewSharingSchema"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Whether the current user shares profile views with people who share theirs",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "put_profile_view_sharing_api_v1_me_profile_view_sharing_put",
+        "parameters": [
+          {
+            "description": "Development/test-only synthetic persona external ID, for example P001.",
+            "in": "header",
+            "name": "X-Network-Compass-Persona",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Development/test-only synthetic persona external ID, for example P001.",
+              "title": "X-Network-Compass-Persona"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileViewSharingSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileViewSharingSchema"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agree, or stop agreeing, to see and be seen by others who agree (off by default)",
+        "tags": [
+          "me"
         ]
       }
     },

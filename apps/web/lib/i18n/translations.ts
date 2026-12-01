@@ -330,6 +330,26 @@ export const settings = {
     ja: "あなたのプロフィールを閲覧したメンバーの履歴です。この情報はあなただけが閲覧できます。同一メンバーの閲覧は最新の1件のみ表示されます。",
     en: "History of members who viewed your profile. Visible only to you. Multiple views by the same member show only the most recent.",
   } satisfies T,
+  profileViewsSharingLabel: {
+    ja: "プロフィールの閲覧を、お互いに見えるようにする",
+    en: "Let profile views be visible between people who both agree",
+  } satisfies T,
+  profileViewsSharingDesc: {
+    ja: "オンにすると、同じくオンにしているメンバーとのあいだでだけ、閲覧が記録されます。あなたのプロフィールを見た人は、あなたにだけ表示されます。あなたが相手のプロフィールを見たことも、相手がオンのときは相手に表示されます。どちらかがオフなら、何も記録されません。評価や配置には使われません。",
+    en: "When on, views are recorded only between people who have both turned it on. Who viewed your profile is shown to you alone, and your views of their profile are shown to them when they have it on. If either side is off, nothing is recorded. Never used for evaluation or placement.",
+  } satisfies T,
+  profileViewsSharingStopNote: {
+    ja: "オフにすると、これまでの閲覧の記録は、あなたが見たものも、見られたものも、すべて消えます。",
+    en: "Turning it off erases every recorded view, both the ones you made and the ones you received.",
+  } satisfies T,
+  profileViewsOffNote: {
+    ja: "オフです。閲覧は、あなたからも相手からも記録されません。",
+    en: "Off. No views are recorded, in either direction.",
+  } satisfies T,
+  profileViewsSharingError: {
+    ja: "設定を変更できませんでした。",
+    en: "Could not change the setting.",
+  } satisfies T,
   noViewers: {
     ja: "まだ閲覧されていません。",
     en: "No views yet.",

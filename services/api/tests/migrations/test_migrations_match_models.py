@@ -78,3 +78,26 @@ def test_0017_keeps_existing_skills_private_and_can_be_undone(
     inspector = sa.inspect(sa.create_engine(url))
     assert "profile_views" not in inspector.get_table_names()
     assert "is_public" not in [c["name"] for c in inspector.get_columns("person_skills")]
+
+
+def test_0018_drops_views_recorded_before_anyone_agreed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    url = "sqlite:///" + (tmp_path / "views.db").as_posix()
+    config = config_for(url, monkeypatch)
+    command.upgrade(config, "20261201_0017")
+    engine = sa.create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text(
+                "insert into profile_views (viewer_id, viewed_person_id, viewed_at) "
+                "values (:a, :b, '2026-11-30')"
+            ),
+            {"a": "00000000000000000000000000000001", "b": "00000000000000000000000000000002"},
+        )
+    command.upgrade(config, "head")
+    with engine.connect() as conn:
+        assert conn.execute(sa.text("select count(*) from profile_views")).scalar() == 0
+        assert conn.execute(sa.text("select count(*) from profile_view_consents")).scalar() == 0
+    command.downgrade(config, "20261201_0017")
+    assert "profile_view_consents" not in sa.inspect(sa.create_engine(url)).get_table_names()

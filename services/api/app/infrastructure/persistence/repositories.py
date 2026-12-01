@@ -37,6 +37,7 @@ from app.infrastructure.persistence.models import (
     PersonExternalIdentifierRecord,
     PersonRecord,
     PersonSkillRecord,
+    ProfileViewConsentRecord,
     ProfileViewRecord,
     ProjectContextRecord,
     ProjectParticipationRecord,
@@ -959,8 +960,32 @@ class ProfileViewRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
+    def is_sharing(self, person_id: UUID) -> bool:
+        return self._session.get(ProfileViewConsentRecord, person_id) is not None
+
+    def set_sharing(self, person_id: UUID, *, enabled: bool, at: datetime) -> None:
+        """Opting out also erases every view this person made or received: nothing is kept."""
+        row = self._session.get(ProfileViewConsentRecord, person_id)
+        if enabled:
+            if row is None:
+                self._session.add(ProfileViewConsentRecord(person_id=person_id, consented_at=at))
+            return
+        if row is not None:
+            self._session.delete(row)
+        self._session.execute(
+            delete(ProfileViewRecord).where(
+                or_(
+                    ProfileViewRecord.viewer_id == person_id,
+                    ProfileViewRecord.viewed_person_id == person_id,
+                )
+            )
+        )
+
     def record_view(self, *, viewer_id: UUID, viewed_person_id: UUID, viewed_at: datetime) -> None:
+        """Kept only when both people agreed to it. Otherwise nothing is written."""
         if viewer_id == viewed_person_id:
+            return
+        if not (self.is_sharing(viewer_id) and self.is_sharing(viewed_person_id)):
             return
         throttle_cutoff = viewed_at.replace(
             tzinfo=UTC if viewed_at.utcoffset() is None else viewed_at.tzinfo
@@ -1002,6 +1027,7 @@ class ProfileViewRepository:
             .where(
                 ProfileViewRecord.viewed_person_id == viewed_person_id,
                 ProfileViewRecord.viewed_at >= window_cutoff,
+                ProfileViewRecord.viewer_id.in_(select(ProfileViewConsentRecord.person_id)),
             )
             .group_by(ProfileViewRecord.viewer_id)
             .subquery()

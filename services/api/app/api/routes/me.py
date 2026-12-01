@@ -11,6 +11,7 @@ from app.domain.enums import CollaborationOutcomeType
 from app.domain.insights import NOTICE as INSIGHTS_NOTICE
 from app.infrastructure.database import transaction_boundary
 from app.infrastructure.persistence.repositories import (
+    _VIEW_WINDOW_DAYS,
     CollaborationOutcomeRepository,
     ProfileViewRepository,
     SqlAlchemyFactRepository,
@@ -25,7 +26,11 @@ from app.models.my_skills import (
 )
 from app.models.network_gap import NetworkGapItemSchema, NetworkGapResponseSchema
 from app.models.people import PersonIdentitySchema
-from app.models.profile_views import ProfileViewerSchema, ProfileViewsResponseSchema
+from app.models.profile_views import (
+    ProfileViewerSchema,
+    ProfileViewSharingSchema,
+    ProfileViewsResponseSchema,
+)
 from app.models.project_compatibility import (
     CollaborationOutcomeRequestSchema,
     CollaborationOutcomeResponseSchema,
@@ -221,6 +226,10 @@ def get_profile_views(
     session: DatabaseSession,
 ) -> ProfileViewsResponseSchema:
     view_repo = ProfileViewRepository(session)
+    if not view_repo.is_sharing(current_person_id):
+        return ProfileViewsResponseSchema(
+            viewers=[], window_days=_VIEW_WINDOW_DAYS, sharing_enabled=False
+        )
     fact_repo = SqlAlchemyFactRepository(session)
     people_by_id = {p.id: p for p in fact_repo.list_people()}
     org_by_id = {u.id: u for u in fact_repo.list_organization_units()}
@@ -251,9 +260,40 @@ def get_profile_views(
                 viewed_at=viewed_at,
             )
         )
-    from app.infrastructure.persistence.repositories import _VIEW_WINDOW_DAYS
+    return ProfileViewsResponseSchema(
+        viewers=viewers, window_days=_VIEW_WINDOW_DAYS, sharing_enabled=True
+    )
 
-    return ProfileViewsResponseSchema(viewers=viewers, window_days=_VIEW_WINDOW_DAYS)
+
+@router.get(
+    "/profile-view-sharing",
+    response_model=ProfileViewSharingSchema,
+    summary="Whether the current user shares profile views with people who share theirs",
+)
+def get_profile_view_sharing(
+    current_person_id: CurrentPersonId,
+    session: DatabaseSession,
+) -> ProfileViewSharingSchema:
+    return ProfileViewSharingSchema(
+        enabled=ProfileViewRepository(session).is_sharing(current_person_id)
+    )
+
+
+@router.put(
+    "/profile-view-sharing",
+    response_model=ProfileViewSharingSchema,
+    summary="Agree, or stop agreeing, to see and be seen by others who agree (off by default)",
+)
+def put_profile_view_sharing(
+    request: ProfileViewSharingSchema,
+    current_person_id: CurrentPersonId,
+    session: DatabaseSession,
+) -> ProfileViewSharingSchema:
+    with transaction_boundary(session):
+        ProfileViewRepository(session).set_sharing(
+            current_person_id, enabled=request.enabled, at=datetime.now(UTC)
+        )
+    return ProfileViewSharingSchema(enabled=request.enabled)
 
 
 @router.post(

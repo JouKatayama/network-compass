@@ -235,6 +235,19 @@ class ProfileViewRecord(Base):
     __table_args__ = (Index("ix_profile_views_viewed_person_id", "viewed_person_id"),)
 
 
+class ProfileViewConsentRecord(Base):
+    """A person who agreed to see, and be seen by, other agreeing people. No row means no."""
+
+    __tablename__ = "profile_view_consents"
+
+    person_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("people.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    consented_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class ProjectContextRecord(Base):
     __tablename__ = "project_contexts"
 
