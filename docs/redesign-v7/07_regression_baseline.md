@@ -1,0 +1,74 @@
+# 07 回帰ベースライン（変更前）と Slice 0 後の結果
+
+**実測日:** 2026-12-02。**過去の件数は流用していない**（指示書 §10.1-2）。
+**変更前:** コミット 1443194（タグ `pre-ui-redesign`）。ブランチ `feature/ui-redesign-v7` の ca7c5d7 は、指示書と画像を足しただけで、コードは同じ。
+**環境:** Windows 11、Python 3.13（`services/api/.venv`）、Node 22.23.4（`package.json` は 24 系を要求、CI は 24。D9）、pnpm 10.34.5。DB は SQLite（PostgreSQL の結合試験は `POSTGRES_TEST_URL` が無いので未実行）。
+
+## 変更前
+
+| 区分 | コマンド | 結果 |
+|---|---|---|
+| バックエンド試験 | `pytest -q` | **2533 passed**、8 skipped（PostgreSQL 用）。所要 5 分 55 秒（他の処理と並行） |
+| 型検査 | `mypy app` | 185 ファイル、問題なし |
+| lint・整形 | `ruff check` / `ruff format --check`（`app tests migrations ../../tools/synthetic-data`） | 問題なし |
+| OpenAPI | `export_openapi --check` | 最新 |
+| Web 試験 | `vitest run`（単独実行） | **552 passed**（41 ファイル） |
+| Web 試験（並行実行） | 同上（バックエンドの試験と同時） | vitest の表示は `3 failed, 537 passed (552)`（`network-screen` の ArrowDown と Enter、`tste-scenario-conditions`、`tste-scenario-studio` の支援依頼の送信）。単独で再実行すると 552 件通る → **負荷による時間切れ** |
+| 型検査・lint | `tsc --noEmit`、`eslint . --max-warnings=0` | どちらも問題なし |
+| 整形（CI の `format:check:js`） | `prettier --check` | **93 ファイルが不合格**（変更前から。CI のこの工程は落ちる状態） |
+| **E2E** | Playwright（Chrome、外部サーバー、SQLite・移行済み・デモ初期化済み） | **24 件中 通過 1、失敗 3、未実行 21**（serial のため、各ファイルの最初の失敗以降を実行しない） |
+
+### E2E の失敗（変更前から）
+
+| テスト | 失敗の内容 | 原因 |
+|---|---|---|
+| `smoke` ›「P001 remembers P018 and reaches P067…」 | 検索結果に「Synthetic Person P018」が出ない | テストが、古い人物名（Synthetic Person…）を前提にしている。デモの人物名は日本人名に変わっている（確認済み） |
+| `vs003` ›「home screen renders heading and navigation」 | 「My Network を開く」というリンクが無い | ホームの文言・構成が変わっている（見出しの「おかえりなさい」は見えた）（確認済み） |
+| `tste-demo` ›「E1 normal」 | シナリオのタブが 30 秒待っても出ない | **未特定**。性能か、画面の変更か、確認していない |
+
+→ 刷新の前提として、E2E は信頼できない（`09_decision_log.md` D8）。ブラウザでの確認は、Slice ごとの手動確認（スクリーンショット）で補う。
+
+## Slice 0 後（同じコマンド、直列実行）
+
+| 区分 | 結果 | 変化 |
+|---|---|---|
+| バックエンド試験 | **2536 passed**、8 skipped（3 分 55 秒） | +3（`test_network_health_renewal.py`） |
+| `mypy`、`ruff check`、`ruff format --check`、OpenAPI | すべて問題なし（306 ファイル整形済み） | 変わらない |
+| Web 試験 | **590 passed**（42 ファイル） | +38（`api-proxy-writes.test.ts` 34、`app-rail-session.test.tsx` に 4） |
+| `tsc --noEmit`、`eslint . --max-warnings=0` | どちらも問題なし | 変わらない |
+| 整形（`format:check:js`） | 93 ファイル不合格のまま。**私が変更・追加したファイルは含まれない** | 変わらない |
+| E2E | 再実行していない（変更は、中継の書き込み検査・ナビのリンク・集計の 1 項目） | — |
+
+## 新しい試験が、修正なしで落ちることの確認
+
+| 修正 | 新しい試験 | 修正を外した結果 |
+|---|---|---|
+| 中継の書き込みの同一サイト検査（FIX-02） | `tests/api-proxy-writes.test.ts` | **17 件が失敗**（拒否されるべき 16 件と、スキル ID のエンコード 1 件）。修正ありで 34 件が通る |
+| DFI・TCI のナビ（FIX-05） | `tests/app-rail-session.test.tsx` の 4 件 | **2 件が失敗**（リンクが出るべき 2 件）。リンクが出ないことを見張る 2 件は、修正前でも通る（フラグ OFF で出さない性質を、今後も守るための見張り） |
+| 再活性化の起点（FIX-07） | `tests/api/test_network_health_renewal.py` | **2 件が失敗**、修正ありで 3 件が通る |
+
+## 既知の既存問題（今回は直していない）
+
+1. E2E が赤（上記）。
+2. `format:check:js` が 93 ファイルで不合格。
+3. Node の版が要求と違う（この環境）。
+4. 並行して重い処理を走らせると、Web 試験の 3 件が時間切れになる。
+5. ポート 3000 は、この環境では別のプロジェクト（KimochiPlus）が使っている。E2E は 3100 で実行した。
+6. PostgreSQL の結合試験（8 件）は、この環境では実行できない。
+
+## 再現手順（E2E を除く）
+
+```
+cd services/api
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\mypy.exe app
+.venv\Scripts\ruff.exe check app tests migrations ..\..\tools\synthetic-data
+.venv\Scripts\ruff.exe format --check app tests migrations
+.venv\Scripts\python.exe -m app.commands.export_openapi --check
+cd ..\..\apps\web
+npx vitest run
+npx tsc --noEmit -p .
+npx eslint . --max-warnings=0
+```
+
+E2E を実行するときは、スクラッチの SQLite に `alembic upgrade head` と `python -m app.commands.demo_reset --family demo` を行い、API（8000）と Web（`next dev`、3100）を起動して、`PLAYWRIGHT_EXTERNAL_SERVERS=1` 相当の設定（`channel: "chrome"`、`workers: 1`）で `tests/e2e` を実行した。ブラウザは、この環境では Chrome を使った（Playwright 1.61.1 が要求する Chromium が入っていない）。
