@@ -1,4 +1,7 @@
-import { proxyNetworkCompassApi } from "../../../../lib/server/api-proxy";
+import {
+  proxyNetworkCompassApi,
+  proxyWrite,
+} from "../../../../lib/server/api-proxy";
 
 export const dynamic = "force-dynamic";
 
@@ -6,11 +9,6 @@ export async function GET() {
   return proxyNetworkCompassApi("/api/v1/me/profile-view-sharing");
 }
 
-export async function PUT(request: Request) {
-  const body = await request.text();
-  return proxyNetworkCompassApi("/api/v1/me/profile-view-sharing", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body,
-  });
+export function PUT(request: Request) {
+  return proxyWrite(request, "/api/v1/me/profile-view-sharing");
 }

@@ -29,6 +29,7 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
 }
 
 _RECONNECT_DUE_DAYS = 60
+_RENEWAL_DAYS = 90
 
 
 @router.get(
@@ -70,7 +71,8 @@ def get_network_health(
     renewal_count = sum(
         1
         for p in relevant
-        if p.state == RelationshipState.RECONNECTED and (now - p.calculated_at) < timedelta(days=90)
+        if p.state == RelationshipState.RECONNECTED
+        and (now - p.last_meaningful_interaction_at) < timedelta(days=_RENEWAL_DAYS)
     )
 
     avg_strength = sum(p.relationship_strength for p in relevant) / total if total > 0 else 0.0

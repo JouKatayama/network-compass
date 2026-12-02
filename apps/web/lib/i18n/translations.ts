@@ -5,6 +5,8 @@ export const nav = {
   home: { ja: "ホーム", en: "Home" } satisfies T,
   myNetwork: { ja: "マイネットワーク", en: "My Network" } satisfies T,
   teamDesign: { ja: "チーム設計", en: "Team Design" } satisfies T,
+  teamContext: { ja: "チーム・案件", en: "Team Context" } satisfies T,
+  decisionFlow: { ja: "判断・業務継続", en: "Decision Flow" } satisfies T,
   connect: { ja: "関係を深める", en: "Connect" } satisfies T,
   findPeople: { ja: "メンバーを探す", en: "Find Members" } satisfies T,
   scout: { ja: "スカウト", en: "Scout" } satisfies T,

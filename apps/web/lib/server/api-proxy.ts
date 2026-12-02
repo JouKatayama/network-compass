@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { originRefusal } from "./identity-forward";
+
 const DEFAULT_API_URL = "http://127.0.0.1:8000";
 
 export async function proxyNetworkCompassApi(
@@ -38,4 +40,23 @@ export async function proxyNetworkCompassApi(
       { status: 502 },
     );
   }
+}
+
+/**
+ * A change made on behalf of the signed-in person. It is forwarded only when the browser says it
+ * comes from this site; a missing or foreign Origin is refused before anything is sent.
+ */
+export async function proxyWrite(
+  request: Request,
+  path: string,
+): Promise<NextResponse> {
+  const refused = originRefusal(request);
+  if (refused) return refused;
+  const hasBody = !["GET", "HEAD", "DELETE"].includes(
+    request.method.toUpperCase(),
+  );
+  return proxyNetworkCompassApi(path, {
+    method: request.method,
+    ...(hasBody ? { body: await request.text() } : {}),
+  });
 }

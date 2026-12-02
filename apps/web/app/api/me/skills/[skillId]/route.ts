@@ -1,26 +1,18 @@
-import { proxyNetworkCompassApi } from "../../../../../lib/server/api-proxy";
+import { proxyWrite } from "../../../../../lib/server/api-proxy";
 
 export const dynamic = "force-dynamic";
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ skillId: string }> },
-) {
+type Context = { params: Promise<{ skillId: string }> };
+
+async function skillPath({ params }: Context) {
   const { skillId } = await params;
-  const body = await request.text();
-  return proxyNetworkCompassApi(`/api/v1/me/skills/${skillId}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body,
-  });
+  return `/api/v1/me/skills/${encodeURIComponent(skillId)}`;
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: Promise<{ skillId: string }> },
-) {
-  const { skillId } = await params;
-  return proxyNetworkCompassApi(`/api/v1/me/skills/${skillId}`, {
-    method: "DELETE",
-  });
+export async function PATCH(request: Request, context: Context) {
+  return proxyWrite(request, await skillPath(context));
+}
+
+export async function DELETE(request: Request, context: Context) {
+  return proxyWrite(request, await skillPath(context));
 }

@@ -7,6 +7,7 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { useLocale, useT } from "../../lib/i18n/locale-context";
 import { nav, session } from "../../lib/i18n/translations";
+import { fetchDfiFeatures } from "../../lib/api/dfi";
 import { fetchMe } from "../../lib/api/me";
 import {
   fetchSessionStatus,
@@ -14,6 +15,7 @@ import {
   signOut,
   type LoginErrorCode,
 } from "../../lib/api/session";
+import { fetchTciFeatures } from "../../lib/api/tci";
 
 function watchAddress(onChange: () => void): () => void {
   window.addEventListener("popstate", onChange);
@@ -71,6 +73,17 @@ export function AppRail() {
     queryKey: ["session-status"],
     retry: false,
     staleTime: 60 * 1000,
+  });
+  // A feature this deployment has not turned on has no link here and no route behind it.
+  const { data: tciFeatures } = useQuery({
+    queryFn: ({ signal }) => fetchTciFeatures(signal),
+    queryKey: ["features", "tci"],
+    staleTime: 5 * 60 * 1000,
+  });
+  const { data: dfiFeatures } = useQuery({
+    queryFn: ({ signal }) => fetchDfiFeatures(signal),
+    queryKey: ["features", "dfi"],
+    staleTime: 5 * 60 * 1000,
   });
   const loginError = useLoginError();
   const [dismissedError, setDismissedError] = useState(false);
@@ -134,6 +147,39 @@ export function AppRail() {
           <span>{t(nav.myNetwork)}</span>
         </Link>
 
+        {tciFeatures?.tci ? (
+          <Link
+            aria-current={pathname === "/tci" ? "page" : undefined}
+            className="rail-link"
+            href="/tci"
+          >
+            <Icon>
+              <path d="M5 4h10l4 4v12H5Z" strokeLinejoin="round" />
+              <path d="M15 4v4h4M8 12h8M8 16h6" strokeLinecap="round" />
+            </Icon>
+            <span>{t(nav.teamContext)}</span>
+          </Link>
+        ) : null}
+
+        {dfiFeatures?.dfi ? (
+          <Link
+            aria-current={pathname === "/dfi" ? "page" : undefined}
+            className="rail-link"
+            href="/dfi"
+          >
+            <Icon>
+              <circle cx="6" cy="6" r="2.4" />
+              <circle cx="18" cy="12" r="2.4" />
+              <circle cx="6" cy="18" r="2.4" />
+              <path
+                d="M8.2 7.2 15.8 10.8M8.2 16.8l7.6-3.6"
+                strokeLinecap="round"
+              />
+            </Icon>
+            <span>{t(nav.decisionFlow)}</span>
+          </Link>
+        ) : null}
+
         <Link
           aria-current={pathname?.startsWith("/tste") ? "page" : undefined}
           className="rail-link"
@@ -181,7 +227,10 @@ export function AppRail() {
           <Icon>
             <circle cx="9" cy="8" r="3" />
             <circle cx="17" cy="8" r="2.5" />
-            <path d="M3 20c0-3.3 2.7-6 6-6h0c3.3 0 6 2.7 6 6" strokeLinecap="round" />
+            <path
+              d="M3 20c0-3.3 2.7-6 6-6h0c3.3 0 6 2.7 6 6"
+              strokeLinecap="round"
+            />
             <path d="M17 14c1.7 0 3 1.3 3 3v3" strokeLinecap="round" />
           </Icon>
           <span>{t(nav.findPeople)}</span>
