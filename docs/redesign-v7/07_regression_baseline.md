@@ -72,3 +72,16 @@ npx eslint . --max-warnings=0
 ```
 
 E2E を実行するときは、スクラッチの SQLite に `alembic upgrade head` と `python -m app.commands.demo_reset --family demo` を行い、API（8000）と Web（`next dev`、3100）を起動して、`PLAYWRIGHT_EXTERNAL_SERVERS=1` 相当の設定（`channel: "chrome"`、`workers: 1`）で `tests/e2e` を実行した。ブラウザは、この環境では Chrome を使った（Playwright 1.61.1 が要求する Chromium が入っていない）。
+
+## Slice 1 後（外枠の置き換え）
+
+| 区分 | 結果 | 変化 |
+|---|---|---|
+| Web 試験 | **644 passed**（45 ファイル） | +54（`nav-model` 20、`design-tokens-contrast` 25、`synthetic-banner` 1、`app-rail-session` に 8） |
+| `tsc --noEmit`、`eslint . --max-warnings=0` | どちらも問題なし | 変わらない |
+| `next build` | 通る | — |
+| 整形（変更したファイル） | `globals.css` だけが不合格。**変更前から不合格**（同じ検査を HEAD の版にかけて確認） | 変わらない |
+| E2E `shell-smoke.spec.ts` | **6 件が通る**（3 画面が開く、ナビで行き来、スマホ幅のメニュー、4 幅で横スクロールなし） | +2 |
+| バックエンド | 変更なし（再実行していない） | — |
+
+実ブラウザ（Chrome）で、1440・1024・768・390 の幅と、ログイン失敗の理由の表示（3 幅、閉じるボタンも）を確認した。ホームが 390px 幅で収まらないことは、**変更前から同じ**（同じ測定で比較。`03_design_system.md`）。

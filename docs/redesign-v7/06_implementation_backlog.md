@@ -17,7 +17,7 @@
 
 | Slice | 画面 | 内容 | 新しい保存 | 前提 |
 |---|---|---|---|---|
-| 1 | 外枠（全画面） | AppShell（左ナビ 10 領域、検索ヘッダー、合成データの帯）、RoleAwareNav、FeatureGate、共通部品（PageHeader・SectionCard・StatusPill・EmptyState・ErrorState・LoadingSkeleton・ConfirmDialog・Toast）。トークンの調整。**中の画面は旧来のまま**、既存 URL をすべて維持。レスポンシブ（1024 でナビ折りたたみ、768 以下でドロワー、390 で縦積み）。機械的なアクセシビリティ検査を入れる | なし | D3、D8（最小スモークを緑に） |
+| 1 | 外枠（全画面）**【完了 2026-12-02】** | AppShell（左ナビ 10 領域、検索ヘッダー、合成データの帯）、RoleAwareNav、FeatureGate、共通部品（PageHeader・SectionCard・StatusPill・EmptyState・ErrorState・LoadingSkeleton・ConfirmDialog・Toast）。トークンの調整。**中の画面は旧来のまま**、既存 URL をすべて維持。レスポンシブ（1024 でナビ折りたたみ、768 以下でドロワー、390 で縦積み）。機械的なアクセシビリティ検査を入れる | なし | D3、D8（最小スモークを緑に） |
 | 2 | UI-01 My Work Hub | 案件選択、Mission（正式な案件情報から。無ければ「未確認」）、次の行動（根拠つき・期限と依存で決定論に並べる。並べるのはタスクだけ）、TCI・DFI のカード、ネットワーク・学習のカード。カードごとに loading／error／no data／disabled と再試行。既存ホーム（推薦・気づき・Ramp・最近の動き）は残す | なし（既存 API の読み取り） | Slice 1 |
 | 3 | UI-02 Team Context | 5 ブロックのブリーフ、必読資料、相談・レビューの窓口（既存データから）、出典・未確認の表示。**グレード・負荷の％・協働リスクは入れない** | なし | Slice 2 |
 | 4 | UI-12 Project Onboarding | 30 日計画（1〜3／4〜7／8〜14／15〜30 日）、必読資料、役割・DoD、チェックリスト。既存の入社 Ramp（365 日）は変えない。**案件の参画に紐づく**ルールを別に持つ | **あり**（TCI の中に、計画・項目・状態） | Slice 3、D12 |
