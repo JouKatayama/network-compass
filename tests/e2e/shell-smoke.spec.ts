@@ -85,6 +85,8 @@ test("the page does not scroll sideways at 1440, 1024, 768 and 390 wide", async 
 test("on a phone nothing inside the page is wider than the screen", async ({
   page,
 }) => {
+  // Five screens, each possibly compiled for the first time by a development server.
+  test.setTimeout(240_000);
   await page.setViewportSize({ height: 800, width: 390 });
   for (const path of [
     "/",
@@ -93,10 +95,12 @@ test("on a phone nothing inside the page is wider than the screen", async ({
     "/scout",
     "/network/health",
   ]) {
-    await page.goto(path);
-    // The home page fills in as its data arrives.
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1500);
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
+      timeout: 60_000,
+    });
+    // The page fills in as its data arrives.
+    await page.waitForTimeout(2500);
     const wide = await page.evaluate(() => {
       const width = window.innerWidth;
       return [...document.querySelectorAll("main *")]

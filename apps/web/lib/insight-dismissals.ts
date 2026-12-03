@@ -56,12 +56,11 @@ function active(entries: Record<string, number>, now: number) {
 export function dismissedIds(
   now: number = Date.now(),
   store: Store | null = browserStore(),
+  key: string = DISMISSALS_KEY,
 ): ReadonlySet<string> {
   if (!store) return new Set();
   try {
-    return new Set(
-      Object.keys(active(parse(store.getItem(DISMISSALS_KEY)), now)),
-    );
+    return new Set(Object.keys(active(parse(store.getItem(key)), now)));
   } catch {
     return new Set();
   }
@@ -72,15 +71,34 @@ export function dismissInsight(
   insightId: string,
   now: number = Date.now(),
   store: Store | null = browserStore(),
+  key: string = DISMISSALS_KEY,
 ): boolean {
   if (!store || !insightId || insightId.length > MAX_ID_LENGTH) return false;
   try {
-    const entries = active(parse(store.getItem(DISMISSALS_KEY)), now);
+    const entries = active(parse(store.getItem(key)), now);
     entries[insightId] = now;
     const newest = Object.entries(entries)
       .sort((a, b) => b[1] - a[1])
       .slice(0, MAX_ENTRIES);
-    store.setItem(DISMISSALS_KEY, JSON.stringify(Object.fromEntries(newest)));
+    store.setItem(key, JSON.stringify(Object.fromEntries(newest)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Brings one set-aside item back at once. Returns false when it could not be saved. */
+export function restoreDismissed(
+  id: string,
+  now: number = Date.now(),
+  store: Store | null = browserStore(),
+  key: string = DISMISSALS_KEY,
+): boolean {
+  if (!store || !id) return false;
+  try {
+    const entries = active(parse(store.getItem(key)), now);
+    delete entries[id];
+    store.setItem(key, JSON.stringify(entries));
     return true;
   } catch {
     return false;

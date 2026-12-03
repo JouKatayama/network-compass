@@ -18,6 +18,7 @@ import type { RecommendationSchema } from "../../lib/api/generated";
 import { useLocale, useT } from "../../lib/i18n/locale-context";
 import { home, recommendedActions } from "../../lib/i18n/translations";
 import { InsightsSection } from "./insights-section";
+import { WorkHub } from "./work-hub";
 import { AppRail } from "../shared/app-rail";
 
 const REASON_LABELS_JA: Record<string, string> = {
@@ -392,6 +393,8 @@ export function HomeScreen() {
             {t(home.privateLabel)}
           </div>
         </header>
+
+        <WorkHub />
 
         {isLoading ? (
           <HomeLoading />

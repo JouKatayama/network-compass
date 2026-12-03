@@ -1,0 +1,337 @@
+/*
+ * The work hub at the top of the home screen: a row of cards, each with its own state.
+ * Colors come from the base tokens, so the contrast checks on those tokens cover the text here.
+ * A pill never relies on color alone: its meaning is in its words.
+ */
+
+.work-hub {
+  margin: 0 0 1.75rem;
+  min-width: 0;
+}
+
+.work-hub-header {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.work-hub-header h2 {
+  color: var(--text);
+  font-size: 1.35rem;
+  font-weight: 750;
+  margin: 0 0 0.25rem;
+}
+
+.work-hub-subtitle {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  margin: 0;
+  max-width: 62ch;
+}
+
+.work-hub-project {
+  align-items: center;
+  color: var(--text-soft);
+  display: flex;
+  font-size: 0.8rem;
+  gap: 0.5rem;
+}
+
+.work-hub-project select {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0.3rem 0.6rem;
+}
+
+.work-hub-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.hub-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  grid-column: span 4;
+  min-width: 0;
+  padding: 1.1rem;
+}
+
+.hub-card--mission {
+  grid-column: span 7;
+}
+
+.hub-card--actions {
+  grid-column: span 5;
+}
+
+.hub-card-header {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.hub-card-heading {
+  color: var(--text);
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.hub-card-note {
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.hub-card-error {
+  color: var(--danger);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.hub-card-retry,
+.hub-dismiss {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--accent-bright);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 32px;
+  padding: 0.3rem 0.7rem;
+}
+
+.hub-dismiss {
+  flex: none;
+  white-space: nowrap;
+}
+
+.hub-card-retry:hover,
+.hub-dismiss:hover {
+  background: var(--surface-soft);
+}
+
+.hub-card-retry:focus-visible,
+.hub-dismiss:focus-visible,
+.hub-card-link:focus-visible,
+.hub-action-label:focus-visible,
+.hub-links a:focus-visible,
+.work-hub-project select:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+.hub-card-link {
+  color: var(--accent-bright);
+  font-size: 0.84rem;
+  font-weight: 650;
+  margin-top: auto;
+  text-decoration: none;
+}
+
+.hub-card-link:hover {
+  text-decoration: underline;
+}
+
+.hub-project-name {
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.hub-subheading {
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 0.4rem 0 0;
+}
+
+.hub-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hub-lines li {
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.hub-lines small {
+  color: var(--text-soft);
+  display: block;
+  font-size: 0.74rem;
+}
+
+.hub-unconfirmed {
+  color: var(--text-soft);
+  font-size: 0.84rem;
+  font-style: italic;
+  margin: 0;
+}
+
+.hub-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hub-action {
+  align-items: flex-start;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 0.6rem;
+  justify-content: space-between;
+  padding-top: 0.55rem;
+}
+
+.hub-action:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.hub-action-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+  min-width: 0;
+}
+
+.hub-action-label {
+  color: var(--text);
+  flex: 1 1 100%;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.hub-action-label:hover {
+  text-decoration: underline;
+}
+
+.hub-action-reason {
+  color: var(--text-soft);
+  flex: 1 1 100%;
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.hub-pill {
+  background: rgba(120, 0, 190, 0.1);
+  border-radius: 999px;
+  color: var(--accent-bright);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.55rem;
+}
+
+.hub-pill--alert {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.hub-set-aside {
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+
+.hub-set-aside summary {
+  color: var(--text-soft);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.hub-counts {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  margin: 0;
+}
+
+.hub-counts div {
+  background: var(--surface-raised);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+}
+
+.hub-counts dt {
+  color: var(--text-soft);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.hub-counts dd {
+  color: var(--text);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  margin: 0.15rem 0 0;
+}
+
+.hub-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hub-links a {
+  color: var(--accent-bright);
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.hub-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1024px) {
+  .hub-card,
+  .hub-card--mission,
+  .hub-card--actions {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 768px) {
+  .hub-card,
+  .hub-card--mission,
+  .hub-card--actions {
+    grid-column: span 12;
+  }
+}

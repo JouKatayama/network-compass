@@ -561,3 +561,139 @@ export const health = {
   channelMid: { ja: "一部対面あり", en: "Some in-person" } satisfies T,
   channelLow: { ja: "主にデジタル", en: "Mostly digital" } satisfies T,
 };
+
+/** The work hub at the top of the home screen */
+export const workHub = {
+  heading: { ja: "My Work Hub", en: "My Work Hub" } satisfies T,
+  subtitle: {
+    ja: "仕事を前に進めるための、いまの状況です。各カードは、それぞれの画面の情報を、別々に読んでいます。",
+    en: "Where your work stands. Each card reads its own screen's information separately.",
+  } satisfies T,
+  project: { ja: "案件", en: "Project" } satisfies T,
+  retry: { ja: "もう一度読み込む", en: "Try again" } satisfies T,
+  loading: { ja: "読み込み中…", en: "Loading…" } satisfies T,
+  open: { ja: "開く", en: "Open" } satisfies T,
+  unconfirmed: { ja: "情報未確認", en: "Not confirmed" } satisfies T,
+
+  missionTitle: { ja: "今日のミッション", en: "Today's mission" } satisfies T,
+  missionRole: { ja: "あなたの役割", en: "Your role" } satisfies T,
+  missionSource: { ja: "出典", en: "Source" } satisfies T,
+  missionNone: {
+    ja: "参画中の案件が、まだありません。案件の情報が登録されると、ここに目的と役割が出ます。",
+    en: "You are not on a project yet. Its purpose and your role appear here once it is registered.",
+  } satisfies T,
+  missionError: {
+    ja: "案件の情報を読み込めませんでした。",
+    en: "The project information could not be loaded.",
+  } satisfies T,
+  missionDisabled: {
+    ja: "この環境では、チーム・案件の機能は有効になっていません。",
+    en: "Team Context is not turned on in this environment.",
+  } satisfies T,
+
+  actionsTitle: { ja: "次の行動", en: "Next actions" } satisfies T,
+  actionsHint: {
+    ja: "期限のあるものを先に、あとは元の画面の順に並べています。人を並べてはいません。",
+    en: "Items with a due date come first, then the order of the screen they came from. No person is ranked.",
+  } satisfies T,
+  actionsNone: {
+    ja: "いま、あなたの対応を待っている項目はありません。",
+    en: "Nothing is waiting for you right now.",
+  } satisfies T,
+  actionsPartial: {
+    ja: "一部の情報を読み込めませんでした。表示している項目だけが、すべてではありません。",
+    en: "Some information could not be loaded. What is shown may not be everything.",
+  } satisfies T,
+  actionsDisabled: {
+    ja: "チーム・案件と判断フローが、どちらも有効ではないため、ここに出す項目がありません。",
+    en: "Neither Team Context nor Decision Flow is turned on, so there is nothing to list.",
+  } satisfies T,
+  actionsStillLoading: {
+    ja: "ほかの情報を読み込み中です。項目が増えることがあります。",
+    en: "Other information is still loading. More items may appear.",
+  } satisfies T,
+  actionsMore: {
+    ja: "ほかにも、各画面に待っている項目があります",
+    en: "More items are waiting on their own screens",
+  } satisfies T,
+  dismiss: { ja: "見送る", en: "Set aside" } satisfies T,
+  dismissedNote: {
+    ja: "見送った項目は、このブラウザにだけ印が残り、30 日たつと戻ります。",
+    en: "Set-aside items are marked in this browser only and return after 30 days.",
+  } satisfies T,
+  restore: { ja: "戻す", en: "Bring back" } satisfies T,
+  dismissedCount: { ja: "見送った項目", en: "Set aside" } satisfies T,
+  overdue: { ja: "期限超過", en: "Overdue" } satisfies T,
+  due: { ja: "期限", en: "Due" } satisfies T,
+  kindDecision: { ja: "判断", en: "Decision" } satisfies T,
+  kindReading: { ja: "必読", en: "Must read" } satisfies T,
+  reasonReview: {
+    ja: "あなたのレビューを待っています",
+    en: "Waiting for your review",
+  } satisfies T,
+  reasonInfo: {
+    ja: "追加の情報を求められています",
+    en: "More information was asked of you",
+  } satisfies T,
+  reasonDraft: {
+    ja: "下書きのままです（未提出）",
+    en: "Still a draft (not submitted)",
+  } satisfies T,
+  reasonMustRead: {
+    ja: "案件の必読資料です",
+    en: "Required reading for the project",
+  } satisfies T,
+
+  contextTitle: { ja: "チーム・案件", en: "Team Context" } satisfies T,
+  contextMustRead: { ja: "必読資料", en: "Must-read items" } satisfies T,
+  contextUnconfirmed: {
+    ja: "情報未確認の項目",
+    en: "Not confirmed",
+  } satisfies T,
+  contextOpen: {
+    ja: "チーム・案件を開く",
+    en: "Open Team Context",
+  } satisfies T,
+
+  decisionTitle: { ja: "判断・業務継続", en: "Decision Flow" } satisfies T,
+  decisionToReview: {
+    ja: "あなたのレビュー待ち",
+    en: "Waiting for your review",
+  } satisfies T,
+  decisionMine: {
+    ja: "あなたの依頼（進行中）",
+    en: "Your open requests",
+  } satisfies T,
+  decisionOverdue: { ja: "期限超過", en: "Overdue" } satisfies T,
+  decisionNote: {
+    ja: "期限を過ぎても、承認になるわけではありません。",
+    en: "Passing the due date is not an approval.",
+  } satisfies T,
+  decisionOpen: {
+    ja: "判断・業務継続を開く",
+    en: "Open Decision Flow",
+  } satisfies T,
+  decisionError: {
+    ja: "判断の依頼を読み込めませんでした。",
+    en: "Decision requests could not be loaded.",
+  } satisfies T,
+  decisionDisabled: {
+    ja: "この環境では、判断フローは有効になっていません。",
+    en: "Decision Flow is not turned on in this environment.",
+  } satisfies T,
+
+  networkTitle: { ja: "つながり", en: "Network" } satisfies T,
+  networkHint: {
+    ja: "あなた自身のつながりは、下に続くおすすめや動きにあります。ほかの人には見えません。",
+    en: "Your own connections continue below, in recommendations and updates. No one else can see them.",
+  } satisfies T,
+  networkLinkNetwork: { ja: "マイネットワーク", en: "My Network" } satisfies T,
+  networkLinkDiscovery: {
+    ja: "人・知識を探す",
+    en: "Find people and knowledge",
+  } satisfies T,
+  networkLinkConnect: {
+    ja: "関係を深める",
+    en: "Deepen a relationship",
+  } satisfies T,
+};
