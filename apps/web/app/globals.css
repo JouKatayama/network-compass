@@ -13,6 +13,7 @@
   --accent: #a100ff;
   --accent-bright: #7800be;
   --mint: #2db5a0;
+  --mint-text: #0f6e5f;
   --danger: #c0354c;
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
   color-scheme: light;
@@ -38,6 +39,7 @@
   --accent: #c966ff;
   --accent-bright: #e8aaff;
   --mint: #67d7c4;
+  --mint-text: #67d7c4;
   --danger: #e88c9b;
   --shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
@@ -381,7 +383,7 @@ a:focus-visible {
 }
 
 .page-kicker {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.63rem;
   font-weight: 760;
   letter-spacing: 0.19em;
@@ -664,7 +666,7 @@ a:focus-visible {
 }
 
 .graph-hover-summary p {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.52rem;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -933,7 +935,7 @@ a:focus-visible {
 }
 
 .detail-identity p {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.5rem;
   font-weight: 760;
   letter-spacing: 0.15em;
@@ -980,7 +982,7 @@ a:focus-visible {
 
 .relationship-potential {
   border-style: dotted;
-  color: var(--mint);
+  color: var(--mint-text);
 }
 
 .relationship-summary p {
@@ -1072,7 +1074,7 @@ a:focus-visible {
 }
 
 .timeline-list small {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.55rem;
   margin-top: 0.2rem;
 }
@@ -1578,7 +1580,7 @@ a:focus-visible {
 }
 
 .capture-interaction-button > span:last-child {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 1rem;
 }
 
@@ -1605,7 +1607,7 @@ a:focus-visible {
 }
 
 .capture-heading p {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.5rem;
   font-weight: 760;
   letter-spacing: 0.15em;
@@ -1660,11 +1662,11 @@ a:focus-visible {
 }
 
 .capture-duration-options {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .capture-context-options {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .capture-context-fieldset {
@@ -2695,7 +2697,7 @@ a:focus-visible {
 }
 
 .rec-category {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.52rem;
   font-weight: 760;
   letter-spacing: 0.1em;
@@ -2820,7 +2822,7 @@ a:focus-visible {
 .network-update-type-badge {
   background: rgba(103, 215, 196, 0.1);
   border-radius: 999px;
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.6rem;
   font-weight: 600;
   padding: 0.05rem 0.4rem;
@@ -3074,7 +3076,7 @@ a:focus-visible {
 .ramp-home-list {
   display: grid;
   gap: 0.6rem;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -3156,7 +3158,7 @@ a:focus-visible {
   background: color-mix(in srgb, var(--mint) 15%, transparent);
   border: 1px solid color-mix(in srgb, var(--mint) 40%, transparent);
   border-radius: 999px;
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.7rem;
   padding: 0.1rem 0.5rem;
 }
@@ -4307,7 +4309,7 @@ a:focus-visible {
 }
 
 .person-page-timeline-context {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.65rem;
   margin: 0;
 }
@@ -4889,6 +4891,13 @@ a:focus-visible {
 
 /* ── Home: responsive grid ───────────────────────────────────── */
 
+/* A grid item is as wide as its content unless told otherwise: one long line pushed a column to
+   810px on a phone. min-width: 0 lets the column be the width of the screen. */
+.home-grid-top > *,
+.home-grid-bottom > * {
+  min-width: 0;
+}
+
 @media (max-width: 1100px) {
   .home-grid-top,
   .home-grid-bottom {
@@ -4904,6 +4913,19 @@ a:focus-visible {
   .home-header {
     flex-direction: column;
     gap: 0.75rem;
+  }
+}
+
+/* The photo cards: three across only where three fit. */
+@media (max-width: 680px) {
+  .ramp-home-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .ramp-home-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -5343,7 +5365,7 @@ a:focus-visible {
   text-decoration: underline;
 }
 .connect-record-link {
-  color: var(--mint);
+  color: var(--mint-text);
   font-size: 0.78rem;
   text-decoration: none;
 }

@@ -41,6 +41,7 @@ const TEXTS = [
   "accent",
   "accent-bright",
   "danger",
+  "mint-text",
 ];
 
 describe("text colors on the base theme", () => {
@@ -63,5 +64,26 @@ describe("text colors on the base theme", () => {
       )?.[1];
     expect(banner).toBeDefined();
     expect(contrast("#ffffff", banner as string)).toBeGreaterThanOrEqual(7);
+  });
+
+  it("--mint (the fill color) is never used as a text color: text uses --mint-text", () => {
+    expect(CSS).not.toMatch(/(^|[;{\s])color:\s*var\(--mint\)/m);
+  });
+
+  it("the dark areas (graph, drawer) keep a light text green on their own dark surfaces", () => {
+    const dark = /\.graph-panel,[^{]*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
+    const pick = (name: string) =>
+      new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(dark)?.[1] as string;
+    for (const surface of [
+      "surface",
+      "canvas",
+      "surface-raised",
+      "surface-soft",
+    ]) {
+      expect(
+        contrast(pick("mint-text"), pick(surface)),
+        `--mint-text on dark --${surface}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
