@@ -9,7 +9,7 @@
 
 | ID | 画面（推奨ルート） | 区分 | Phase | 状態 | 現行の対応 | 現行の中身 | 不採用（件数: 先頭の数件） |
 |---|---|---|---|---|---|---|---|
-| UI-01 NC01 | My Work Hub `/` | 再利用+新規 | 1 | planned | 一部あり | `/`（推薦・気づき・Ramp・最近の動き・ギャップ）。My Work Hub の Mission・次の行動・案件カードは無い | 別枠（下記） |
+| UI-01 NC01 | My Work Hub `/` | 再利用+新規 | 1 | **enhanced**（Slice 2） | 一部あり | `/`（推薦・気づき・Ramp・最近の動き・ギャップ）。My Work Hub の Mission・次の行動・案件カードは無い | 別枠（下記） |
 | UI-02 NC02 | Team Context `/tci` | 再利用+新規 | 1 | planned | あり | `/tci`（フラグ NETWORK_COMPASS_TCI）: 5 ブロックのブリーフ、資料の推薦、反応。公開職務プロフィール・相談窓口は無い | 別枠（下記） |
 | UI-03 NC03 | Decision Flow `/dfi` | 再利用+新規 | 2 | planned | あり | `/dfi`（フラグ NETWORK_COMPASS_DFI）: 依頼・レビュー・エスカレーション・履歴・分析。Decision Brief の入力欄・継続タスクは一部 | 9: 判断待ち一覧の各行「対応の緊急度」百分率バー／上位者向けサマリーの平均時間・件数、目標値、高優先度件数／SLAと負荷の見える化: 工程別所要時間・ボトルネック上位3の百分率 |
 | UI-04 NC04 | My Network `/network` | 再利用 | 1 | planned | あり | `/network`（グラフ・交流記録・人物ドロワー）、`/network/health` | 別枠（下記） |
