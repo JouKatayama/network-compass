@@ -1,0 +1,136 @@
+// The left navigation as data. One place says which areas exist, where they lead and when they show.
+// An area that has no route yet is not listed: a link that leads nowhere is worse than no link.
+
+export type NavGroupId =
+  "workspace" | "discover" | "enablement" | "preferences";
+
+export type NavItemId =
+  | "home"
+  | "teamContext"
+  | "decisionFlow"
+  | "myNetwork"
+  | "networkHealth"
+  | "discovery"
+  | "connect"
+  | "scout"
+  | "teamDesign"
+  | "settings";
+
+export interface NavItem {
+  id: NavItemId;
+  href: string;
+  /** Pages under this prefix belong to the item (the item itself is "/" only for the home page). */
+  prefix: string;
+  children?: NavItem[];
+}
+
+export interface NavGroup {
+  id: NavGroupId;
+  items: NavItem[];
+}
+
+export interface NavFeatures {
+  tci: boolean;
+  dfi: boolean;
+}
+
+const HOME: NavItem = { href: "/", id: "home", prefix: "/" };
+
+const TEAM_CONTEXT: NavItem = {
+  href: "/tci",
+  id: "teamContext",
+  prefix: "/tci",
+};
+const DECISION_FLOW: NavItem = {
+  href: "/dfi",
+  id: "decisionFlow",
+  prefix: "/dfi",
+};
+
+const MY_NETWORK: NavItem = {
+  children: [
+    { href: "/network/health", id: "networkHealth", prefix: "/network/health" },
+  ],
+  href: "/network",
+  id: "myNetwork",
+  prefix: "/network",
+};
+
+const DISCOVERY: NavItem = {
+  children: [
+    { href: "/connect", id: "connect", prefix: "/connect" },
+    { href: "/scout", id: "scout", prefix: "/scout" },
+  ],
+  href: "/people",
+  id: "discovery",
+  prefix: "/people",
+};
+
+const TEAM_DESIGN: NavItem = {
+  href: "/tste/scenarios",
+  id: "teamDesign",
+  prefix: "/tste",
+};
+
+const SETTINGS: NavItem = {
+  href: "/settings",
+  id: "settings",
+  prefix: "/settings",
+};
+
+/** Team Context and Decision Flow appear only where this deployment has turned them on. */
+export function navGroups(features: NavFeatures): NavGroup[] {
+  return [
+    {
+      id: "workspace",
+      items: [
+        HOME,
+        ...(features.tci ? [TEAM_CONTEXT] : []),
+        ...(features.dfi ? [DECISION_FLOW] : []),
+      ],
+    },
+    { id: "discover", items: [MY_NETWORK, DISCOVERY] },
+    { id: "enablement", items: [TEAM_DESIGN] },
+    { id: "preferences", items: [SETTINGS] },
+  ];
+}
+
+function allItems(groups: NavGroup[]): NavItem[] {
+  return groups.flatMap((g) =>
+    g.items.flatMap((i) => [i, ...(i.children ?? [])]),
+  );
+}
+
+function belongs(item: NavItem, pathname: string): boolean {
+  if (item.prefix === "/") return pathname === "/";
+  return pathname === item.prefix || pathname.startsWith(`${item.prefix}/`);
+}
+
+/**
+ * The one item that is the page in view: the longest prefix that matches. A child page marks the
+ * child, not its parent, so only one link carries aria-current.
+ */
+export function currentItem(
+  groups: NavGroup[],
+  pathname: string | null,
+): NavItemId | null {
+  if (!pathname) return null;
+  let best: NavItem | null = null;
+  for (const item of allItems(groups)) {
+    if (
+      belongs(item, pathname) &&
+      (!best || item.prefix.length > best.prefix.length)
+    ) {
+      best = item;
+    }
+  }
+  return best?.id ?? null;
+}
+
+/** An area is open when it or one of its children is the page in view. */
+export function isInArea(item: NavItem, current: NavItemId | null): boolean {
+  if (current === null) return false;
+  return (
+    item.id === current || (item.children ?? []).some((c) => c.id === current)
+  );
+}

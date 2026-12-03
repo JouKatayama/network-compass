@@ -8,12 +8,12 @@
   --border-strong: rgba(20, 20, 50, 0.16);
   --text: #1a1a2e;
   --text-soft: #52526e;
-  --muted: #8a8aa8;
+  --muted: #676786;
   /* Accenture brand purple */
   --accent: #a100ff;
   --accent-bright: #7800be;
   --mint: #2db5a0;
-  --danger: #d4445a;
+  --danger: #c0354c;
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
   color-scheme: light;
 }
@@ -101,8 +101,8 @@ a:focus-visible {
     radial-gradient(circle at 76% 10%, rgba(93, 76, 168, 0.1), transparent 30%),
     var(--canvas);
   display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
-  min-height: 100vh;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: calc(100vh - var(--banner-h, 0px));
 }
 
 .app-rail {
@@ -365,7 +365,7 @@ a:focus-visible {
 .network-page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--banner-h, 0px));
   min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -699,7 +699,7 @@ a:focus-visible {
     linear-gradient(rgba(122, 167, 255, 0.025) 1px, transparent 1px),
     linear-gradient(90deg, rgba(122, 167, 255, 0.025) 1px, transparent 1px);
   background-size: 48px 48px;
-  min-height: calc(100vh - 174px);
+  min-height: calc(100vh - 174px - var(--banner-h, 0px));
   overflow: hidden;
   position: relative;
 }
@@ -2230,7 +2230,7 @@ a:focus-visible {
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  min-height: calc(100vh - 112px);
+  min-height: calc(100vh - 112px - var(--banner-h, 0px));
   padding: 2rem;
   text-align: center;
 }
@@ -2499,7 +2499,7 @@ a:focus-visible {
 .home-page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--banner-h, 0px));
   overflow-y: auto;
   padding: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 5vw, 4rem);
 }
@@ -4914,58 +4914,6 @@ a:focus-visible {
 }
 
 @media (max-width: 980px) {
-  .app-shell {
-    grid-template-columns: 76px minmax(0, 1fr);
-  }
-  .brand-mark-text,
-  .brand-mark-text-wrap,
-  .brand-mark-sub,
-  .locale-toggle {
-    display: none;
-  }
-  .brand-mark {
-    justify-content: center;
-    padding: 0 0.35rem;
-  }
-  .app-rail nav {
-    padding: 0 0.2rem;
-  }
-  .rail-link {
-    justify-content: center;
-    padding: 0.72rem 0.5rem;
-  }
-  .rail-link span {
-    display: none;
-  }
-  .session-action {
-    font-size: 0.64rem;
-    margin: 0.25rem 0.3rem;
-    padding: 0.45rem 0.1rem;
-    white-space: nowrap;
-  }
-  /* The rail is too narrow for a sentence: the reason floats over the page next to it. */
-  .session-error {
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 10px;
-    box-shadow: var(--shadow);
-    font-size: 0.78rem;
-    left: 84px;
-    margin: 0;
-    max-width: min(420px, calc(100vw - 100px));
-    padding: 0.5rem 0.75rem;
-    position: fixed;
-    top: 12px;
-    z-index: 50;
-  }
-  .user-identity {
-    justify-content: center;
-    padding: 0.85rem 0.35rem 1rem;
-  }
-  .user-identity-text,
-  .user-identity-chevron {
-    display: none;
-  }
   .network-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4985,74 +4933,6 @@ a:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .app-shell {
-    display: block;
-  }
-  .app-rail {
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-    border-right: 0;
-    flex-direction: row;
-    height: 64px;
-    padding: 0.55rem 1rem;
-  }
-  .brand-mark {
-    margin-bottom: 0;
-    padding: 0 0.5rem;
-  }
-  .brand-mark-icon {
-    height: 36px;
-    width: 36px;
-  }
-  .app-rail nav {
-    flex: 1 1 0;
-    flex-direction: row;
-    margin-left: 0.5rem;
-    min-width: 0;
-    overflow-x: auto;
-    padding: 0;
-    scrollbar-width: thin;
-    width: auto;
-  }
-  .rail-link {
-    flex: none;
-    padding: 0.5rem 0.65rem;
-    white-space: nowrap;
-  }
-  .rail-link span {
-    display: inline;
-    font-size: 0.82rem;
-  }
-  /* The row of links already runs past the screen on a phone: sign in must not be at its end. */
-  .brand-mark {
-    order: -2;
-  }
-  .session-action {
-    flex: none;
-    font-size: 0.78rem;
-    margin: 0 0.4rem;
-    order: -1;
-    padding: 0.4rem 0.65rem;
-  }
-  .session-error {
-    left: 12px;
-    max-width: calc(100vw - 24px);
-    top: 72px;
-  }
-  .user-identity {
-    border-top: none;
-    margin-left: auto;
-    margin-top: 0;
-    padding: 0;
-  }
-  .user-identity-text,
-  .user-identity-chevron {
-    display: none;
-  }
-  .user-identity-avatar {
-    height: 34px;
-    width: 34px;
-  }
   .network-header {
     min-height: 100px;
     padding: 1.15rem;
@@ -5104,7 +4984,7 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2rem;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--banner-h, 0px));
   overflow-y: auto;
   padding: 2rem 2.5rem;
 }
@@ -5202,7 +5082,7 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--banner-h, 0px));
   overflow-y: auto;
   padding: 2rem 2.5rem;
 }
@@ -5304,7 +5184,7 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--banner-h, 0px));
   overflow-y: auto;
   padding: 2rem 2.5rem;
 }

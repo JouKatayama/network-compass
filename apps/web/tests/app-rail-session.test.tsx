@@ -196,3 +196,136 @@ describe("the links to Team Context and Decision Flow in the rail", () => {
     ).not.toHaveAttribute("aria-current");
   });
 });
+
+describe("the menu on a small screen", () => {
+  const quiet = () =>
+    mockFetch({
+      "/api/dfi/features": { analytics: false, dfi: false },
+      "/api/tci/features": { tci: false },
+    });
+
+  it("is closed at first, and the button says it opens something", async () => {
+    quiet();
+    renderWithClient(<AppRail />);
+    const button = await screen.findByRole("button", {
+      name: "メニューを開く",
+    });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(button.getAttribute("aria-controls")).toBeTruthy();
+    expect(
+      screen.getByRole("complementary", { name: "メインナビゲーション" }),
+    ).toHaveAttribute("data-menu-open", "false");
+  });
+
+  it("opens, names the button as a close button, and closes again", async () => {
+    quiet();
+    renderWithClient(<AppRail />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "メニューを開く" }),
+    );
+    const close = screen.getByRole("button", { name: "メニューを閉じる" });
+    expect(close).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("complementary", { name: "メインナビゲーション" }),
+    ).toHaveAttribute("data-menu-open", "true");
+    fireEvent.click(close);
+    expect(
+      screen.getByRole("button", { name: "メニューを開く" }),
+    ).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes with Escape and gives the focus back to the button", async () => {
+    quiet();
+    renderWithClient(<AppRail />);
+    const button = await screen.findByRole("button", {
+      name: "メニューを開く",
+    });
+    fireEvent.click(button);
+    fireEvent.keyDown(window, { key: "Escape" });
+    const again = screen.getByRole("button", { name: "メニューを開く" });
+    expect(again).toHaveAttribute("aria-expanded", "false");
+    expect(again).toHaveFocus();
+  });
+
+  it("closes when a link is chosen", async () => {
+    quiet();
+    renderWithClient(<AppRail />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "メニューを開く" }),
+    );
+    fireEvent.click(screen.getByRole("link", { name: "マイネットワーク" }));
+    expect(
+      screen.getByRole("button", { name: "メニューを開く" }),
+    ).toBeInTheDocument();
+  });
+
+  it("does nothing on Escape while it is closed", async () => {
+    quiet();
+    renderWithClient(<AppRail />);
+    const button = await screen.findByRole("button", {
+      name: "メニューを開く",
+    });
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(button).not.toHaveFocus();
+  });
+});
+
+describe("the navigation itself", () => {
+  it("groups the links, marks exactly one as the page in view, and keeps the old pages reachable", async () => {
+    pathname = "/network/health";
+    mockFetch({
+      "/api/dfi/features": { analytics: false, dfi: false },
+      "/api/tci/features": { tci: false },
+    });
+    renderWithClient(<AppRail />);
+    const nav = await screen.findByRole("complementary", {
+      name: "メインナビゲーション",
+    });
+    for (const name of [
+      "ホーム",
+      "マイネットワーク",
+      "ネットワーク状態",
+      "人・知識を探す",
+      "関係を深める",
+      "スカウト",
+      "チーム設計",
+      "公開・設定",
+    ]) {
+      expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
+    }
+    const current = within(nav)
+      .getAllByRole("link")
+      .filter((a) => a.getAttribute("aria-current") === "page");
+    expect(current.map((a) => a.textContent)).toEqual(["ネットワーク状態"]);
+    for (const name of [
+      "ワークスペース",
+      "つながりを探す",
+      "チームづくり",
+      "設定",
+    ]) {
+      expect(within(nav).getByRole("group", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("has no link for an area that does not exist yet", async () => {
+    mockFetch({
+      "/api/dfi/features": { analytics: true, dfi: true },
+      "/api/tci/features": { tci: true },
+    });
+    renderWithClient(<AppRail />);
+    const nav = await screen.findByRole("complementary", {
+      name: "メインナビゲーション",
+    });
+    await screen.findByRole("link", { name: "判断・業務継続" });
+    for (const name of [
+      /成長/,
+      /協働/,
+      /サステナ/,
+      /ガバナンス/,
+      /管理/,
+      /キャリア/,
+    ]) {
+      expect(within(nav).queryByRole("link", { name })).toBeNull();
+    }
+  });
+});

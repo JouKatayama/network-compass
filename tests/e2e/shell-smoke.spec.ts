@@ -20,7 +20,9 @@ for (const screen of SCREENS) {
     const response = await page.goto(screen.path);
     expect(response?.status()).toBe(200);
 
-    const nav = page.getByRole("complementary", { name: "メインナビゲーション" });
+    const nav = page.getByRole("complementary", {
+      name: "メインナビゲーション",
+    });
     await expect(nav).toBeVisible();
     for (const link of ["ホーム", "マイネットワーク", "設定"]) {
       await expect(nav.getByRole("link", { name: link })).toBeVisible();
@@ -28,11 +30,14 @@ for (const screen of SCREENS) {
     await expect(
       page.getByRole("heading", { level: 1, name: screen.heading }),
     ).toBeVisible();
+    await expect(page.locator(".synthetic-banner")).toContainText("合成データ");
     expect(errors).toEqual([]);
   });
 }
 
-test("the links in the navigation reach the other screens", async ({ page }) => {
+test("the links in the navigation reach the other screens", async ({
+  page,
+}) => {
   await page.goto("/");
   const nav = page.getByRole("complementary", { name: "メインナビゲーション" });
   await nav.getByRole("link", { name: "マイネットワーク" }).click();
@@ -41,4 +46,38 @@ test("the links in the navigation reach the other screens", async ({ page }) => 
   await expect(page).toHaveURL(/\/settings$/);
   await nav.getByRole("link", { name: "ホーム" }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("on a phone the links sit behind a menu button that opens and closes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 800, width: 390 });
+  await page.goto("/");
+  const nav = page.getByRole("complementary", { name: "メインナビゲーション" });
+  const settings = nav.getByRole("link", { name: "公開・設定" });
+  await expect(settings).toBeHidden();
+  await nav.getByRole("button", { name: "メニューを開く" }).click();
+  await expect(settings).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(settings).toBeHidden();
+  await nav.getByRole("button", { name: "メニューを開く" }).click();
+  await settings.click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("the page does not scroll sideways at 1440, 1024, 768 and 390 wide", async ({
+  page,
+}) => {
+  for (const width of [1440, 1024, 768, 390]) {
+    await page.setViewportSize({ height: 900, width });
+    for (const path of ["/", "/network", "/settings"]) {
+      await page.goto(path);
+      await expect(page.locator(".synthetic-banner")).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  }
 });

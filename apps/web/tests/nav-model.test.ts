@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  currentItem,
+  isInArea,
+  navGroups,
+  type NavFeatures,
+  type NavItem,
+} from "../features/shared/nav-model";
+
+const OFF: NavFeatures = { dfi: false, tci: false };
+const ON: NavFeatures = { dfi: true, tci: true };
+
+const hrefs = (features: NavFeatures) =>
+  navGroups(features).flatMap((g) =>
+    g.items.flatMap((i) => [i.href, ...(i.children ?? []).map((c) => c.href)]),
+  );
+
+describe("navGroups — which links exist", () => {
+  it("keeps every page that was reachable from the old navigation", () => {
+    expect(hrefs(OFF)).toEqual(
+      expect.arrayContaining([
+        "/",
+        "/network",
+        "/network/health",
+        "/people",
+        "/connect",
+        "/scout",
+        "/tste/scenarios",
+        "/settings",
+      ]),
+    );
+  });
+
+  it("has no link for Team Context or Decision Flow unless each is on", () => {
+    expect(hrefs(OFF)).not.toContain("/tci");
+    expect(hrefs(OFF)).not.toContain("/dfi");
+    expect(hrefs({ dfi: false, tci: true })).toContain("/tci");
+    expect(hrefs({ dfi: false, tci: true })).not.toContain("/dfi");
+    expect(hrefs({ dfi: true, tci: false })).toContain("/dfi");
+    expect(hrefs({ dfi: true, tci: false })).not.toContain("/tci");
+    expect(hrefs(ON)).toEqual(expect.arrayContaining(["/tci", "/dfi"]));
+  });
+
+  it("lists no area whose route does not exist yet (no dead links)", () => {
+    const all = hrefs(ON);
+    for (const dead of [
+      "/growth",
+      "/collaboration",
+      "/team-improvement",
+      "/insights",
+      "/governance",
+      "/admin",
+      "/career-partner",
+    ]) {
+      expect(all).not.toContain(dead);
+    }
+  });
+
+  it("lists every link once", () => {
+    const all = hrefs(ON);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("puts Home first and Settings last", () => {
+    const groups = navGroups(ON);
+    expect(groups[0]?.items[0]?.href).toBe("/");
+    const lastGroup = groups[groups.length - 1];
+    expect(lastGroup?.items[lastGroup.items.length - 1]?.href).toBe(
+      "/settings",
+    );
+  });
+});
+
+describe("currentItem — the one link that is the page in view", () => {
+  const groups = navGroups(ON);
+  it.each([
+    ["/", "home"],
+    ["/network", "myNetwork"],
+    ["/network/health", "networkHealth"],
+    ["/people", "discovery"],
+    ["/people/00000000-0000-0000-0000-000000000001", "discovery"],
+    ["/connect", "connect"],
+    ["/scout", "scout"],
+    ["/tste/scenarios", "teamDesign"],
+    ["/tste/audit", "teamDesign"],
+    ["/settings", "settings"],
+    ["/tci", "teamContext"],
+    ["/dfi", "decisionFlow"],
+  ])("%s marks %s", (path, id) => {
+    expect(currentItem(groups, path)).toBe(id);
+  });
+
+  it("marks the child, not its parent, so only one link is current", () => {
+    expect(currentItem(groups, "/network/health")).toBe("networkHealth");
+  });
+
+  it("marks nothing for a page that has no link, and nothing for an unknown path", () => {
+    expect(currentItem(groups, "/ramp")).toBeNull();
+    expect(currentItem(groups, "/unknown")).toBeNull();
+    expect(currentItem(groups, null)).toBeNull();
+  });
+
+  it("does not treat a path that only starts with the same letters as inside the area", () => {
+    expect(currentItem(groups, "/networking")).toBeNull();
+    expect(currentItem(groups, "/settingsx")).toBeNull();
+  });
+});
+
+describe("isInArea", () => {
+  const network = navGroups(OFF)
+    .flatMap((g) => g.items)
+    .find((i) => i.id === "myNetwork") as NavItem;
+  it("is open for the area and for its child, and closed for others", () => {
+    expect(isInArea(network, "myNetwork")).toBe(true);
+    expect(isInArea(network, "networkHealth")).toBe(true);
+    expect(isInArea(network, "settings")).toBe(false);
+    expect(isInArea(network, null)).toBe(false);
+  });
+});

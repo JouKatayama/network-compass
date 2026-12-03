@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import "./globals.css";
+import "./shell.css";
+import { SyntheticModeBanner } from "../features/shared/synthetic-banner";
 import { AppProviders } from "./providers";
 
 export const metadata: Metadata = {
@@ -16,11 +18,27 @@ export default function RootLayout({
     <html lang="ja">
       <body>
         <noscript>
-          <div style={{ background: "#dc2626", color: "#fff", padding: "1rem", fontFamily: "sans-serif", position: "fixed", top: 0, left: 0, right: 0, zIndex: 9999 }}>
-            ⚠️ JavaScriptが無効です。ブラウザのJavaScript設定を有効にしてください。
+          <div
+            style={{
+              background: "#dc2626",
+              color: "#fff",
+              padding: "1rem",
+              fontFamily: "sans-serif",
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              zIndex: 9999,
+            }}
+          >
+            ⚠️
+            JavaScriptが無効です。ブラウザのJavaScript設定を有効にしてください。
           </div>
         </noscript>
-        <AppProviders>{children}</AppProviders>
+        <AppProviders>
+          <SyntheticModeBanner />
+          {children}
+        </AppProviders>
       </body>
     </html>
   );

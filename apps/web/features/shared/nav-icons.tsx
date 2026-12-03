@@ -1,0 +1,93 @@
+import type { ReactNode } from "react";
+
+import type { NavItemId } from "./nav-model";
+
+const stroke = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  strokeWidth: 1.4,
+} as const;
+
+const ICONS: Record<NavItemId, ReactNode> = {
+  connect: (
+    <>
+      <path d="M12 20v-6m0 0V8m0 6h6m-6 0H6" {...stroke} />
+      <circle cx="12" cy="5" r="2.5" {...stroke} />
+    </>
+  ),
+  decisionFlow: (
+    <>
+      <circle cx="6" cy="6" r="2.4" />
+      <circle cx="18" cy="12" r="2.4" />
+      <circle cx="6" cy="18" r="2.4" />
+      <path d="M8.2 7.2 15.8 10.8M8.2 16.8l7.6-3.6" strokeLinecap="round" />
+    </>
+  ),
+  discovery: (
+    <>
+      <circle cx="9" cy="8" r="3" />
+      <circle cx="17" cy="8" r="2.5" />
+      <path d="M3 20c0-3.3 2.7-6 6-6h0c3.3 0 6 2.7 6 6" strokeLinecap="round" />
+      <path d="M17 14c1.7 0 3 1.3 3 3v3" strokeLinecap="round" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="M3 12h18M3 6h18M3 18h18" {...stroke} />
+      <circle cx="7" cy="6" fill="currentColor" r="1.5" stroke="none" />
+      <circle cx="7" cy="12" fill="currentColor" r="1.5" stroke="none" />
+      <circle cx="7" cy="18" fill="currentColor" r="1.5" stroke="none" />
+    </>
+  ),
+  myNetwork: (
+    <>
+      <circle cx="12" cy="8" r="3" />
+      <circle cx="6" cy="17" r="2.4" />
+      <circle cx="18" cy="17" r="2.4" />
+      <path d="m10.2 10.4-2.6 4.2m6.2-4.2 2.6 4.2M8.4 17h7.2" />
+    </>
+  ),
+  networkHealth: (
+    <>
+      <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2Z" {...stroke} />
+      <path d="M8 12h2l2-4 2 8 2-4h2" {...stroke} />
+    </>
+  ),
+  scout: (
+    <>
+      <circle cx="11" cy="11" r="7" {...stroke} />
+      <path d="m16.5 16.5 3.5 3.5" {...stroke} />
+      <path d="M11 8v6M8 11h6" {...stroke} />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    </>
+  ),
+  teamContext: (
+    <>
+      <path d="M5 4h10l4 4v12H5Z" strokeLinejoin="round" />
+      <path d="M15 4v4h4M8 12h8M8 16h6" strokeLinecap="round" />
+    </>
+  ),
+  teamDesign: (
+    <>
+      <rect height="6" rx="1.5" width="8" x="3" y="4" />
+      <rect height="6" rx="1.5" width="8" x="13" y="4" />
+      <rect height="6" rx="1.5" width="8" x="8" y="14" />
+      <path d="M7 10v2h10v-2M12 12v2" strokeLinecap="round" />
+    </>
+  ),
+};
+
+export function NavIcon({ id }: { id: NavItemId }) {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      {ICONS[id]}
+    </svg>
+  );
+}

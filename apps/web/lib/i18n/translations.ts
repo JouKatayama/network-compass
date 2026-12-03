@@ -8,10 +8,24 @@ export const nav = {
   teamContext: { ja: "チーム・案件", en: "Team Context" } satisfies T,
   decisionFlow: { ja: "判断・業務継続", en: "Decision Flow" } satisfies T,
   connect: { ja: "関係を深める", en: "Connect" } satisfies T,
-  findPeople: { ja: "メンバーを探す", en: "Find Members" } satisfies T,
   scout: { ja: "スカウト", en: "Scout" } satisfies T,
   networkHealth: { ja: "ネットワーク状態", en: "Network Health" } satisfies T,
-  settings: { ja: "設定", en: "Settings" } satisfies T,
+  settings: { ja: "公開・設定", en: "Privacy & Settings" } satisfies T,
+  discovery: { ja: "人・知識を探す", en: "Discovery" } satisfies T,
+  groupWorkspace: { ja: "ワークスペース", en: "Workspace" } satisfies T,
+  groupDiscover: { ja: "つながりを探す", en: "Discover" } satisfies T,
+  groupEnablement: { ja: "チームづくり", en: "Enablement" } satisfies T,
+  groupPreferences: { ja: "設定", en: "Preferences" } satisfies T,
+  menuOpen: { ja: "メニューを開く", en: "Open menu" } satisfies T,
+  menuClose: { ja: "メニューを閉じる", en: "Close menu" } satisfies T,
+};
+
+/** The strip on every screen: what this build is and is not. */
+export const shell = {
+  banner: {
+    ja: "合成データ / Shadow Mode / 正式な社内システム未接続",
+    en: "Synthetic data / Shadow Mode / Not connected to official company systems",
+  } satisfies T,
 };
 
 /** Sign-in button in the rail (only when this deployment signs people in) */
