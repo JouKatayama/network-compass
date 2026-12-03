@@ -88,12 +88,14 @@ test("on a phone nothing inside the page is wider than the screen", async ({
   // Five screens, each possibly compiled for the first time by a development server.
   test.setTimeout(240_000);
   await page.setViewportSize({ height: 800, width: 390 });
+  // "/tci" shows its layout only where Team Context is turned on; elsewhere it shows a notice.
   for (const path of [
     "/",
     "/people",
     "/connect",
     "/scout",
     "/network/health",
+    "/tci",
   ]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({

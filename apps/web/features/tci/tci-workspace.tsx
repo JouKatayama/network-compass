@@ -79,25 +79,39 @@ function IdentitySwitch() {
 
 function Source({ evidence }: { evidence: EvidenceRef }) {
   return (
-    <span className="tste-muted">
+    <>
       {" "}
-      出典: {evidence.title}・版 {evidence.version}・更新 {evidence.updatedAt}
-    </span>
+      <small className="tci-source">
+        出典: {evidence.title}・版 {evidence.version}・更新 {evidence.updatedAt}
+      </small>
+    </>
   );
 }
 
 function Block({ block }: { block: BriefBlock }) {
+  const confirmed = block.items.length > 0;
   return (
     <section
       aria-labelledby={`tci-block-${block.kind}`}
-      className="tste-card"
+      className={`tste-card tci-block tci-block--${block.kind}`}
       data-testid="tci-block"
     >
-      <h3 id={`tci-block-${block.kind}`}>
-        <span aria-hidden="true">{BLOCK_GLYPH[block.kind]}</span> {block.title}
-      </h3>
-      {block.items.length ? (
-        <ul className="tste-plain-list">
+      <div className="tci-block-head">
+        <h3 id={`tci-block-${block.kind}`}>
+          <span aria-hidden="true">{BLOCK_GLYPH[block.kind]}</span>{" "}
+          {block.title}
+        </h3>
+        <span
+          className={
+            confirmed ? "tci-status" : "tci-status tci-status--unknown"
+          }
+          data-testid="tci-block-status"
+        >
+          {confirmed ? `出典あり ${block.items.length} 件` : "情報未確認"}
+        </span>
+      </div>
+      {confirmed ? (
+        <ul className="tste-plain-list tci-lines">
           {block.items.map((item) => (
             <li key={`${item.evidence.sourceRef}-${item.text}`}>
               {item.text}
@@ -106,7 +120,7 @@ function Block({ block }: { block: BriefBlock }) {
           ))}
         </ul>
       ) : (
-        <p className="tste-muted">{block.note ?? "情報未確認"}</p>
+        <p className="tci-unconfirmed">{block.note ?? "情報未確認"}</p>
       )}
     </section>
   );
@@ -139,9 +153,11 @@ function BriefPanel({ projectId }: { projectId: string }) {
       <p className="tste-muted tste-note">
         各項目に、出典・版・更新日を付けています。出典のないことは書かず、「情報未確認」と表示します。
       </p>
-      {data.blocks.map((block) => (
-        <Block block={block} key={block.kind} />
-      ))}
+      <div className="tci-brief-grid">
+        {data.blocks.map((block) => (
+          <Block block={block} key={block.kind} />
+        ))}
+      </div>
       <p className="tste-muted tste-note">
         {data.disclaimer} 方針 {data.policyVersion}・{data.asOf} 時点
       </p>
@@ -595,6 +611,9 @@ export function TciWorkspace() {
           <>
             <p className="tste-muted tste-note">
               自分が参加している案件の、目的・担当・決まっていること・必読資料を、出典つきで見られます。ここでの表示は、評価や配置には使われません。
+            </p>
+            <p className="tste-muted tste-note" data-testid="tci-scope-note">
+              このページは、案件の経緯と資料だけを出します。人についての評価や比較は出しません。
             </p>
             <Projects />
           </>

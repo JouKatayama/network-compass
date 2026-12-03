@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import "./globals.css";
 import "./shell.css";
+import "./tci.css";
 import "./work-hub.css";
 import { SyntheticModeBanner } from "../features/shared/synthetic-banner";
 import { AppProviders } from "./providers";

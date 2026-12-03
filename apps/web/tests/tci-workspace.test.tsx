@@ -131,6 +131,55 @@ describe("TciWorkspace — the catch-up", () => {
     expect(decisions.querySelector("li")).toBeNull();
   });
 
+  it("says for each block how many statements have a source, or that it is not confirmed", async () => {
+    const mixed = structuredClone(BRIEF);
+    const emptied = mixed.blocks[2];
+    if (!emptied) throw new Error("fixture has no block");
+    emptied.items = [];
+    emptied.unknown = true;
+    emptied.note = "情報未確認（出典のある決定がありません）";
+    await open({ "/api/tci/projects/project-demo-a/brief": mixed });
+    const blocks = await screen.findAllByTestId("tci-block");
+    const status = (block: HTMLElement) =>
+      within(block).getByTestId("tci-block-status").textContent;
+    blocks.forEach((block, index) => {
+      const source = mixed.blocks[index];
+      expect(status(block)).toBe(
+        source && source.items.length > 0
+          ? `出典あり ${source.items.length} 件`
+          : "情報未確認",
+      );
+    });
+    expect(status(blocks[2] as HTMLElement)).toBe("情報未確認");
+    expect(status(blocks[0] as HTMLElement)).toMatch(/^出典あり \d+ 件$/);
+  });
+
+  it("keeps the status outside the heading, so the heading is still just the block's name", async () => {
+    await open();
+    const [first] = await screen.findAllByTestId("tci-block");
+    expect(within(first as HTMLElement).getByRole("heading").textContent).toBe(
+      "● 目的・背景",
+    );
+  });
+
+  it("puts the source under each statement, readable as its own line", async () => {
+    await open();
+    const decisions = (
+      await screen.findAllByTestId("tci-block")
+    )[2] as HTMLElement;
+    const source = decisions.querySelector("li .tci-source");
+    expect(source?.textContent).toBe(
+      "出典: 決定記録: レビューの曜日（架空）・版 1・更新 2026-11-10",
+    );
+  });
+
+  it("says that the page shows the project's history and documents, not an assessment of people", async () => {
+    await open();
+    expect(screen.getByTestId("tci-scope-note")).toHaveTextContent(
+      "人についての評価や比較は出しません",
+    );
+  });
+
   it("never names another project or something hidden", async () => {
     await open();
     await screen.findAllByTestId("tci-block");

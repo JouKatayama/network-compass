@@ -1,0 +1,91 @@
+/*
+ * Team Context: the five blocks of the catch-up laid out in two columns, in the same order as the
+ * page reads. Each block says how many statements have a source, or that it is not confirmed.
+ */
+
+.tci-brief-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-top: 0.75rem;
+}
+
+.tci-block {
+  grid-column: span 6;
+  min-width: 0;
+}
+
+.tci-block--goal_and_context {
+  grid-column: span 7;
+}
+
+.tci-block--my_assignments {
+  grid-column: span 5;
+}
+
+.tci-block--review_method {
+  grid-column: span 12;
+}
+
+.tci-block-head {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.tci-block-head h3 {
+  margin: 0 0 0.55rem;
+}
+
+.tci-status {
+  background: rgba(120, 0, 190, 0.1);
+  border-radius: 999px;
+  color: var(--accent-bright);
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.6rem;
+  white-space: nowrap;
+}
+
+.tci-status--unknown {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-soft);
+}
+
+.tci-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tci-lines li {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.tci-source {
+  color: var(--text-soft);
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  margin-top: 0.1rem;
+}
+
+.tci-unconfirmed {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  font-style: italic;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .tci-block,
+  .tci-block--goal_and_context,
+  .tci-block--my_assignments,
+  .tci-block--review_method {
+    grid-column: span 12;
+  }
+}
