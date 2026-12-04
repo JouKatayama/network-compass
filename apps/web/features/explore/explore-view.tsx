@@ -7,6 +7,7 @@ import { useDeferredValue, useId, useState } from "react";
 import { fetchSkills } from "../../lib/api/project-compatibility";
 import { searchPeopleFiltered } from "../../lib/api/people";
 import { AppRail } from "../shared/app-rail";
+import { DiscoveryCategories } from "./discovery-categories";
 
 export function ExploreView({
   initialOrganizationId = null,
@@ -60,6 +61,8 @@ export function ExploreView({
           <p className="page-kicker">PEOPLE</p>
           <h1>メンバーを探す</h1>
         </header>
+
+        <DiscoveryCategories />
 
         <div
           className="explore-filters"

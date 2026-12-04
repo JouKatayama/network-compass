@@ -7501,6 +7501,20 @@
             }
           },
           {
+            "description": "How many to return per kind (reconnect, discover, investment).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "description": "How many to return per kind (reconnect, discover, investment).",
+              "maximum": 6,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
             "description": "Development/test-only synthetic persona external ID, for example P001.",
             "in": "header",
             "name": "X-Network-Compass-Persona",

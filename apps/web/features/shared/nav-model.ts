@@ -13,6 +13,7 @@ export type NavItemId =
   | "discovery"
   | "connect"
   | "scout"
+  | "recommendations"
   | "teamDesign"
   | "settings"
   | "privacy";
@@ -59,6 +60,11 @@ const MY_NETWORK: NavItem = {
 
 const DISCOVERY: NavItem = {
   children: [
+    {
+      href: "/recommendations",
+      id: "recommendations",
+      prefix: "/recommendations",
+    },
     { href: "/connect", id: "connect", prefix: "/connect" },
     { href: "/scout", id: "scout", prefix: "/scout" },
   ],

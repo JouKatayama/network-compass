@@ -29,6 +29,7 @@ describe("navGroups — which links exist", () => {
         "/tste/scenarios",
         "/settings",
         "/settings/privacy",
+        "/recommendations",
       ]),
     );
   });
@@ -87,6 +88,7 @@ describe("currentItem — the one link that is the page in view", () => {
     ["/tste/audit", "teamDesign"],
     ["/settings", "settings"],
     ["/settings/privacy", "privacy"],
+    ["/recommendations", "recommendations"],
     ["/tci", "teamContext"],
     ["/dfi", "decisionFlow"],
   ])("%s marks %s", (path, id) => {

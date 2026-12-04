@@ -277,3 +277,83 @@ def test_recommendations_discover_contains_no_numeric_scores(
         assert hidden_field not in serialized, (
             f"hidden field {hidden_field!r} must not appear in DISCOVER items"
         )
+
+
+# ---- how many are shown (D6): a per-kind limit, and INVESTMENT answers to feedback too ----
+
+HEADERS = {"X-Network-Compass-Persona": "P001"}
+
+
+def _items(rec_api: RecommendationApiFixture, query: str = "") -> list[dict[str, object]]:
+    response = rec_api.client.get(f"/api/v1/me/recommendations{query}", headers=HEADERS)
+    assert response.status_code == 200
+    items: list[dict[str, object]] = response.json()["items"]
+    return items
+
+
+def _count(items: list[dict[str, object]], category: str) -> int:
+    return sum(1 for i in items if i["category"] == category)
+
+
+def test_the_default_is_still_three_per_kind(rec_api: RecommendationApiFixture) -> None:
+    default = _items(rec_api)
+    assert _count(default, "RECONNECT") <= 3 and _count(default, "DISCOVER") <= 3
+    assert default == _items(rec_api, "?limit=3")
+
+
+def test_a_limit_applies_to_each_kind_separately(rec_api: RecommendationApiFixture) -> None:
+    one = _items(rec_api, "?limit=1")
+    assert _count(one, "RECONNECT") == 1 and _count(one, "DISCOVER") == 1
+    six = _items(rec_api, "?limit=6")
+    assert _count(six, "RECONNECT") >= _count(_items(rec_api), "RECONNECT")
+    assert _count(six, "RECONNECT") <= 6 and _count(six, "DISCOVER") <= 6
+
+
+def test_a_larger_limit_adds_people_without_changing_who_comes_first(
+    rec_api: RecommendationApiFixture,
+) -> None:
+    def ids(items: list[dict[str, object]], category: str) -> list[object]:
+        return [i["person"]["personId"] for i in items if i["category"] == category]  # type: ignore[index]
+
+    small, large = _items(rec_api, "?limit=2"), _items(rec_api, "?limit=6")
+    for category in ("RECONNECT", "DISCOVER"):
+        assert ids(large, category)[: len(ids(small, category))] == ids(small, category)
+
+
+@pytest.mark.parametrize("bad", ["0", "7", "-1", "abc", ""])
+def test_a_limit_outside_one_to_six_is_refused(rec_api: RecommendationApiFixture, bad: str) -> None:
+    response = rec_api.client.get(f"/api/v1/me/recommendations?limit={bad}", headers=HEADERS)
+    assert response.status_code == 422
+
+
+def test_the_limit_also_applies_to_investment(rec_api: RecommendationApiFixture) -> None:
+    for limit in (1, 2):
+        items = _items(rec_api, f"?type=investment&limit={limit}")
+        assert len(items) <= limit
+        assert all(i["category"] == "INVESTMENT" for i in items)
+
+
+def test_a_person_set_aside_is_not_offered_again_as_investment(
+    rec_api: RecommendationApiFixture,
+) -> None:
+    before = _items(rec_api, "?type=investment&limit=6")
+    assert before, "P001 with demo data should have an investment candidate"
+    first = before[0]
+    response = rec_api.client.post(
+        "/api/v1/me/recommendations/feedback",
+        headers=HEADERS,
+        json={
+            "subjectPersonId": first["person"]["personId"],  # type: ignore[index]
+            "category": "INVESTMENT",
+            "reasonCode": first["reasonCode"],
+            "feedbackType": "DISMISSED",
+            "clientRequestId": "studio-test-0001",
+        },
+    )
+    assert response.status_code == 201
+    after = _items(rec_api, "?type=investment&limit=6")
+    assert first["person"]["personId"] not in [  # type: ignore[index]
+        i["person"]["personId"]  # type: ignore[index]
+        for i in after
+    ]
+    assert len(after) <= len(before)

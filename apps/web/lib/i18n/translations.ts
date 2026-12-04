@@ -12,6 +12,7 @@ export const nav = {
   networkHealth: { ja: "ネットワーク状態", en: "Network Health" } satisfies T,
   settings: { ja: "公開・設定", en: "Privacy & Settings" } satisfies T,
   privacy: { ja: "公開範囲と同意", en: "Sharing & consent" } satisfies T,
+  recommendations: { ja: "おすすめ", en: "Recommendations" } satisfies T,
   discovery: { ja: "人・知識を探す", en: "Discovery" } satisfies T,
   groupWorkspace: { ja: "ワークスペース", en: "Workspace" } satisfies T,
   groupDiscover: { ja: "つながりを探す", en: "Discover" } satisfies T,

@@ -1,0 +1,224 @@
+/*
+ * Recommendations: each kind in its own section, never mixed. Every card carries its reason in
+ * words; there is no priority badge, score or rank. State is written, not only coloured.
+ */
+
+.studio-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 920px;
+  overflow-y: auto;
+  padding: 2rem 2.5rem;
+  width: 100%;
+}
+
+.studio-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.studio-intro,
+.studio-meta {
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.studio-purposes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.studio-purpose {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
+}
+
+.studio-purpose[aria-pressed="true"] {
+  border: 2px solid var(--accent-bright);
+  color: var(--accent-bright);
+}
+
+.studio-purpose-state {
+  color: var(--text-soft);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.studio-limit {
+  align-items: center;
+  display: flex;
+  font-size: 0.85rem;
+  gap: 0.5rem;
+}
+
+.studio-section {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 1rem 1.2rem;
+}
+
+.studio-section h2 {
+  font-size: 1rem;
+  margin: 0 0 0.2rem;
+}
+
+.studio-list {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.studio-card {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+}
+
+.studio-card-head {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.studio-avatar {
+  align-items: center;
+  background: rgba(120, 0, 190, 0.1);
+  border-radius: 50%;
+  color: var(--accent-bright);
+  display: inline-flex;
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  height: 2.2rem;
+  justify-content: center;
+  width: 2.2rem;
+}
+
+.studio-name {
+  font-weight: 700;
+  margin: 0;
+}
+
+.studio-tag {
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-size: 0.7rem;
+  margin-left: auto;
+  padding: 0.05rem 0.55rem;
+  white-space: nowrap;
+}
+
+.studio-reason {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin: 0.55rem 0;
+  overflow-wrap: anywhere;
+}
+
+.studio-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0 0 0.4rem;
+  padding: 0;
+}
+
+.studio-skills li {
+  background: rgba(120, 0, 190, 0.08);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 0.74rem;
+  padding: 0.1rem 0.45rem;
+}
+
+.studio-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.studio-link {
+  color: var(--accent-bright);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.studio-notice {
+  border-left: 3px solid var(--border-strong);
+  font-size: 0.85rem;
+  margin: 0;
+  padding-left: 0.7rem;
+}
+
+.studio-error {
+  color: var(--danger);
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0;
+}
+
+@media (max-width: 900px) {
+  .studio-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .studio-page {
+    padding: 1.25rem 1rem;
+  }
+}
+
+/* Discovery: what can be searched, and what cannot yet. */
+
+.explore-categories {
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  margin: 0.5rem 0 1rem;
+  padding: 0.8rem 1rem;
+}
+
+.explore-categories h2 {
+  font-size: 0.92rem;
+  margin: 0 0 0.4rem;
+}
+
+.explore-categories ul {
+  display: grid;
+  font-size: 0.85rem;
+  gap: 0.3rem;
+  line-height: 1.55;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.explore-category-state {
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.explore-category-note {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin: 0.6rem 0 0;
+}

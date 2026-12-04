@@ -334,4 +334,17 @@ class PersonalRecommendationQueryService:
             )
 
         candidates.sort(key=lambda rp: -len(rp.skill_names))
+        if self._feedback_reader is not None:
+            now = self._clock()
+            feedback_events = self._feedback_reader.list_for_person(current_person_id)
+            candidates = [
+                rp
+                for rp in candidates
+                if not _is_suppressed(
+                    feedback_events,
+                    rp.recommendation.person_id,
+                    rp.recommendation.reason_code,
+                    now,
+                )
+            ]
         return tuple(candidates[:limit])

@@ -4156,6 +4156,12 @@ export type GetRecommendationsApiV1MeRecommendationsGetData = {
      * Filter by recommendation type (e.g. 'investment')
      */
     type?: string | null;
+    /**
+     * Limit
+     *
+     * How many to return per kind (reconnect, discover, investment).
+     */
+    limit?: number;
   };
   url: "/api/v1/me/recommendations";
 };

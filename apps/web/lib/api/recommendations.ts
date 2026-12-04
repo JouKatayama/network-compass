@@ -11,12 +11,16 @@ export class RecommendationsRequestError extends Error {
   }
 }
 
+const withLimit = (path: string, limit?: number) =>
+  limit === undefined ? path : `${path}?limit=${limit}`;
+
 export async function fetchRecommendations(
   signal?: AbortSignal,
+  limit?: number,
 ): Promise<RecommendationsResponseSchema> {
   let response: Response;
   try {
-    response = await fetch("/api/recommendations", {
+    response = await fetch(withLimit("/api/recommendations", limit), {
       headers: { Accept: "application/json" },
       signal,
     });
@@ -30,13 +34,17 @@ export async function fetchRecommendations(
 
 export async function fetchInvestmentRecommendations(
   signal?: AbortSignal,
+  limit?: number,
 ): Promise<RecommendationsResponseSchema> {
   let response: Response;
   try {
-    response = await fetch("/api/recommendations/investment", {
-      headers: { Accept: "application/json" },
-      signal,
-    });
+    response = await fetch(
+      withLimit("/api/recommendations/investment", limit),
+      {
+        headers: { Accept: "application/json" },
+        signal,
+      },
+    );
   } catch {
     throw new RecommendationsRequestError();
   }
@@ -52,7 +60,10 @@ export async function postRecommendationFeedback(
   try {
     response = await fetch("/api/recommendations/feedback", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
       body: JSON.stringify(body),
     });
   } catch {

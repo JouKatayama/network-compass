@@ -61,6 +61,14 @@ const ICONS: Record<NavItemId, ReactNode> = {
       <path d="M8 11V8a4 4 0 0 1 8 0v3M12 14.5v2.5" {...stroke} />
     </>
   ),
+  recommendations: (
+    <>
+      <path
+        d="m12 3 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8Z"
+        {...stroke}
+      />
+    </>
+  ),
   scout: (
     <>
       <circle cx="11" cy="11" r="7" {...stroke} />
