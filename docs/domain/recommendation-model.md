@@ -51,6 +51,9 @@ Reason codes serve as the machine-readable evidence basis. The UI must map at le
 
 ## Effect × Confidence sorting
 
+> **Under review:** [ADR-020](../architecture/adr/ADR-020-recommendation-order-and-wording.md) (Proposed) proposes to stop sorting across categories and to give INVESTMENT an order with no rank. Not implemented; this section still describes the current code.
+
+
 When ranking candidates across categories, use a two-axis framework:
 
 - **Effect** = estimated change in relationship activation if the user takes action (proxy: historical_depth for RECONNECT; commonality score for DISCOVER).
