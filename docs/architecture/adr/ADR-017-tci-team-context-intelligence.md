@@ -119,7 +119,7 @@ DR-18（取り込み方針）、DR-19（import の許可表）、DR-20（共通�
 
 - **「通知設定」は作らなかった。** 通知を送る仕組み（まとめ・イベント）がまだ無く、設定だけ作ると、効かない設定になる。代わりに、実際に一覧へ効く「表示の選択」を作った。提案書の「通知 OFF・静かな時間」（AT-TCI-18）は、通知を作るときに行う。
 - **配置:** `app/tci/domain/preferences.py`（反応のラベル・選択。純）、`app/tci/application/stores.py`（保存先の型）、`app/tci/application/service.py`（反応・設定の窓口）、`app/infrastructure/persistence/tci.py`（保存先）、移行 `20261128_0015`（`tci_feedback`・`tci_preferences` の 2 表）。
-- **API（同じ Flag）:** `PUT /api/v1/tci/recommendations/{id}/feedback`、`GET /api/v1/tci/projects/{id}/feedback`、`GET`・`PUT /api/v1/tci/me/settings`、本人の反応の取り消し `DELETE /api/v1/tci/recommendations/{id}/feedback`（1 件）と `DELETE /api/v1/tci/me/feedback`（全部）。操作は、監査の `GET /audit` を含めて、正確に 11 本。
+- **API（同じ Flag）:** `PUT /api/v1/tci/recommendations/{id}/feedback`、`GET /api/v1/tci/projects/{id}/feedback`、`GET`・`PUT /api/v1/tci/me/settings`、本人の反応の取り消し `DELETE /api/v1/tci/recommendations/{id}/feedback`（1 件）と `DELETE /api/v1/tci/me/feedback`（全部）。操作は、監査の `GET /audit` を含めて、正確に 11 本（Slice 2 の時点。Slice 4 で、本人の 30 日計画の 5 本が加わり 16 本。末尾の Slice 4 を参照）。
 - **反応は本人だけのもの。** 保存するのは「誰が・どの推薦に・どのラベルを・いつ」だけ。**読み出せるのは付けた本人だけ**で、人ごとの合計・メンバーをまたぐ一覧・管理者の閲覧は無い。反応・選択を読み書きする型は、TCI の外から import できず（テストで固定）、TSTE・DFI・評価・配置の入力にならない。
 - **反応は表示を変えない。** 内容・並び・他人の一覧のどれも変わらない。「誤情報」は、記録するだけで、推薦を隠さない（隠すと、出典の管理者への連絡と保留の規則が要る。FR-020。未決）。
 - **自分に出ていない推薦への反応は拒否。** 他人の推薦 ID も存在しない ID も、同じ 404 で、何も保存しない。ラベルは 3 種だけで、本文に他人の ID を書けない（スキーマが拒否）。後の反応は、前の反応を置き換える。
@@ -129,3 +129,13 @@ DR-18（取り込み方針）、DR-19（import の許可表）、DR-20（共通�
 - **暫定（2026-11-30、Privacy の確認が要る）:** 反応は、最終更新から 90 日を過ぎたものを、運用者が `app.commands.tci_feedback_retention` で消す（日数だけで消し、中身は読まない）。本人は「自分の反応をすべて消す」で全部消せる。表示の選択は期限なし。
 - **未決（Privacy の指示が要る）:** 90 日の数字。全体の集計（表示率・有用率。提案書 §11.2 は合成の PoV 集計を許す）は、人ごとに分けられないことを確かめてから作る。
 - **検査:** バックエンド 38 件（規則を 1 つずつ壊した 11 種がすべて検出される。1 件のすり抜けは、データベースの保存先を直接調べるテストで塞いだ）、画面 14 件（壊した 8 種がすべて検出される）。
+
+## 実装状況（Slice 4、2026-12-04。暫定）
+
+実装した範囲: 案件ごとの、本人の**最初の 30 日の計画**。案件の項目は、使える出典のあるものだけ（目的・背景・必読資料・役割・担当タスク・レビューの方法・決まっていること）から作り、本人が 10 個まで項目を足せる。チェックと自分の項目は、本人の分だけを保存する（`tci_onboarding_checks`、`tci_onboarding_own_items`。移行 `20261202_0019`）。
+
+- **API（同じ Flag）:** `GET /projects/{id}/onboarding`、`PUT /projects/{id}/onboarding/items/{item}`（チェック）、`PUT`・`DELETE /projects/{id}/onboarding/own-items/{own-<16 桁>}`、`DELETE /projects/{id}/onboarding`（全部取り消す）。16 本になる。作成は、クライアントが決めた ID の PUT（同じ ID の再送は 1 つ）。
+- **本人だけのもの:** 読み出しは、すべて操作者の ID と案件の ID で絞る。管理者は、全部の操作で 403（監査は見られる）。PL にも見せない。評価・配置・ほかの context の入力にならない。計画に無い項目・他人の項目・案件に入っていない案件は、同じ 404。
+- **監査:** 操作の種類と案件の ID だけ。自分で書いた文、項目の ID、チェックの有無は残さない。
+- **作らなかったもの:** 完了条件（元データが無い）、メンターの合意（後）、百分率・進捗の棒・おすすめ（AI）。
+- **未決（Privacy）:** 本人が書いた自由文の保存期間。今は期限なしで、本人が全部消せる。

@@ -20,7 +20,7 @@
 | UI-09 NC09 | Sustainability `/team-improvement` | 新規 | 3 | planned | なし | — | 11: バナーの「離脱リスクを減らす」、期待される改善の「離脱予兆の早期把握」／チームの状態「心理的安全性」「疲弊リスク」、リスク・状態指標の4つの百分率バー／ヒヤリハット検知全体（返信遅延、会議での発言偏り、夕方以降の作業集中、相談行動の減少） |
 | UI-10 NC10 | Privacy & Settings `/settings` | 再利用+新規 | 1 | planned | 一部あり | `/settings`（スキル公開・プロフィール閲覧の同意） | 別枠（下記） |
 | UI-11 NC11 | Professional Context Profile `/people/[id]` | 再利用+新規 | 1 | planned | 一部あり | `/people/[personId]`（関係の概要。公開職務プロフィールは無い） | 12: 顔写真（実在人物に見える写真）／日本語名 + ローマ字名／職位ラベル（「マネージャー」）+ 部門名 |
-| UI-12 NC12 | Project Onboarding `/ramp` 内案件タブ | 再利用+新規 | 1 | planned | 一部あり | `/ramp`（入社 365 日の Ramp）。案件単位の 30 日計画は無い | 9: 「Project Onboarding」を独立したトップナビ項目にする／全体進捗の百分率／今日のおすすめアクション（AI） |
+| UI-12 NC12 | Project Onboarding（`/tci` の中。D19） | 再利用+新規 | 1 | **implemented（Slice 4）** | あり | `/tci` の「最初の 30 日」。入社 365 日の Ramp は別（変更なし） | 9: 「Project Onboarding」を独立したトップナビ項目にする／全体進捗の百分率／今日のおすすめアクション（AI） |
 | UI-13 NC13 | Recommendation Studio `/recommendations` | 再利用+新規 | 1 | planned | 一部あり | ホームの推薦（RECONNECT・DISCOVER）、`GET /me/recommendations`（INVESTMENT は type で）。専用画面は無い | 10: 「高優先／中優先」の優先度バッジ（人カードにも付く）／並び替え「推奨度が高い順」／顔写真付きの実在風の氏名・役職（アーキテクト／マネージャー） |
 | UI-14 NC14 | Capability Graph `/tste/...` | 再利用 | 2 | planned | あり | TSTE の Capability Graph（フラグ NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH） | 10: 熟練度「Lv.＋段階バー＋上級（リードできる）」／対象人物セレクタ（他人の能力グラフを選べる）／「関連の強さ」トグルと線の太さ |
 | UI-15 NC15 | Gap Resolution Planner `/tste/...` | 再利用+新規 | 2 | planned | あり | TSTE の補完プラン CG-05（同フラグ） | 10: 解消の進捗（全体）割合バー・目標割合／ギャップのカテゴリ割合ドーナツ／担当者の氏名・顔写真、担当列に特定人物を割り当てる |
