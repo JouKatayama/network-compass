@@ -65,6 +65,10 @@
 
 `features/recommendations/recommendation-studio.tsx`、`app/recommendations.css`、`lib/recommendation-limit.ts`、`/recommendations`。ナビは「人・知識を探す」の子「おすすめ」（星のアイコン）。目的の切替は 4 つのボタン（`aria-pressed`）で、未実装のものは、ボタンの中に「（未実装）」と書く。種類ごとの 3 セクションは、1025px 以上は人のカードが 2 列、900px 以下は 1 列。カードに、**点数・順位・優先度の札・百分率・役職は出さない**（試験で検査）。`/people` の「探せるもの」は、`features/explore/discovery-categories.tsx`（状態を括弧の文字で書く）。
 
+## ネットワーク画面の暗い領域（Slice 8）
+
+グラフ、右の文脈の列、人物ドロワーは、暗い配色を使う（D3: ページ全体は、ライトのまま）。`app/globals.css` の、暗い範囲の指定（`.graph-panel, .network-context, .person-drawer, ...`）が、変数だけでなく **`color` も決める**ようにした。グラフの面の背景色は、方眼の指定の後ろに置く（一括指定で消えるため）。ドロワーは、帯の高さ（`--banner-h`）の下から始まり、768px 以下では、メニューバー（56px）の下から始まる。`tests/network-dark-areas.test.ts` が、これらと、暗い範囲の文字のコントラストを検査する。
+
 ## 幅ごとの動き
 
 | 幅 | 動き |

@@ -12,7 +12,7 @@
 | UI-01 NC01 | My Work Hub `/` | 再利用+新規 | 1 | **enhanced**（Slice 2） | 一部あり | `/`（推薦・気づき・Ramp・最近の動き・ギャップ）。My Work Hub の Mission・次の行動・案件カードは無い | 別枠（下記） |
 | UI-02 NC02 | Team Context `/tci` | 再利用+新規 | 1 | **enhanced**（Slice 3。公開職務プロフィール・相談窓口は Slice 7） | あり | `/tci`（フラグ NETWORK_COMPASS_TCI）: 5 ブロックのブリーフ、資料の推薦、反応。公開職務プロフィール・相談窓口は無い | 別枠（下記） |
 | UI-03 NC03 | Decision Flow `/dfi` | 再利用+新規 | 2 | planned | あり | `/dfi`（フラグ NETWORK_COMPASS_DFI）: 依頼・レビュー・エスカレーション・履歴・分析。Decision Brief の入力欄・継続タスクは一部 | 9: 判断待ち一覧の各行「対応の緊急度」百分率バー／上位者向けサマリーの平均時間・件数、目標値、高優先度件数／SLAと負荷の見える化: 工程別所要時間・ボトルネック上位3の百分率 |
-| UI-04 NC04 | My Network `/network` | 再利用 | 1 | planned | あり | `/network`（グラフ・交流記録・人物ドロワー）、`/network/health` | 別枠（下記） |
+| UI-04 NC04 | My Network `/network` | 再利用 | 1 | **fixed（Slice 8。見た目の不具合 3 つを修正。機能は変更なし。D22）** | あり | `/network`（グラフ・交流記録・人物ドロワー）、`/network/health` | 別枠（下記） |
 | UI-05 NC05 | Discovery `/people`＋タブ | 再利用+新規 | 1 | **partly implemented（Slice 5。探せるものの一覧と未実装の明記。検索の追加は無し。D21）** | あり | `/people`（検索）、`/scout`、`/connect`。知識・資産・案件の検索は無い | 9: 「おすすめ」タブの人・知識・資産・案件の混合ランキング／検索の要約の4件数タイル（人数・知識数・資産数・案件数）／「最近よく見られているもの」番号付き人気ランキング |
 | UI-06 NC06 | Team Design `/tste/scenarios` | 再利用 | 2 | planned | あり | `/tste/scenarios`・replanning・decisions・projects・overview・me・audit | 10: 評価サマリー: 5項目の百分率バー（ロールカバレッジ、負荷バランス、協働のしやすさ、成長／「選定理由: S2 を推奨します」と強調表示／チーム構成欄の氏名（実在風の人物名） |
 | UI-07 NC07 | Growth Studio `/growth` | 新規 | 2 | planned | なし | 近い既存: ホームの「気づき」、`/ramp` | 9: 現在の能力レベル（自己評価）4項目の百分率バー／「成長スコアではなく、成長の見立て」: 挑戦量・振り返りの質・支援活用のバーとラベル／役職ラベル（「設計リード」）で人物を示す |
