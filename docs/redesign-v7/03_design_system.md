@@ -61,6 +61,10 @@
 
 `features/settings/privacy-view.tsx`、`app/privacy.css`、`/settings/privacy`。ナビは「公開・設定」の子「公開範囲と同意」（鍵のアイコン）。情報の種類ごとに 1 枚のカードで、「誰に見えるか／何のために／いつまで／いまの状態」を並べる（1025px 以上は 2 列、700px 以下は 1 列）。状態は文字で書き、色だけにしない。同意は、ボタンを押すまで「未同意」で、取り消しは 2 段階。読み込み・失敗・再試行は、カードごとに独立。TCI の行は、TCI が有効なときだけ出す。日英は、既存の仕組み（`privacy` の翻訳）で切り替わる。
 
+## おすすめ（Slice 5）
+
+`features/recommendations/recommendation-studio.tsx`、`app/recommendations.css`、`lib/recommendation-limit.ts`、`/recommendations`。ナビは「人・知識を探す」の子「おすすめ」（星のアイコン）。目的の切替は 4 つのボタン（`aria-pressed`）で、未実装のものは、ボタンの中に「（未実装）」と書く。種類ごとの 3 セクションは、1025px 以上は人のカードが 2 列、900px 以下は 1 列。カードに、**点数・順位・優先度の札・百分率・役職は出さない**（試験で検査）。`/people` の「探せるもの」は、`features/explore/discovery-categories.tsx`（状態を括弧の文字で書く）。
+
 ## 幅ごとの動き
 
 | 幅 | 動き |

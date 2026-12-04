@@ -86,6 +86,18 @@ E2E を実行するときは、スクラッチの SQLite に `alembic upgrade he
 
 実ブラウザ（Chrome）で、1440・1024・768・390 の幅と、ログイン失敗の理由の表示（3 幅、閉じるボタンも）を確認した。ホームが 390px 幅で収まらないことは、変更前から同じだった（同じ測定で比較）。
 
+## Slice 5 後（おすすめ・探せるもの）
+
+| 区分 | 結果 | 変化 |
+|---|---|---|
+| バックエンド試験 | **2607 passed**、8 skipped（PostgreSQL 用） | +10（`test_recommendations.py`: 既定は 3、種類ごとの上限、上限を上げても先頭が変わらない、範囲外は 422 ×5、INVESTMENT の上限、見送った人は INVESTMENT に出ない） |
+| `ruff check`・`ruff format --check`・`mypy app`・OpenAPI の整合 | すべて問題なし | OpenAPI と生成型を再生成（`limit` の追加）。`api-types:check` は、コミット済みの内容との差を見るので、コミット前は落ちる。コミット後に通ることを確認した |
+| Web 試験 | **782 passed**（54 ファイル） | +46（`recommendation-studio.test.tsx` 13、`recommendations-proxy.test.ts` 15、`recommendation-limit.test.ts` 14、`discovery-categories.test.tsx` 3、`nav-model.test.ts` 1） |
+| `tsc`、`eslint . --max-warnings=0`、変更ファイルの `prettier --check` | すべて問題なし | — |
+| 試験が効いているか | 壊して確認（Web 6 通り: 中継の検査を緩める ×2、画面が `limit` を送らない、種類の絞り込みを外す、フィードバックの理由コードを変える、件数の範囲を外す。バックエンド 1 通り: INVESTMENT のフィードバックを無視する）。**どれも落ちる** | — |
+| 実ブラウザ（Chrome、合成データ入りの一時 DB） | 3 つの独立したセクション、件数の変更（3 → 5）が要求に反映され、再読み込み後も残ること、INVESTMENT の人を見送ると、どの一覧にも出ないこと、成長が「未実装」、仕事がチーム・案件へのリンク、`/people` の「探せるもの」、1024・768・390 ではみ出し 0、ページエラー 0 | — |
+| E2E | 今回は実行していない | — |
+
 ## Slice 6 後（公開範囲と同意）
 
 | 区分 | 結果 | 変化 |
