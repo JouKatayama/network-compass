@@ -176,6 +176,9 @@ export function tciErrorText(error: unknown, fallback: string): string {
     if (error.code === "TCI_AUTH_NOT_CONFIGURED") {
       return "この環境では本人確認がまだ設定されていないため、チームの文脈は使えません。";
     }
+    if (error.code === "TCI_ONBOARDING_LIMIT") {
+      return "自分で足せる項目は、1 つの案件に 10 個までです。";
+    }
     if (error.status === 404) return "見つかりませんでした。";
     if (error.status === 403)
       return "このロールには、この操作は許可されていません。";
@@ -362,4 +365,134 @@ export async function putTciSettings(
     await send("PUT", `${BASE}/me/settings`, { shownKinds }, signal),
     "save settings",
   );
+}
+
+// ---- the member's own 30-day plan on a project ---------------------------------------------
+
+export type OnboardingPhaseId =
+  "days_1_3" | "days_4_7" | "days_8_14" | "days_15_30";
+
+export interface OnboardingItem {
+  itemId: string;
+  origin: "project" | "own";
+  label: string;
+  detail: string | null;
+  evidence: EvidenceRef[];
+  done: boolean;
+}
+
+export interface OnboardingPhase {
+  phase: OnboardingPhaseId;
+  firstDay: number;
+  lastDay: number;
+  current: boolean;
+  items: OnboardingItem[];
+  note: string | null;
+}
+
+export interface OnboardingPlan {
+  projectId: string;
+  projectName: string;
+  joinedOn: string;
+  dayNumber: number | null;
+  withinWindow: boolean;
+  phases: OnboardingPhase[];
+  ownItemsLeft: number;
+  policyVersion: string;
+  asOf: string;
+  note: string;
+  accessScope: string;
+  dataClass: "synthetic";
+  mode: "shadow";
+  disclaimer: string;
+}
+
+export const ONBOARDING_OWN_TEXT_MAX = 80;
+
+/** A new id for an item of the member's own: "own-" and 16 hex digits, chosen here. */
+export function newOwnItemId(): string {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return `own-${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function onboardingUrl(projectId: string, tail = ""): string {
+  return `${BASE}/projects/${encodeURIComponent(projectId)}/onboarding${tail}`;
+}
+
+export async function fetchTciOnboarding(
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<OnboardingPlan> {
+  return readJson<OnboardingPlan>(
+    await get(onboardingUrl(projectId), signal),
+    "fetch onboarding",
+  );
+}
+
+export async function putTciOnboardingCheck(
+  projectId: string,
+  itemId: string,
+  done: boolean,
+  signal?: AbortSignal,
+): Promise<OnboardingPlan> {
+  return readJson<OnboardingPlan>(
+    await send(
+      "PUT",
+      onboardingUrl(projectId, `/items/${encodeURIComponent(itemId)}`),
+      { done },
+      signal,
+    ),
+    "save onboarding check",
+  );
+}
+
+export async function putTciOnboardingOwnItem(
+  projectId: string,
+  itemId: string,
+  item: { phase: OnboardingPhaseId; text: string },
+  signal?: AbortSignal,
+): Promise<OnboardingPlan> {
+  return readJson<OnboardingPlan>(
+    await send(
+      "PUT",
+      onboardingUrl(projectId, `/own-items/${encodeURIComponent(itemId)}`),
+      item,
+      signal,
+    ),
+    "save onboarding item",
+  );
+}
+
+async function deleteOnboarding(
+  url: string,
+  what: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  const res = await fetch(url, {
+    headers: { Accept: "application/json", ...identityHeaders() },
+    method: "DELETE",
+    signal,
+  });
+  if (!res.ok) throw await failure(res, what);
+}
+
+export function deleteTciOnboardingOwnItem(
+  projectId: string,
+  itemId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  return deleteOnboarding(
+    onboardingUrl(projectId, `/own-items/${encodeURIComponent(itemId)}`),
+    "remove onboarding item",
+    signal,
+  );
+}
+
+/** Takes back every check and every item of the member's own on this project. */
+export function resetTciOnboarding(
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  return deleteOnboarding(onboardingUrl(projectId), "reset onboarding", signal);
 }

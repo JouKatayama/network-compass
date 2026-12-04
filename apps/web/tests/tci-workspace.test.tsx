@@ -10,10 +10,12 @@ import { TciWorkspace } from "../features/tci/tci-workspace";
 import type {
   BriefView,
   Explanation,
+  OnboardingPlan,
   ProjectList,
   RecommendationList,
 } from "../lib/api/tci";
 import brief01 from "./fixtures/tci-brief-01.json";
+import onboarding03 from "./fixtures/tci-onboarding-03.json";
 import projects01 from "./fixtures/tci-projects-01.json";
 import recs03 from "./fixtures/tci-recs-03.json";
 import why03 from "./fixtures/tci-why-03.json";
@@ -27,6 +29,7 @@ vi.mock("next/navigation", () => ({
 
 const PROJECTS = projects01 as unknown as ProjectList;
 const BRIEF = brief01 as unknown as BriefView;
+const ONBOARDING = onboarding03 as unknown as OnboardingPlan;
 const RECS = recs03 as unknown as RecommendationList;
 const WHY = why03 as unknown as Explanation;
 
@@ -41,6 +44,7 @@ function routes(extra: Record<string, unknown> = {}, on = true) {
     "/api/tci/features": { tci: on },
     "/api/tci/me/projects": PROJECTS,
     "/api/tci/projects/project-demo-a/brief": BRIEF,
+    "/api/tci/projects/project-demo-a/onboarding": ONBOARDING,
     "/api/tci/projects/project-demo-a/recommendations": RECS,
     "/api/tci/projects/project-demo-a/feedback": {
       dataClass: "synthetic",

@@ -29,6 +29,7 @@ import {
   type Recommendation,
 } from "../../lib/api/tci";
 import { AppRail } from "../shared/app-rail";
+import { OnboardingPanel } from "./onboarding-panel";
 
 const REASON_LABEL: Record<ReasonCode, string> = {
   KNOWLEDGE_REUSE: "再利用できる資料",
@@ -568,6 +569,7 @@ function Projects() {
         </label>
       ) : null}
       <BriefPanel key={`b-${actor}-${current}`} projectId={current} />
+      <OnboardingPanel key={`o-${actor}-${current}`} projectId={current} />
       <RecommendationsPanel key={`r-${actor}-${current}`} projectId={current} />
     </>
   );

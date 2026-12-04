@@ -704,6 +704,30 @@ class TciPreferenceRecord(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
+class TciOnboardingOwnItemRecord(Base):
+    """An item a member added to their own 30-day plan. Read back only for that member."""
+
+    __tablename__ = "tci_onboarding_own_items"
+
+    actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    project_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    item_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    phase: Mapped[str] = mapped_column(String(16), nullable=False)
+    text: Mapped[str] = mapped_column(String(80), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class TciOnboardingCheckRecord(Base):
+    """A box a member ticked on their own plan. The row exists while it is ticked."""
+
+    __tablename__ = "tci_onboarding_checks"
+
+    actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    project_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    item_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class IraParticipantRecord(Base):
     """Someone who agreed to take part in the recommendation-effect measurement (ADR-019).
 

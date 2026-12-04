@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from datetime import datetime
 
 from app.tci.domain.enums import ItemKind
+from app.tci.domain.onboarding import OwnItem
 from app.tci.domain.preferences import FeedbackLabel, normalised
 
 
@@ -42,3 +43,37 @@ class MemoryPreferences:
 
     def put_shown_kinds(self, actor_id: str, kinds: tuple[ItemKind, ...], at: datetime) -> None:
         self.rows[actor_id] = normalised(kinds)
+
+
+class MemoryOnboarding:
+    """A member's ticks and own items, keyed by member and project first, like the real store."""
+
+    def __init__(self) -> None:
+        self.own: dict[tuple[str, str], dict[str, OwnItem]] = {}
+        self.ticks: dict[tuple[str, str], set[str]] = {}
+
+    def own_items(self, actor_id: str, project_id: str) -> tuple[OwnItem, ...]:
+        return tuple(self.own.get((actor_id, project_id), {}).values())
+
+    def checked(self, actor_id: str, project_id: str) -> frozenset[str]:
+        return frozenset(self.ticks.get((actor_id, project_id), set()))
+
+    def put_own(self, actor_id: str, project_id: str, item: OwnItem, at: datetime) -> None:
+        self.own.setdefault((actor_id, project_id), {})[item.item_id] = item
+
+    def remove_own(self, actor_id: str, project_id: str, item_id: str) -> None:
+        self.own.get((actor_id, project_id), {}).pop(item_id, None)
+        self.ticks.get((actor_id, project_id), set()).discard(item_id)
+
+    def set_checked(
+        self, actor_id: str, project_id: str, item_id: str, checked: bool, at: datetime
+    ) -> None:
+        ticks = self.ticks.setdefault((actor_id, project_id), set())
+        if checked:
+            ticks.add(item_id)
+        else:
+            ticks.discard(item_id)
+
+    def clear(self, actor_id: str, project_id: str) -> None:
+        self.own.pop((actor_id, project_id), None)
+        self.ticks.pop((actor_id, project_id), None)

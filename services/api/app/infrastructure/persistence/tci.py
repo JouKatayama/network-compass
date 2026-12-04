@@ -7,10 +7,13 @@ from sqlalchemy.orm import Session
 from app.infrastructure.persistence.models import (
     TciAuditEventRecord,
     TciFeedbackRecord,
+    TciOnboardingCheckRecord,
+    TciOnboardingOwnItemRecord,
     TciPreferenceRecord,
 )
 from app.tci.domain.enums import ItemKind
 from app.tci.domain.governance import TciAuditEvent
+from app.tci.domain.onboarding import OwnItem, PhaseId
 from app.tci.domain.preferences import FeedbackLabel, normalised
 
 
@@ -123,4 +126,87 @@ class SqlAlchemyTciPreferenceStore:
         else:
             row.shown_kinds = text
             row.updated_at = at
+        self._session.commit()
+
+
+class SqlAlchemyTciOnboardingStore:
+    """A member's own plan: their ticks and the items they added. Every read names the member."""
+
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def own_items(self, actor_id: str, project_id: str) -> tuple[OwnItem, ...]:
+        rows = self._session.scalars(
+            select(TciOnboardingOwnItemRecord)
+            .where(
+                TciOnboardingOwnItemRecord.actor_id == actor_id,
+                TciOnboardingOwnItemRecord.project_id == project_id,
+            )
+            .order_by(TciOnboardingOwnItemRecord.created_at, TciOnboardingOwnItemRecord.item_id)
+        )
+        return tuple(OwnItem(item_id=r.item_id, phase=PhaseId(r.phase), text=r.text) for r in rows)
+
+    def checked(self, actor_id: str, project_id: str) -> frozenset[str]:
+        rows = self._session.scalars(
+            select(TciOnboardingCheckRecord.item_id).where(
+                TciOnboardingCheckRecord.actor_id == actor_id,
+                TciOnboardingCheckRecord.project_id == project_id,
+            )
+        )
+        return frozenset(rows)
+
+    def put_own(self, actor_id: str, project_id: str, item: OwnItem, at: datetime) -> None:
+        row = self._session.get(TciOnboardingOwnItemRecord, (actor_id, project_id, item.item_id))
+        if row is None:
+            self._session.add(
+                TciOnboardingOwnItemRecord(
+                    actor_id=actor_id,
+                    project_id=project_id,
+                    item_id=item.item_id,
+                    phase=item.phase.value,
+                    text=item.text,
+                    created_at=at,
+                )
+            )
+        else:
+            row.phase = item.phase.value
+            row.text = item.text
+        self._session.commit()
+
+    def remove_own(self, actor_id: str, project_id: str, item_id: str) -> None:
+        row = self._session.get(TciOnboardingOwnItemRecord, (actor_id, project_id, item_id))
+        if row is not None:
+            self._session.delete(row)
+        tick = self._session.get(TciOnboardingCheckRecord, (actor_id, project_id, item_id))
+        if tick is not None:
+            self._session.delete(tick)
+        self._session.commit()
+
+    def set_checked(
+        self, actor_id: str, project_id: str, item_id: str, checked: bool, at: datetime
+    ) -> None:
+        row = self._session.get(TciOnboardingCheckRecord, (actor_id, project_id, item_id))
+        if checked and row is None:
+            self._session.add(
+                TciOnboardingCheckRecord(
+                    actor_id=actor_id, project_id=project_id, item_id=item_id, checked_at=at
+                )
+            )
+        elif not checked and row is not None:
+            self._session.delete(row)
+        self._session.commit()
+
+    def clear(self, actor_id: str, project_id: str) -> None:
+        self._session.execute(
+            delete(TciOnboardingCheckRecord).where(
+                TciOnboardingCheckRecord.actor_id == actor_id,
+                TciOnboardingCheckRecord.project_id == project_id,
+            )
+        )
+        self._session.execute(
+            delete(TciOnboardingOwnItemRecord).where(
+                TciOnboardingOwnItemRecord.actor_id == actor_id,
+                TciOnboardingOwnItemRecord.project_id == project_id,
+            )
+        )
         self._session.commit()

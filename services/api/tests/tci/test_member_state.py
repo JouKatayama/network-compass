@@ -649,6 +649,11 @@ EXPECTED_OPERATIONS = {
     ("GET", "/me/settings"),
     ("PUT", "/me/settings"),
     ("GET", "/audit"),
+    ("GET", "/projects/{project_id}/onboarding"),
+    ("PUT", "/projects/{project_id}/onboarding/items/{item_id}"),
+    ("PUT", "/projects/{project_id}/onboarding/own-items/{item_id}"),
+    ("DELETE", "/projects/{project_id}/onboarding/own-items/{item_id}"),
+    ("DELETE", "/projects/{project_id}/onboarding"),
 }
 
 
@@ -677,7 +682,9 @@ OWNERS = {
 
 
 def test_nothing_outside_tci_reads_or_names_what_members_said() -> None:
-    pattern = re.compile(r"Tci(?:Feedback|Preference)|tci_feedback|tci_preferences")
+    pattern = re.compile(
+        r"Tci(?:Feedback|Preference|Onboarding)|tci_feedback|tci_preferences|tci_onboarding"
+    )
     users = [
         p.relative_to(APP).as_posix()
         for p in APP.rglob("*.py")

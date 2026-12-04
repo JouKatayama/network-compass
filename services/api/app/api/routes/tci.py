@@ -1,14 +1,14 @@
 """Team Context Intelligence routes (ADR-017 Slices 1-2). Registered only when the flag is on.
 
-Reads, plus a member's own feedback and display choice. Nothing is sent anywhere. Identity is a
-demo-grade claim in two headers, as in TSTE and DFI, and production stays closed until a verified
-identity exists (ADR-016). A project that does not exist and a project the caller is not in get the
-same answer, so no response says which projects exist.
+Reads, plus a member's own feedback, display choice and 30-day plan. Nothing is sent anywhere.
+Identity is a demo-grade claim in two headers, as in TSTE and DFI, and production stays closed
+until a verified identity exists (ADR-016). A project that does not exist and a project the caller
+is not in get the same answer, so no response says which projects exist.
 """
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Query, Request, status
+from fastapi import APIRouter, Depends, Header, Path, Query, Request, status
 from pydantic import BaseModel, ValidationError
 
 from app.api.auth_gate import authenticate, pick_role
@@ -18,13 +18,16 @@ from app.auth.modes import effective_auth_mode
 from app.infrastructure.persistence.tci import (
     SqlAlchemyTciAuditStore,
     SqlAlchemyTciFeedbackStore,
+    SqlAlchemyTciOnboardingStore,
     SqlAlchemyTciPreferenceStore,
 )
 from app.settings import ApiSettings
 from app.tci.application.access import AccessDeniedError, AccessGate
+from app.tci.application.onboarding import OnboardingService, OwnItemLimitError
 from app.tci.application.service import ContextService, NotVisibleError
 from app.tci.domain.fixtures import SYNTHETIC_TCI_V1
 from app.tci.domain.governance import Actor, TciAction, TciAuditEvent, TciRole
+from app.tci.domain.onboarding import MAX_OWN_ITEMS, CheckBody, OnboardingPlan, OwnItemBody
 from app.tci.domain.preferences import FeedbackBody, FeedbackEntry, FeedbackList, Settings
 from app.tci.domain.views import BriefView, Explanation, ProjectList, RecommendationList
 
@@ -213,3 +216,78 @@ def list_audit(gate: Gate, limit: Annotated[int, Query(ge=1, le=200)] = 100) -> 
     except AccessDeniedError:
         raise _forbidden() from None
     return AuditResponse(events=list(gate.recent(limit)))
+
+
+def get_onboarding_service(gate: Gate, session: DatabaseSession) -> OnboardingService:
+    return OnboardingService(SYNTHETIC_TCI_V1, gate, SqlAlchemyTciOnboardingStore(session))
+
+
+Onboarding = Annotated[OnboardingService, Depends(get_onboarding_service)]
+OwnItemPath = Annotated[str, Path(pattern=r"^own-[0-9a-f]{16}$")]
+
+
+def _limit_reached() -> ApiError:
+    return ApiError(
+        status.HTTP_409_CONFLICT,
+        "TCI_ONBOARDING_LIMIT",
+        f"You can add up to {MAX_OWN_ITEMS} items of your own to one project.",
+    )
+
+
+@router.get("/projects/{project_id}/onboarding", response_model=OnboardingPlan)
+def project_onboarding(project_id: str, service: Onboarding) -> OnboardingPlan:
+    try:
+        return service.plan(project_id)
+    except AccessDeniedError:
+        raise _forbidden() from None
+    except NotVisibleError:
+        raise _not_found() from None
+
+
+@router.put("/projects/{project_id}/onboarding/items/{item_id}", response_model=OnboardingPlan)
+def tick_onboarding_item(
+    project_id: str, item_id: str, body: CheckBody, service: Onboarding
+) -> OnboardingPlan:
+    try:
+        return service.tick(project_id, item_id, body.done)
+    except AccessDeniedError:
+        raise _forbidden() from None
+    except NotVisibleError:
+        raise _not_found() from None
+
+
+@router.put("/projects/{project_id}/onboarding/own-items/{item_id}", response_model=OnboardingPlan)
+def save_own_onboarding_item(
+    project_id: str, item_id: OwnItemPath, body: OwnItemBody, service: Onboarding
+) -> OnboardingPlan:
+    try:
+        return service.put_own(project_id, item_id, body)
+    except AccessDeniedError:
+        raise _forbidden() from None
+    except NotVisibleError:
+        raise _not_found() from None
+    except OwnItemLimitError:
+        raise _limit_reached() from None
+
+
+@router.delete(
+    "/projects/{project_id}/onboarding/own-items/{item_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def remove_own_onboarding_item(project_id: str, item_id: OwnItemPath, service: Onboarding) -> None:
+    try:
+        service.remove_own(project_id, item_id)
+    except AccessDeniedError:
+        raise _forbidden() from None
+    except NotVisibleError:
+        raise _not_found() from None
+
+
+@router.delete("/projects/{project_id}/onboarding", status_code=status.HTTP_204_NO_CONTENT)
+def reset_onboarding(project_id: str, service: Onboarding) -> None:
+    try:
+        service.reset(project_id)
+    except AccessDeniedError:
+        raise _forbidden() from None
+    except NotVisibleError:
+        raise _not_found() from None

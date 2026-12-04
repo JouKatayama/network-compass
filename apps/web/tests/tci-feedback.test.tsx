@@ -12,10 +12,12 @@ import type {
   FeedbackEntry,
   FeedbackLabel,
   ItemKind,
+  OnboardingPlan,
   ProjectList,
   RecommendationList,
 } from "../lib/api/tci";
 import brief01 from "./fixtures/tci-brief-01.json";
+import onboarding03 from "./fixtures/tci-onboarding-03.json";
 import projects01 from "./fixtures/tci-projects-01.json";
 import recs03 from "./fixtures/tci-recs-03.json";
 import { mockFetch, renderWithClient } from "./tste-helpers";
@@ -28,6 +30,7 @@ vi.mock("next/navigation", () => ({
 
 const PROJECTS = projects01 as unknown as ProjectList;
 const BRIEF = brief01 as unknown as BriefView;
+const ONBOARDING = onboarding03 as unknown as OnboardingPlan;
 const RECS = recs03 as unknown as RecommendationList;
 const FEEDBACK_PATH = "/api/tci/projects/project-demo-a/feedback";
 const SETTINGS_PATH = "/api/tci/me/settings";
@@ -80,6 +83,7 @@ function server(
     },
     "/api/tci/me/projects": PROJECTS,
     "/api/tci/projects/project-demo-a/brief": BRIEF,
+    "/api/tci/projects/project-demo-a/onboarding": ONBOARDING,
     "/api/tci/projects/project-demo-a/recommendations": () => {
       const wrong = new Set(
         state.entries

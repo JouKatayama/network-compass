@@ -230,6 +230,90 @@ describe("the TCI proxy lets through only the reads and the writes the screen us
   });
 });
 
+describe("the TCI proxy and the member's own 30-day plan", () => {
+  const OWN = "own-0123456789abcdef";
+  const PLAN = "projects/project-demo-a/onboarding";
+  const MEMBER = { "x-tci-actor": "member-demo-03", "x-tci-role": "member" };
+
+  it("forwards the read of the plan", async () => {
+    const api = stubApi();
+    expect((await call("GET", PLAN, MEMBER)).status).toBe(200);
+    const [url] = api.mock.calls[0] as unknown as [string];
+    expect(url).toBe(`http://127.0.0.1:8000/api/v1/tci/${PLAN}`);
+  });
+
+  it.each([
+    [`${PLAN}/items/goal`, '{"done":true}'],
+    [`${PLAN}/own-items/${OWN}`, '{"phase":"days_4_7","text":"x"}'],
+  ])("forwards PUT %s with its body and nothing else", async (path, body) => {
+    const api = stubApi();
+    const response = await call("PUT", path, { ...MY_ORIGIN, ...MEMBER }, body);
+    expect(response.status).toBe(200);
+    const [url, init] = api.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(`http://127.0.0.1:8000/api/v1/tci/${path}`);
+    expect(init.method).toBe("PUT");
+    expect(init.body).toBe(body);
+  });
+
+  it.each([`${PLAN}/own-items/${OWN}`, PLAN])(
+    "forwards DELETE %s with no body",
+    async (path) => {
+      const api = vi.fn(async () => new Response(null, { status: 204 }));
+      vi.stubGlobal("fetch", api);
+      const response = await call("DELETE", path, { ...MY_ORIGIN, ...MEMBER });
+      expect(response.status).toBe(204);
+      const [url, init] = api.mock.calls[0] as unknown as [string, RequestInit];
+      expect(url).toBe(`http://127.0.0.1:8000/api/v1/tci/${path}`);
+      expect(init.method).toBe("DELETE");
+      expect(init.body).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ["GET", `${PLAN}/items/goal`],
+    ["GET", `${PLAN}/own-items/${OWN}`],
+    ["GET", `${PLAN}/extra`],
+    ["PUT", PLAN],
+    ["PUT", `${PLAN}/items`],
+    ["PUT", `${PLAN}/items/goal/extra`],
+    ["PUT", `${PLAN}/own-items/own-short`],
+    ["PUT", `${PLAN}/own-items/goal`],
+    ["PUT", `${PLAN}/own-items/${OWN}/extra`],
+    ["PUT", "projects/../audit/onboarding/items/x"],
+    ["DELETE", `${PLAN}/items/goal`],
+    ["DELETE", `${PLAN}/own-items`],
+    ["DELETE", `${PLAN}/own-items/own-short`],
+    ["DELETE", `${PLAN}/own-items/${OWN}/extra`],
+    ["DELETE", `${PLAN}/extra`],
+  ])("answers 404 for %s %s without asking the API", async (method, path) => {
+    const api = stubApi();
+    const body = method === "PUT" ? "{}" : undefined;
+    expect((await call(method, path, MY_ORIGIN, body)).status).toBe(404);
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["PUT", `${PLAN}/items/goal`],
+    ["PUT", `${PLAN}/own-items/${OWN}`],
+    ["DELETE", `${PLAN}/own-items/${OWN}`],
+    ["DELETE", PLAN],
+  ])(
+    "refuses %s %s that does not come from this site",
+    async (method, path) => {
+      const api = stubApi();
+      const elsewhere: Record<string, string>[] = [
+        {},
+        { origin: "https://evil.example" },
+      ];
+      for (const headers of elsewhere) {
+        const body = method === "PUT" ? "{}" : undefined;
+        expect((await call(method, path, headers, body)).status).toBe(403);
+      }
+      expect(api).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe("identity in oidc mode", () => {
   it("is read per context, so TCI can be oidc while the others stay demo", () => {
     const env = { NETWORK_COMPASS_TCI_AUTH: "oidc" };

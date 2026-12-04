@@ -30,6 +30,8 @@ class TciAction(StrEnum):
     VIEW_FEEDBACK = "view_feedback"
     VIEW_SETTINGS = "view_settings"
     EDIT_SETTINGS = "edit_settings"
+    VIEW_ONBOARDING = "view_onboarding"
+    EDIT_ONBOARDING = "edit_onboarding"
     VIEW_AUDIT = "view_audit"
 
 
@@ -43,6 +45,8 @@ _OWN_CONTEXT = frozenset(
         TciAction.VIEW_FEEDBACK,
         TciAction.VIEW_SETTINGS,
         TciAction.EDIT_SETTINGS,
+        TciAction.VIEW_ONBOARDING,
+        TciAction.EDIT_ONBOARDING,
     }
 )
 

@@ -89,3 +89,118 @@
     grid-column: span 12;
   }
 }
+
+/*
+ * The member's own 30-day plan: four periods in time order, today's period marked in words, and
+ * only a count in words. No bar, no percentage.
+ */
+
+.tci-onboarding {
+  margin-top: 1rem;
+}
+
+.tci-onboarding h2 {
+  margin: 0 0 0.5rem;
+}
+
+.tci-onb-day {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-left: 0.35rem;
+}
+
+.tci-onb-private {
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  margin: 0 0 0.75rem;
+  padding-left: 0.6rem;
+}
+
+.tci-onb-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tci-onb-phase {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+}
+
+.tci-onb-phase--now {
+  border: 2px solid var(--accent-bright);
+}
+
+.tci-onb-phase h3 {
+  font-size: 0.95rem;
+  margin: 0 0 0.45rem;
+}
+
+.tci-onb-now {
+  color: var(--accent-bright);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-left: 0.5rem;
+}
+
+.tci-onb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tci-onb-item {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tci-onb-check {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tci-onb-check input {
+  margin-top: 0.3rem;
+}
+
+.tci-onb-detail {
+  color: var(--text-soft);
+}
+
+.tci-onb-own {
+  display: inline-block;
+  margin-left: 1.6rem;
+}
+
+.tci-status--own {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-soft);
+}
+
+.tci-onb-add {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0.6rem;
+}
+
+.tci-onb-add input[type="text"] {
+  min-width: 14rem;
+}
+
+.tci-onb-reset {
+  display: inline-block;
+}
+
+@media (max-width: 900px) {
+  .tci-onb-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

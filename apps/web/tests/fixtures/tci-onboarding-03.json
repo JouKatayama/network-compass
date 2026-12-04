@@ -1,0 +1,157 @@
+{
+  "projectId": "project-demo-a",
+  "projectName": "AI 設計プロジェクト（架空）",
+  "joinedOn": "2026-11-10",
+  "dayNumber": 8,
+  "withinWindow": true,
+  "phases": [
+    {
+      "phase": "days_1_3",
+      "firstDay": 1,
+      "lastDay": 3,
+      "current": false,
+      "items": [
+        {
+          "itemId": "goal",
+          "origin": "project",
+          "label": "案件の目的を読む",
+          "detail": null,
+          "evidence": [
+            {
+              "sourceRef": "src-a-goal",
+              "title": "プロジェクト概要（架空）",
+              "version": "2",
+              "updatedAt": "2026-11-10"
+            }
+          ],
+          "done": false
+        },
+        {
+          "itemId": "context",
+          "origin": "project",
+          "label": "案件の背景を読む",
+          "detail": null,
+          "evidence": [
+            {
+              "sourceRef": "src-a-context",
+              "title": "背景メモ（架空）",
+              "version": "1",
+              "updatedAt": "2026-10-20"
+            }
+          ],
+          "done": false
+        },
+        {
+          "itemId": "must-762193a63ed4",
+          "origin": "project",
+          "label": "必読資料を読む",
+          "detail": "設計方針メモ（架空）",
+          "evidence": [
+            {
+              "sourceRef": "src-a-must-1",
+              "title": "設計方針メモ（架空）",
+              "version": "3",
+              "updatedAt": "2026-11-12"
+            }
+          ],
+          "done": false
+        },
+        {
+          "itemId": "role-3d3ecb756490",
+          "origin": "project",
+          "label": "自分の役割を確認する",
+          "detail": "顧客調整担当",
+          "evidence": [
+            {
+              "sourceRef": "src-a-role-3",
+              "title": "Role Card: 顧客調整担当（架空）",
+              "version": "1",
+              "updatedAt": "2026-10-20"
+            }
+          ],
+          "done": false
+        }
+      ],
+      "note": null
+    },
+    {
+      "phase": "days_4_7",
+      "firstDay": 4,
+      "lastDay": 7,
+      "current": false,
+      "items": [
+        {
+          "itemId": "task-9781527e0cd1",
+          "origin": "project",
+          "label": "担当タスクを確認する",
+          "detail": "顧客要望の整理",
+          "evidence": [
+            {
+              "sourceRef": "src-a-task-4",
+              "title": "作業一覧: 顧客要望の整理（架空）",
+              "version": "1",
+              "updatedAt": "2026-10-20"
+            }
+          ],
+          "done": false
+        },
+        {
+          "itemId": "review",
+          "origin": "project",
+          "label": "レビューの方法を確認する",
+          "detail": null,
+          "evidence": [
+            {
+              "sourceRef": "src-a-review",
+              "title": "レビュー運用メモ（架空）",
+              "version": "1",
+              "updatedAt": "2026-10-20"
+            }
+          ],
+          "done": false
+        }
+      ],
+      "note": null
+    },
+    {
+      "phase": "days_8_14",
+      "firstDay": 8,
+      "lastDay": 14,
+      "current": true,
+      "items": [
+        {
+          "itemId": "decision-6eea49763cac",
+          "origin": "project",
+          "label": "決まっていることを確認する",
+          "detail": "設計レビューは、毎週水曜に行う。",
+          "evidence": [
+            {
+              "sourceRef": "src-a-dec-1",
+              "title": "決定記録: レビューの曜日（架空）",
+              "version": "1",
+              "updatedAt": "2026-11-10"
+            }
+          ],
+          "done": false
+        }
+      ],
+      "note": null
+    },
+    {
+      "phase": "days_15_30",
+      "firstDay": 15,
+      "lastDay": 30,
+      "current": false,
+      "items": [],
+      "note": "この期間の項目は、あなたが決めます。下から足せます。"
+    }
+  ],
+  "ownItemsLeft": 10,
+  "policyVersion": "tci-policy-1",
+  "asOf": "2026-11-17",
+  "note": "このチェックは、あなただけのものです。PL・管理者を含め、ほかの人には見えず、評価や配置には使われません。",
+  "accessScope": "self_only",
+  "dataClass": "synthetic",
+  "mode": "shadow",
+  "disclaimer": "これは架空データです。実在の人物・案件・資料の評価ではありません。Shadow Mode: 画面に出すだけで、配置・評価・承認には使いません。"
+}

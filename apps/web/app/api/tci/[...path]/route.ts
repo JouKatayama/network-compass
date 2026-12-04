@@ -6,7 +6,10 @@ export const dynamic = "force-dynamic";
 
 // Exactly the endpoints the screen uses. The audit is not among them: nothing under /tci that
 // is not listed here is reachable from the browser. The only writes are a member's own feedback
-// and display choice (PUT), and taking one reaction, or all of them, back (DELETE). All answer for the caller alone.
+// and display choice, and own 30-day plan (PUT), and taking one reaction, one item or all of them
+// back (DELETE). All answer for the caller alone.
+const OWN_ITEM = /^projects\/[\w-]+\/onboarding\/own-items\/own-[0-9a-f]{16}$/;
+
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^me\/projects$/ },
   { method: "GET", pattern: /^projects\/[\w-]+\/brief$/ },
@@ -14,10 +17,15 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^recommendations\/[\w-]+\/explanation$/ },
   { method: "GET", pattern: /^projects\/[\w-]+\/feedback$/ },
   { method: "GET", pattern: /^me\/settings$/ },
+  { method: "GET", pattern: /^projects\/[\w-]+\/onboarding$/ },
   { method: "PUT", pattern: /^recommendations\/[\w-]+\/feedback$/ },
   { method: "PUT", pattern: /^me\/settings$/ },
   { method: "DELETE", pattern: /^recommendations\/[\w-]+\/feedback$/ },
   { method: "DELETE", pattern: /^me\/feedback$/ },
+  { method: "PUT", pattern: /^projects\/[\w-]+\/onboarding\/items\/[\w-]+$/ },
+  { method: "PUT", pattern: OWN_ITEM },
+  { method: "DELETE", pattern: OWN_ITEM },
+  { method: "DELETE", pattern: /^projects\/[\w-]+\/onboarding$/ },
 ];
 
 async function forward(
