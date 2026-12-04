@@ -8,6 +8,11 @@ const SCREENS = [
   { heading: /./, name: "ホーム", path: "/" },
   { heading: /My Network/, name: "マイネットワーク", path: "/network" },
   { heading: /プロフィール設定/, name: "設定", path: "/settings" },
+  {
+    heading: /公開範囲と同意/,
+    name: "公開範囲と同意",
+    path: "/settings/privacy",
+  },
 ] as const;
 
 for (const screen of SCREENS) {
@@ -96,6 +101,7 @@ test("on a phone nothing inside the page is wider than the screen", async ({
     "/scout",
     "/network/health",
     "/tci",
+    "/settings/privacy",
   ]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({

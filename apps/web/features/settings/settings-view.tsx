@@ -11,9 +11,15 @@ import {
   removeMySkill,
   toggleMySkillVisibility,
 } from "../../lib/api/my-skills";
-import { fetchProfileViews, setProfileViewSharing } from "../../lib/api/profile-views";
+import {
+  fetchProfileViews,
+  setProfileViewSharing,
+} from "../../lib/api/profile-views";
 import { useLocale, useT } from "../../lib/i18n/locale-context";
-import { settings as settingsT } from "../../lib/i18n/translations";
+import {
+  privacy as privacyT,
+  settings as settingsT,
+} from "../../lib/i18n/translations";
 import { AppRail } from "../shared/app-rail";
 
 function getInitials(name: string): string {
@@ -69,15 +75,20 @@ export function SettingsView() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const { mutate: changeSharing, isPending: isChangingSharing, isError: sharingFailed } =
-    useMutation({
-      mutationFn: (enabled: boolean) => setProfileViewSharing(enabled),
-      onSuccess: () => {
-        void queryClient.invalidateQueries({ queryKey: ["profile-views"] });
-      },
-    });
+  const {
+    mutate: changeSharing,
+    isPending: isChangingSharing,
+    isError: sharingFailed,
+  } = useMutation({
+    mutationFn: (enabled: boolean) => setProfileViewSharing(enabled),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["profile-views"] });
+    },
+  });
 
-  const mySkillIds = new Set((mySkillsData?.skills ?? []).map((s) => s.skillId));
+  const mySkillIds = new Set(
+    (mySkillsData?.skills ?? []).map((s) => s.skillId),
+  );
 
   const filteredAvailable = (availableData?.skills ?? []).filter(
     (s) =>
@@ -105,8 +116,13 @@ export function SettingsView() {
   });
 
   const { mutate: toggleVisibility } = useMutation({
-    mutationFn: ({ skillId, isPublic }: { skillId: string; isPublic: boolean }) =>
-      toggleMySkillVisibility(skillId, isPublic),
+    mutationFn: ({
+      skillId,
+      isPublic,
+    }: {
+      skillId: string;
+      isPublic: boolean;
+    }) => toggleMySkillVisibility(skillId, isPublic),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["my-skills"] });
       void queryClient.invalidateQueries({ queryKey: ["scout"] });
@@ -129,6 +145,9 @@ export function SettingsView() {
           <p className="page-kicker">{t(settingsT.kicker)}</p>
           <h1>{t(settingsT.pageHeading)}</h1>
           <p className="settings-header-sub">{t(settingsT.subtitle)}</p>
+          <a className="privacy-link" href="/settings/privacy">
+            {t(privacyT.toPrivacy)}
+          </a>
         </header>
 
         {/* Profile card */}
@@ -151,7 +170,9 @@ export function SettingsView() {
             <div className="profile-card-info">
               <p className="profile-card-name">{me?.displayName ?? "—"}</p>
               <p className="profile-card-role">
-                {[me?.role, me?.organization?.name].filter(Boolean).join(" · ") || "—"}
+                {[me?.role, me?.organization?.name]
+                  .filter(Boolean)
+                  .join(" · ") || "—"}
               </p>
               {me?.location && (
                 <p className="profile-card-location">{me.location}</p>
@@ -186,21 +207,36 @@ export function SettingsView() {
                   <button
                     aria-label={
                       skill.isPublic
-                        ? locale === "ja" ? `${skill.name}を非公開にする` : `Make ${skill.name} private`
-                        : locale === "ja" ? `${skill.name}を公開する` : `Make ${skill.name} public`
+                        ? locale === "ja"
+                          ? `${skill.name}を非公開にする`
+                          : `Make ${skill.name} private`
+                        : locale === "ja"
+                          ? `${skill.name}を公開する`
+                          : `Make ${skill.name} public`
                     }
                     className={`skill-chip-visibility${skill.isPublic ? " is-public" : ""}`}
                     onClick={() =>
-                      toggleVisibility({ skillId: skill.skillId, isPublic: !skill.isPublic })
+                      toggleVisibility({
+                        skillId: skill.skillId,
+                        isPublic: !skill.isPublic,
+                      })
                     }
-                    title={skill.isPublic ? t(settingsT.makePublicTitle) : t(settingsT.makePrivateTitle)}
+                    title={
+                      skill.isPublic
+                        ? t(settingsT.makePublicTitle)
+                        : t(settingsT.makePrivateTitle)
+                    }
                     type="button"
                   >
-                    {skill.isPublic ? t(settingsT.makePublic) : t(settingsT.makePrivate)}
+                    {skill.isPublic
+                      ? t(settingsT.makePublic)
+                      : t(settingsT.makePrivate)}
                   </button>
                   <button
                     aria-label={
-                      locale === "ja" ? `${skill.name}を削除` : `Remove ${skill.name}`
+                      locale === "ja"
+                        ? `${skill.name}を削除`
+                        : `Remove ${skill.name}`
                     }
                     className="skill-chip-remove"
                     disabled={isRemoving}
@@ -256,14 +292,19 @@ export function SettingsView() {
         </section>
 
         {/* Profile views section */}
-        <section aria-labelledby="profile-views-heading" className="settings-section">
+        <section
+          aria-labelledby="profile-views-heading"
+          className="settings-section"
+        >
           <h2 className="settings-section-heading" id="profile-views-heading">
             {t(settingsT.profileViewsSection)}
             {profileViewsData && (
               <span className="settings-window-label">{windowLabel}</span>
             )}
           </h2>
-          <p className="settings-section-desc">{t(settingsT.profileViewsDesc)}</p>
+          <p className="settings-section-desc">
+            {t(settingsT.profileViewsDesc)}
+          </p>
           <div className="profile-views-sharing">
             <label>
               <input
@@ -274,8 +315,12 @@ export function SettingsView() {
               />{" "}
               {t(settingsT.profileViewsSharingLabel)}
             </label>
-            <p className="settings-section-desc">{t(settingsT.profileViewsSharingDesc)}</p>
-            <p className="settings-section-desc">{t(settingsT.profileViewsSharingStopNote)}</p>
+            <p className="settings-section-desc">
+              {t(settingsT.profileViewsSharingDesc)}
+            </p>
+            <p className="settings-section-desc">
+              {t(settingsT.profileViewsSharingStopNote)}
+            </p>
             {sharingFailed ? (
               <p className="settings-section-desc" role="alert">
                 {t(settingsT.profileViewsSharingError)}
@@ -283,53 +328,77 @@ export function SettingsView() {
             ) : null}
           </div>
           {profileViewsData && !profileViewsData.sharingEnabled ? (
-            <p className="profile-views-empty">{t(settingsT.profileViewsOffNote)}</p>
+            <p className="profile-views-empty">
+              {t(settingsT.profileViewsOffNote)}
+            </p>
           ) : null}
           {profileViewsData?.sharingEnabled ? (
-          <div className="profile-views-list" role="list">
-            {(profileViewsData?.viewers ?? []).length === 0 ? (
-              <p className="profile-views-empty">{t(settingsT.noViewsHistory)}</p>
-            ) : (
-              (profileViewsData?.viewers ?? []).map((entry, i) => {
-                const { viewer, viewedAt } = entry;
-                const initials2 = getInitials(viewer.displayName);
-                return (
-                  <div className="profile-view-item" key={`${viewer.personId}-${i}`} role="listitem">
-                    <a
-                      className="profile-view-person-link"
-                      href={`/people/${viewer.personId}`}
+            <div className="profile-views-list" role="list">
+              {(profileViewsData?.viewers ?? []).length === 0 ? (
+                <p className="profile-views-empty">
+                  {t(settingsT.noViewsHistory)}
+                </p>
+              ) : (
+                (profileViewsData?.viewers ?? []).map((entry, i) => {
+                  const { viewer, viewedAt } = entry;
+                  const initials2 = getInitials(viewer.displayName);
+                  return (
+                    <div
+                      className="profile-view-item"
+                      key={`${viewer.personId}-${i}`}
+                      role="listitem"
                     >
-                      <div
-                        aria-hidden="true"
-                        className="profile-view-avatar"
-                        style={
-                          viewer.avatarUrl
-                            ? { backgroundImage: `url(${viewer.avatarUrl})` }
-                            : undefined
-                        }
+                      <a
+                        className="profile-view-person-link"
+                        href={`/people/${viewer.personId}`}
                       >
-                        {!viewer.avatarUrl && <span>{initials2}</span>}
-                      </div>
-                      <div className="profile-view-info">
-                        <p className="profile-view-name">{viewer.displayName}</p>
-                        <p className="profile-view-meta">
-                          {[viewer.role, viewer.organization?.name].filter(Boolean).join(" · ") || "—"}
-                        </p>
-                      </div>
-                    </a>
-                    <span className="profile-view-time">{formatRelative(viewedAt, locale)}</span>
-                  </div>
-                );
-              })
-            )}
-          </div>
+                        <div
+                          aria-hidden="true"
+                          className="profile-view-avatar"
+                          style={
+                            viewer.avatarUrl
+                              ? { backgroundImage: `url(${viewer.avatarUrl})` }
+                              : undefined
+                          }
+                        >
+                          {!viewer.avatarUrl && <span>{initials2}</span>}
+                        </div>
+                        <div className="profile-view-info">
+                          <p className="profile-view-name">
+                            {viewer.displayName}
+                          </p>
+                          <p className="profile-view-meta">
+                            {[viewer.role, viewer.organization?.name]
+                              .filter(Boolean)
+                              .join(" · ") || "—"}
+                          </p>
+                        </div>
+                      </a>
+                      <span className="profile-view-time">
+                        {formatRelative(viewedAt, locale)}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           ) : null}
         </section>
 
         {/* Privacy note */}
         <div className="settings-privacy-note" role="note">
-          <svg aria-hidden="true" fill="none" height="14" viewBox="0 0 24 24" width="14">
-            <path d="M6 10V8a6 6 0 0 1 12 0v2m-13 0h14v11H5V10Z" stroke="currentColor" strokeWidth="1.5" />
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="14"
+            viewBox="0 0 24 24"
+            width="14"
+          >
+            <path
+              d="M6 10V8a6 6 0 0 1 12 0v2m-13 0h14v11H5V10Z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
             <path d="M12 14v3" stroke="currentColor" strokeWidth="1.5" />
           </svg>
           {t(settingsT.privacyNote)}

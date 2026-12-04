@@ -55,6 +55,12 @@ const ICONS: Record<NavItemId, ReactNode> = {
       <path d="M8 12h2l2-4 2 8 2-4h2" {...stroke} />
     </>
   ),
+  privacy: (
+    <>
+      <rect height="9" rx="1.5" width="14" x="5" y="11" {...stroke} />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3M12 14.5v2.5" {...stroke} />
+    </>
+  ),
   scout: (
     <>
       <circle cx="11" cy="11" r="7" {...stroke} />

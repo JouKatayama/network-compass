@@ -28,6 +28,7 @@ describe("navGroups — which links exist", () => {
         "/scout",
         "/tste/scenarios",
         "/settings",
+        "/settings/privacy",
       ]),
     );
   });
@@ -85,6 +86,7 @@ describe("currentItem — the one link that is the page in view", () => {
     ["/tste/scenarios", "teamDesign"],
     ["/tste/audit", "teamDesign"],
     ["/settings", "settings"],
+    ["/settings/privacy", "privacy"],
     ["/tci", "teamContext"],
     ["/dfi", "decisionFlow"],
   ])("%s marks %s", (path, id) => {
@@ -93,6 +95,7 @@ describe("currentItem — the one link that is the page in view", () => {
 
   it("marks the child, not its parent, so only one link is current", () => {
     expect(currentItem(groups, "/network/health")).toBe("networkHealth");
+    expect(currentItem(groups, "/settings/privacy")).toBe("privacy");
   });
 
   it("marks nothing for a page that has no link, and nothing for an unknown path", () => {

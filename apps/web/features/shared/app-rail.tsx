@@ -71,6 +71,7 @@ const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
   home: "home",
   myNetwork: "myNetwork",
   networkHealth: "networkHealth",
+  privacy: "privacy",
   scout: "scout",
   settings: "settings",
   teamContext: "teamContext",

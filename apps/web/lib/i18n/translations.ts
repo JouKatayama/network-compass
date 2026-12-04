@@ -11,6 +11,7 @@ export const nav = {
   scout: { ja: "スカウト", en: "Scout" } satisfies T,
   networkHealth: { ja: "ネットワーク状態", en: "Network Health" } satisfies T,
   settings: { ja: "公開・設定", en: "Privacy & Settings" } satisfies T,
+  privacy: { ja: "公開範囲と同意", en: "Sharing & consent" } satisfies T,
   discovery: { ja: "人・知識を探す", en: "Discovery" } satisfies T,
   groupWorkspace: { ja: "ワークスペース", en: "Workspace" } satisfies T,
   groupDiscover: { ja: "つながりを探す", en: "Discover" } satisfies T,
@@ -696,4 +697,132 @@ export const workHub = {
     ja: "関係を深める",
     en: "Deepen a relationship",
   } satisfies T,
+};
+
+/** Sharing and consent: what is visible to whom, for what, until when. Read from what exists. */
+export const privacy = {
+  kicker: {
+    ja: "PRIVACY · 公開範囲と同意",
+    en: "PRIVACY · SHARING & CONSENT",
+  } satisfies T,
+  heading: { ja: "公開範囲と同意", en: "Sharing and consent" } satisfies T,
+  intro: {
+    ja: "あなたの情報が、誰に・何のために・いつまで見えるかを、ここで確かめられます。同意は、あなたが押すまで「未同意」です。",
+    en: "Check here who can see your information, for what, and until when. Consent stays “not given” until you press the button.",
+  } satisfies T,
+  back: {
+    ja: "プロフィール設定へ戻る",
+    en: "Back to profile settings",
+  } satisfies T,
+  toPrivacy: {
+    ja: "公開範囲と同意の一覧を見る",
+    en: "See what is shared and with whom",
+  } satisfies T,
+  whoLabel: { ja: "誰に見えるか", en: "Who can see it" } satisfies T,
+  whyLabel: { ja: "何のために", en: "What for" } satisfies T,
+  untilLabel: { ja: "いつまで", en: "Until when" } satisfies T,
+  stateLabel: { ja: "いまの状態", en: "Current state" } satisfies T,
+  loading: { ja: "読み込み中…", en: "Loading…" } satisfies T,
+  loadFailed: {
+    ja: "読み込めませんでした。",
+    en: "Could not load this.",
+  } satisfies T,
+  retry: { ja: "再試行", en: "Retry" } satisfies T,
+  skillsTitle: {
+    ja: "公開しているスキル",
+    en: "Skills you made public",
+  } satisfies T,
+  skillsWho: {
+    ja: "ほかのメンバー（人・知識を探す、スカウトの検索結果）",
+    en: "Other members (people search and Scout results)",
+  } satisfies T,
+  skillsWhy: {
+    ja: "人を探す人が、あなたを見つけられるように",
+    en: "So that people looking for skills can find you",
+  } satisfies T,
+  skillsUntil: {
+    ja: "あなたが非公開に戻すまで。登録したスキルは、最初は非公開です。",
+    en: "Until you make them private again. Skills start out private.",
+  } satisfies T,
+  skillsNone: {
+    ja: "スキルを登録していません。",
+    en: "You have not added any skills.",
+  } satisfies T,
+  skillsCount: {
+    ja: "公開 {n} 件・非公開 {m} 件",
+    en: "{n} public, {m} private",
+  } satisfies T,
+  skillsChange: {
+    ja: "スキルの公開を変える",
+    en: "Change which skills are public",
+  } satisfies T,
+  viewsTitle: {
+    ja: "プロフィールの閲覧を、お互いに見えるようにする",
+    en: "Let profile views be visible between people who both agree",
+  } satisfies T,
+  viewsWho: {
+    ja: "同じく同意している人どうしだけ。あなたを見た人は、あなたにだけ表示されます。",
+    en: "Only between people who have both agreed. Who viewed you is shown to you alone.",
+  } satisfies T,
+  viewsWhy: {
+    ja: "誰が見たかを、お互いに知るため。評価や配置には使いません。",
+    en: "So that people know who looked, in both directions. Never used for evaluation or placement.",
+  } satisfies T,
+  viewsUntil: {
+    ja: "あなたが同意を取り消すまで。",
+    en: "Until you withdraw your consent.",
+  } satisfies T,
+  viewsOn: { ja: "同意済み", en: "Agreed" } satisfies T,
+  viewsOff: {
+    ja: "未同意（閲覧は、どちら向きにも記録されません）",
+    en: "Not agreed (no views are recorded in either direction)",
+  } satisfies T,
+  viewsAgree: { ja: "同意する", en: "Agree" } satisfies T,
+  viewsWithdraw: { ja: "同意を取り消す", en: "Withdraw consent" } satisfies T,
+  viewsConfirm: {
+    ja: "取り消すと、これまでの閲覧の記録は、あなたが見たものも、見られたものも、すべて消えます。",
+    en: "Withdrawing erases every recorded view, both the ones you made and the ones you received.",
+  } satisfies T,
+  viewsConfirmYes: { ja: "取り消す", en: "Withdraw" } satisfies T,
+  viewsConfirmNo: { ja: "やめる", en: "Cancel" } satisfies T,
+  viewsFailed: {
+    ja: "変更できませんでした。",
+    en: "Could not change it.",
+  } satisfies T,
+  tciTitle: {
+    ja: "チーム文脈での反応と、最初の 30 日の計画",
+    en: "Your reactions and first-30-days plan in Team Context",
+  } satisfies T,
+  tciWho: {
+    ja: "あなただけ。PL・管理者を含め、ほかの人には見えません。",
+    en: "You alone. Nobody else can see it, including leads and administrators.",
+  } satisfies T,
+  tciWhy: {
+    ja: "あなた自身の確認と、あなたの一覧の調整のため。評価や配置には使いません。",
+    en: "For your own checking and to adjust your own list. Never used for evaluation or placement.",
+  } satisfies T,
+  tciUntil: {
+    ja: "反応は、最後の更新から 90 日（仮置き）で消えます。30 日の計画は、あなたが消すまで残ります（期限は未決）。どちらも、画面からいつでも消せます。",
+    en: "Reactions are erased 90 days after the last update (provisional). The 30-day plan stays until you erase it (no limit decided yet). You can erase either from the screen at any time.",
+  } satisfies T,
+  tciState: {
+    ja: "あなたが押した・書いた分だけ保存されます。",
+    en: "Only what you pressed or wrote is stored.",
+  } satisfies T,
+  tciOpen: { ja: "チーム・案件を開く", en: "Open Team Context" } satisfies T,
+  absentTitle: { ja: "ここに無いもの", en: "What is not here" } satisfies T,
+  absent: [
+    {
+      ja: "Teams・SharePoint・通知など、ほかのシステムとの連携は、していません（合成データのみ）。",
+      en: "No connection to Teams, SharePoint, notifications or other systems (synthetic data only).",
+    },
+    {
+      ja: "同意を取り消した履歴は、まだ記録していません。分かるのは、いまの状態だけです。",
+      en: "A history of withdrawn consent is not kept yet. Only the current state is known.",
+    },
+    {
+      ja: "チーム設計への希望の共有は、本人向けの画面が、まだありません。",
+      en: "Sharing your preferences for team design has no screen for you yet.",
+    },
+  ] satisfies T[],
 };

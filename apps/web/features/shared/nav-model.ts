@@ -14,7 +14,8 @@ export type NavItemId =
   | "connect"
   | "scout"
   | "teamDesign"
-  | "settings";
+  | "settings"
+  | "privacy";
 
 export interface NavItem {
   id: NavItemId;
@@ -73,6 +74,9 @@ const TEAM_DESIGN: NavItem = {
 };
 
 const SETTINGS: NavItem = {
+  children: [
+    { href: "/settings/privacy", id: "privacy", prefix: "/settings/privacy" },
+  ],
   href: "/settings",
   id: "settings",
   prefix: "/settings",
