@@ -18,7 +18,7 @@
 | UI-07 NC07 | Growth Studio `/growth` | 新規 | 2 | planned | なし | 近い既存: ホームの「気づき」、`/ramp` | 9: 現在の能力レベル（自己評価）4項目の百分率バー／「成長スコアではなく、成長の見立て」: 挑戦量・振り返りの質・支援活用のバーとラベル／役職ラベル（「設計リード」）で人物を示す |
 | UI-08 NC08 | Collaboration `/collaboration` | 新規 | 2 | planned | なし | 近い既存: TSTE の S6 介入語彙（役割・DoD・レビュー・同期時間） | 12: 摩擦の温度感: 文脈共有・役割明確性・反応速度・安心感の百分率バー／協働状況の「会議体の状態」「承認待ちリスク」の自動判定文／CA-AI トーン補正（Before/After の自動書き換え） |
 | UI-09 NC09 | Sustainability `/team-improvement` | 新規 | 3 | planned | なし | — | 11: バナーの「離脱リスクを減らす」、期待される改善の「離脱予兆の早期把握」／チームの状態「心理的安全性」「疲弊リスク」、リスク・状態指標の4つの百分率バー／ヒヤリハット検知全体（返信遅延、会議での発言偏り、夕方以降の作業集中、相談行動の減少） |
-| UI-10 NC10 | Privacy & Settings `/settings` | 再利用+新規 | 1 | planned | 一部あり | `/settings`（スキル公開・プロフィール閲覧の同意） | 別枠（下記） |
+| UI-10 NC10 | Privacy & Settings `/settings` | 再利用+新規 | 1 | **enhanced（Slice 6。公開範囲の一覧へのリンクを追加）** | あり | `/settings`（スキル公開・プロフィール閲覧の同意） | 別枠（下記） |
 | UI-11 NC11 | Professional Context Profile `/people/[id]` | 再利用+新規 | 1 | planned | 一部あり | `/people/[personId]`（関係の概要。公開職務プロフィールは無い） | 12: 顔写真（実在人物に見える写真）／日本語名 + ローマ字名／職位ラベル（「マネージャー」）+ 部門名 |
 | UI-12 NC12 | Project Onboarding（`/tci` の中。D19） | 再利用+新規 | 1 | **implemented（Slice 4）** | あり | `/tci` の「最初の 30 日」。入社 365 日の Ramp は別（変更なし） | 9: 「Project Onboarding」を独立したトップナビ項目にする／全体進捗の百分率／今日のおすすめアクション（AI） |
 | UI-13 NC13 | Recommendation Studio `/recommendations` | 再利用+新規 | 1 | planned | 一部あり | ホームの推薦（RECONNECT・DISCOVER）、`GET /me/recommendations`（INVESTMENT は type で）。専用画面は無い | 10: 「高優先／中優先」の優先度バッジ（人カードにも付く）／並び替え「推奨度が高い順」／顔写真付きの実在風の氏名・役職（アーキテクト／マネージャー） |
@@ -38,7 +38,7 @@
 | UI-27 NC27 | Expert Support Request `/tste/.../support` | 再利用+新規 | 2 | planned | あり | TSTE の支援依頼・Offer・承諾（`/tste/me`、シナリオ内） | 13: 専門家カードの「マッチ度」パーセンテージ／「おすすめの専門家（3名）」という絞り込み推薦と、各人への肩書・経験年数／専門家の顔写真・氏名・タグ |
 | UI-28 NC28 | Rule Evolution Studio `/team-improvement/rules` | 新規 | 3 | planned | なし | — | 11: 期待効果の「承認時間 -〇〇%」「工数削減 約〇〇時間」「生産性効果 約〇〇万円」と、差／「承認フロー：平均◯日」の現行/提案の平均日数／関係者レビューの氏名・役職・部署・「承認済み」ピル |
 | UI-29 NC29 | Team Capacity Planner `/tste/.../capacity` | 再利用+新規 | 2 | planned | 一部あり | TSTE の稼働・ピーク稼働の指標。専用画面は無い | 11: 個人別の稼働率ピル（％、100％超は色付き強調）／「高負荷メンバー」KPI（人数）と強調色／平均稼働率・前週比・計画比などの百分率KPI |
-| UI-30 NC30 | Consent Management `/settings/privacy` | 再利用+新規 | 1 | planned | 一部あり | `/settings`（スキルの公開／非公開）。目的別の公開管理は無い | 10: スキル名ごとのレベル表記（Lv）と横棒グラフ／「ネットワーク（つながりの表示）」を社内公開に設定できる項目／「活動履歴（プロジェクト・発信など）」の公開 |
+| UI-30 NC30 | Consent Management `/settings/privacy` | 再利用+新規 | 1 | **implemented（Slice 6。履歴・目的別公開を除く。D20）** | あり | `/settings`（スキルの公開／非公開）。目的別の公開管理は無い | 10: スキル名ごとのレベル表記（Lv）と横棒グラフ／「ネットワーク（つながりの表示）」を社内公開に設定できる項目／「活動履歴（プロジェクト・発信など）」の公開 |
 | UI-31 NC31 | Career Partner Workspace | 保留 | HOLD | hold | なし | HOLD。作らない | HOLD のため監査のみ（作らない） |
 | UI-32 NC32 | Human-AI Work Design `/team-design/work` | 新規 | 3 | planned | なし | — | 9: 題材が「採用業務」（候補者の選考・配置・採用の推奨内容の確認）／「機会性」の高/中/低の色付きラベル／「自動化候補」列に「承認前の論点整理（要約化）」「候補者情報のタグ付け」等の人物評価に近 |
 | UI-33 NC33 | Learning Journal `/growth/journal` | 新規 | 2 | planned | なし | — | 9: ジャーナル一覧の「共有」状態が記録単位（記録本文を共有）／共有設定の「メンターと共有」「チームと共有」（記録そのもの）／「共有ノート（チーム・メンターと共有）」欄を記録画面に常設 |
