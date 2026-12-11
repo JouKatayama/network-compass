@@ -9,6 +9,7 @@ export type NavItemId =
   | "teamContext"
   | "decisionFlow"
   | "dfiPolicies"
+  | "dfiContinuity"
   | "myNetwork"
   | "networkHealth"
   | "discovery"
@@ -47,6 +48,11 @@ const TEAM_CONTEXT: NavItem = {
 const DECISION_FLOW: NavItem = {
   children: [
     { href: "/dfi/policies", id: "dfiPolicies", prefix: "/dfi/policies" },
+    {
+      href: "/dfi/continuity",
+      id: "dfiContinuity",
+      prefix: "/dfi/continuity",
+    },
   ],
   href: "/dfi",
   id: "decisionFlow",

@@ -92,6 +92,7 @@ describe("currentItem — the one link that is the page in view", () => {
     ["/tci", "teamContext"],
     ["/dfi", "decisionFlow"],
     ["/dfi/policies", "dfiPolicies"],
+    ["/dfi/continuity", "dfiContinuity"],
   ])("%s marks %s", (path, id) => {
     expect(currentItem(groups, path)).toBe(id);
   });

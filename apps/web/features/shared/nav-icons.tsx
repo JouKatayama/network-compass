@@ -69,6 +69,12 @@ const ICONS: Record<NavItemId, ReactNode> = {
       />
     </>
   ),
+  dfiContinuity: (
+    <>
+      <path d="M4 7h6M4 12h6M4 17h6" {...stroke} />
+      <path d="m14 7 3 3-3 3M14 15h6" {...stroke} />
+    </>
+  ),
   dfiPolicies: (
     <>
       <path

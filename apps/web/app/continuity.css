@@ -1,0 +1,56 @@
+/* Work that can go on while a judgment is pending: one column per way of going on. */
+
+.continuity-board {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.continuity-column {
+  min-width: 0;
+}
+
+.continuity-column h2 {
+  font-size: 0.95rem;
+  margin: 0 0 0.3rem;
+}
+
+.continuity-card {
+  margin-top: 0.6rem;
+}
+
+.continuity-title {
+  font-weight: 700;
+  margin: 0 0 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.continuity-facts {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+
+.continuity-facts dt {
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.continuity-facts dd {
+  font-size: 0.82rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1200px) {
+  .continuity-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .continuity-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
