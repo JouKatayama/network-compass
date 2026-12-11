@@ -12,8 +12,6 @@
 
 import { expect, test } from "@playwright/test";
 
-test.describe.configure({ mode: "serial" });
-
 // ---------------------------------------------------------------------------
 // NC-012 / NC-013 / NC-014 — Home screen
 // ---------------------------------------------------------------------------
@@ -56,6 +54,25 @@ test("DISCOVER section appears with recommendation cards (NC-013)", async ({
 });
 
 test("home feed shows network updates section (NC-014)", async ({ page }) => {
+  // The section lists only events of the last 30 days, and the demo data is dated. So the feed is
+  // answered here with one recent event, and this checks how it is shown, not the demo's dates.
+  await page.route("**/api/home-feed", async (route) => {
+    await route.fulfill({
+      body: JSON.stringify({
+        insight: { activeCount: 3, dormantCount: 1, text: "x" },
+        networkUpdates: [
+          {
+            label: "Shimizu Emi さんと交流しました",
+            occurredAt: new Date().toISOString(),
+            person: { displayName: "Shimizu Emi", personId: "p-1" },
+            type: "INTERACTION_RECORDED",
+          },
+        ],
+      }),
+      contentType: "application/json",
+      status: 200,
+    });
+  });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "最近の動き" })).toBeVisible({
     timeout: 10_000,
@@ -70,7 +87,7 @@ test("insight card appears on home screen (NC-014)", async ({ page }) => {
   await page.goto("/");
   const insight = page.getByRole("note", { name: "ネットワークインサイト" });
   await expect(insight).toBeVisible({ timeout: 10_000 });
-  const text = await insight.locator(".insight-text").textContent();
+  const text = await insight.locator(".insight-big-text").textContent();
   expect(text).toBeTruthy();
   expect(text!.length).toBeGreaterThan(0);
 });
@@ -82,7 +99,7 @@ test("clicking RECONNECT card navigates to /network with focus param (NC-012)", 
   const reconnect = page.getByRole("region", { name: /再びつながりたい人/ });
   await expect(reconnect).toBeVisible({ timeout: 10_000 });
   const firstCard = reconnect.locator(".rec-reconnect-item").first();
-  await firstCard.getByRole("button").click();
+  await firstCard.locator(".rec-reconnect-main").click();
   await expect(page).toHaveURL(/\/network\?focus=/);
 });
 
@@ -242,6 +259,11 @@ test("capture form enforces 5-person maximum (NC-016)", async ({ page }) => {
     },
   }));
 
+  await page.goto("/network");
+  const search = page.getByRole("combobox", { name: "人を検索" });
+  await search.fill("Shimizu");
+  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
+  // Only now: the anchor was found by the real search, and the candidate list gets six people.
   await page.route("**/api/people/search*", async (route) => {
     await route.fulfill({
       body: JSON.stringify({ items: fakePeople, nextCursor: null }),
@@ -250,10 +272,6 @@ test("capture form enforces 5-person maximum (NC-016)", async ({ page }) => {
     });
   });
 
-  await page.goto("/network");
-  const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("Shimizu");
-  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
   await page.getByRole("button", { name: /接点を記録/ }).click();
 
   const candidateList = page.getByRole("list", { name: "検索結果" });

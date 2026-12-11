@@ -7,7 +7,7 @@ import {
 
 const apiBaseUrl = process.env.E2E_API_BASE_URL ?? "http://127.0.0.1:8000";
 
-test.describe.configure({ mode: "serial" });
+// Independent tests. The one that writes to the database lives in capture-writes.spec.ts.
 
 test("My Network graph foundation is available", async ({ page }) => {
   await page.goto("/network");
@@ -70,10 +70,12 @@ test("P001 remembers P018 and reaches P067 without fabricated history", async ({
   await expect(page.locator(".relationship-badge").first()).toHaveText(
     "まだ直接話したことはありません",
   );
-  await expect(page.locator(".connection-path")).toContainText(
+  await expect(page.locator(".connection-path-row")).toContainText(
     "Nakamura Takashi",
   );
-  await expect(page.locator(".connection-path")).toContainText("Yamada Haruka");
+  await expect(page.locator(".connection-path-row")).toContainText(
+    "Yamada Haruka",
+  );
   await expect(page.locator(".timeline-section")).toContainText(
     "まだ直接話した記録はありません",
   );
@@ -85,10 +87,11 @@ test("P001 remembers P018 and reaches P067 without fabricated history", async ({
 });
 
 test("network failure is safe and retryable", async ({ page }) => {
-  let attempts = 0;
+  // Fails every time until the member presses the reload button (the number of automatic
+  // retries is not this test's business).
+  let failing = true;
   await page.route("**/api/network", async (route) => {
-    attempts += 1;
-    if (attempts <= 2) {
+    if (failing) {
       await route.fulfill({
         body: JSON.stringify({
           error: {
@@ -116,6 +119,7 @@ test("network failure is safe and retryable", async ({ page }) => {
   await expect(
     page.getByText("internal database detail must not be rendered"),
   ).toHaveCount(0);
+  failing = false;
   await page.getByRole("button", { name: "再読み込み" }).click();
   await expect(page.getByTestId("network-graph-canvas")).toBeVisible();
 });
@@ -197,92 +201,6 @@ test("analog capture validates, cancels, restores focus, and fits 390 CSS pixels
   ).toBeVisible();
   await expect(page.locator(".timeline-list li")).toHaveCount(
     timelineCountBefore,
-  );
-});
-
-test("P001 records a retry-safe coffee with dormant P018 and sees RECONNECTED", async ({
-  page,
-}) => {
-  const captureBodies: Array<Record<string, unknown>> = [];
-  let captureAttempts = 0;
-  await page.route("**/api/interactions", async (route) => {
-    captureAttempts += 1;
-    captureBodies.push(
-      route.request().postDataJSON() as Record<string, unknown>,
-    );
-    if (captureAttempts === 1) {
-      await route.fulfill({
-        body: JSON.stringify({
-          error: {
-            code: "NETWORK_UNAVAILABLE",
-            message: "private upstream detail must not be rendered",
-            requestId: "req_nc011_retry",
-          },
-        }),
-        contentType: "application/json",
-        status: 502,
-      });
-      return;
-    }
-    await route.continue();
-  });
-
-  await page.goto("/network");
-  const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("Shimizu");
-  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Shimizu Emi" }),
-  ).toBeVisible();
-  const coffeeTimelineCountBefore = await page
-    .getByText("コーヒーを飲みながら話しました")
-    .count();
-  await page.getByRole("button", { name: /接点を記録/ }).click();
-  await page.getByRole("radio", { name: "コーヒー" }).focus();
-  await page.keyboard.press("Space");
-  await page.getByRole("radio", { name: "しっかり" }).focus();
-  await page.keyboard.press("Space");
-  await page.getByRole("button", { name: "この接点を保存" }).click();
-
-  const safeError = page
-    .getByRole("alert")
-    .filter({ hasText: "保存できませんでした" });
-  await expect(safeError).toContainText("保存できませんでした");
-  await expect(safeError).not.toContainText(
-    "private upstream detail must not be rendered",
-  );
-  await expect(page.getByRole("radio", { name: "コーヒー" })).toBeChecked();
-  await expect(page.getByRole("radio", { name: "しっかり" })).toBeChecked();
-
-  await page.getByRole("button", { name: "この接点を保存" }).click();
-  await expect(page.locator(".relationship-badge").first()).toHaveText(
-    "再びつながった関係",
-  );
-  await expect(page.locator(".timeline-list")).toContainText(
-    "コーヒーを飲みながら話しました",
-  );
-  await expect(page.getByRole("dialog", { name: /Shimizu Emi/ })).toBeFocused();
-  await expect(page.getByTestId("network-graph-canvas")).toBeVisible();
-
-  expect(captureBodies).toHaveLength(2);
-  expect(captureBodies[1]).toEqual(captureBodies[0]);
-  expect(captureBodies[0]).toMatchObject({
-    durationBucket: "MEDIUM",
-    type: "COFFEE",
-  });
-  expect(captureBodies[0]).not.toHaveProperty("confidence");
-  expect(captureBodies[0]).not.toHaveProperty("relationshipState");
-
-  const replay = await page.request.post("/api/interactions", {
-    data: captureBodies[0],
-  });
-  expect(replay.status()).toBe(200);
-  await expect(replay.json()).resolves.toMatchObject({
-    interactionId: expect.any(String),
-    replayed: true,
-  });
-  await expect(page.getByText("コーヒーを飲みながら話しました")).toHaveCount(
-    coffeeTimelineCountBefore + 1,
   );
 });
 
