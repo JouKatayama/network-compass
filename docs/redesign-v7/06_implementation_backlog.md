@@ -28,7 +28,7 @@
 
 ## Phase 2・3（概略。着手は、Phase 1 を見てから）
 
-- **Phase 2:** DFI（03・**21 は完了 2026-12-11、D25**・22）、TSTE の画面置き換え（06・14・15・27・29）、Re:Align・Team Agreement（16・34）、Re:Mind・Challenge Canvas・AI Output Review・Learning Journal・Career（07・17・18・25・33）、Communication Bridge（24）。本人専用の新しい context が要る画面は、DEC-07 の承認が先。
+- **Phase 2:** DFI（03・**21・22 は完了 2026-12-11、D25・D26**）、TSTE の画面置き換え（06・14・15・27・29）、Re:Align・Team Agreement（16・34）、Re:Mind・Challenge Canvas・AI Output Review・Learning Journal・Career（07・17・18・25・33）、Communication Bridge（24）。本人専用の新しい context が要る画面は、DEC-07 の承認が先。
 - **Phase 3:** 資産ライブラリ（26）、Rule Evolution（28）、Human-AI Work Design（32）、サステナビリティ（09、D10 の範囲）、Leadership（19）、Enterprise Learning（20）、分析（23）、監査・管理の読み取り（35・36）。
 - **HOLD:** UI-31（Career Partner）。作らない。
 
