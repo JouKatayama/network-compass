@@ -522,18 +522,18 @@ export const health = {
   } satisfies T,
   reconnectLabel: { ja: "再接触の目安", en: "Reconnect due" } satisfies T,
   reconnectSub: {
-    ja: "60日以上接点なし（参考）",
-    en: "No contact for 60+ days (reference)",
+    ja: "60日以上接点がなく、再接続の候補になりうる関係（参考）",
+    en: "Lapsed relationships with no contact for 60+ days that a reconnect suggestion could offer (reference)",
   } satisfies T,
   renewalLabel: { ja: "最近の再活性化", en: "Recent renewals" } satisfies T,
   renewalSub: {
-    ja: "過去90日間に再びつながった関係",
-    en: "Reconnected in the past 90 days",
+    ja: "過去30日間に再びつながった関係（アクティブには含めません）",
+    en: "Reconnected in the past 30 days (not counted as active)",
   } satisfies T,
   activeRatioLabel: { ja: "アクティブ率", en: "Active ratio" } satisfies T,
   activeRatioSub: {
-    ja: "アクティブ ÷ 総コネクション数",
-    en: "Active ÷ total connections",
+    ja: "アクティブ（活発・親密）÷ 総コネクション数",
+    en: "Active (active or close) ÷ total connections",
   } satisfies T,
   strengthCardLabel: {
     ja: "平均的な関係の充実度",

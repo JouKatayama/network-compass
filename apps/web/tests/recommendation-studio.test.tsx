@@ -72,6 +72,12 @@ function world(
     "/api/recommendations": mixed,
     "/api/tci/features": { tci },
     "/api/people/me": { displayName: "T", personId: "x" },
+    "/api/skills": {
+      skills: [
+        { name: "Cloud Architecture", skillId: "s1" },
+        { name: "Facilitation", skillId: "s2" },
+      ],
+    },
   });
 }
 
@@ -260,5 +266,48 @@ describe("Recommendations", () => {
     await waitFor(() =>
       expect(screen.getAllByText("いま、出せる人はいません。")).toHaveLength(3),
     );
+  });
+
+  it("narrows only the investment section to a public skill, and keeps the choice nowhere", async () => {
+    const fetchMock = world();
+    renderWithClient(<RecommendationStudio />);
+    await screen.findAllByTestId("studio-card");
+    const sections = await screen.findAllByTestId("studio-section");
+    expect(
+      within(sections[0]!).queryByLabelText("公開スキルで絞る"),
+    ).toBeNull();
+    expect(
+      within(sections[1]!).queryByLabelText("公開スキルで絞る"),
+    ).toBeNull();
+    const select = within(sections[2]!).getByLabelText("公開スキルで絞る");
+    await screen.findByRole("option", { name: "Cloud Architecture" });
+    fireEvent.change(select, { target: { value: "Cloud Architecture" } });
+    await waitFor(() =>
+      expect(urls(fetchMock)).toContain(
+        "/api/recommendations/investment?limit=3&skill=Cloud+Architecture",
+      ),
+    );
+    // The blended list is not asked again with a skill; nothing is written to the browser.
+    expect(
+      urls(fetchMock)
+        .filter((u) => u.includes("skill="))
+        .every((u) => u.includes("/investment")),
+    ).toBe(true);
+    expect(window.localStorage.length).toBe(0);
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === "PUT")).toBe(
+      false,
+    );
+  });
+
+  it("says the order of the third section is not a rank and uses no skill count or role", async () => {
+    world();
+    renderWithClient(<RecommendationStudio />);
+    await screen.findAllByTestId("studio-card");
+    expect(
+      screen.getByText(
+        /公開スキルの数や役職と関係なく、週ごとに入れ替わります/,
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText(/共通のつながり/)).toBeNull();
   });
 });

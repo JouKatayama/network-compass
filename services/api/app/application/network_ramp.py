@@ -8,6 +8,7 @@ from uuid import UUID
 
 from app.domain.entities import CommunityMembership, Person
 from app.domain.enums import HireType, RelationshipState
+from app.domain.metrics_definitions import ACTIVE_STATES as _ACTIVE_STATES
 from app.domain.ramp_engine import (
     PHASE_LABELS,
     NetworkRampPhase,
@@ -16,7 +17,6 @@ from app.domain.ramp_engine import (
 )
 from app.domain.relationships import RelationshipProfile
 
-_ACTIVE_STATES = frozenset({RelationshipState.ACTIVE, RelationshipState.CLOSE})
 _MEANINGFUL_STATES = frozenset(
     {
         RelationshipState.ACTIVE,

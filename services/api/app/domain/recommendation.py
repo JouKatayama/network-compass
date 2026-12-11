@@ -11,6 +11,7 @@ class RecommendationReasonCode(StrEnum):
     BECOMING_DORMANT = "BECOMING_DORMANT"
     COMMON_ACTIVITY = "COMMON_ACTIVITY"
     COMMON_COMMUNITY = "COMMON_COMMUNITY"
+    # No longer produced (ADR-020 R-5). Kept so stored feedback with this code still reads.
     MUTUAL_CONNECTION = "MUTUAL_CONNECTION"
     ORG_PROXIMITY = "ORG_PROXIMITY"
     INVESTMENT_POTENTIAL = "INVESTMENT_POTENTIAL"

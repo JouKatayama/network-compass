@@ -4,7 +4,7 @@ from enum import StrEnum
 from uuid import UUID
 
 from app.domain.entities import Person
-from app.domain.enums import HireType, RelationshipState
+from app.domain.enums import HireType
 
 
 class NetworkRampPhase(StrEnum):
@@ -31,7 +31,6 @@ PHASE_INSIGHTS: dict[NetworkRampPhase, str] = {
     NetworkRampPhase.LAND_CONNECT: "まずはチームメンバーに挨拶してみましょう",
 }
 
-_ACTIVE_STATES = frozenset({RelationshipState.ACTIVE, RelationshipState.CLOSE})
 _ELIGIBILITY_DAYS = 365
 
 

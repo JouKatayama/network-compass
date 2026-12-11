@@ -35,11 +35,16 @@ export async function fetchRecommendations(
 export async function fetchInvestmentRecommendations(
   signal?: AbortSignal,
   limit?: number,
+  skill?: string,
 ): Promise<RecommendationsResponseSchema> {
+  const params = new URLSearchParams();
+  if (limit !== undefined) params.set("limit", String(limit));
+  if (skill) params.set("skill", skill);
+  const query = params.toString();
   let response: Response;
   try {
     response = await fetch(
-      withLimit("/api/recommendations/investment", limit),
+      `/api/recommendations/investment${query ? `?${query}` : ""}`,
       {
         headers: { Accept: "application/json" },
         signal,

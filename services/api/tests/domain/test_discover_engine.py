@@ -161,22 +161,37 @@ class TestDiscoverEngine:
         results = ENGINE.discover(P1, [P1, P2], [], ctx)
         assert results == ()
 
-    def test_mutual_connection_sets_reason_and_increases_score(self) -> None:
-        # P3 は P1 と P2 の両方と ACTIVE → mutual connection
-        ctx = {
-            P1: _ctx(org_unit_id=ORG_A),
-            P2: _ctx(org_unit_id=ORG_B),
-            P3: _ctx(),
-        }
+    def test_who_a_candidate_is_connected_with_is_not_used(self) -> None:
+        # P3 has a strong tie with both P1 and P2. That is other people's relationship data: it
+        # must neither bring P2 into the list nor give a reason (ADR-020 R-5).
+        ctx = {P1: _ctx(org_unit_id=ORG_A), P2: _ctx(org_unit_id=ORG_B), P3: _ctx()}
         profiles = [
             _profile(P1, P3, state=RelationshipState.ACTIVE),
             _profile(P2, P3, state=RelationshipState.ACTIVE),
         ]
         results = ENGINE.discover(P1, [P1, P2, P3], profiles, ctx)
-        person_ids = {r.person_id for r in results}
-        assert P2 in person_ids
-        p2_rec = next(r for r in results if r.person_id == P2)
-        assert p2_rec.reason_code == RecommendationReasonCode.MUTUAL_CONNECTION
+        assert P2 not in {r.person_id for r in results}
+
+    def test_the_candidates_own_ties_change_neither_score_nor_reason(self) -> None:
+        ctx = {
+            P1: _ctx(community_ids=frozenset([COM_A])),
+            P2: _ctx(community_ids=frozenset([COM_A])),
+            P3: _ctx(),
+        }
+        bare = ENGINE.discover(P1, [P1, P2, P3], [], ctx)
+        tied = ENGINE.discover(
+            P1,
+            [P1, P2, P3],
+            [
+                _profile(P1, P3, state=RelationshipState.ACTIVE),
+                _profile(P2, P3, state=RelationshipState.ACTIVE),
+            ],
+            ctx,
+        )
+        assert [(r.person_id, r.reason_code, r.reason_text) for r in tied] == [
+            (r.person_id, r.reason_code, r.reason_text) for r in bare
+        ]
+        assert all(r.reason_code is not RecommendationReasonCode.MUTUAL_CONNECTION for r in tied)
 
     def test_candidates_ranked_by_score_descending(self) -> None:
         # P2: 1 shared project (score 3), P3: 1 shared community (score 2)
@@ -219,16 +234,6 @@ class TestDiscoverEngine:
         }
         results = ENGINE.discover(P1, [P1, P2], [], ctx)
         assert results[0].reason_text == "共通のコミュニティが1件あります"
-
-    def test_reason_text_includes_count_for_mutual_connection(self) -> None:
-        ctx = {P1: _ctx(), P2: _ctx(), P3: _ctx()}
-        profiles = [
-            _profile(P1, P3, state=RelationshipState.ACTIVE),
-            _profile(P2, P3, state=RelationshipState.ACTIVE),
-        ]
-        results = ENGINE.discover(P1, [P1, P2, P3], profiles, ctx)
-        p2_rec = next(r for r in results if r.person_id == P2)
-        assert p2_rec.reason_text == "共通のつながりが1人います"
 
     def test_reason_text_org_proximity(self) -> None:
         ctx = {P1: _ctx(org_unit_id=ORG_A), P2: _ctx(org_unit_id=ORG_A)}

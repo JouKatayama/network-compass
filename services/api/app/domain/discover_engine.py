@@ -11,7 +11,6 @@ from app.domain.value_objects import PersonPair
 
 DISCOVER_MIN_SCORE = 1.0
 DISCOVER_ORG_PROXIMITY_SCORE = 0.5
-DISCOVER_STRONG_STATES = frozenset({RelationshipState.ACTIVE, RelationshipState.CLOSE})
 DISCOVER_INELIGIBLE_STATES = frozenset(
     {
         RelationshipState.ACTIVE,
@@ -48,13 +47,6 @@ class DiscoverEngine:
         for p in profiles:
             profile_by_pair[p.pair] = p
 
-        # 各人物が ACTIVE/CLOSE なつながりを持つ相手の集合
-        strong_by_person: dict[UUID, set[UUID]] = {}
-        for pair, p in profile_by_pair.items():
-            if p.state in DISCOVER_STRONG_STATES:
-                strong_by_person.setdefault(pair.person_a_id, set()).add(pair.person_b_id)
-                strong_by_person.setdefault(pair.person_b_id, set()).add(pair.person_a_id)
-
         ctx_current = context_by_person.get(current_person_id)
         candidates: list[tuple[float, Recommendation]] = []
 
@@ -79,7 +71,6 @@ class DiscoverEngine:
                 other_id,
                 ctx_current,
                 context_by_person.get(other_id),
-                strong_by_person,
             )
             if score == 0.0:
                 continue
@@ -107,13 +98,10 @@ def _compute_score(
     other_id: UUID,
     ctx_current: PersonContextSet | None,
     ctx_other: PersonContextSet | None,
-    strong_by_person: dict[UUID, set[UUID]],
 ) -> tuple[float, RecommendationReasonCode, str]:
-    mutual_connections = len(
-        strong_by_person.get(current_person_id, frozenset())
-        & strong_by_person.get(other_id, frozenset())
-    )
-
+    # Only what each person declared or made visible (projects, communities, activities, unit).
+    # Who the candidate is strongly connected with is another person's relationship data and is
+    # not used (ADR-020 R-5).
     shared_projects = 0
     shared_communities = 0
     shared_activities = 0
@@ -123,8 +111,7 @@ def _compute_score(
         shared_activities = len(ctx_current.activity_ids & ctx_other.activity_ids)
 
     base = shared_projects * 3 + shared_communities * 2 + shared_activities * 1
-    bonus = min(mutual_connections, 3) * 2
-    score = float(base + bonus)
+    score = float(base)
 
     if score == 0.0:
         # ORG_PROXIMITY フォールバック
@@ -141,10 +128,7 @@ def _compute_score(
             )
         return 0.0, RecommendationReasonCode.ORG_PROXIMITY, ""
 
-    if mutual_connections > 0:
-        reason_code = RecommendationReasonCode.MUTUAL_CONNECTION
-        reason_text = f"共通のつながりが{mutual_connections}人います"
-    elif shared_projects > 0 or shared_activities > 0:
+    if shared_projects > 0 or shared_activities > 0:
         reason_code = RecommendationReasonCode.COMMON_ACTIVITY
         count = shared_projects + shared_activities
         reason_text = f"共通のプロジェクト・活動が{count}件あります"

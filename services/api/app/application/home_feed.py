@@ -9,6 +9,8 @@ from app.domain.entities import Person
 from app.domain.enums import RelationshipState
 from app.domain.home_feed import NetworkInsight, NetworkUpdateItem, NetworkUpdateType
 from app.domain.interactions import InteractionEvent
+from app.domain.metrics_definitions import ACTIVE_STATES as _ACTIVE_STATES
+from app.domain.metrics_definitions import REUNION_WINDOW_DAYS
 from app.domain.relationships import RelationshipProfile
 
 
@@ -20,8 +22,6 @@ class EnrichedNetworkUpdate:
     avatar_url: str | None
 
 
-_ACTIVE_STATES = frozenset({RelationshipState.ACTIVE, RelationshipState.CLOSE})
-_RECONNECTED_WINDOW_DAYS = 30
 _DORMANT_MIN_DAYS = 30
 _DORMANT_MAX_DAYS = 90
 _MAX_UPDATES = 5
@@ -80,7 +80,7 @@ class HomeFeedQueryService:
             )
             candidates.append((event.occurred_at, _enrich(item, person)))
 
-        reconnect_cutoff = now - timedelta(days=_RECONNECTED_WINDOW_DAYS)
+        reconnect_cutoff = now - timedelta(days=REUNION_WINDOW_DAYS)
         dormant_min = now - timedelta(days=_DORMANT_MAX_DAYS)
         dormant_max = now - timedelta(days=_DORMANT_MIN_DAYS)
 

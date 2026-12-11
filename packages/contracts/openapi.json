@@ -7515,6 +7515,26 @@
             }
           },
           {
+            "description": "Investment only: keep people who made this skill public. Not stored.",
+            "in": "query",
+            "name": "skill",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Investment only: keep people who made this skill public. Not stored.",
+              "title": "Skill"
+            }
+          },
+          {
             "description": "Development/test-only synthetic persona external ID, for example P001.",
             "in": "header",
             "name": "X-Network-Compass-Persona",

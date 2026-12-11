@@ -1,12 +1,14 @@
 from collections.abc import Iterable
 from uuid import UUID
 
-from app.domain.enums import RecommendationType, RelationshipState
+from app.domain.enums import RecommendationType
+from app.domain.metrics_definitions import (
+    RECONNECT_ELIGIBLE_STATES,
+    RECONNECT_MIN_HISTORICAL_DEPTH,
+)
 from app.domain.recommendation import Recommendation, RecommendationReasonCode
 from app.domain.relationships import RelationshipProfile
 
-RECONNECT_MIN_HISTORICAL_DEPTH = 0.3
-RECONNECT_ELIGIBLE_STATES = frozenset({RelationshipState.DORMANT, RelationshipState.WEAK})
 BECOMING_DORMANT_MAX_ACTIVATION = 0.2
 BECOMING_DORMANT_MIN_DORMANCY_RATIO = 0.5
 

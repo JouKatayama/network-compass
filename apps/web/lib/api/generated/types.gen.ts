@@ -4162,6 +4162,12 @@ export type GetRecommendationsApiV1MeRecommendationsGetData = {
      * How many to return per kind (reconnect, discover, investment).
      */
     limit?: number;
+    /**
+     * Skill
+     *
+     * Investment only: keep people who made this skill public. Not stored.
+     */
+    skill?: string | null;
   };
   url: "/api/v1/me/recommendations";
 };

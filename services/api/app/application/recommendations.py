@@ -4,6 +4,7 @@
 # HC-R3: recommendation data must not flow to HR evaluation or performance management pipelines.
 # HC-R4: individual graph data must not be aggregated for organizational surveillance.
 # AI Design Principle: AI presents options; humans decide. All recommendations are suggestions only.
+import hashlib
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -27,20 +28,6 @@ from app.domain.recommendation_engine import RecommendationEngine
 from app.domain.recommendation_feedback import RecommendationFeedbackEvent
 from app.domain.relationships import RelationshipProfile
 
-# Confidence multiplier per category for Effect × Confidence cross-category sorting.
-# RECONNECT has inherently higher confidence (prior relationship exists as evidence).
-# DISCOVER has lower confidence (contextual signals only, no prior interaction).
-# INVESTMENT is mid-confidence (some history exists but relationship is shallow).
-_CATEGORY_CONFIDENCE: dict[RecommendationType, float] = {
-    RecommendationType.RECONNECT: 1.0,
-    RecommendationType.INVESTMENT: 0.75,
-    RecommendationType.DISCOVER: 0.55,
-    RecommendationType.RAMP: 0.9,
-    RecommendationType.WELCOME: 0.9,
-    RecommendationType.KEEP_IN_TOUCH: 0.85,
-    RecommendationType.INTRODUCE: 0.7,
-}
-
 _PERSON_COOLDOWN: dict[RecommendationFeedbackType, int] = {
     RecommendationFeedbackType.DISMISSED: 28,
     RecommendationFeedbackType.SNOOZED: 60,
@@ -48,6 +35,21 @@ _PERSON_COOLDOWN: dict[RecommendationFeedbackType, int] = {
     RecommendationFeedbackType.CONTACTED: 28,
 }
 _REDUCE_SIMILAR_COOLDOWN = 180
+
+
+def _week_key(person_id: UUID, year: int, week: int, rec: Recommendation) -> str:
+    seed = f"{person_id}:{year}-W{week:02d}:{rec.person_id}"
+    return hashlib.sha256(seed.encode("utf-8")).hexdigest()
+
+
+_INVESTMENT_NAMES_SHOWN = 3
+
+
+def _investment_reason(skill_names: tuple[str, ...]) -> str:
+    """Facts only: which skills are public, and that there is little contact on record."""
+    shown = "・".join(skill_names[:_INVESTMENT_NAMES_SHOWN])
+    more = "ほか" if len(skill_names) > _INVESTMENT_NAMES_SHOWN else ""
+    return f"公開スキル（{shown}{more}）があります。交流の記録は、まだ少ない状態です。"
 
 
 def _is_suppressed(
@@ -231,20 +233,9 @@ class PersonalRecommendationQueryService:
         )
         discover_results = _enrich(discover_recs, people_by_id, org_by_id, skill_names_by_person_id)
 
-        # Sort across categories by Effect × Confidence (AI Design Principle 3: honest uncertainty).
-        # historical_depth proxies effect; category confidence multiplier proxies confidence.
-        # This surfaces the highest-confidence + highest-effect suggestions first,
-        # regardless of category.
-        all_results_list = [*reconnect_results, *discover_results]
-        all_results_list.sort(
-            key=lambda rp: (
-                -(
-                    (rp.recommendation.historical_depth or 0.0)
-                    * _CATEGORY_CONFIDENCE.get(rp.recommendation.category, 0.5)
-                )
-            )
-        )
-        all_results: tuple[RecommendedPerson, ...] = tuple(all_results_list)
+        # Grouped by kind, never ordered across kinds (ADR-020 R-4): no hidden comparison of one
+        # kind of suggestion against another. Within a kind, the engines' own order stands.
+        all_results: tuple[RecommendedPerson, ...] = (*reconnect_results, *discover_results)
 
         if self._feedback_reader is None:
             return all_results
@@ -267,6 +258,7 @@ class PersonalRecommendationQueryService:
         current_person_id: UUID,
         *,
         limit: int = 3,
+        skill_name: str | None = None,
     ) -> tuple[RecommendedPerson, ...]:
         profiles = self._profile_reader.list_all()
         people_by_id = {person.id: person for person in self._fact_reader.list_people()}
@@ -307,10 +299,9 @@ class PersonalRecommendationQueryService:
                 if person.primary_organization_unit_id
                 else None
             )
-            reason_text = (
-                "スキル面で将来一緒に仕事できる可能性がある方です。"
-                "関係がまだ浅い今のうちに声をかけておきましょう。"
-            )
+            if skill_name is not None and skill_name not in skill_names:
+                continue
+            reason_text = _investment_reason(skill_names)
             rec = Recommendation(
                 person_id=other_id,
                 category=RecommendationType.INVESTMENT,
@@ -333,7 +324,13 @@ class PersonalRecommendationQueryService:
                 )
             )
 
-        candidates.sort(key=lambda rp: -len(rp.skill_names))
+        # No rank (ADR-020 R-1): not by how many skills a person made public, nor by title or
+        # relationship strength. A fixed shuffle that changes each ISO week, so the same people are
+        # not always first and the order says nothing about anyone.
+        week = self._clock().isocalendar()
+        candidates.sort(
+            key=lambda rp: _week_key(current_person_id, week.year, week.week, rp.recommendation)
+        )
         if self._feedback_reader is not None:
             now = self._clock()
             feedback_events = self._feedback_reader.list_for_person(current_person_id)

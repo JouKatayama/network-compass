@@ -123,10 +123,53 @@ def test_a_reunion_months_ago_is_not_counted_just_because_the_numbers_were_recal
     assert world.renewals() == 0
 
 
-def test_the_edge_of_the_ninety_days(world: World) -> None:
+def test_the_edge_of_the_thirty_days(world: World) -> None:
+    # One window for "met again", on the home feed and here (D5: metrics-v1).
     now = datetime.now(UTC)
     pairs = len(world.reconnected_pairs())
-    world.date_every_reunion(met=now - timedelta(days=89), recalculated=now)
+    world.date_every_reunion(met=now - timedelta(days=29), recalculated=now)
     assert world.renewals() == pairs
-    world.date_every_reunion(met=now - timedelta(days=91), recalculated=now)
+    world.date_every_reunion(met=now - timedelta(days=31), recalculated=now)
     assert world.renewals() == 0
+
+
+def test_active_leaves_out_people_met_again_and_they_are_counted_apart(world: World) -> None:
+    # D5: "active" is ACTIVE and CLOSE; RECONNECTED is the separate "met again" count.
+    now = datetime.now(UTC)
+    world.date_every_reunion(met=now - timedelta(days=5), recalculated=now)
+    with world.factory() as session:
+        mine = [
+            r
+            for r in session.execute(select(RelationshipProfileRecord)).scalars()
+            if world.me in (r.person_a_id, r.person_b_id)
+        ]
+    expected_active = sum(
+        1 for r in mine if r.state in (RelationshipState.ACTIVE, RelationshipState.CLOSE)
+    )
+    expected_met_again = sum(1 for r in mine if r.state == RelationshipState.RECONNECTED)
+    assert expected_met_again > 0
+    body = world.client.get("/api/v1/me/network-health", headers=ME).json()
+    assert body["activeCount"] == expected_active
+    assert body["renewalCount"] == expected_met_again
+    assert body["activeCount"] + body["renewalCount"] <= body["totalConnections"]
+
+
+def test_due_to_reconnect_counts_only_lapsed_relationships_the_recommendation_would_offer(
+    world: World,
+) -> None:
+    # The demo's last contacts are all long ago, so only the state and depth decide.
+    with world.factory() as session:
+        mine = [
+            r
+            for r in session.execute(select(RelationshipProfileRecord)).scalars()
+            if world.me in (r.person_a_id, r.person_b_id)
+        ]
+    expected = sum(
+        1
+        for r in mine
+        if r.state in (RelationshipState.DORMANT, RelationshipState.WEAK)
+        and r.historical_depth >= 0.3
+    )
+    body = world.client.get("/api/v1/me/network-health", headers=ME).json()
+    assert body["reconnectDueCount"] == expected
+    assert expected < body["totalConnections"], "active relationships are not 'due'"

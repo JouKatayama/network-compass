@@ -6,7 +6,8 @@ from typing import Any
 from fastapi import APIRouter, status
 
 from app.api.dependencies import CurrentPersonId, DatabaseSession
-from app.domain.enums import RecommendationFeedbackType, RelationshipState
+from app.domain.enums import RecommendationFeedbackType
+from app.domain.metrics_definitions import DEEPENED_STATES
 from app.infrastructure.persistence.repositories import (
     RecommendationFeedbackRepository,
     SqlAlchemyRelationshipProfileRepository,
@@ -23,13 +24,7 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
 
 _WINDOW_MIN_DAYS = 14
 _WINDOW_MAX_DAYS = 90
-_DEEPENED_STATES = frozenset(
-    {
-        RelationshipState.ACTIVE,
-        RelationshipState.CLOSE,
-        RelationshipState.RECONNECTED,
-    }
-)
+_DEEPENED_STATES = DEEPENED_STATES
 
 
 @router.get(

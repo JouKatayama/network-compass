@@ -6,7 +6,7 @@ import {
   useQueryClient,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type {
   RecommendationSchema,
@@ -17,6 +17,7 @@ import {
   fetchRecommendations,
   postRecommendationFeedback,
 } from "../../lib/api/recommendations";
+import { fetchAvailableSkills } from "../../lib/api/my-skills";
 import { fetchTciFeatures } from "../../lib/api/tci";
 import {
   DEFAULT_LIMIT,
@@ -50,7 +51,6 @@ const REASON_TAG: Record<string, string> = {
   COMMON_ACTIVITY: "共通の活動",
   COMMON_COMMUNITY: "共通のコミュニティ",
   INVESTMENT_POTENTIAL: "公開スキルがある",
-  MUTUAL_CONNECTION: "共通のつながり",
   ORG_PROXIMITY: "同じ組織",
   STRONG_PAST_RELATIONSHIP: "過去に深く関わった",
 };
@@ -160,6 +160,7 @@ function PersonCard({
 function Section({
   busyId,
   category,
+  filter,
   items,
   onAnswer,
   query,
@@ -167,6 +168,7 @@ function Section({
 }: {
   busyId: string | null;
   category: string;
+  filter: ReactNode;
   items: RecommendationSchema[];
   onAnswer: (item: RecommendationSchema, type: SetAside) => void;
   query: UseQueryResult<RecommendationsResponseSchema>;
@@ -181,6 +183,7 @@ function Section({
     >
       <h2 id={id}>{section.title}</h2>
       <p className="studio-meta">{section.basis}</p>
+      {filter}
       {query.isLoading ? (
         <p className="studio-meta" role="status">
           読み込み中…
@@ -215,14 +218,22 @@ function Section({
 
 function ConnectPanel({ limit }: { limit: number }) {
   const client = useQueryClient();
+  // Narrows the third section to one public skill. Kept nowhere: it is gone on reload.
+  const [skill, setSkill] = useState("");
+  const skills = useQuery({
+    queryFn: ({ signal }) => fetchAvailableSkills(signal),
+    queryKey: ["available-skills"],
+    staleTime: 10 * 60 * 1000,
+  });
   const mixed = useQuery({
     queryFn: ({ signal }) => fetchRecommendations(signal, limit),
     queryKey: ["studio-recommendations", limit],
     staleTime: 0,
   });
   const investment = useQuery({
-    queryFn: ({ signal }) => fetchInvestmentRecommendations(signal, limit),
-    queryKey: ["studio-investment", limit],
+    queryFn: ({ signal }) =>
+      fetchInvestmentRecommendations(signal, limit, skill || undefined),
+    queryKey: ["studio-investment", limit, skill],
     staleTime: 0,
   });
   const answer = useMutation({
@@ -267,6 +278,24 @@ function ConnectPanel({ limit }: { limit: number }) {
         const query = section.source === "mixed" ? mixed : investment;
         return (
           <Section
+            filter={
+              section.source === "investment" ? (
+                <label className="studio-limit">
+                  <span>公開スキルで絞る</span>
+                  <select
+                    onChange={(e) => setSkill(e.target.value)}
+                    value={skill}
+                  >
+                    <option value="">すべて</option>
+                    {(skills.data?.skills ?? []).map((s) => (
+                      <option key={s.skillId} value={s.name}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null
+            }
             busyId={
               answer.isPending ? answer.variables.item.person.personId : null
             }
@@ -372,7 +401,7 @@ export function RecommendationStudio() {
               </select>
             </label>
             <p className="studio-meta">
-              この設定は、このブラウザにだけ保存します。サーバーには送りません。並びは、決まった規則による表示順です（内部の値は出しません）。人の優劣を示すものではありません。
+              この設定は、このブラウザにだけ保存します。サーバーには送りません。「つながりを取り戻す」「新しく出会う」の並びは、決まった規則による表示順です（内部の値は出しません）。「関係を築き始める」の並びは、公開スキルの数や役職と関係なく、週ごとに入れ替わります。どれも、人の優劣を示すものではありません。
             </p>
             <ConnectPanel limit={limit} />
           </>

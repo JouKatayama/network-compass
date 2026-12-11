@@ -86,6 +86,12 @@ def get_recommendations(
         le=6,
         description="How many to return per kind (reconnect, discover, investment).",
     ),
+    skill: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=100,
+        description="Investment only: keep people who made this skill public. Not stored.",
+    ),
 ) -> RecommendationsResponseSchema:
     service = PersonalRecommendationQueryService(
         SqlAlchemyFactRepository(session),
@@ -94,7 +100,9 @@ def get_recommendations(
     )
 
     if type == "investment":
-        recommended = service.get_investment_for_current_user(current_person_id, limit=limit)
+        recommended = service.get_investment_for_current_user(
+            current_person_id, limit=limit, skill_name=skill
+        )
     else:
         recommended = service.get_for_current_user(current_person_id, limit=limit)
     recommended = tuple(measurement.recommendations_for(current_person_id, recommended))
