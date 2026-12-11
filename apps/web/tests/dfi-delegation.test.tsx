@@ -16,7 +16,8 @@ function view(
 ): RequestView {
   return {
     canReview: true,
-    disclaimer: "合成データ・Shadow Mode。これは判断の記録であり、正式な承認ではありません。",
+    disclaimer:
+      "合成データ・Shadow Mode。これは判断の記録であり、正式な承認ではありません。",
     isMine: false,
     overdue: false,
     sources: [],
@@ -73,7 +74,9 @@ afterEach(() => {
 });
 
 async function openDetail() {
-  fireEvent.click(await screen.findByRole("button", { name: /優先順位を入れ替えるか/ }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: /優先順位を入れ替えるか/ }),
+  );
   return screen.findByRole("region", { name: "依頼の詳細" });
 }
 
@@ -86,7 +89,9 @@ describe("delegation", () => {
     expect(detail).toHaveTextContent("del-demo-1");
     expect(detail).toHaveTextContent("代理としての審査");
     expect(detail).toHaveTextContent("案件・レベル・期間で限られ");
-    expect(screen.getByRole("button", { name: "合意を記録する" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "合意を記録する" }),
+    ).toBeEnabled();
   });
 
   it("shows no delegation notice to the owner who reviews in their own right", async () => {
@@ -99,37 +104,48 @@ describe("delegation", () => {
 
   it("marks a delegated step in the history and not the others", async () => {
     mockFetch(
-      routes(view({ isMine: true, canReview: false }, { status: "agreed_on_record" }), [
-        {
-          actorRef: "demo-member",
-          delegationId: null,
-          eventType: "submit",
-          newStatus: "pending_review",
-          oldStatus: "draft",
-          occurredAt: "2026-11-18T09:00:00Z",
-          policyVersion: "dfi-policy-v1",
-          reasonCode: null,
-          revision: 1,
-        },
-        {
-          actorRef: "demo-peer-reviewer",
-          delegationId: "del-demo-1",
-          eventType: "record_agreement",
-          newStatus: "agreed_on_record",
-          oldStatus: "pending_review",
-          occurredAt: "2026-11-18T10:00:00Z",
-          policyVersion: "dfi-policy-v1",
-          reasonCode: null,
-          revision: 1,
-        },
-      ]),
+      routes(
+        view(
+          { isMine: true, canReview: false },
+          { status: "agreed_on_record" },
+        ),
+        [
+          {
+            actorRef: "demo-member",
+            delegationId: null,
+            eventType: "submit",
+            newStatus: "pending_review",
+            oldStatus: "draft",
+            occurredAt: "2026-11-18T09:00:00Z",
+            policyVersion: "dfi-policy-v1",
+            reasonCode: null,
+            revision: 1,
+          },
+          {
+            actorRef: "demo-peer-reviewer",
+            delegationId: "del-demo-1",
+            eventType: "record_agreement",
+            newStatus: "agreed_on_record",
+            oldStatus: "pending_review",
+            occurredAt: "2026-11-18T10:00:00Z",
+            policyVersion: "dfi-policy-v1",
+            reasonCode: null,
+            revision: 1,
+          },
+        ],
+      ),
     );
     renderWithClient(<DfiWorkspace />);
     await openDetail();
-    const table = await screen.findByRole("table", { name: "状態の履歴（古い順）" });
+    const table = await screen.findByRole("table", {
+      name: "状態の履歴（古い順）",
+    });
     const rows = screen.getAllByRole("row").filter((r) => table.contains(r));
-    const row = (who: string) => rows.find((r) => r.textContent?.includes(who))!;
-    expect(row("demo-peer-reviewer")).toHaveTextContent("代理（委任 del-demo-1）");
+    const row = (who: string) =>
+      rows.find((r) => r.textContent?.includes(who))!;
+    expect(row("demo-peer-reviewer")).toHaveTextContent(
+      "代理（委任 del-demo-1）",
+    );
     expect(row("demo-member")).not.toHaveTextContent("代理");
   });
 });

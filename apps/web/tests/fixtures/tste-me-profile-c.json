@@ -1,34 +1,26 @@
 {
- "datasetId": "demo-five",
- "personId": "p-c",
- "pseudonym": "Cさん（架空）",
- "asOf": "2026-11-09",
- "preference": {
-  "preferenceId": "pref-p-c",
+  "datasetId": "demo-five",
   "personId": "p-c",
-  "disclosureScope": [
-   "scenario_comparison"
-  ],
-  "careerGoals": [
-   "AI設計の経験を積みたい"
-  ],
-  "stretchSkillIds": [
-   "TEC-AIDESIGN"
-  ],
-  "collaborationNeeds": [
-   "sync_meeting_needed"
-  ],
-  "reviewTouchpointsPerWeek": null,
-  "expiresAt": null,
-  "revoked": false
- },
- "preferenceInEffect": true,
- "offers": [],
- "skillOptions": [
-  "BEH-KNOWLEDGE",
-  "FNC-REQDEF",
-  "ROL-CUSTCOORD",
-  "ROL-QA",
-  "TEC-AIDESIGN"
- ]
+  "pseudonym": "Cさん（架空）",
+  "asOf": "2026-11-09",
+  "preference": {
+    "preferenceId": "pref-p-c",
+    "personId": "p-c",
+    "disclosureScope": ["scenario_comparison"],
+    "careerGoals": ["AI設計の経験を積みたい"],
+    "stretchSkillIds": ["TEC-AIDESIGN"],
+    "collaborationNeeds": ["sync_meeting_needed"],
+    "reviewTouchpointsPerWeek": null,
+    "expiresAt": null,
+    "revoked": false
+  },
+  "preferenceInEffect": true,
+  "offers": [],
+  "skillOptions": [
+    "BEH-KNOWLEDGE",
+    "FNC-REQDEF",
+    "ROL-CUSTCOORD",
+    "ROL-QA",
+    "TEC-AIDESIGN"
+  ]
 }

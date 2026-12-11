@@ -29,14 +29,17 @@ export function DiffPanel({
                 <strong>{PURPOSE_LABEL[change.purpose]}</strong>
                 <span
                   className={`tste-tag ${
-                    change.status === "unchanged" ? "tste-tag--pending" : "tste-tag--tradeoff"
+                    change.status === "unchanged"
+                      ? "tste-tag--pending"
+                      : "tste-tag--tradeoff"
                   }`}
                 >
                   {CHANGE_STATUS_LABEL[change.status]}
                 </span>
                 {change.beforeScenarioId || change.afterScenarioId ? (
                   <span className="tste-muted">
-                    {change.beforeScenarioId ?? "—"} → {change.afterScenarioId ?? "—"}
+                    {change.beforeScenarioId ?? "—"} →{" "}
+                    {change.afterScenarioId ?? "—"}
                   </span>
                 ) : null}
               </p>
@@ -44,7 +47,8 @@ export function DiffPanel({
                 <ul className="tste-plain-list">
                   {change.assignmentChanges.map((move) => (
                     <li key={move.roleId}>
-                      {lookup.roleTitle(move.roleId)}: {lookup.personName(move.beforePersonId)} →{" "}
+                      {lookup.roleTitle(move.roleId)}:{" "}
+                      {lookup.personName(move.beforePersonId)} →{" "}
                       {lookup.personName(move.afterPersonId)}
                     </li>
                   ))}

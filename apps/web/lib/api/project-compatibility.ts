@@ -11,7 +11,9 @@ export interface LocationsResponseSchema {
   locations: string[];
 }
 
-export async function fetchLocations(signal?: AbortSignal): Promise<LocationsResponseSchema> {
+export async function fetchLocations(
+  signal?: AbortSignal,
+): Promise<LocationsResponseSchema> {
   const res = await fetch("/api/locations", {
     headers: { Accept: "application/json" },
     signal,
@@ -20,7 +22,9 @@ export async function fetchLocations(signal?: AbortSignal): Promise<LocationsRes
   return (await res.json()) as LocationsResponseSchema;
 }
 
-export async function fetchSkills(signal?: AbortSignal): Promise<SkillsResponseSchema> {
+export async function fetchSkills(
+  signal?: AbortSignal,
+): Promise<SkillsResponseSchema> {
   const res = await fetch("/api/skills", {
     headers: { Accept: "application/json" },
     signal,

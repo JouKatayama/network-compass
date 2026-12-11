@@ -3,7 +3,9 @@ import { FEASIBILITY_LABEL, STATUS_PRESENTATION, reasonNote } from "./labels";
 import type { RunLookup } from "./lookup";
 import { StatusBadge } from "./status-badge";
 
-function feasibilityTone(feasibility: Scenario["evaluation"]["feasibility"]): string {
+function feasibilityTone(
+  feasibility: Scenario["evaluation"]["feasibility"],
+): string {
   if (feasibility === "feasible") return "ok";
   if (feasibility === "infeasible") return "violation";
   return "pending";
@@ -45,7 +47,10 @@ export function ConstraintPanel({
                 {r.message}
               </span>
               {reasonNote(r.status, r.reasonCode) ? (
-                <span className="tste-muted"> （{reasonNote(r.status, r.reasonCode)}）</span>
+                <span className="tste-muted">
+                  {" "}
+                  （{reasonNote(r.status, r.reasonCode)}）
+                </span>
               ) : null}
               {r.remedies.length > 0 ? (
                 <details>

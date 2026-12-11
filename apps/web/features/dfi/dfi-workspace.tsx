@@ -88,7 +88,8 @@ function TaskPanel({ onSelect }: { onSelect: (id: string) => void }) {
     <section aria-labelledby="dfi-tasks" className="tste-card">
       <h2 id="dfi-tasks">判断を待つ間に進められる作業</h2>
       <p className="tste-muted tste-note">
-        読み取りだけの表示です。作業の種類を PL が指定していないものは、推測せずに止めます。
+        読み取りだけの表示です。作業の種類を PL
+        が指定していないものは、推測せずに止めます。
         進めてよいかの確認ではなく、判断の結果として扱うこともありません。
       </p>
       {tasks.isError ? (
@@ -290,7 +291,9 @@ function RequestList({
                       </span>
                     </td>
                     <td>
-                      <StatusBadge presentation={STATUS_PRESENTATION[r.status]} />
+                      <StatusBadge
+                        presentation={STATUS_PRESENTATION[r.status]}
+                      />
                     </td>
                     <td>{owner ? (OWNER_LABEL[owner] ?? owner) : "—"}</td>
                     <td>
@@ -368,10 +371,13 @@ export function DfiWorkspace() {
                 />
                 <RequestList onSelect={setSelected} selected={selected} />
                 <TaskPanel onSelect={setSelected} />
-                {enabled.data.analytics && (role === "pl" || role === "sponsor") ? (
+                {enabled.data.analytics &&
+                (role === "pl" || role === "sponsor") ? (
                   <AnalyticsPanel />
                 ) : null}
-                {selected ? <RequestDetail id={selected} key={selected} /> : null}
+                {selected ? (
+                  <RequestDetail id={selected} key={selected} />
+                ) : null}
               </>
             )}
           </>

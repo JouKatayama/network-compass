@@ -12,7 +12,10 @@ export interface MeSchema {
 }
 
 export async function fetchMe(signal?: AbortSignal): Promise<MeSchema> {
-  const res = await fetch("/api/people/me", { headers: { Accept: "application/json" }, signal });
+  const res = await fetch("/api/people/me", {
+    headers: { Accept: "application/json" },
+    signal,
+  });
   if (!res.ok) throw new Error("Failed to fetch current user");
   return (await res.json()) as MeSchema;
 }

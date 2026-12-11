@@ -44,10 +44,18 @@ const DURATION_OPTIONS: ReadonlyArray<{
 
 const MAX_OTHER_PERSONS = 5;
 
-const CONTEXT_TAG_OPTIONS: ReadonlyArray<{ label: string; desc: string; value: ContextTag }> = [
+const CONTEXT_TAG_OPTIONS: ReadonlyArray<{
+  label: string;
+  desc: string;
+  value: ContextTag;
+}> = [
   { label: "社交", desc: "ゴルフ・食事・社内イベントなど", value: "social" },
   { label: "業務", desc: "案件相談・業務連絡など", value: "business" },
-  { label: "プロジェクト", desc: "チームや案件の文脈での接点", value: "project" },
+  {
+    label: "プロジェクト",
+    desc: "チームや案件の文脈での接点",
+    value: "project",
+  },
 ];
 
 function toLocalDateTimeInput(date: Date): string {
@@ -332,9 +340,11 @@ export function AnalogInteractionForm({
                   checked={contextTag === option.value}
                   disabled={mutation.isPending}
                   name="context-tag"
-                  onChange={() => setContextTag(
-                    contextTag === option.value ? "" : option.value
-                  )}
+                  onChange={() =>
+                    setContextTag(
+                      contextTag === option.value ? "" : option.value,
+                    )
+                  }
                   type="radio"
                   value={option.value}
                 />
@@ -358,7 +368,9 @@ export function AnalogInteractionForm({
             type="text"
             value={businessContextRef}
           />
-          <small>記録した接点をどの案件・目標に紐づけるか（自分だけに見えます）</small>
+          <small>
+            記録した接点をどの案件・目標に紐づけるか（自分だけに見えます）
+          </small>
         </label>
 
         <label

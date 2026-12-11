@@ -104,32 +104,105 @@ type ContextCategory = {
 };
 
 const PROJECT_ICON = (
-  <svg aria-hidden="true" fill="none" height="12" viewBox="0 0 24 24" width="12">
-    <rect height="14" rx="2" ry="2" stroke="currentColor" strokeWidth="1.8" width="20" x="2" y="7" />
-    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="12"
+    viewBox="0 0 24 24"
+    width="12"
+  >
+    <rect
+      height="14"
+      rx="2"
+      ry="2"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      width="20"
+      x="2"
+      y="7"
+    />
+    <path
+      d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.8"
+    />
   </svg>
 );
 
 const COMMUNITY_ICON = (
-  <svg aria-hidden="true" fill="none" height="12" viewBox="0 0 24 24" width="12">
-    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="12"
+    viewBox="0 0 24 24"
+    width="12"
+  >
+    <path
+      d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.8"
+    />
     <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-    <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    <path
+      d="M23 21v-2a4 4 0 0 0-3-3.87"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.8"
+    />
+    <path
+      d="M16 3.13a4 4 0 0 1 0 7.75"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.8"
+    />
   </svg>
 );
 
 const ACTIVITY_ICON = (
-  <svg aria-hidden="true" fill="none" height="12" viewBox="0 0 24 24" width="12">
-    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="12"
+    viewBox="0 0 24 24"
+    width="12"
+  >
+    <polygon
+      points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.8"
+    />
   </svg>
 );
 
 const MENTORING_ICON = (
-  <svg aria-hidden="true" fill="none" height="12" viewBox="0 0 24 24" width="12">
-    <path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M20 21a8 8 0 1 0-16 0" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-    <path d="M18 14v4m-2-2h4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+  <svg
+    aria-hidden="true"
+    fill="none"
+    height="12"
+    viewBox="0 0 24 24"
+    width="12"
+  >
+    <path
+      d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    />
+    <path
+      d="M20 21a8 8 0 1 0-16 0"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.8"
+    />
+    <path
+      d="M18 14v4m-2-2h4"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.8"
+    />
   </svg>
 );
 
@@ -191,7 +264,10 @@ function ConnectionContextStrip({
         </span>
       )}
       {chips.map((chip) => (
-        <span className={`conn-ctx-chip conn-ctx-chip--${chip!.key}`} key={chip!.key}>
+        <span
+          className={`conn-ctx-chip conn-ctx-chip--${chip!.key}`}
+          key={chip!.key}
+        >
           {chip!.icon}
           {chip!.text}
         </span>
@@ -333,13 +409,17 @@ export function PersonDetailDrawer({
             <IdentityAvatar person={detail.person} />
             <div className="drawer-header-info">
               <h2 id="person-detail-title">{detail.person.displayName}</h2>
-              {detail.person.role && <p className="drawer-role">{detail.person.role}</p>}
+              {detail.person.role && (
+                <p className="drawer-role">{detail.person.role}</p>
+              )}
               {detail.person.organization && (
                 <p className="drawer-org">{detail.person.organization.name}</p>
               )}
               <div className="drawer-badges">
                 {detail.relationship.label && (
-                  <span className={`relationship-badge relationship-${detail.relationship.state?.toLowerCase() ?? "potential"}`}>
+                  <span
+                    className={`relationship-badge relationship-${detail.relationship.state?.toLowerCase() ?? "potential"}`}
+                  >
                     {detail.relationship.label}
                   </span>
                 )}
@@ -349,7 +429,10 @@ export function PersonDetailDrawer({
                   </span>
                 )}
               </div>
-              <Link className="drawer-see-full-link" href={`/people/${personId}`}>
+              <Link
+                className="drawer-see-full-link"
+                href={`/people/${personId}`}
+              >
                 フルページで見る →
               </Link>
             </div>
@@ -366,21 +449,65 @@ export function PersonDetailDrawer({
           {/* ── Action buttons ── */}
           <div className="drawer-actions">
             <button className="drawer-action-btn" type="button">
-              <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/>
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="16"
+                viewBox="0 0 24 24"
+                width="16"
+              >
+                <path
+                  d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                />
               </svg>
               メッセージ
             </button>
             <button className="drawer-action-btn" type="button">
-              <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16">
-                <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/>
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="16"
+                viewBox="0 0 24 24"
+                width="16"
+              >
+                <path
+                  d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                />
               </svg>
               コーヒーに誘う
             </button>
             <button className="drawer-action-btn" type="button">
-              <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/>
-                <circle cx="9" cy="7" r="4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/>
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="16"
+                viewBox="0 0 24 24"
+                width="16"
+              >
+                <path
+                  d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                />
+                <circle
+                  cx="9"
+                  cy="7"
+                  r="4"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                />
               </svg>
               紹介を依頼
             </button>
@@ -439,7 +566,9 @@ export function PersonDetailDrawer({
                           <span className="path-node-dot" />
                           <span className="path-node-label">{label}</span>
                           {i < pathLabels.length - 1 && (
-                            <span aria-hidden="true" className="path-arrow">→</span>
+                            <span aria-hidden="true" className="path-arrow">
+                              →
+                            </span>
                           )}
                         </li>
                       ))}
@@ -452,8 +581,15 @@ export function PersonDetailDrawer({
                 <section className="detail-section intro-path-section">
                   <h3>紹介パス</h3>
                   <div className="intro-path-card">
-                    <p className="intro-path-via">{introIntermediary}さんを通じてつながれます</p>
-                    <button className="intro-path-btn" disabled type="button" title="近日対応予定">
+                    <p className="intro-path-via">
+                      {introIntermediary}さんを通じてつながれます
+                    </p>
+                    <button
+                      className="intro-path-btn"
+                      disabled
+                      type="button"
+                      title="近日対応予定"
+                    >
                       {introIntermediary}さんに紹介を依頼する
                     </button>
                   </div>
@@ -475,7 +611,9 @@ export function PersonDetailDrawer({
               {detail.relationship.historyNote && (
                 <section className="detail-section">
                   <h3>関係性のメモ</h3>
-                  <p className="drawer-memo">{detail.relationship.historyNote}</p>
+                  <p className="drawer-memo">
+                    {detail.relationship.historyNote}
+                  </p>
                 </section>
               )}
 
@@ -486,7 +624,9 @@ export function PersonDetailDrawer({
                   {detail.timeline.length > 0 ? (
                     <ol className="timeline-list">
                       {detail.timeline.map((item, index) => (
-                        <li key={`${item.itemType}-${item.occurredAt}-${index}`}>
+                        <li
+                          key={`${item.itemType}-${item.occurredAt}-${index}`}
+                        >
                           <span />
                           <div>
                             <time>{formatDate(item.occurredAt)}</time>
@@ -513,33 +653,35 @@ export function PersonDetailDrawer({
                 {detail.commonContext.mutualConnections?.length ? (
                   <section className="detail-section mutual-section">
                     <h3>
-                      共通のつながり（{detail.commonContext.mutualConnections.length}人）
+                      共通のつながり（
+                      {detail.commonContext.mutualConnections.length}人）
                     </h3>
                     <ul className="mutual-avatars">
-                      {detail.commonContext.mutualConnections.slice(0, 3).map(
-                        (person) => (
+                      {detail.commonContext.mutualConnections
+                        .slice(0, 3)
+                        .map((person) => (
                           <li key={person.personId} title={person.displayName}>
                             <div
                               className="mutual-avatar"
                               style={
                                 person.avatarUrl
-                                  ? { backgroundImage: `url(${person.avatarUrl})` }
+                                  ? {
+                                      backgroundImage: `url(${person.avatarUrl})`,
+                                    }
                                   : undefined
                               }
                             >
                               {!person.avatarUrl && (
-                                <span>
-                                  {initials(person.displayName)}
-                                </span>
+                                <span>{initials(person.displayName)}</span>
                               )}
                             </div>
                           </li>
-                        ),
-                      )}
+                        ))}
                     </ul>
                     {detail.commonContext.mutualConnections.length > 3 && (
                       <button className="drawer-see-all-link" type="button">
-                        すべてを見る（{detail.commonContext.mutualConnections.length}人）
+                        すべてを見る（
+                        {detail.commonContext.mutualConnections.length}人）
                       </button>
                     )}
                   </section>
@@ -590,7 +732,9 @@ export function PersonDetailDrawer({
                     ))}
                   </ol>
                 ) : (
-                  <p className="limited-history">記録された履歴はありません。</p>
+                  <p className="limited-history">
+                    記録された履歴はありません。
+                  </p>
                 )}
               </section>
             </div>
@@ -601,7 +745,10 @@ export function PersonDetailDrawer({
             <div className="drawer-tab-content">
               {detail.commonContext.mutualConnections?.length ? (
                 <section className="detail-section">
-                  <h3>共通のつながり（{detail.commonContext.mutualConnections.length}人）</h3>
+                  <h3>
+                    共通のつながり（
+                    {detail.commonContext.mutualConnections.length}人）
+                  </h3>
                   <ul className="mutual-list">
                     {detail.commonContext.mutualConnections.map((person) => (
                       <li key={person.personId}>
@@ -612,10 +759,22 @@ export function PersonDetailDrawer({
                   </ul>
                 </section>
               ) : null}
-              <ContextChips items={detail.commonContext.projects} title="共通のプロジェクト" />
-              <ContextChips items={detail.commonContext.communities} title="共通のコミュニティ" />
-              <ContextChips items={detail.commonContext.activities} title="共通のアクティビティ" />
-              <ContextChips items={detail.commonContext.skills} title="共通のスキル" />
+              <ContextChips
+                items={detail.commonContext.projects}
+                title="共通のプロジェクト"
+              />
+              <ContextChips
+                items={detail.commonContext.communities}
+                title="共通のコミュニティ"
+              />
+              <ContextChips
+                items={detail.commonContext.activities}
+                title="共通のアクティビティ"
+              />
+              <ContextChips
+                items={detail.commonContext.skills}
+                title="共通のスキル"
+              />
             </div>
           )}
 
@@ -657,9 +816,27 @@ export function PersonDetailDrawer({
               ref={captureButtonRef}
               type="button"
             >
-              <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/>
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="16"
+                viewBox="0 0 24 24"
+                width="16"
+              >
+                <path
+                  d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                />
               </svg>
               接点を記録
             </button>
@@ -669,12 +846,38 @@ export function PersonDetailDrawer({
               onClick={expandFromActionBar}
               type="button"
             >
-              <svg aria-hidden="true" fill="none" height="16" viewBox="0 0 24 24" width="16">
-                <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="1.5"/>
-                <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5"/>
-                <path d="M19 8v6M16 11h6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5"/>
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="16"
+                viewBox="0 0 24 24"
+                width="16"
+              >
+                <circle
+                  cx="9"
+                  cy="7"
+                  r="4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M19 8v6M16 11h6"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeWidth="1.5"
+                />
               </svg>
-              {expanding ? "広げています…" : expanded ? "展開済み" : "この人からつながりを広げる"}
+              {expanding
+                ? "広げています…"
+                : expanded
+                  ? "展開済み"
+                  : "この人からつながりを広げる"}
             </button>
           </div>
         </div>

@@ -172,7 +172,11 @@ export const NetworkGraphCanvas = forwardRef<
           context.shadowBlur = 0;
           // Dark text readable on white background (overrides global labelColor)
           context.fillStyle = "#1a2035";
-          context.fillText(data.label, data.x + data.size + 3, data.y + size / 3);
+          context.fillText(
+            data.label,
+            data.x + data.size + 3,
+            data.y + size / 3,
+          );
         },
         labelDensity: 0.6,
         labelFont: "Inter, ui-sans-serif, system-ui, sans-serif",
@@ -325,13 +329,16 @@ export const NetworkGraphCanvas = forwardRef<
           const isHovered = interaction.hoveredPersonId === node;
           const ringColor = attributes.isFocal
             ? "#ffffff"
-            : selected === node ||
-                interaction.emphasizedPathPersonIds.has(node)
+            : selected === node || interaction.emphasizedPathPersonIds.has(node)
               ? "#b59cff"
               : isHovered
                 ? "#c0aeff"
                 : attributes.color;
-          const ringWidth = attributes.isFocal ? "2.5" : isHovered ? "2.5" : "1.5";
+          const ringWidth = attributes.isFocal
+            ? "2.5"
+            : isHovered
+              ? "2.5"
+              : "1.5";
 
           ring.setAttribute("cx", String(x));
           ring.setAttribute("cy", String(y));

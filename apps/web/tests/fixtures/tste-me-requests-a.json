@@ -1,16 +1,16 @@
 {
- "requests": [
-  {
-   "requestId": "req-483bd30f0cca",
-   "offerId": "offer-a-ai-review",
-   "roleId": "role-ai-design",
-   "roleTitle": "AI設計",
-   "projectName": "福祉AI導入PoV（架空）",
-   "hoursPerWeek": 2.0,
-   "acceptanceStatus": "pending",
-   "requestedByRole": "pl",
-   "createdAt": "2026-11-13T08:34:15.930840Z",
-   "answeredAt": null
-  }
- ]
+  "requests": [
+    {
+      "requestId": "req-483bd30f0cca",
+      "offerId": "offer-a-ai-review",
+      "roleId": "role-ai-design",
+      "roleTitle": "AI設計",
+      "projectName": "福祉AI導入PoV（架空）",
+      "hoursPerWeek": 2.0,
+      "acceptanceStatus": "pending",
+      "requestedByRole": "pl",
+      "createdAt": "2026-11-13T08:34:15.930840Z",
+      "answeredAt": null
+    }
+  ]
 }

@@ -1,4 +1,9 @@
-import type { OfferLabel, PersonLabel, RoleLabel, StoredRun } from "../../lib/api/tste";
+import type {
+  OfferLabel,
+  PersonLabel,
+  RoleLabel,
+  StoredRun,
+} from "../../lib/api/tste";
 
 export interface RunLookup {
   person(personId: string | null | undefined): PersonLabel | undefined;

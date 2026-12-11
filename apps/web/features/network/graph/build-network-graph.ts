@@ -19,7 +19,6 @@ import type {
   VisibleHopMode,
 } from "./types";
 
-
 export function buildNetworkGraph(
   projection: GraphProjectionSchema,
   hopMode: VisibleHopMode,

@@ -38,7 +38,11 @@ function CandidateCard({
         <div
           aria-hidden="true"
           className="connect-candidate-avatar"
-          style={person.avatarUrl ? { backgroundImage: `url(${person.avatarUrl})` } : undefined}
+          style={
+            person.avatarUrl
+              ? { backgroundImage: `url(${person.avatarUrl})` }
+              : undefined
+          }
         >
           {!person.avatarUrl && <span>{initials}</span>}
         </div>
@@ -46,13 +50,17 @@ function CandidateCard({
           <p className="connect-candidate-name">{person.displayName}</p>
           {person.role && (
             <p className="connect-candidate-role">
-              {[person.role, person.organizationName].filter(Boolean).join(" · ")}
+              {[person.role, person.organizationName]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           )}
           {person.skillNames.length > 0 && (
             <div className="connect-candidate-skills">
               {person.skillNames.slice(0, 4).map((s) => (
-                <span className="connect-skill-chip" key={s}>{s}</span>
+                <span className="connect-skill-chip" key={s}>
+                  {s}
+                </span>
               ))}
             </div>
           )}
@@ -95,7 +103,10 @@ function TierSection({
 }) {
   if (persons.length === 0) return null;
   return (
-    <section aria-labelledby={`connect-tier-${tier}`} className="connect-tier-section">
+    <section
+      aria-labelledby={`connect-tier-${tier}`}
+      className="connect-tier-section"
+    >
       <div className="connect-tier-header">
         <h2 className="connect-tier-heading" id={`connect-tier-${tier}`}>
           {label}
@@ -130,7 +141,8 @@ export function ConnectView() {
 
   const { data, isFetching } = useQuery({
     queryKey: ["business-networking", selectedSkillId],
-    queryFn: ({ signal }) => fetchBusinessNetworkingCandidates(selectedSkillId, signal),
+    queryFn: ({ signal }) =>
+      fetchBusinessNetworkingCandidates(selectedSkillId, signal),
     enabled: !!selectedSkillId,
     staleTime: 2 * 60 * 1000,
   });
@@ -182,9 +194,16 @@ export function ConnectView() {
         )}
 
         {selectedSkillId && isFetching && (
-          <div aria-busy="true" aria-label={t(connectT.loadingLabel)} className="connect-loading">
+          <div
+            aria-busy="true"
+            aria-label={t(connectT.loadingLabel)}
+            className="connect-loading"
+          >
             <div className="loading-orbit">
-              <span /><span /><span /><span />
+              <span />
+              <span />
+              <span />
+              <span />
             </div>
             <p>{t(connectT.loading)}</p>
           </div>

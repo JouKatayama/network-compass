@@ -7,5 +7,8 @@ export async function GET(
   context: { params: Promise<{ runId: string }> },
 ) {
   const { runId } = await context.params;
-  return proxyTste(request, `/api/v1/tste/scenarios/${encodeURIComponent(runId)}`);
+  return proxyTste(
+    request,
+    `/api/v1/tste/scenarios/${encodeURIComponent(runId)}`,
+  );
 }

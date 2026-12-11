@@ -41,7 +41,11 @@ export function NetworkRampView() {
       <div className="app-shell">
         <AppRail />
         <main className="ramp-page">
-          <div aria-busy="true" aria-label={t(rampT.loading)} className="home-state">
+          <div
+            aria-busy="true"
+            aria-label={t(rampT.loading)}
+            className="home-state"
+          >
             <div className="loading-orbit">
               <span />
               <span />
@@ -77,7 +81,9 @@ export function NetworkRampView() {
           <div
             className="insight-card"
             role="note"
-            aria-label={locale === "ja" ? "ネットワークインサイト" : "Network insights"}
+            aria-label={
+              locale === "ja" ? "ネットワークインサイト" : "Network insights"
+            }
           >
             <p className="insight-text">{data.insight}</p>
           </div>
@@ -90,7 +96,11 @@ export function NetworkRampView() {
             </h2>
             <ul
               className="rec-list"
-              aria-label={locale === "ja" ? "RAMPレコメンデーション" : "RAMP recommendations"}
+              aria-label={
+                locale === "ja"
+                  ? "RAMPレコメンデーション"
+                  : "RAMP recommendations"
+              }
             >
               {data.recommendations.map((rec) => {
                 const initials = rec.person.displayName

@@ -60,7 +60,8 @@ export function loginConfig(env: Env = process.env): LoginConfig | null {
   if (authMode("tste", env) !== "oidc" && authMode("dfi", env) !== "oidc") {
     return null;
   }
-  const get = (name: string) => (env[`NETWORK_COMPASS_OIDC_${name}`] ?? "").trim();
+  const get = (name: string) =>
+    (env[`NETWORK_COMPASS_OIDC_${name}`] ?? "").trim();
   const config: LoginConfig = {
     authorizeUrl: get("AUTHORIZE_URL"),
     tokenUrl: get("TOKEN_URL"),
@@ -70,7 +71,11 @@ export function loginConfig(env: Env = process.env): LoginConfig | null {
     clientSecret: get("CLIENT_SECRET"),
   };
   if (!config.clientId) return null;
-  for (const url of [config.authorizeUrl, config.tokenUrl, config.redirectUri]) {
+  for (const url of [
+    config.authorizeUrl,
+    config.tokenUrl,
+    config.redirectUri,
+  ]) {
     if (!urlAllowed(url, env)) return null;
   }
   return config;
@@ -142,7 +147,11 @@ function sameString(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-function failure(reason: LoginFailure, config: LoginConfig, env: Env): LoginResult {
+function failure(
+  reason: LoginFailure,
+  config: LoginConfig,
+  env: Env,
+): LoginResult {
   const home = new URL("/", config.redirectUri);
   home.searchParams.set("login_error", reason);
   return { location: home.toString(), cookies: [clearLoginCookie(env)] };
@@ -206,7 +215,11 @@ async function exchangeCode(
     return null;
   }
   // No lifetime means no session: a token that never says when it ends is not kept.
-  if (typeof expires !== "number" || !Number.isFinite(expires) || expires <= 0) {
+  if (
+    typeof expires !== "number" ||
+    !Number.isFinite(expires) ||
+    expires <= 0
+  ) {
     return null;
   }
   const seconds = Math.min(
@@ -228,15 +241,24 @@ export async function finishLogin(
   const code = params.get("code") ?? "";
   const returned = params.get("state") ?? "";
   const stored = readCookie(request, LOGIN_COOKIE);
-  if (!code || code.length > 2048 || !stored || !LOGIN_COOKIE_SHAPE.test(stored)) {
+  if (
+    !code ||
+    code.length > 2048 ||
+    !stored ||
+    !LOGIN_COOKIE_SHAPE.test(stored)
+  ) {
     return failure("state", config, env);
   }
   const [state, verifier, back] = stored.split(".");
-  if (!returned || !sameString(returned, state)) return failure("state", config, env);
+  if (!returned || !sameString(returned, state))
+    return failure("state", config, env);
   const exchanged = await exchangeCode(config, code, verifier, fetchImpl);
   if (exchanged === null) return failure("exchange", config, env);
   const origin = new URL(config.redirectUri).origin;
-  const target = new URL(safeReturnTo(Buffer.from(back, "base64url").toString("utf8")), origin);
+  const target = new URL(
+    safeReturnTo(Buffer.from(back, "base64url").toString("utf8")),
+    origin,
+  );
   return {
     location: target.toString(),
     cookies: [

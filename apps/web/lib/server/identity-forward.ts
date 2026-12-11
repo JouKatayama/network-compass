@@ -89,9 +89,7 @@ export function refusedInProduction(): NextResponse {
   );
 }
 
-export function sessionCookieClear(
-  env: Env = process.env,
-): string {
+export function sessionCookieClear(env: Env = process.env): string {
   const secure = env.NODE_ENV === "production" ? "; Secure" : "";
   return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
 }

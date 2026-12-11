@@ -1,48 +1,48 @@
 {
- "events": [
-  {
-   "eventId": "audit-e09992e850094b0c81cf097e44f512b8",
-   "occurredAt": "2026-11-13T08:34:15.971566Z",
-   "actorRole": "member",
-   "actorId": "p-c",
-   "action": "manage_own_inputs",
-   "outcome": "allowed",
-   "runId": null,
-   "targetId": null,
-   "detail": "view_activity"
-  },
-  {
-   "eventId": "audit-5512da08335e473c915d6c72bea39a8f",
-   "occurredAt": "2026-11-13T08:34:15.965474Z",
-   "actorRole": "member",
-   "actorId": "p-c",
-   "action": "manage_own_inputs",
-   "outcome": "allowed",
-   "runId": null,
-   "targetId": "demo-five",
-   "detail": "view_my_decisions"
-  },
-  {
-   "eventId": "audit-212ae5a179e14d56b6bc4ba582fe86b5",
-   "occurredAt": "2026-11-13T08:34:15.952771Z",
-   "actorRole": "member",
-   "actorId": "p-c",
-   "action": "manage_own_inputs",
-   "outcome": "allowed",
-   "runId": null,
-   "targetId": "demo-five",
-   "detail": "view_profile"
-  },
-  {
-   "eventId": "audit-88e6135432bc40309338995885c9565d",
-   "occurredAt": "2026-11-13T08:34:15.942944Z",
-   "actorRole": "member",
-   "actorId": "p-c",
-   "action": "manage_own_inputs",
-   "outcome": "allowed",
-   "runId": null,
-   "targetId": "demo-five",
-   "detail": "save_preference"
-  }
- ]
+  "events": [
+    {
+      "eventId": "audit-e09992e850094b0c81cf097e44f512b8",
+      "occurredAt": "2026-11-13T08:34:15.971566Z",
+      "actorRole": "member",
+      "actorId": "p-c",
+      "action": "manage_own_inputs",
+      "outcome": "allowed",
+      "runId": null,
+      "targetId": null,
+      "detail": "view_activity"
+    },
+    {
+      "eventId": "audit-5512da08335e473c915d6c72bea39a8f",
+      "occurredAt": "2026-11-13T08:34:15.965474Z",
+      "actorRole": "member",
+      "actorId": "p-c",
+      "action": "manage_own_inputs",
+      "outcome": "allowed",
+      "runId": null,
+      "targetId": "demo-five",
+      "detail": "view_my_decisions"
+    },
+    {
+      "eventId": "audit-212ae5a179e14d56b6bc4ba582fe86b5",
+      "occurredAt": "2026-11-13T08:34:15.952771Z",
+      "actorRole": "member",
+      "actorId": "p-c",
+      "action": "manage_own_inputs",
+      "outcome": "allowed",
+      "runId": null,
+      "targetId": "demo-five",
+      "detail": "view_profile"
+    },
+    {
+      "eventId": "audit-88e6135432bc40309338995885c9565d",
+      "occurredAt": "2026-11-13T08:34:15.942944Z",
+      "actorRole": "member",
+      "actorId": "p-c",
+      "action": "manage_own_inputs",
+      "outcome": "allowed",
+      "runId": null,
+      "targetId": "demo-five",
+      "detail": "save_preference"
+    }
+  ]
 }

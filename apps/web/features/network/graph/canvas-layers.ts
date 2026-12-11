@@ -153,7 +153,6 @@ function drawRelationshipEdges(
   context.setLineDash([]);
 }
 
-
 export function attachCanvasLayers(
   renderer: NetworkSigma,
   clusterLabels: ReadonlyMap<string, string>,

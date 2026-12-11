@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { originRefusal, sessionCookieClear } from "../../../../lib/server/identity-forward";
+import {
+  originRefusal,
+  sessionCookieClear,
+} from "../../../../lib/server/identity-forward";
 
 export const dynamic = "force-dynamic";
 

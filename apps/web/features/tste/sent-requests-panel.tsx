@@ -8,7 +8,11 @@ const STATUS: Record<string, { label: string; tone: string }> = {
 };
 
 /** Requests this team sent to experts. Only pseudonyms; acceptance is the expert's alone. */
-export function SentRequestsPanel({ requests }: { requests: RunSupportRequest[] }) {
+export function SentRequestsPanel({
+  requests,
+}: {
+  requests: RunSupportRequest[];
+}) {
   if (requests.length === 0) return null;
   return (
     <section aria-labelledby="tste-sent-heading" className="tste-card">
@@ -22,7 +26,9 @@ export function SentRequestsPanel({ requests }: { requests: RunSupportRequest[] 
               <span className="tste-muted">
                 週{r.hoursPerWeek}時間・{formatDateTime(r.createdAt)}
               </span>
-              <span className={`tste-tag tste-tag--${status.tone === "ok" ? "ok" : "pending"}`}>
+              <span
+                className={`tste-tag tste-tag--${status.tone === "ok" ? "ok" : "pending"}`}
+              >
                 {status.label}
               </span>
             </li>

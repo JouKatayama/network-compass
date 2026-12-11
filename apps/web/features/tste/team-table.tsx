@@ -20,7 +20,8 @@ export function TeamTable({
     <div className="tste-table-wrap">
       <table className="tste-table">
         <caption className="sr-only">
-          シナリオ {scenario.scenarioId} のチーム構成。Role ごとの担当・Evidence・支援を示します。
+          シナリオ {scenario.scenarioId} のチーム構成。Role
+          ごとの担当・Evidence・支援を示します。
         </caption>
         <thead>
           <tr>
@@ -38,7 +39,9 @@ export function TeamTable({
             const coverage = scenario.evaluation.coverage.find(
               (c) => c.roleId === role.roleId,
             );
-            const support = scenario.supportPlan.filter((r) => r.roleId === role.roleId);
+            const support = scenario.supportPlan.filter(
+              (r) => r.roleId === role.roleId,
+            );
             const person = lookup.person(assignment?.personId);
             return (
               <tr key={role.roleId}>
@@ -80,7 +83,9 @@ export function TeamTable({
                             {skill.severity === "soft" ? "・参考" : ""}
                           </span>
                           <StatusBadge
-                            presentation={SKILL_STATUS_PRESENTATION[skill.status]}
+                            presentation={
+                              SKILL_STATUS_PRESENTATION[skill.status]
+                            }
                           />
                         </li>
                       ))}
@@ -100,13 +105,19 @@ export function TeamTable({
                           <li key={request.requestId}>
                             {lookup.personName(offer?.expertPersonId)}
                             <span className="tste-muted">
-                              {offer ? ` ${SUPPORT_TYPE_LABEL[offer.supportType]}` : ""}・
-                              {request.hoursPerWeek}h/週
+                              {offer
+                                ? ` ${SUPPORT_TYPE_LABEL[offer.supportType]}`
+                                : ""}
+                              ・{request.hoursPerWeek}h/週
                             </span>
                             {request.acceptanceStatus === "accepted" ? (
-                              <span className="tste-tag tste-tag--ok">承諾済み</span>
+                              <span className="tste-tag tste-tag--ok">
+                                承諾済み
+                              </span>
                             ) : (
-                              <span className="tste-tag tste-tag--pending">承諾待ち</span>
+                              <span className="tste-tag tste-tag--pending">
+                                承諾待ち
+                              </span>
                             )}
                           </li>
                         );

@@ -37,7 +37,9 @@ export function cloneDecisionRun(): StoredRun {
 }
 
 export function cloneDecisions(): DecisionView[] {
-  return structuredClone(decisionsFixture.decisions) as unknown as DecisionView[];
+  return structuredClone(
+    decisionsFixture.decisions,
+  ) as unknown as DecisionView[];
 }
 
 export function cloneAudit(): AuditEvent[] {
@@ -61,11 +63,20 @@ export function mockFetch(routes: Record<string, Handler>) {
     const path = url.split("?")[0] ?? url;
     // "*suffix" keys match the end of the path and beat prefix keys; otherwise longest wins.
     const key = Object.keys(routes)
-      .filter((k) => (k.startsWith("*") ? path.endsWith(k.slice(1)) : url.startsWith(k)))
-      .sort((a, b) => Number(b.startsWith("*")) - Number(a.startsWith("*")) || b.length - a.length)[0];
+      .filter((k) =>
+        k.startsWith("*") ? path.endsWith(k.slice(1)) : url.startsWith(k),
+      )
+      .sort(
+        (a, b) =>
+          Number(b.startsWith("*")) - Number(a.startsWith("*")) ||
+          b.length - a.length,
+      )[0];
     if (!key) return new Response("{}", { status: 404 });
     const handler = routes[key];
-    const body = typeof handler === "function" ? (handler as (i?: RequestInit) => unknown)(init) : handler;
+    const body =
+      typeof handler === "function"
+        ? (handler as (i?: RequestInit) => unknown)(init)
+        : handler;
     if (body instanceof Response) return body;
     return new Response(JSON.stringify(body), {
       headers: { "content-type": "application/json" },
@@ -80,7 +91,9 @@ export function renderWithClient(ui: ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { gcTime: 0, retry: false } },
   });
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
+  );
 }
 
 export function studioRoutes(run: StoredRun) {

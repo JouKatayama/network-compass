@@ -37,27 +37,38 @@ export function EditPanel({
   scenario: Scenario;
   lookup: RunLookup;
 }) {
-  const [draft, setDraft] = useState<Record<string, Draft>>(() => initialDraft(scenario));
+  const [draft, setDraft] = useState<Record<string, Draft>>(() =>
+    initialDraft(scenario),
+  );
   const [touched, setTouched] = useState(false);
 
   const assignments = Object.entries(draft)
     .filter(([, d]) => d.personId !== "")
-    .map(([roleId, d]) => ({ isStretch: d.isStretch, personId: d.personId, roleId }));
+    .map(([roleId, d]) => ({
+      isStretch: d.isStretch,
+      personId: d.personId,
+      roleId,
+    }));
 
   const check = useQuery({
     enabled: touched,
-    queryFn: ({ signal }) => evaluateTsteTeam(stored.runId, assignments, signal),
+    queryFn: ({ signal }) =>
+      evaluateTsteTeam(stored.runId, assignments, signal),
     queryKey: ["tste-edit", stored.runId, JSON.stringify(assignments)],
     staleTime: Infinity,
   });
   const result = check.data;
-  const open = result?.evaluation.results.filter((r) => r.status !== "passed") ?? [];
+  const open =
+    result?.evaluation.results.filter((r) => r.status !== "passed") ?? [];
 
   const change = (roleId: string, next: Partial<Draft>) => {
     setTouched(true);
     setDraft({
       ...draft,
-      [roleId]: { ...(draft[roleId] ?? { isStretch: false, personId: "" }), ...next },
+      [roleId]: {
+        ...(draft[roleId] ?? { isStretch: false, personId: "" }),
+        ...next,
+      },
     });
   };
 
@@ -78,7 +89,10 @@ export function EditPanel({
           </thead>
           <tbody>
             {stored.roles.map((role) => {
-              const row = draft[role.roleId] ?? { isStretch: false, personId: "" };
+              const row = draft[role.roleId] ?? {
+                isStretch: false,
+                personId: "",
+              };
               return (
                 <tr key={role.roleId}>
                   <th scope="row">{role.title}</th>
@@ -86,7 +100,10 @@ export function EditPanel({
                     <select
                       aria-label={`${role.title}の担当`}
                       onChange={(e) =>
-                        change(role.roleId, { isStretch: false, personId: e.target.value })
+                        change(role.roleId, {
+                          isStretch: false,
+                          personId: e.target.value,
+                        })
                       }
                       value={row.personId}
                     >
@@ -104,7 +121,9 @@ export function EditPanel({
                         aria-label={`${role.title}を Stretch として配置`}
                         checked={row.isStretch}
                         disabled={row.personId === ""}
-                        onChange={(e) => change(role.roleId, { isStretch: e.target.checked })}
+                        onChange={(e) =>
+                          change(role.roleId, { isStretch: e.target.checked })
+                        }
                         type="checkbox"
                       />
                       レビュー付き
@@ -129,7 +148,9 @@ export function EditPanel({
       </div>
 
       {!touched ? (
-        <p className="tste-muted">担当を変更すると、ここに判定が表示されます。</p>
+        <p className="tste-muted">
+          担当を変更すると、ここに判定が表示されます。
+        </p>
       ) : check.isLoading ? (
         <p className="tste-muted" role="status">
           判定しています…
@@ -164,7 +185,10 @@ export function EditPanel({
                   {r.roleId ? `${lookup.roleTitle(r.roleId)}: ` : ""}
                   {r.message}
                   {reasonNote(r.status, r.reasonCode) ? (
-                    <span className="tste-muted"> （{reasonNote(r.status, r.reasonCode)}）</span>
+                    <span className="tste-muted">
+                      {" "}
+                      （{reasonNote(r.status, r.reasonCode)}）
+                    </span>
                   ) : null}
                   {r.remedies.length > 0 ? (
                     <details>

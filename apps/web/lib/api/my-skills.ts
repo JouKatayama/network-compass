@@ -25,14 +25,24 @@ class MySkillsError extends Error {
   }
 }
 
-export async function fetchMySkills(signal?: AbortSignal): Promise<MySkillsResponse> {
-  const res = await fetch("/api/me/skills", { headers: { Accept: "application/json" }, signal });
+export async function fetchMySkills(
+  signal?: AbortSignal,
+): Promise<MySkillsResponse> {
+  const res = await fetch("/api/me/skills", {
+    headers: { Accept: "application/json" },
+    signal,
+  });
   if (!res.ok) throw new MySkillsError("Failed to fetch my skills");
   return (await res.json()) as MySkillsResponse;
 }
 
-export async function fetchAvailableSkills(signal?: AbortSignal): Promise<AvailableSkillsResponse> {
-  const res = await fetch("/api/skills", { headers: { Accept: "application/json" }, signal });
+export async function fetchAvailableSkills(
+  signal?: AbortSignal,
+): Promise<AvailableSkillsResponse> {
+  const res = await fetch("/api/skills", {
+    headers: { Accept: "application/json" },
+    signal,
+  });
   if (!res.ok) throw new MySkillsError("Failed to fetch available skills");
   return (await res.json()) as AvailableSkillsResponse;
 }
@@ -62,5 +72,6 @@ export async function toggleMySkillVisibility(
 
 export async function removeMySkill(skillId: string): Promise<void> {
   const res = await fetch(`/api/me/skills/${skillId}`, { method: "DELETE" });
-  if (!res.ok && res.status !== 204) throw new MySkillsError("Failed to remove skill");
+  if (!res.ok && res.status !== 204)
+    throw new MySkillsError("Failed to remove skill");
 }

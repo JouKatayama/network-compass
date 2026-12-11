@@ -1,201 +1,201 @@
 {
- "decisions": [
-  {
-   "decision": {
-    "decisionId": "dec-a7196ea555bb4bf1867c4848aae98347",
-    "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
-    "scenarioId": null,
-    "kind": "hold",
-    "rationale": "顧客要件の確認待ち",
-    "decidedByRole": "staffing",
-    "decidedById": "s-1",
-    "createdAt": "2026-11-13T07:03:15.312692Z",
-    "snapshotHash": "34c2c809655af87430e7ae70d01b33dba6ed1c72c233cd83a06c3b8079ea535a",
-    "finalAssignments": [],
-    "feasibilityAtDecision": null,
-    "openConditions": [],
-    "requiredSlots": [],
-    "override": null
-   },
-   "status": "recorded",
-   "slots": [],
-   "hasOpenConditions": false,
-   "noExternalWrite": true
-  },
-  {
-   "decision": {
-    "decisionId": "dec-d7327d729b5b4a72a14a92529f1556c6",
-    "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
-    "scenarioId": "S-7D34AF9E",
-    "kind": "recommend",
-    "rationale": "Eさんの育成機会を優先した",
-    "decidedByRole": "pl",
-    "decidedById": "pl-1",
-    "createdAt": "2026-11-13T07:03:15.321971Z",
-    "snapshotHash": "34c2c809655af87430e7ae70d01b33dba6ed1c72c233cd83a06c3b8079ea535a",
-    "finalAssignments": [
-     {
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-customer",
-      "personId": "p-c",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-qa",
-      "personId": "p-c",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-requirements",
-      "personId": "p-d",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-knowledge",
-      "personId": "p-e",
-      "hoursPerWeek": null,
-      "isStretch": false
-     }
-    ],
-    "feasibilityAtDecision": "awaiting_approval",
-    "openConditions": [
-     "Evidence が未登録（能力不足とは断定しない）",
-     "承認待ち: 顧客環境へのアクセス承認が必要",
-     "Evidence が未確認または期限切れ（能力不足とは断定しない）",
-     "Evidence が未登録（能力不足とは断定しない）"
-    ],
-    "requiredSlots": [
-     "pl",
-     "staffing",
-     "member:p-a",
-     "member:p-c",
-     "member:p-d",
-     "member:p-e"
-    ],
-    "override": {
-     "before": [
-      {
-       "roleId": "role-ai-design",
-       "personId": "p-a",
-       "hoursPerWeek": null,
-       "isStretch": false
+  "decisions": [
+    {
+      "decision": {
+        "decisionId": "dec-a7196ea555bb4bf1867c4848aae98347",
+        "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
+        "scenarioId": null,
+        "kind": "hold",
+        "rationale": "顧客要件の確認待ち",
+        "decidedByRole": "staffing",
+        "decidedById": "s-1",
+        "createdAt": "2026-11-13T07:03:15.312692Z",
+        "snapshotHash": "34c2c809655af87430e7ae70d01b33dba6ed1c72c233cd83a06c3b8079ea535a",
+        "finalAssignments": [],
+        "feasibilityAtDecision": null,
+        "openConditions": [],
+        "requiredSlots": [],
+        "override": null
       },
-      {
-       "roleId": "role-customer",
-       "personId": "p-c",
-       "hoursPerWeek": null,
-       "isStretch": false
+      "status": "recorded",
+      "slots": [],
+      "hasOpenConditions": false,
+      "noExternalWrite": true
+    },
+    {
+      "decision": {
+        "decisionId": "dec-d7327d729b5b4a72a14a92529f1556c6",
+        "runId": "run-e5e46d3051af461188c7784ba8f2dccb",
+        "scenarioId": "S-7D34AF9E",
+        "kind": "recommend",
+        "rationale": "Eさんの育成機会を優先した",
+        "decidedByRole": "pl",
+        "decidedById": "pl-1",
+        "createdAt": "2026-11-13T07:03:15.321971Z",
+        "snapshotHash": "34c2c809655af87430e7ae70d01b33dba6ed1c72c233cd83a06c3b8079ea535a",
+        "finalAssignments": [
+          {
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-customer",
+            "personId": "p-c",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-qa",
+            "personId": "p-c",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-requirements",
+            "personId": "p-d",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-knowledge",
+            "personId": "p-e",
+            "hoursPerWeek": null,
+            "isStretch": false
+          }
+        ],
+        "feasibilityAtDecision": "awaiting_approval",
+        "openConditions": [
+          "Evidence が未登録（能力不足とは断定しない）",
+          "承認待ち: 顧客環境へのアクセス承認が必要",
+          "Evidence が未確認または期限切れ（能力不足とは断定しない）",
+          "Evidence が未登録（能力不足とは断定しない）"
+        ],
+        "requiredSlots": [
+          "pl",
+          "staffing",
+          "member:p-a",
+          "member:p-c",
+          "member:p-d",
+          "member:p-e"
+        ],
+        "override": {
+          "before": [
+            {
+              "roleId": "role-ai-design",
+              "personId": "p-a",
+              "hoursPerWeek": null,
+              "isStretch": false
+            },
+            {
+              "roleId": "role-customer",
+              "personId": "p-c",
+              "hoursPerWeek": null,
+              "isStretch": false
+            },
+            {
+              "roleId": "role-qa",
+              "personId": "p-c",
+              "hoursPerWeek": null,
+              "isStretch": false
+            },
+            {
+              "roleId": "role-requirements",
+              "personId": "p-d",
+              "hoursPerWeek": null,
+              "isStretch": false
+            },
+            {
+              "roleId": "role-knowledge",
+              "personId": "p-b",
+              "hoursPerWeek": null,
+              "isStretch": false
+            }
+          ],
+          "after": [
+            {
+              "roleId": "role-ai-design",
+              "personId": "p-a",
+              "hoursPerWeek": null,
+              "isStretch": false
+            },
+            {
+              "roleId": "role-customer",
+              "personId": "p-c",
+              "hoursPerWeek": null,
+              "isStretch": false
+            },
+            {
+              "roleId": "role-qa",
+              "personId": "p-c",
+              "hoursPerWeek": null,
+              "isStretch": false
+            },
+            {
+              "roleId": "role-requirements",
+              "personId": "p-d",
+              "hoursPerWeek": null,
+              "isStretch": false
+            },
+            {
+              "roleId": "role-knowledge",
+              "personId": "p-e",
+              "hoursPerWeek": null,
+              "isStretch": false
+            }
+          ],
+          "changes": [
+            {
+              "roleId": "role-knowledge",
+              "beforePersonId": "p-b",
+              "afterPersonId": "p-e"
+            }
+          ],
+          "feasibility": "awaiting_approval"
+        }
       },
-      {
-       "roleId": "role-qa",
-       "personId": "p-c",
-       "hoursPerWeek": null,
-       "isStretch": false
-      },
-      {
-       "roleId": "role-requirements",
-       "personId": "p-d",
-       "hoursPerWeek": null,
-       "isStretch": false
-      },
-      {
-       "roleId": "role-knowledge",
-       "personId": "p-b",
-       "hoursPerWeek": null,
-       "isStretch": false
-      }
-     ],
-     "after": [
-      {
-       "roleId": "role-ai-design",
-       "personId": "p-a",
-       "hoursPerWeek": null,
-       "isStretch": false
-      },
-      {
-       "roleId": "role-customer",
-       "personId": "p-c",
-       "hoursPerWeek": null,
-       "isStretch": false
-      },
-      {
-       "roleId": "role-qa",
-       "personId": "p-c",
-       "hoursPerWeek": null,
-       "isStretch": false
-      },
-      {
-       "roleId": "role-requirements",
-       "personId": "p-d",
-       "hoursPerWeek": null,
-       "isStretch": false
-      },
-      {
-       "roleId": "role-knowledge",
-       "personId": "p-e",
-       "hoursPerWeek": null,
-       "isStretch": false
-      }
-     ],
-     "changes": [
-      {
-       "roleId": "role-knowledge",
-       "beforePersonId": "p-b",
-       "afterPersonId": "p-e"
-      }
-     ],
-     "feasibility": "awaiting_approval"
+      "status": "awaiting_confirmations",
+      "slots": [
+        {
+          "slot": "pl",
+          "state": "confirmed",
+          "respondedByRole": "pl",
+          "respondedAt": "2026-11-13T07:03:15.322332Z"
+        },
+        {
+          "slot": "staffing",
+          "state": "pending",
+          "respondedByRole": null,
+          "respondedAt": null
+        },
+        {
+          "slot": "member:p-a",
+          "state": "confirmed",
+          "respondedByRole": "member",
+          "respondedAt": "2026-11-13T07:03:15.331195Z"
+        },
+        {
+          "slot": "member:p-c",
+          "state": "pending",
+          "respondedByRole": null,
+          "respondedAt": null
+        },
+        {
+          "slot": "member:p-d",
+          "state": "pending",
+          "respondedByRole": null,
+          "respondedAt": null
+        },
+        {
+          "slot": "member:p-e",
+          "state": "pending",
+          "respondedByRole": null,
+          "respondedAt": null
+        }
+      ],
+      "hasOpenConditions": true,
+      "noExternalWrite": true
     }
-   },
-   "status": "awaiting_confirmations",
-   "slots": [
-    {
-     "slot": "pl",
-     "state": "confirmed",
-     "respondedByRole": "pl",
-     "respondedAt": "2026-11-13T07:03:15.322332Z"
-    },
-    {
-     "slot": "staffing",
-     "state": "pending",
-     "respondedByRole": null,
-     "respondedAt": null
-    },
-    {
-     "slot": "member:p-a",
-     "state": "confirmed",
-     "respondedByRole": "member",
-     "respondedAt": "2026-11-13T07:03:15.331195Z"
-    },
-    {
-     "slot": "member:p-c",
-     "state": "pending",
-     "respondedByRole": null,
-     "respondedAt": null
-    },
-    {
-     "slot": "member:p-d",
-     "state": "pending",
-     "respondedByRole": null,
-     "respondedAt": null
-    },
-    {
-     "slot": "member:p-e",
-     "state": "pending",
-     "respondedByRole": null,
-     "respondedAt": null
-    }
-   ],
-   "hasOpenConditions": true,
-   "noExternalWrite": true
-  }
- ]
+  ]
 }

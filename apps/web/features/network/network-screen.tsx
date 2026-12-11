@@ -65,8 +65,9 @@ function NetworkLoading() {
       <p>つながりを整理しています</p>
       {slowLoad ? (
         <small style={{ color: "#f87171" }}>
-          読み込みが長時間かかっています。バックエンド(port 8000)が起動しているか確認してください。
-          ブラウザのF12→Networkタブで /api/network のリクエスト状態を確認できます。
+          読み込みが長時間かかっています。バックエンド(port
+          8000)が起動しているか確認してください。 ブラウザのF12→Networkタブで
+          /api/network のリクエスト状態を確認できます。
         </small>
       ) : (
         <small>あなたのネットワークを安全に読み込んでいます</small>
@@ -107,11 +108,19 @@ const EDGE_FILTER_ITEMS: Array<{
   color: string;
 }> = [
   { category: "CLOSE", label: "近いつながり", color: EDGE_STATE_COLORS.CLOSE },
-  { category: "ACTIVE", label: "活発なつながり", color: EDGE_STATE_COLORS.ACTIVE },
+  {
+    category: "ACTIVE",
+    label: "活発なつながり",
+    color: EDGE_STATE_COLORS.ACTIVE,
+  },
   { category: "WEAK", label: "薄いつながり", color: EDGE_STATE_COLORS.WEAK },
   { category: "DORMANT", label: "休眠中", color: EDGE_STATE_COLORS.DORMANT },
   { category: "NEW", label: "新しい", color: EDGE_STATE_COLORS.NEW },
-  { category: "RECONNECTED", label: "再会", color: EDGE_STATE_COLORS.RECONNECTED },
+  {
+    category: "RECONNECTED",
+    label: "再会",
+    color: EDGE_STATE_COLORS.RECONNECTED,
+  },
   { category: "POTENTIAL_PATH", label: "潜在パス", color: "#91a0b9" },
 ];
 
@@ -172,7 +181,13 @@ function RelationshipLegend({
         <li>
           <span className="legend-org-icon" aria-hidden="true">
             <svg fill="none" height="14" viewBox="0 0 24 24" width="14">
-              <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3m4-3v3m4-3v3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/>
+              <path
+                d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3m4-3v3m4-3v3"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
+              />
             </svg>
           </span>
           <span>部署・組織</span>
@@ -316,7 +331,9 @@ function NetworkStats({ projection }: { projection: GraphProjectionSchema }) {
         <ul className="stat-cluster-list">
           {topClusters.map((cluster, i) => (
             <li key={cluster.id}>
-              <span className={`stat-cluster-dot stat-cluster-dot-${(i % 6) + 1}`} />
+              <span
+                className={`stat-cluster-dot stat-cluster-dot-${(i % 6) + 1}`}
+              />
               <span className="stat-cluster-label">{cluster.label}</span>
               <div className="stat-cluster-bar-wrap">
                 <div
@@ -653,9 +670,9 @@ function NetworkReady({
         ) : (
           <aside aria-label="グラフの補足情報" className="network-context">
             <RelationshipLegend
-            hiddenEdgeCategories={hiddenEdgeCategories}
-            onToggleEdgeCategory={toggleEdgeCategory}
-          />
+              hiddenEdgeCategories={hiddenEdgeCategories}
+              onToggleEdgeCategory={toggleEdgeCategory}
+            />
             <ClusterContext projection={projection} />
             <div className="privacy-note">
               <Icon>

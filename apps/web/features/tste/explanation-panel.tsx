@@ -22,10 +22,14 @@ export function ExplanationPanel({ scenario }: { scenario: Scenario }) {
       <Block items={e.whySelected} title="選ばれた理由" />
       <Block items={e.benefits} title="得られること" />
       <Block items={e.tradeoffs} title="トレードオフ" />
-      <Block items={e.differencesFromOtherScenarios} title="他の案との違い（見送り側の見方）" />
+      <Block
+        items={e.differencesFromOtherScenarios}
+        title="他の案との違い（見送り側の見方）"
+      />
       <Block items={e.uncertainties} title="未確認・不確実な点" />
       <p className="tste-muted tste-note">
-        根拠: {e.evidenceRefs.length > 0 ? e.evidenceRefs.join("、") : "—"}／データ時点 {e.dataAsOf}
+        根拠: {e.evidenceRefs.length > 0 ? e.evidenceRefs.join("、") : "—"}
+        ／データ時点 {e.dataAsOf}
       </p>
     </section>
   );

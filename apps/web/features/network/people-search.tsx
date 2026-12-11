@@ -90,7 +90,10 @@ export function PeopleSearch({ onSelect }: PeopleSearchProps) {
           value={input}
         />
         {searchQuery.isFetching ? (
-          <span aria-label={t(peopleSearchT.searching)} className="search-spinner" />
+          <span
+            aria-label={t(peopleSearchT.searching)}
+            className="search-spinner"
+          />
         ) : null}
       </div>
       {open && query.length > 0 ? (
@@ -104,7 +107,11 @@ export function PeopleSearch({ onSelect }: PeopleSearchProps) {
             <p>{t(peopleSearchT.noResults)}</p>
           ) : null}
           {results.length > 0 ? (
-            <ul aria-label={t(peopleSearchT.resultsLabel)} id={listboxId} role="listbox">
+            <ul
+              aria-label={t(peopleSearchT.resultsLabel)}
+              id={listboxId}
+              role="listbox"
+            >
               {results.map((result, index) => (
                 <li
                   aria-selected={index === clampedActiveIndex}

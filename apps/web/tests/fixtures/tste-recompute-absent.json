@@ -1,1287 +1,1251 @@
 {
- "baseRunId": "run-e51babd565a34565b71b4928a1ed4927",
- "after": {
-  "runId": "run-d152cdb346ed4d498c2f884210128db0",
-  "datasetId": "demo-five",
-  "createdAt": "2026-11-09T09:46:03.302698Z",
-  "project": {
-   "projectId": "pov-demo-001",
-   "name": "福祉AI導入PoV（架空）",
-   "outcome": "福祉相談業務のAI支援プロトタイプを2026年度内に顧客レビューへ提示する",
-   "period": {
-    "start": "2026-11-16",
-    "end": "2027-01-31"
-   },
-   "workLocations": [
-    "大阪",
-    "名古屋",
-    "東京"
-   ]
-  },
-  "people": [
-   {
-    "personId": "p-a",
-    "pseudonym": "Aさん（架空）",
-    "currentRole": "シニアコンサルタント"
-   },
-   {
-    "personId": "p-b",
-    "pseudonym": "Bさん（架空）",
-    "currentRole": "シニアコンサルタント"
-   },
-   {
-    "personId": "p-c",
-    "pseudonym": "Cさん（架空）",
-    "currentRole": "ジュニアコンサルタント"
-   },
-   {
-    "personId": "p-d",
-    "pseudonym": "Dさん（架空）",
-    "currentRole": "ジュニアコンサルタント"
-   },
-   {
-    "personId": "p-e",
-    "pseudonym": "Eさん（架空）",
-    "currentRole": "ジュニアコンサルタント"
-   }
-  ],
-  "roles": [
-   {
-    "roleId": "role-customer",
-    "projectId": "pov-demo-001",
-    "title": "顧客調整",
-    "capacityHoursPerWeek": 10.0,
-    "isCritical": true
-   },
-   {
-    "roleId": "role-ai-design",
-    "projectId": "pov-demo-001",
-    "title": "AI設計",
-    "capacityHoursPerWeek": 16.0,
-    "isCritical": true
-   },
-   {
-    "roleId": "role-requirements",
-    "projectId": "pov-demo-001",
-    "title": "要件定義",
-    "capacityHoursPerWeek": 12.0,
-    "isCritical": true
-   },
-   {
-    "roleId": "role-qa",
-    "projectId": "pov-demo-001",
-    "title": "QA",
-    "capacityHoursPerWeek": 10.0,
-    "isCritical": true
-   },
-   {
-    "roleId": "role-knowledge",
-    "projectId": "pov-demo-001",
-    "title": "知識移転",
-    "capacityHoursPerWeek": 4.0,
-    "isCritical": false
-   }
-  ],
-  "offers": [
-   {
-    "offerId": "offer-b-mentor",
-    "expertPersonId": "p-b",
-    "skillIds": [
-     "BEH-KNOWLEDGE",
-     "FNC-REQDEF"
-    ],
-    "supportType": "mentor"
-   }
-  ],
-  "run": {
-   "metadata": {
-    "snapshotHash": "e4aff4189e2798517e7f98695a15dbfc2c6f13f8ed1788a21284882d962690f2",
-    "rulesVersion": "tste-rules-1",
-    "searchVersion": "tste-search-1",
-    "seed": 0,
-    "asOf": "2026-11-09",
-    "nodeBudget": 40000,
-    "nodesExamined": 39,
-    "candidateTeamsExamined": 24,
-    "exhausted": false,
-    "timedOut": false,
-    "elapsedMs": 8
-   },
-   "scenarios": [
-    {
-     "scenarioId": "S-35E5568B",
-     "purposes": [
-      "delivery",
-      "balanced"
-     ],
-     "proposal": {
-      "assignments": [
-       {
-        "roleId": "role-ai-design",
-        "personId": "p-e",
-        "hoursPerWeek": null,
-        "isStretch": false
-       },
-       {
-        "roleId": "role-customer",
-        "personId": "p-c",
-        "hoursPerWeek": null,
-        "isStretch": false
-       },
-       {
-        "roleId": "role-qa",
-        "personId": "p-d",
-        "hoursPerWeek": null,
-        "isStretch": false
-       },
-       {
-        "roleId": "role-requirements",
-        "personId": "p-c",
-        "hoursPerWeek": null,
-        "isStretch": false
-       },
-       {
-        "roleId": "role-knowledge",
-        "personId": "p-b",
-        "hoursPerWeek": null,
-        "isStretch": false
-       }
-      ],
-      "confirmations": []
-     },
-     "supportPlan": [
-      {
-       "requestId": "draft-role-ai-design-offer-b-mentor",
-       "offerId": "offer-b-mentor",
-       "roleId": "role-ai-design",
-       "hoursPerWeek": 2.0,
-       "acceptanceStatus": "pending"
-      }
-     ],
-     "evaluation": {
-      "feasibility": "awaiting_approval",
-      "counts": {
-       "passed": 8,
-       "pendingConfirmation": 3,
-       "requiresApproval": 1,
-       "failed": 0
+  "baseRunId": "run-e51babd565a34565b71b4928a1ed4927",
+  "after": {
+    "runId": "run-d152cdb346ed4d498c2f884210128db0",
+    "datasetId": "demo-five",
+    "createdAt": "2026-11-09T09:46:03.302698Z",
+    "project": {
+      "projectId": "pov-demo-001",
+      "name": "福祉AI導入PoV（架空）",
+      "outcome": "福祉相談業務のAI支援プロトタイプを2026年度内に顧客レビューへ提示する",
+      "period": {
+        "start": "2026-11-16",
+        "end": "2027-01-31"
       },
-      "results": [
-       {
-        "constraintId": "skill:role-customer:ROL-CUSTCOORD",
-        "roleId": "role-customer",
+      "workLocations": ["大阪", "名古屋", "東京"]
+    },
+    "people": [
+      {
+        "personId": "p-a",
+        "pseudonym": "Aさん（架空）",
+        "currentRole": "シニアコンサルタント"
+      },
+      {
+        "personId": "p-b",
+        "pseudonym": "Bさん（架空）",
+        "currentRole": "シニアコンサルタント"
+      },
+      {
         "personId": "p-c",
-        "status": "pending_confirmation",
-        "message": "Evidence が未登録（能力不足とは断定しない）",
-        "reasonCode": "INSUFFICIENT_EVIDENCE",
-        "evidenceRefs": [],
-        "remedies": [
-         "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
-         "検証済みの Expert によるレビューを組み込む"
-        ]
-       },
-       {
-        "constraintId": "capacity:role-customer",
-        "roleId": "role-customer",
-        "personId": "p-c",
-        "status": "passed",
-        "message": "稼働 22h/週 ≤ 空き 30h/週",
-        "reasonCode": null,
-        "evidenceRefs": [],
-        "remedies": []
-       },
-       {
-        "constraintId": "skill:role-ai-design:TEC-AIDESIGN",
-        "roleId": "role-ai-design",
+        "pseudonym": "Cさん（架空）",
+        "currentRole": "ジュニアコンサルタント"
+      },
+      {
+        "personId": "p-d",
+        "pseudonym": "Dさん（架空）",
+        "currentRole": "ジュニアコンサルタント"
+      },
+      {
         "personId": "p-e",
-        "status": "pending_confirmation",
-        "message": "Evidence が未確認または期限切れ（能力不足とは断定しない）",
-        "reasonCode": "INSUFFICIENT_EVIDENCE",
-        "evidenceRefs": [
-         "ev-e-ai"
+        "pseudonym": "Eさん（架空）",
+        "currentRole": "ジュニアコンサルタント"
+      }
+    ],
+    "roles": [
+      {
+        "roleId": "role-customer",
+        "projectId": "pov-demo-001",
+        "title": "顧客調整",
+        "capacityHoursPerWeek": 10.0,
+        "isCritical": true
+      },
+      {
+        "roleId": "role-ai-design",
+        "projectId": "pov-demo-001",
+        "title": "AI設計",
+        "capacityHoursPerWeek": 16.0,
+        "isCritical": true
+      },
+      {
+        "roleId": "role-requirements",
+        "projectId": "pov-demo-001",
+        "title": "要件定義",
+        "capacityHoursPerWeek": 12.0,
+        "isCritical": true
+      },
+      {
+        "roleId": "role-qa",
+        "projectId": "pov-demo-001",
+        "title": "QA",
+        "capacityHoursPerWeek": 10.0,
+        "isCritical": true
+      },
+      {
+        "roleId": "role-knowledge",
+        "projectId": "pov-demo-001",
+        "title": "知識移転",
+        "capacityHoursPerWeek": 4.0,
+        "isCritical": false
+      }
+    ],
+    "offers": [
+      {
+        "offerId": "offer-b-mentor",
+        "expertPersonId": "p-b",
+        "skillIds": ["BEH-KNOWLEDGE", "FNC-REQDEF"],
+        "supportType": "mentor"
+      }
+    ],
+    "run": {
+      "metadata": {
+        "snapshotHash": "e4aff4189e2798517e7f98695a15dbfc2c6f13f8ed1788a21284882d962690f2",
+        "rulesVersion": "tste-rules-1",
+        "searchVersion": "tste-search-1",
+        "seed": 0,
+        "asOf": "2026-11-09",
+        "nodeBudget": 40000,
+        "nodesExamined": 39,
+        "candidateTeamsExamined": 24,
+        "exhausted": false,
+        "timedOut": false,
+        "elapsedMs": 8
+      },
+      "scenarios": [
+        {
+          "scenarioId": "S-35E5568B",
+          "purposes": ["delivery", "balanced"],
+          "proposal": {
+            "assignments": [
+              {
+                "roleId": "role-ai-design",
+                "personId": "p-e",
+                "hoursPerWeek": null,
+                "isStretch": false
+              },
+              {
+                "roleId": "role-customer",
+                "personId": "p-c",
+                "hoursPerWeek": null,
+                "isStretch": false
+              },
+              {
+                "roleId": "role-qa",
+                "personId": "p-d",
+                "hoursPerWeek": null,
+                "isStretch": false
+              },
+              {
+                "roleId": "role-requirements",
+                "personId": "p-c",
+                "hoursPerWeek": null,
+                "isStretch": false
+              },
+              {
+                "roleId": "role-knowledge",
+                "personId": "p-b",
+                "hoursPerWeek": null,
+                "isStretch": false
+              }
+            ],
+            "confirmations": []
+          },
+          "supportPlan": [
+            {
+              "requestId": "draft-role-ai-design-offer-b-mentor",
+              "offerId": "offer-b-mentor",
+              "roleId": "role-ai-design",
+              "hoursPerWeek": 2.0,
+              "acceptanceStatus": "pending"
+            }
+          ],
+          "evaluation": {
+            "feasibility": "awaiting_approval",
+            "counts": {
+              "passed": 8,
+              "pendingConfirmation": 3,
+              "requiresApproval": 1,
+              "failed": 0
+            },
+            "results": [
+              {
+                "constraintId": "skill:role-customer:ROL-CUSTCOORD",
+                "roleId": "role-customer",
+                "personId": "p-c",
+                "status": "pending_confirmation",
+                "message": "Evidence が未登録（能力不足とは断定しない）",
+                "reasonCode": "INSUFFICIENT_EVIDENCE",
+                "evidenceRefs": [],
+                "remedies": [
+                  "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+                  "検証済みの Expert によるレビューを組み込む"
+                ]
+              },
+              {
+                "constraintId": "capacity:role-customer",
+                "roleId": "role-customer",
+                "personId": "p-c",
+                "status": "passed",
+                "message": "稼働 22h/週 ≤ 空き 30h/週",
+                "reasonCode": null,
+                "evidenceRefs": [],
+                "remedies": []
+              },
+              {
+                "constraintId": "skill:role-ai-design:TEC-AIDESIGN",
+                "roleId": "role-ai-design",
+                "personId": "p-e",
+                "status": "pending_confirmation",
+                "message": "Evidence が未確認または期限切れ（能力不足とは断定しない）",
+                "reasonCode": "INSUFFICIENT_EVIDENCE",
+                "evidenceRefs": ["ev-e-ai"],
+                "remedies": [
+                  "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+                  "検証済みの Expert によるレビューを組み込む"
+                ]
+              },
+              {
+                "constraintId": "capacity:role-ai-design",
+                "roleId": "role-ai-design",
+                "personId": "p-e",
+                "status": "passed",
+                "message": "稼働 16h/週 ≤ 空き 30h/週",
+                "reasonCode": null,
+                "evidenceRefs": [],
+                "remedies": []
+              },
+              {
+                "constraintId": "rule:role-ai-design:0",
+                "roleId": "role-ai-design",
+                "personId": "p-e",
+                "status": "requires_approval",
+                "message": "承認待ち: 顧客環境へのアクセス承認が必要",
+                "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+                "evidenceRefs": [],
+                "remedies": [
+                  "権限者に承認を依頼する",
+                  "Role の稼働量や期間を見直す",
+                  "別の担当者候補を追加する",
+                  "必要な承認を依頼する（承認前は実行不可）"
+                ]
+              },
+              {
+                "constraintId": "reviewer:task-design-review",
+                "roleId": "role-ai-design",
+                "personId": "p-e",
+                "status": "pending_confirmation",
+                "message": "レビュー担当の承諾待ち",
+                "reasonCode": "SUPPORT_ACCEPTANCE_PENDING",
+                "evidenceRefs": ["draft-role-ai-design-offer-b-mentor"],
+                "remedies": [
+                  "承諾を待つ",
+                  "承諾前提で並行して代替の支援者を探す"
+                ]
+              },
+              {
+                "constraintId": "skill:role-requirements:FNC-REQDEF",
+                "roleId": "role-requirements",
+                "personId": "p-c",
+                "status": "passed",
+                "message": "充足",
+                "reasonCode": null,
+                "evidenceRefs": ["ev-c-req"],
+                "remedies": []
+              },
+              {
+                "constraintId": "capacity:role-requirements",
+                "roleId": "role-requirements",
+                "personId": "p-c",
+                "status": "passed",
+                "message": "稼働 22h/週 ≤ 空き 30h/週",
+                "reasonCode": null,
+                "evidenceRefs": [],
+                "remedies": []
+              },
+              {
+                "constraintId": "skill:role-qa:ROL-QA",
+                "roleId": "role-qa",
+                "personId": "p-d",
+                "status": "passed",
+                "message": "充足",
+                "reasonCode": null,
+                "evidenceRefs": ["ev-d-qa"],
+                "remedies": []
+              },
+              {
+                "constraintId": "capacity:role-qa",
+                "roleId": "role-qa",
+                "personId": "p-d",
+                "status": "passed",
+                "message": "稼働 10h/週 ≤ 空き 30h/週",
+                "reasonCode": null,
+                "evidenceRefs": [],
+                "remedies": []
+              },
+              {
+                "constraintId": "skill:role-knowledge:BEH-KNOWLEDGE",
+                "roleId": "role-knowledge",
+                "personId": "p-b",
+                "status": "passed",
+                "message": "充足",
+                "reasonCode": null,
+                "evidenceRefs": ["ev-b-kt"],
+                "remedies": []
+              },
+              {
+                "constraintId": "capacity:role-knowledge",
+                "roleId": "role-knowledge",
+                "personId": "p-b",
+                "status": "passed",
+                "message": "稼働 4h/週 ≤ 空き 12h/週",
+                "reasonCode": null,
+                "evidenceRefs": [],
+                "remedies": []
+              }
+            ],
+            "coverage": [
+              {
+                "roleId": "role-customer",
+                "assigneeId": "p-c",
+                "skills": [
+                  {
+                    "skillId": "ROL-CUSTCOORD",
+                    "requiredLevel": "L3",
+                    "severity": "hard",
+                    "status": "unconfirmed",
+                    "verifiedLevel": null
+                  }
+                ]
+              },
+              {
+                "roleId": "role-ai-design",
+                "assigneeId": "p-e",
+                "skills": [
+                  {
+                    "skillId": "TEC-AIDESIGN",
+                    "requiredLevel": "L3",
+                    "severity": "hard",
+                    "status": "unconfirmed",
+                    "verifiedLevel": null
+                  }
+                ]
+              },
+              {
+                "roleId": "role-requirements",
+                "assigneeId": "p-c",
+                "skills": [
+                  {
+                    "skillId": "FNC-REQDEF",
+                    "requiredLevel": "L2",
+                    "severity": "hard",
+                    "status": "met",
+                    "verifiedLevel": "L2"
+                  }
+                ]
+              },
+              {
+                "roleId": "role-qa",
+                "assigneeId": "p-d",
+                "skills": [
+                  {
+                    "skillId": "ROL-QA",
+                    "requiredLevel": "L2",
+                    "severity": "hard",
+                    "status": "met",
+                    "verifiedLevel": "L3"
+                  }
+                ]
+              },
+              {
+                "roleId": "role-knowledge",
+                "assigneeId": "p-b",
+                "skills": [
+                  {
+                    "skillId": "BEH-KNOWLEDGE",
+                    "requiredLevel": "L3",
+                    "severity": "hard",
+                    "status": "met",
+                    "verifiedLevel": "L5"
+                  }
+                ]
+              }
+            ],
+            "unfilledCriticalRoleIds": [],
+            "confirmedSupportHoursByRole": {
+              "role-ai-design": 0.0,
+              "role-customer": 0.0,
+              "role-qa": 0.0,
+              "role-requirements": 0.0,
+              "role-knowledge": 0.0
+            }
+          },
+          "metrics": {
+            "criticalRoleCoverage": 1.0,
+            "verifiedSkillCoverage": 0.6,
+            "unconfirmedItems": 4,
+            "peakUtilization": 0.7333,
+            "multiRolePeople": 1,
+            "stretchRoles": 0,
+            "disclosedStretchWishes": 1,
+            "supportHoursConfirmed": 0.0,
+            "supportHoursPending": 2.0,
+            "crossLocationDependencies": 1,
+            "distinctLocations": 3,
+            "minCoreOverlapHours": 7.0
+          },
+          "explanation": {
+            "whySelected": [
+              "必須 Role の充足と検証済み Evidence を優先した案です（検証済みスキル充足率 60%、確認待ち 4 件）",
+              "稼働の偏りと拠点をまたぐ依存を抑えた案です（ピーク稼働率 73%、拠点をまたぐ依存 1 件）"
+            ],
+            "benefits": [
+              "必須 Role をすべて充足",
+              "検証済みスキル充足率 60%",
+              "ピーク稼働率 73% に抑制",
+              "兼務している人数 1 人"
+            ],
+            "tradeoffs": [
+              "想定されるトレードオフ: 経験者への集中が起きやすく、育成の機会は限られる",
+              "想定されるトレードオフ: 同期調整の工数が増え、短期の効率と競合する可能性がある",
+              "支援者の追加レビュー工数 2h/週が必要",
+              "3 拠点にまたがるため同期の調整が必要"
+            ],
+            "uncertainties": [
+              "Evidence が未登録（能力不足とは断定しない）",
+              "Evidence が未確認または期限切れ（能力不足とは断定しない）",
+              "承認待ち: 顧客環境へのアクセス承認が必要",
+              "レビュー担当の承諾待ち",
+              "Bさん（架空） の支援承諾が未取得（2h/週は確定工数に含めない）",
+              "探索範囲は限定的です。全体最適や将来の成果は保証しません"
+            ],
+            "differencesFromOtherScenarios": [],
+            "evidenceRefs": [
+              "draft-role-ai-design-offer-b-mentor",
+              "ev-b-kt",
+              "ev-c-req",
+              "ev-d-qa",
+              "ev-e-ai"
+            ],
+            "dataAsOf": "2026-11-09"
+          },
+          "provisional": false,
+          "humanDecisionRequired": true
+        }
+      ],
+      "unavailablePurposes": [
+        {
+          "purpose": "growth",
+          "reasonCode": "MENTOR_UNAVAILABLE",
+          "detail": "適格で利用可能な支援者を確保できる Stretch の組合せがありません",
+          "safeAlternatives": [
+            "適格な Expert / Mentor に支援を依頼する（承諾が必要）",
+            "Stretch をやめ、検証済みの担当者を配置する"
+          ]
+        }
+      ],
+      "failure": null,
+      "operatingImprovement": {
+        "baseAssignments": [
+          {
+            "roleId": "role-customer",
+            "personId": "p-c",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-requirements",
+            "personId": "p-b",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-qa",
+            "personId": "p-d",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-knowledge",
+            "personId": "p-e",
+            "hoursPerWeek": null,
+            "isStretch": false
+          }
         ],
-        "remedies": [
-         "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
-         "検証済みの Expert によるレビューを組み込む"
+        "friction": {
+          "criticalRoleCoverage": 1.0,
+          "verifiedSkillCoverage": 0.6,
+          "unconfirmedItems": 3,
+          "peakUtilization": 1.0,
+          "multiRolePeople": 0,
+          "stretchRoles": 0,
+          "disclosedStretchWishes": 1,
+          "supportHoursConfirmed": 0.0,
+          "supportHoursPending": 0.0,
+          "crossLocationDependencies": 1,
+          "distinctLocations": 3,
+          "minCoreOverlapHours": 7.0
+        },
+        "actions": [
+          {
+            "topic": "同期時間",
+            "action": "全員のコアタイムが重なる時間帯を、週次の同期ミーティングに固定する",
+            "rationale": "名古屋・大阪・東京にまたがり、最短の重複は7時間"
+          },
+          {
+            "topic": "決定の記録",
+            "action": "合意事項と決定理由を1か所に記録し、認識相違を後から確認できるようにする",
+            "rationale": "拠点間の連絡がチャットに偏ると、認識相違が手戻りになりやすい"
+          },
+          {
+            "topic": "依存関係",
+            "action": "「アーキテクチャ設計」から「テスト計画」への引き継ぎ条件とレビュー依頼の期限を事前に決める",
+            "rationale": "担当の拠点が異なる（大阪 → 名古屋）"
+          },
+          {
+            "topic": "レビュー枠",
+            "action": "「AI設計」のレビュー枠を週2回、固定の時間帯で設ける",
+            "rationale": "Role が定期的なレビュー接点を必要としている"
+          }
+        ],
+        "note": "人員は変更しません。運営ルールの見直し案です。"
+      }
+    },
+    "parentRunId": "run-e51babd565a34565b71b4928a1ed4927",
+    "appliedEvents": [
+      {
+        "eventType": "member_unavailable",
+        "personId": "p-a",
+        "roleId": null,
+        "extraHoursPerWeek": 0.0,
+        "extraSkillId": null,
+        "extraSkillMinLevel": "L2",
+        "extraReviewTouchpoints": 0,
+        "newLocation": null,
+        "skillIds": []
+      }
+    ],
+    "config": {
+      "seed": 0,
+      "policy": {
+        "pendingWeight": 1.0,
+        "stretchWeight": 1.0,
+        "loadWeight": 1.0,
+        "locationWeight": 1.0,
+        "multiroleWeight": 1.0,
+        "verifiedOnly": false,
+        "maxPeakUtilization": null
+      },
+      "pins": [],
+      "exclusions": [],
+      "nodeBudget": 40000,
+      "solutionsPerVector": 8,
+      "timeLimitSeconds": 10.0
+    }
+  },
+  "diff": {
+    "snapshotChanged": true,
+    "purposes": [
+      {
+        "purpose": "delivery",
+        "status": "changed",
+        "beforeScenarioId": "S-AD95FCF6",
+        "afterScenarioId": "S-35E5568B",
+        "assignmentChanges": [
+          {
+            "roleId": "role-ai-design",
+            "beforePersonId": "p-c",
+            "afterPersonId": "p-e"
+          },
+          {
+            "roleId": "role-customer",
+            "beforePersonId": "p-a",
+            "afterPersonId": "p-c"
+          }
+        ],
+        "metricDeltas": [
+          {
+            "metric": "verified_skill_coverage",
+            "before": 0.8,
+            "after": 0.6
+          },
+          {
+            "metric": "unconfirmed_items",
+            "before": 3.0,
+            "after": 4.0
+          },
+          {
+            "metric": "peak_utilization",
+            "before": 0.9333,
+            "after": 0.7333
+          },
+          {
+            "metric": "stretch_roles",
+            "before": 1.0,
+            "after": 0.0
+          },
+          {
+            "metric": "distinct_locations",
+            "before": 2.0,
+            "after": 3.0
+          }
         ]
-       },
-       {
+      },
+      {
+        "purpose": "balanced",
+        "status": "changed",
+        "beforeScenarioId": "S-7D34AF9E",
+        "afterScenarioId": "S-35E5568B",
+        "assignmentChanges": [
+          {
+            "roleId": "role-ai-design",
+            "beforePersonId": "p-a",
+            "afterPersonId": "p-e"
+          },
+          {
+            "roleId": "role-qa",
+            "beforePersonId": "p-c",
+            "afterPersonId": "p-d"
+          },
+          {
+            "roleId": "role-requirements",
+            "beforePersonId": "p-d",
+            "afterPersonId": "p-c"
+          }
+        ],
+        "metricDeltas": [
+          {
+            "metric": "unconfirmed_items",
+            "before": 3.0,
+            "after": 4.0
+          },
+          {
+            "metric": "peak_utilization",
+            "before": 0.8,
+            "after": 0.7333
+          },
+          {
+            "metric": "support_hours_pending",
+            "before": 0.0,
+            "after": 2.0
+          },
+          {
+            "metric": "cross_location_dependencies",
+            "before": 0.0,
+            "after": 1.0
+          },
+          {
+            "metric": "distinct_locations",
+            "before": 2.0,
+            "after": 3.0
+          }
+        ]
+      },
+      {
+        "purpose": "growth",
+        "status": "disappeared",
+        "beforeScenarioId": "S-AD95FCF6",
+        "afterScenarioId": null,
+        "assignmentChanges": [],
+        "metricDeltas": []
+      }
+    ]
+  },
+  "impact": {
+    "events": [
+      {
+        "eventType": "member_unavailable",
+        "personId": "p-a",
+        "roleId": null,
+        "extraHoursPerWeek": 0.0,
+        "extraSkillId": null,
+        "extraSkillMinLevel": "L2",
+        "extraReviewTouchpoints": 0,
+        "newLocation": null,
+        "skillIds": []
+      }
+    ],
+    "teamBefore": {
+      "proposal": {
+        "assignments": [
+          {
+            "roleId": "role-customer",
+            "personId": "p-c",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-requirements",
+            "personId": "p-b",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-qa",
+            "personId": "p-d",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-knowledge",
+            "personId": "p-e",
+            "hoursPerWeek": null,
+            "isStretch": false
+          }
+        ],
+        "confirmations": []
+      },
+      "supportPlan": [],
+      "evaluation": {
+        "feasibility": "awaiting_approval",
+        "counts": {
+          "passed": 9,
+          "pendingConfirmation": 2,
+          "requiresApproval": 1,
+          "failed": 0
+        },
+        "results": [
+          {
+            "constraintId": "skill:role-customer:ROL-CUSTCOORD",
+            "roleId": "role-customer",
+            "personId": "p-c",
+            "status": "pending_confirmation",
+            "message": "Evidence が未登録（能力不足とは断定しない）",
+            "reasonCode": "INSUFFICIENT_EVIDENCE",
+            "evidenceRefs": [],
+            "remedies": [
+              "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+              "検証済みの Expert によるレビューを組み込む"
+            ]
+          },
+          {
+            "constraintId": "capacity:role-customer",
+            "roleId": "role-customer",
+            "personId": "p-c",
+            "status": "passed",
+            "message": "稼働 10h/週 ≤ 空き 30h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "skill:role-ai-design:TEC-AIDESIGN",
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "status": "passed",
+            "message": "充足",
+            "reasonCode": null,
+            "evidenceRefs": ["ev-a-ai"],
+            "remedies": []
+          },
+          {
+            "constraintId": "capacity:role-ai-design",
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "status": "passed",
+            "message": "稼働 16h/週 ≤ 空き 20h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "rule:role-ai-design:0",
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "status": "requires_approval",
+            "message": "承認待ち: 顧客環境へのアクセス承認が必要",
+            "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+            "evidenceRefs": [],
+            "remedies": [
+              "権限者に承認を依頼する",
+              "Role の稼働量や期間を見直す",
+              "別の担当者候補を追加する",
+              "必要な承認を依頼する（承認前は実行不可）"
+            ]
+          },
+          {
+            "constraintId": "reviewer:task-design-review",
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "status": "passed",
+            "message": "権限を持つレビュー担当者が配置されている",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "skill:role-requirements:FNC-REQDEF",
+            "roleId": "role-requirements",
+            "personId": "p-b",
+            "status": "passed",
+            "message": "充足",
+            "reasonCode": null,
+            "evidenceRefs": ["ev-b-req"],
+            "remedies": []
+          },
+          {
+            "constraintId": "capacity:role-requirements",
+            "roleId": "role-requirements",
+            "personId": "p-b",
+            "status": "passed",
+            "message": "稼働 12h/週 ≤ 空き 12h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "skill:role-qa:ROL-QA",
+            "roleId": "role-qa",
+            "personId": "p-d",
+            "status": "passed",
+            "message": "充足",
+            "reasonCode": null,
+            "evidenceRefs": ["ev-d-qa"],
+            "remedies": []
+          },
+          {
+            "constraintId": "capacity:role-qa",
+            "roleId": "role-qa",
+            "personId": "p-d",
+            "status": "passed",
+            "message": "稼働 10h/週 ≤ 空き 30h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "skill:role-knowledge:BEH-KNOWLEDGE",
+            "roleId": "role-knowledge",
+            "personId": "p-e",
+            "status": "pending_confirmation",
+            "message": "Evidence が未登録（能力不足とは断定しない）",
+            "reasonCode": "INSUFFICIENT_EVIDENCE",
+            "evidenceRefs": [],
+            "remedies": [
+              "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+              "検証済みの Expert によるレビューを組み込む"
+            ]
+          },
+          {
+            "constraintId": "capacity:role-knowledge",
+            "roleId": "role-knowledge",
+            "personId": "p-e",
+            "status": "passed",
+            "message": "稼働 4h/週 ≤ 空き 30h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          }
+        ],
+        "coverage": [
+          {
+            "roleId": "role-customer",
+            "assigneeId": "p-c",
+            "skills": [
+              {
+                "skillId": "ROL-CUSTCOORD",
+                "requiredLevel": "L3",
+                "severity": "hard",
+                "status": "unconfirmed",
+                "verifiedLevel": null
+              }
+            ]
+          },
+          {
+            "roleId": "role-ai-design",
+            "assigneeId": "p-a",
+            "skills": [
+              {
+                "skillId": "TEC-AIDESIGN",
+                "requiredLevel": "L3",
+                "severity": "hard",
+                "status": "met",
+                "verifiedLevel": "L4"
+              }
+            ]
+          },
+          {
+            "roleId": "role-requirements",
+            "assigneeId": "p-b",
+            "skills": [
+              {
+                "skillId": "FNC-REQDEF",
+                "requiredLevel": "L2",
+                "severity": "hard",
+                "status": "met",
+                "verifiedLevel": "L4"
+              }
+            ]
+          },
+          {
+            "roleId": "role-qa",
+            "assigneeId": "p-d",
+            "skills": [
+              {
+                "skillId": "ROL-QA",
+                "requiredLevel": "L2",
+                "severity": "hard",
+                "status": "met",
+                "verifiedLevel": "L3"
+              }
+            ]
+          },
+          {
+            "roleId": "role-knowledge",
+            "assigneeId": "p-e",
+            "skills": [
+              {
+                "skillId": "BEH-KNOWLEDGE",
+                "requiredLevel": "L3",
+                "severity": "hard",
+                "status": "unconfirmed",
+                "verifiedLevel": null
+              }
+            ]
+          }
+        ],
+        "unfilledCriticalRoleIds": [],
+        "confirmedSupportHoursByRole": {
+          "role-customer": 0.0,
+          "role-ai-design": 0.0,
+          "role-requirements": 0.0,
+          "role-qa": 0.0,
+          "role-knowledge": 0.0
+        }
+      },
+      "metrics": {
+        "criticalRoleCoverage": 1.0,
+        "verifiedSkillCoverage": 0.6,
+        "unconfirmedItems": 3,
+        "peakUtilization": 1.0,
+        "multiRolePeople": 0,
+        "stretchRoles": 0,
+        "disclosedStretchWishes": 1,
+        "supportHoursConfirmed": 0.0,
+        "supportHoursPending": 0.0,
+        "crossLocationDependencies": 1,
+        "distinctLocations": 3,
+        "minCoreOverlapHours": 7.0
+      },
+      "canMarkExecutable": false,
+      "blocking": []
+    },
+    "teamAfter": {
+      "proposal": {
+        "assignments": [
+          {
+            "roleId": "role-customer",
+            "personId": "p-c",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-requirements",
+            "personId": "p-b",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-qa",
+            "personId": "p-d",
+            "hoursPerWeek": null,
+            "isStretch": false
+          },
+          {
+            "roleId": "role-knowledge",
+            "personId": "p-e",
+            "hoursPerWeek": null,
+            "isStretch": false
+          }
+        ],
+        "confirmations": []
+      },
+      "supportPlan": [],
+      "evaluation": {
+        "feasibility": "infeasible",
+        "counts": {
+          "passed": 8,
+          "pendingConfirmation": 2,
+          "requiresApproval": 1,
+          "failed": 1
+        },
+        "results": [
+          {
+            "constraintId": "skill:role-customer:ROL-CUSTCOORD",
+            "roleId": "role-customer",
+            "personId": "p-c",
+            "status": "pending_confirmation",
+            "message": "Evidence が未登録（能力不足とは断定しない）",
+            "reasonCode": "INSUFFICIENT_EVIDENCE",
+            "evidenceRefs": [],
+            "remedies": [
+              "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+              "検証済みの Expert によるレビューを組み込む"
+            ]
+          },
+          {
+            "constraintId": "capacity:role-customer",
+            "roleId": "role-customer",
+            "personId": "p-c",
+            "status": "passed",
+            "message": "稼働 10h/週 ≤ 空き 30h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "skill:role-ai-design:TEC-AIDESIGN",
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "status": "passed",
+            "message": "充足",
+            "reasonCode": null,
+            "evidenceRefs": ["ev-a-ai"],
+            "remedies": []
+          },
+          {
+            "constraintId": "capacity:role-ai-design",
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "status": "failed",
+            "message": "兼務を含む必要稼働 16h/週が空き 0h/週を超過",
+            "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+            "evidenceRefs": [],
+            "remedies": [
+              "Role の稼働量や期間を見直す",
+              "別の担当者候補を追加する",
+              "必要な承認を依頼する（承認前は実行不可）"
+            ]
+          },
+          {
+            "constraintId": "rule:role-ai-design:0",
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "status": "requires_approval",
+            "message": "承認待ち: 顧客環境へのアクセス承認が必要",
+            "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+            "evidenceRefs": [],
+            "remedies": [
+              "権限者に承認を依頼する",
+              "Role の稼働量や期間を見直す",
+              "別の担当者候補を追加する",
+              "必要な承認を依頼する（承認前は実行不可）"
+            ]
+          },
+          {
+            "constraintId": "reviewer:task-design-review",
+            "roleId": "role-ai-design",
+            "personId": "p-a",
+            "status": "passed",
+            "message": "権限を持つレビュー担当者が配置されている",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "skill:role-requirements:FNC-REQDEF",
+            "roleId": "role-requirements",
+            "personId": "p-b",
+            "status": "passed",
+            "message": "充足",
+            "reasonCode": null,
+            "evidenceRefs": ["ev-b-req"],
+            "remedies": []
+          },
+          {
+            "constraintId": "capacity:role-requirements",
+            "roleId": "role-requirements",
+            "personId": "p-b",
+            "status": "passed",
+            "message": "稼働 12h/週 ≤ 空き 12h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "skill:role-qa:ROL-QA",
+            "roleId": "role-qa",
+            "personId": "p-d",
+            "status": "passed",
+            "message": "充足",
+            "reasonCode": null,
+            "evidenceRefs": ["ev-d-qa"],
+            "remedies": []
+          },
+          {
+            "constraintId": "capacity:role-qa",
+            "roleId": "role-qa",
+            "personId": "p-d",
+            "status": "passed",
+            "message": "稼働 10h/週 ≤ 空き 30h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          },
+          {
+            "constraintId": "skill:role-knowledge:BEH-KNOWLEDGE",
+            "roleId": "role-knowledge",
+            "personId": "p-e",
+            "status": "pending_confirmation",
+            "message": "Evidence が未登録（能力不足とは断定しない）",
+            "reasonCode": "INSUFFICIENT_EVIDENCE",
+            "evidenceRefs": [],
+            "remedies": [
+              "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
+              "検証済みの Expert によるレビューを組み込む"
+            ]
+          },
+          {
+            "constraintId": "capacity:role-knowledge",
+            "roleId": "role-knowledge",
+            "personId": "p-e",
+            "status": "passed",
+            "message": "稼働 4h/週 ≤ 空き 30h/週",
+            "reasonCode": null,
+            "evidenceRefs": [],
+            "remedies": []
+          }
+        ],
+        "coverage": [
+          {
+            "roleId": "role-customer",
+            "assigneeId": "p-c",
+            "skills": [
+              {
+                "skillId": "ROL-CUSTCOORD",
+                "requiredLevel": "L3",
+                "severity": "hard",
+                "status": "unconfirmed",
+                "verifiedLevel": null
+              }
+            ]
+          },
+          {
+            "roleId": "role-ai-design",
+            "assigneeId": "p-a",
+            "skills": [
+              {
+                "skillId": "TEC-AIDESIGN",
+                "requiredLevel": "L3",
+                "severity": "hard",
+                "status": "met",
+                "verifiedLevel": "L4"
+              }
+            ]
+          },
+          {
+            "roleId": "role-requirements",
+            "assigneeId": "p-b",
+            "skills": [
+              {
+                "skillId": "FNC-REQDEF",
+                "requiredLevel": "L2",
+                "severity": "hard",
+                "status": "met",
+                "verifiedLevel": "L4"
+              }
+            ]
+          },
+          {
+            "roleId": "role-qa",
+            "assigneeId": "p-d",
+            "skills": [
+              {
+                "skillId": "ROL-QA",
+                "requiredLevel": "L2",
+                "severity": "hard",
+                "status": "met",
+                "verifiedLevel": "L3"
+              }
+            ]
+          },
+          {
+            "roleId": "role-knowledge",
+            "assigneeId": "p-e",
+            "skills": [
+              {
+                "skillId": "BEH-KNOWLEDGE",
+                "requiredLevel": "L3",
+                "severity": "hard",
+                "status": "unconfirmed",
+                "verifiedLevel": null
+              }
+            ]
+          }
+        ],
+        "unfilledCriticalRoleIds": [],
+        "confirmedSupportHoursByRole": {
+          "role-customer": 0.0,
+          "role-ai-design": 0.0,
+          "role-requirements": 0.0,
+          "role-qa": 0.0,
+          "role-knowledge": 0.0
+        }
+      },
+      "metrics": {
+        "criticalRoleCoverage": 1.0,
+        "verifiedSkillCoverage": 0.6,
+        "unconfirmedItems": 3,
+        "peakUtilization": 1.0,
+        "multiRolePeople": 0,
+        "stretchRoles": 0,
+        "disclosedStretchWishes": 1,
+        "supportHoursConfirmed": 0.0,
+        "supportHoursPending": 0.0,
+        "crossLocationDependencies": 1,
+        "distinctLocations": 3,
+        "minCoreOverlapHours": 7.0
+      },
+      "canMarkExecutable": false,
+      "blocking": [
+        {
+          "constraintId": "capacity:role-ai-design",
+          "roleId": "role-ai-design",
+          "personId": "p-a",
+          "status": "failed",
+          "message": "兼務を含む必要稼働 16h/週が空き 0h/週を超過",
+          "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
+          "evidenceRefs": [],
+          "remedies": [
+            "Role の稼働量や期間を見直す",
+            "別の担当者候補を追加する",
+            "必要な承認を依頼する（承認前は実行不可）"
+          ]
+        }
+      ]
+    },
+    "affectedRoleIds": ["role-ai-design"],
+    "reasons": ["Aさん（架空） が不在になった"],
+    "constraintChanges": [
+      {
         "constraintId": "capacity:role-ai-design",
         "roleId": "role-ai-design",
-        "personId": "p-e",
-        "status": "passed",
-        "message": "稼働 16h/週 ≤ 空き 30h/週",
-        "reasonCode": null,
-        "evidenceRefs": [],
-        "remedies": []
-       },
-       {
-        "constraintId": "rule:role-ai-design:0",
-        "roleId": "role-ai-design",
-        "personId": "p-e",
-        "status": "requires_approval",
-        "message": "承認待ち: 顧客環境へのアクセス承認が必要",
-        "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
-        "evidenceRefs": [],
-        "remedies": [
-         "権限者に承認を依頼する",
-         "Role の稼働量や期間を見直す",
-         "別の担当者候補を追加する",
-         "必要な承認を依頼する（承認前は実行不可）"
-        ]
-       },
-       {
-        "constraintId": "reviewer:task-design-review",
-        "roleId": "role-ai-design",
-        "personId": "p-e",
-        "status": "pending_confirmation",
-        "message": "レビュー担当の承諾待ち",
-        "reasonCode": "SUPPORT_ACCEPTANCE_PENDING",
-        "evidenceRefs": [
-         "draft-role-ai-design-offer-b-mentor"
-        ],
-        "remedies": [
-         "承諾を待つ",
-         "承諾前提で並行して代替の支援者を探す"
-        ]
-       },
-       {
-        "constraintId": "skill:role-requirements:FNC-REQDEF",
-        "roleId": "role-requirements",
-        "personId": "p-c",
-        "status": "passed",
-        "message": "充足",
-        "reasonCode": null,
-        "evidenceRefs": [
-         "ev-c-req"
-        ],
-        "remedies": []
-       },
-       {
-        "constraintId": "capacity:role-requirements",
-        "roleId": "role-requirements",
-        "personId": "p-c",
-        "status": "passed",
-        "message": "稼働 22h/週 ≤ 空き 30h/週",
-        "reasonCode": null,
-        "evidenceRefs": [],
-        "remedies": []
-       },
-       {
-        "constraintId": "skill:role-qa:ROL-QA",
-        "roleId": "role-qa",
-        "personId": "p-d",
-        "status": "passed",
-        "message": "充足",
-        "reasonCode": null,
-        "evidenceRefs": [
-         "ev-d-qa"
-        ],
-        "remedies": []
-       },
-       {
-        "constraintId": "capacity:role-qa",
-        "roleId": "role-qa",
-        "personId": "p-d",
-        "status": "passed",
-        "message": "稼働 10h/週 ≤ 空き 30h/週",
-        "reasonCode": null,
-        "evidenceRefs": [],
-        "remedies": []
-       },
-       {
-        "constraintId": "skill:role-knowledge:BEH-KNOWLEDGE",
-        "roleId": "role-knowledge",
-        "personId": "p-b",
-        "status": "passed",
-        "message": "充足",
-        "reasonCode": null,
-        "evidenceRefs": [
-         "ev-b-kt"
-        ],
-        "remedies": []
-       },
-       {
-        "constraintId": "capacity:role-knowledge",
-        "roleId": "role-knowledge",
-        "personId": "p-b",
-        "status": "passed",
-        "message": "稼働 4h/週 ≤ 空き 12h/週",
-        "reasonCode": null,
-        "evidenceRefs": [],
-        "remedies": []
-       }
-      ],
-      "coverage": [
-       {
-        "roleId": "role-customer",
-        "assigneeId": "p-c",
-        "skills": [
-         {
-          "skillId": "ROL-CUSTCOORD",
-          "requiredLevel": "L3",
-          "severity": "hard",
-          "status": "unconfirmed",
-          "verifiedLevel": null
-         }
-        ]
-       },
-       {
-        "roleId": "role-ai-design",
-        "assigneeId": "p-e",
-        "skills": [
-         {
-          "skillId": "TEC-AIDESIGN",
-          "requiredLevel": "L3",
-          "severity": "hard",
-          "status": "unconfirmed",
-          "verifiedLevel": null
-         }
-        ]
-       },
-       {
-        "roleId": "role-requirements",
-        "assigneeId": "p-c",
-        "skills": [
-         {
-          "skillId": "FNC-REQDEF",
-          "requiredLevel": "L2",
-          "severity": "hard",
-          "status": "met",
-          "verifiedLevel": "L2"
-         }
-        ]
-       },
-       {
-        "roleId": "role-qa",
-        "assigneeId": "p-d",
-        "skills": [
-         {
-          "skillId": "ROL-QA",
-          "requiredLevel": "L2",
-          "severity": "hard",
-          "status": "met",
-          "verifiedLevel": "L3"
-         }
-        ]
-       },
-       {
-        "roleId": "role-knowledge",
-        "assigneeId": "p-b",
-        "skills": [
-         {
-          "skillId": "BEH-KNOWLEDGE",
-          "requiredLevel": "L3",
-          "severity": "hard",
-          "status": "met",
-          "verifiedLevel": "L5"
-         }
-        ]
-       }
-      ],
-      "unfilledCriticalRoleIds": [],
-      "confirmedSupportHoursByRole": {
-       "role-ai-design": 0.0,
-       "role-customer": 0.0,
-       "role-qa": 0.0,
-       "role-requirements": 0.0,
-       "role-knowledge": 0.0
+        "before": "passed",
+        "after": "failed",
+        "message": "兼務を含む必要稼働 16h/週が空き 0h/週を超過"
       }
-     },
-     "metrics": {
-      "criticalRoleCoverage": 1.0,
-      "verifiedSkillCoverage": 0.6,
-      "unconfirmedItems": 4,
-      "peakUtilization": 0.7333,
-      "multiRolePeople": 1,
-      "stretchRoles": 0,
-      "disclosedStretchWishes": 1,
-      "supportHoursConfirmed": 0.0,
-      "supportHoursPending": 2.0,
-      "crossLocationDependencies": 1,
-      "distinctLocations": 3,
-      "minCoreOverlapHours": 7.0
-     },
-     "explanation": {
-      "whySelected": [
-       "必須 Role の充足と検証済み Evidence を優先した案です（検証済みスキル充足率 60%、確認待ち 4 件）",
-       "稼働の偏りと拠点をまたぐ依存を抑えた案です（ピーク稼働率 73%、拠点をまたぐ依存 1 件）"
-      ],
-      "benefits": [
-       "必須 Role をすべて充足",
-       "検証済みスキル充足率 60%",
-       "ピーク稼働率 73% に抑制",
-       "兼務している人数 1 人"
-      ],
-      "tradeoffs": [
-       "想定されるトレードオフ: 経験者への集中が起きやすく、育成の機会は限られる",
-       "想定されるトレードオフ: 同期調整の工数が増え、短期の効率と競合する可能性がある",
-       "支援者の追加レビュー工数 2h/週が必要",
-       "3 拠点にまたがるため同期の調整が必要"
-      ],
-      "uncertainties": [
-       "Evidence が未登録（能力不足とは断定しない）",
-       "Evidence が未確認または期限切れ（能力不足とは断定しない）",
-       "承認待ち: 顧客環境へのアクセス承認が必要",
-       "レビュー担当の承諾待ち",
-       "Bさん（架空） の支援承諾が未取得（2h/週は確定工数に含めない）",
-       "探索範囲は限定的です。全体最適や将来の成果は保証しません"
-      ],
-      "differencesFromOtherScenarios": [],
-      "evidenceRefs": [
-       "draft-role-ai-design-offer-b-mentor",
-       "ev-b-kt",
-       "ev-c-req",
-       "ev-d-qa",
-       "ev-e-ai"
-      ],
-      "dataAsOf": "2026-11-09"
-     },
-     "provisional": false,
-     "humanDecisionRequired": true
-    }
-   ],
-   "unavailablePurposes": [
-    {
-     "purpose": "growth",
-     "reasonCode": "MENTOR_UNAVAILABLE",
-     "detail": "適格で利用可能な支援者を確保できる Stretch の組合せがありません",
-     "safeAlternatives": [
-      "適格な Expert / Mentor に支援を依頼する（承諾が必要）",
-      "Stretch をやめ、検証済みの担当者を配置する"
-     ]
-    }
-   ],
-   "failure": null,
-   "operatingImprovement": {
-    "baseAssignments": [
-     {
-      "roleId": "role-customer",
-      "personId": "p-c",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-requirements",
-      "personId": "p-b",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-qa",
-      "personId": "p-d",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-knowledge",
-      "personId": "p-e",
-      "hoursPerWeek": null,
-      "isStretch": false
-     }
     ],
-    "friction": {
-     "criticalRoleCoverage": 1.0,
-     "verifiedSkillCoverage": 0.6,
-     "unconfirmedItems": 3,
-     "peakUtilization": 1.0,
-     "multiRolePeople": 0,
-     "stretchRoles": 0,
-     "disclosedStretchWishes": 1,
-     "supportHoursConfirmed": 0.0,
-     "supportHoursPending": 0.0,
-     "crossLocationDependencies": 1,
-     "distinctLocations": 3,
-     "minCoreOverlapHours": 7.0
-    },
-    "actions": [
-     {
-      "topic": "同期時間",
-      "action": "全員のコアタイムが重なる時間帯を、週次の同期ミーティングに固定する",
-      "rationale": "名古屋・大阪・東京にまたがり、最短の重複は7時間"
-     },
-     {
-      "topic": "決定の記録",
-      "action": "合意事項と決定理由を1か所に記録し、認識相違を後から確認できるようにする",
-      "rationale": "拠点間の連絡がチャットに偏ると、認識相違が手戻りになりやすい"
-     },
-     {
-      "topic": "依存関係",
-      "action": "「アーキテクチャ設計」から「テスト計画」への引き継ぎ条件とレビュー依頼の期限を事前に決める",
-      "rationale": "担当の拠点が異なる（大阪 → 名古屋）"
-     },
-     {
-      "topic": "レビュー枠",
-      "action": "「AI設計」のレビュー枠を週2回、固定の時間帯で設ける",
-      "rationale": "Role が定期的なレビュー接点を必要としている"
-     }
+    "expertOptions": [
+      {
+        "roleId": "role-ai-design",
+        "skillId": null,
+        "offerId": "offer-b-mentor",
+        "expertPersonId": "p-b",
+        "supportType": "mentor"
+      }
     ],
-    "note": "人員は変更しません。運営ルールの見直し案です。"
-   }
-  },
-  "parentRunId": "run-e51babd565a34565b71b4928a1ed4927",
-  "appliedEvents": [
-   {
-    "eventType": "member_unavailable",
-    "personId": "p-a",
-    "roleId": null,
-    "extraHoursPerWeek": 0.0,
-    "extraSkillId": null,
-    "extraSkillMinLevel": "L2",
-    "extraReviewTouchpoints": 0,
-    "newLocation": null,
-    "skillIds": []
-   }
-  ],
-  "config": {
-   "seed": 0,
-   "policy": {
-    "pendingWeight": 1.0,
-    "stretchWeight": 1.0,
-    "loadWeight": 1.0,
-    "locationWeight": 1.0,
-    "multiroleWeight": 1.0,
-    "verifiedOnly": false,
-    "maxPeakUtilization": null
-   },
-   "pins": [],
-   "exclusions": [],
-   "nodeBudget": 40000,
-   "solutionsPerVector": 8,
-   "timeLimitSeconds": 10.0
+    "additionalReviewRequirements": [
+      "AI設計: 「設計レビュー」の最終レビューを行う権限者の支援が必要"
+    ],
+    "uncoveredNeeds": [
+      "AI設計: TEC-AIDESIGN（L3 以上）を支援できる Expert が登録されていない"
+    ],
+    "operatingImprovement": null
   }
- },
- "diff": {
-  "snapshotChanged": true,
-  "purposes": [
-   {
-    "purpose": "delivery",
-    "status": "changed",
-    "beforeScenarioId": "S-AD95FCF6",
-    "afterScenarioId": "S-35E5568B",
-    "assignmentChanges": [
-     {
-      "roleId": "role-ai-design",
-      "beforePersonId": "p-c",
-      "afterPersonId": "p-e"
-     },
-     {
-      "roleId": "role-customer",
-      "beforePersonId": "p-a",
-      "afterPersonId": "p-c"
-     }
-    ],
-    "metricDeltas": [
-     {
-      "metric": "verified_skill_coverage",
-      "before": 0.8,
-      "after": 0.6
-     },
-     {
-      "metric": "unconfirmed_items",
-      "before": 3.0,
-      "after": 4.0
-     },
-     {
-      "metric": "peak_utilization",
-      "before": 0.9333,
-      "after": 0.7333
-     },
-     {
-      "metric": "stretch_roles",
-      "before": 1.0,
-      "after": 0.0
-     },
-     {
-      "metric": "distinct_locations",
-      "before": 2.0,
-      "after": 3.0
-     }
-    ]
-   },
-   {
-    "purpose": "balanced",
-    "status": "changed",
-    "beforeScenarioId": "S-7D34AF9E",
-    "afterScenarioId": "S-35E5568B",
-    "assignmentChanges": [
-     {
-      "roleId": "role-ai-design",
-      "beforePersonId": "p-a",
-      "afterPersonId": "p-e"
-     },
-     {
-      "roleId": "role-qa",
-      "beforePersonId": "p-c",
-      "afterPersonId": "p-d"
-     },
-     {
-      "roleId": "role-requirements",
-      "beforePersonId": "p-d",
-      "afterPersonId": "p-c"
-     }
-    ],
-    "metricDeltas": [
-     {
-      "metric": "unconfirmed_items",
-      "before": 3.0,
-      "after": 4.0
-     },
-     {
-      "metric": "peak_utilization",
-      "before": 0.8,
-      "after": 0.7333
-     },
-     {
-      "metric": "support_hours_pending",
-      "before": 0.0,
-      "after": 2.0
-     },
-     {
-      "metric": "cross_location_dependencies",
-      "before": 0.0,
-      "after": 1.0
-     },
-     {
-      "metric": "distinct_locations",
-      "before": 2.0,
-      "after": 3.0
-     }
-    ]
-   },
-   {
-    "purpose": "growth",
-    "status": "disappeared",
-    "beforeScenarioId": "S-AD95FCF6",
-    "afterScenarioId": null,
-    "assignmentChanges": [],
-    "metricDeltas": []
-   }
-  ]
- },
- "impact": {
-  "events": [
-   {
-    "eventType": "member_unavailable",
-    "personId": "p-a",
-    "roleId": null,
-    "extraHoursPerWeek": 0.0,
-    "extraSkillId": null,
-    "extraSkillMinLevel": "L2",
-    "extraReviewTouchpoints": 0,
-    "newLocation": null,
-    "skillIds": []
-   }
-  ],
-  "teamBefore": {
-   "proposal": {
-    "assignments": [
-     {
-      "roleId": "role-customer",
-      "personId": "p-c",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-requirements",
-      "personId": "p-b",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-qa",
-      "personId": "p-d",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-knowledge",
-      "personId": "p-e",
-      "hoursPerWeek": null,
-      "isStretch": false
-     }
-    ],
-    "confirmations": []
-   },
-   "supportPlan": [],
-   "evaluation": {
-    "feasibility": "awaiting_approval",
-    "counts": {
-     "passed": 9,
-     "pendingConfirmation": 2,
-     "requiresApproval": 1,
-     "failed": 0
-    },
-    "results": [
-     {
-      "constraintId": "skill:role-customer:ROL-CUSTCOORD",
-      "roleId": "role-customer",
-      "personId": "p-c",
-      "status": "pending_confirmation",
-      "message": "Evidence が未登録（能力不足とは断定しない）",
-      "reasonCode": "INSUFFICIENT_EVIDENCE",
-      "evidenceRefs": [],
-      "remedies": [
-       "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
-       "検証済みの Expert によるレビューを組み込む"
-      ]
-     },
-     {
-      "constraintId": "capacity:role-customer",
-      "roleId": "role-customer",
-      "personId": "p-c",
-      "status": "passed",
-      "message": "稼働 10h/週 ≤ 空き 30h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "skill:role-ai-design:TEC-AIDESIGN",
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "status": "passed",
-      "message": "充足",
-      "reasonCode": null,
-      "evidenceRefs": [
-       "ev-a-ai"
-      ],
-      "remedies": []
-     },
-     {
-      "constraintId": "capacity:role-ai-design",
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "status": "passed",
-      "message": "稼働 16h/週 ≤ 空き 20h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "rule:role-ai-design:0",
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "status": "requires_approval",
-      "message": "承認待ち: 顧客環境へのアクセス承認が必要",
-      "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
-      "evidenceRefs": [],
-      "remedies": [
-       "権限者に承認を依頼する",
-       "Role の稼働量や期間を見直す",
-       "別の担当者候補を追加する",
-       "必要な承認を依頼する（承認前は実行不可）"
-      ]
-     },
-     {
-      "constraintId": "reviewer:task-design-review",
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "status": "passed",
-      "message": "権限を持つレビュー担当者が配置されている",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "skill:role-requirements:FNC-REQDEF",
-      "roleId": "role-requirements",
-      "personId": "p-b",
-      "status": "passed",
-      "message": "充足",
-      "reasonCode": null,
-      "evidenceRefs": [
-       "ev-b-req"
-      ],
-      "remedies": []
-     },
-     {
-      "constraintId": "capacity:role-requirements",
-      "roleId": "role-requirements",
-      "personId": "p-b",
-      "status": "passed",
-      "message": "稼働 12h/週 ≤ 空き 12h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "skill:role-qa:ROL-QA",
-      "roleId": "role-qa",
-      "personId": "p-d",
-      "status": "passed",
-      "message": "充足",
-      "reasonCode": null,
-      "evidenceRefs": [
-       "ev-d-qa"
-      ],
-      "remedies": []
-     },
-     {
-      "constraintId": "capacity:role-qa",
-      "roleId": "role-qa",
-      "personId": "p-d",
-      "status": "passed",
-      "message": "稼働 10h/週 ≤ 空き 30h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "skill:role-knowledge:BEH-KNOWLEDGE",
-      "roleId": "role-knowledge",
-      "personId": "p-e",
-      "status": "pending_confirmation",
-      "message": "Evidence が未登録（能力不足とは断定しない）",
-      "reasonCode": "INSUFFICIENT_EVIDENCE",
-      "evidenceRefs": [],
-      "remedies": [
-       "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
-       "検証済みの Expert によるレビューを組み込む"
-      ]
-     },
-     {
-      "constraintId": "capacity:role-knowledge",
-      "roleId": "role-knowledge",
-      "personId": "p-e",
-      "status": "passed",
-      "message": "稼働 4h/週 ≤ 空き 30h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     }
-    ],
-    "coverage": [
-     {
-      "roleId": "role-customer",
-      "assigneeId": "p-c",
-      "skills": [
-       {
-        "skillId": "ROL-CUSTCOORD",
-        "requiredLevel": "L3",
-        "severity": "hard",
-        "status": "unconfirmed",
-        "verifiedLevel": null
-       }
-      ]
-     },
-     {
-      "roleId": "role-ai-design",
-      "assigneeId": "p-a",
-      "skills": [
-       {
-        "skillId": "TEC-AIDESIGN",
-        "requiredLevel": "L3",
-        "severity": "hard",
-        "status": "met",
-        "verifiedLevel": "L4"
-       }
-      ]
-     },
-     {
-      "roleId": "role-requirements",
-      "assigneeId": "p-b",
-      "skills": [
-       {
-        "skillId": "FNC-REQDEF",
-        "requiredLevel": "L2",
-        "severity": "hard",
-        "status": "met",
-        "verifiedLevel": "L4"
-       }
-      ]
-     },
-     {
-      "roleId": "role-qa",
-      "assigneeId": "p-d",
-      "skills": [
-       {
-        "skillId": "ROL-QA",
-        "requiredLevel": "L2",
-        "severity": "hard",
-        "status": "met",
-        "verifiedLevel": "L3"
-       }
-      ]
-     },
-     {
-      "roleId": "role-knowledge",
-      "assigneeId": "p-e",
-      "skills": [
-       {
-        "skillId": "BEH-KNOWLEDGE",
-        "requiredLevel": "L3",
-        "severity": "hard",
-        "status": "unconfirmed",
-        "verifiedLevel": null
-       }
-      ]
-     }
-    ],
-    "unfilledCriticalRoleIds": [],
-    "confirmedSupportHoursByRole": {
-     "role-customer": 0.0,
-     "role-ai-design": 0.0,
-     "role-requirements": 0.0,
-     "role-qa": 0.0,
-     "role-knowledge": 0.0
-    }
-   },
-   "metrics": {
-    "criticalRoleCoverage": 1.0,
-    "verifiedSkillCoverage": 0.6,
-    "unconfirmedItems": 3,
-    "peakUtilization": 1.0,
-    "multiRolePeople": 0,
-    "stretchRoles": 0,
-    "disclosedStretchWishes": 1,
-    "supportHoursConfirmed": 0.0,
-    "supportHoursPending": 0.0,
-    "crossLocationDependencies": 1,
-    "distinctLocations": 3,
-    "minCoreOverlapHours": 7.0
-   },
-   "canMarkExecutable": false,
-   "blocking": []
-  },
-  "teamAfter": {
-   "proposal": {
-    "assignments": [
-     {
-      "roleId": "role-customer",
-      "personId": "p-c",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-requirements",
-      "personId": "p-b",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-qa",
-      "personId": "p-d",
-      "hoursPerWeek": null,
-      "isStretch": false
-     },
-     {
-      "roleId": "role-knowledge",
-      "personId": "p-e",
-      "hoursPerWeek": null,
-      "isStretch": false
-     }
-    ],
-    "confirmations": []
-   },
-   "supportPlan": [],
-   "evaluation": {
-    "feasibility": "infeasible",
-    "counts": {
-     "passed": 8,
-     "pendingConfirmation": 2,
-     "requiresApproval": 1,
-     "failed": 1
-    },
-    "results": [
-     {
-      "constraintId": "skill:role-customer:ROL-CUSTCOORD",
-      "roleId": "role-customer",
-      "personId": "p-c",
-      "status": "pending_confirmation",
-      "message": "Evidence が未登録（能力不足とは断定しない）",
-      "reasonCode": "INSUFFICIENT_EVIDENCE",
-      "evidenceRefs": [],
-      "remedies": [
-       "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
-       "検証済みの Expert によるレビューを組み込む"
-      ]
-     },
-     {
-      "constraintId": "capacity:role-customer",
-      "roleId": "role-customer",
-      "personId": "p-c",
-      "status": "passed",
-      "message": "稼働 10h/週 ≤ 空き 30h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "skill:role-ai-design:TEC-AIDESIGN",
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "status": "passed",
-      "message": "充足",
-      "reasonCode": null,
-      "evidenceRefs": [
-       "ev-a-ai"
-      ],
-      "remedies": []
-     },
-     {
-      "constraintId": "capacity:role-ai-design",
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "status": "failed",
-      "message": "兼務を含む必要稼働 16h/週が空き 0h/週を超過",
-      "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
-      "evidenceRefs": [],
-      "remedies": [
-       "Role の稼働量や期間を見直す",
-       "別の担当者候補を追加する",
-       "必要な承認を依頼する（承認前は実行不可）"
-      ]
-     },
-     {
-      "constraintId": "rule:role-ai-design:0",
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "status": "requires_approval",
-      "message": "承認待ち: 顧客環境へのアクセス承認が必要",
-      "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
-      "evidenceRefs": [],
-      "remedies": [
-       "権限者に承認を依頼する",
-       "Role の稼働量や期間を見直す",
-       "別の担当者候補を追加する",
-       "必要な承認を依頼する（承認前は実行不可）"
-      ]
-     },
-     {
-      "constraintId": "reviewer:task-design-review",
-      "roleId": "role-ai-design",
-      "personId": "p-a",
-      "status": "passed",
-      "message": "権限を持つレビュー担当者が配置されている",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "skill:role-requirements:FNC-REQDEF",
-      "roleId": "role-requirements",
-      "personId": "p-b",
-      "status": "passed",
-      "message": "充足",
-      "reasonCode": null,
-      "evidenceRefs": [
-       "ev-b-req"
-      ],
-      "remedies": []
-     },
-     {
-      "constraintId": "capacity:role-requirements",
-      "roleId": "role-requirements",
-      "personId": "p-b",
-      "status": "passed",
-      "message": "稼働 12h/週 ≤ 空き 12h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "skill:role-qa:ROL-QA",
-      "roleId": "role-qa",
-      "personId": "p-d",
-      "status": "passed",
-      "message": "充足",
-      "reasonCode": null,
-      "evidenceRefs": [
-       "ev-d-qa"
-      ],
-      "remedies": []
-     },
-     {
-      "constraintId": "capacity:role-qa",
-      "roleId": "role-qa",
-      "personId": "p-d",
-      "status": "passed",
-      "message": "稼働 10h/週 ≤ 空き 30h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     },
-     {
-      "constraintId": "skill:role-knowledge:BEH-KNOWLEDGE",
-      "roleId": "role-knowledge",
-      "personId": "p-e",
-      "status": "pending_confirmation",
-      "message": "Evidence が未登録（能力不足とは断定しない）",
-      "reasonCode": "INSUFFICIENT_EVIDENCE",
-      "evidenceRefs": [],
-      "remedies": [
-       "Evidence の登録・再確認を依頼する（未確認は能力不足を意味しない）",
-       "検証済みの Expert によるレビューを組み込む"
-      ]
-     },
-     {
-      "constraintId": "capacity:role-knowledge",
-      "roleId": "role-knowledge",
-      "personId": "p-e",
-      "status": "passed",
-      "message": "稼働 4h/週 ≤ 空き 30h/週",
-      "reasonCode": null,
-      "evidenceRefs": [],
-      "remedies": []
-     }
-    ],
-    "coverage": [
-     {
-      "roleId": "role-customer",
-      "assigneeId": "p-c",
-      "skills": [
-       {
-        "skillId": "ROL-CUSTCOORD",
-        "requiredLevel": "L3",
-        "severity": "hard",
-        "status": "unconfirmed",
-        "verifiedLevel": null
-       }
-      ]
-     },
-     {
-      "roleId": "role-ai-design",
-      "assigneeId": "p-a",
-      "skills": [
-       {
-        "skillId": "TEC-AIDESIGN",
-        "requiredLevel": "L3",
-        "severity": "hard",
-        "status": "met",
-        "verifiedLevel": "L4"
-       }
-      ]
-     },
-     {
-      "roleId": "role-requirements",
-      "assigneeId": "p-b",
-      "skills": [
-       {
-        "skillId": "FNC-REQDEF",
-        "requiredLevel": "L2",
-        "severity": "hard",
-        "status": "met",
-        "verifiedLevel": "L4"
-       }
-      ]
-     },
-     {
-      "roleId": "role-qa",
-      "assigneeId": "p-d",
-      "skills": [
-       {
-        "skillId": "ROL-QA",
-        "requiredLevel": "L2",
-        "severity": "hard",
-        "status": "met",
-        "verifiedLevel": "L3"
-       }
-      ]
-     },
-     {
-      "roleId": "role-knowledge",
-      "assigneeId": "p-e",
-      "skills": [
-       {
-        "skillId": "BEH-KNOWLEDGE",
-        "requiredLevel": "L3",
-        "severity": "hard",
-        "status": "unconfirmed",
-        "verifiedLevel": null
-       }
-      ]
-     }
-    ],
-    "unfilledCriticalRoleIds": [],
-    "confirmedSupportHoursByRole": {
-     "role-customer": 0.0,
-     "role-ai-design": 0.0,
-     "role-requirements": 0.0,
-     "role-qa": 0.0,
-     "role-knowledge": 0.0
-    }
-   },
-   "metrics": {
-    "criticalRoleCoverage": 1.0,
-    "verifiedSkillCoverage": 0.6,
-    "unconfirmedItems": 3,
-    "peakUtilization": 1.0,
-    "multiRolePeople": 0,
-    "stretchRoles": 0,
-    "disclosedStretchWishes": 1,
-    "supportHoursConfirmed": 0.0,
-    "supportHoursPending": 0.0,
-    "crossLocationDependencies": 1,
-    "distinctLocations": 3,
-    "minCoreOverlapHours": 7.0
-   },
-   "canMarkExecutable": false,
-   "blocking": [
-    {
-     "constraintId": "capacity:role-ai-design",
-     "roleId": "role-ai-design",
-     "personId": "p-a",
-     "status": "failed",
-     "message": "兼務を含む必要稼働 16h/週が空き 0h/週を超過",
-     "reasonCode": "INFEASIBLE_HARD_CONSTRAINT",
-     "evidenceRefs": [],
-     "remedies": [
-      "Role の稼働量や期間を見直す",
-      "別の担当者候補を追加する",
-      "必要な承認を依頼する（承認前は実行不可）"
-     ]
-    }
-   ]
-  },
-  "affectedRoleIds": [
-   "role-ai-design"
-  ],
-  "reasons": [
-   "Aさん（架空） が不在になった"
-  ],
-  "constraintChanges": [
-   {
-    "constraintId": "capacity:role-ai-design",
-    "roleId": "role-ai-design",
-    "before": "passed",
-    "after": "failed",
-    "message": "兼務を含む必要稼働 16h/週が空き 0h/週を超過"
-   }
-  ],
-  "expertOptions": [
-   {
-    "roleId": "role-ai-design",
-    "skillId": null,
-    "offerId": "offer-b-mentor",
-    "expertPersonId": "p-b",
-    "supportType": "mentor"
-   }
-  ],
-  "additionalReviewRequirements": [
-   "AI設計: 「設計レビュー」の最終レビューを行う権限者の支援が必要"
-  ],
-  "uncoveredNeeds": [
-   "AI設計: TEC-AIDESIGN（L3 以上）を支援できる Expert が登録されていない"
-  ],
-  "operatingImprovement": null
- }
 }

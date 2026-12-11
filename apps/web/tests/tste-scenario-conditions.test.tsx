@@ -31,7 +31,9 @@ describe("ScenarioStudio — changing conditions and editing", () => {
   });
 
   it("re-computes with the chosen weights, required criteria, pins and exclusions", async () => {
-    const { fetchMock, run } = await open({ "*/recompute": cloneRecompute("settings") });
+    const { fetchMock, run } = await open({
+      "*/recompute": cloneRecompute("settings"),
+    });
     expect(screen.queryByRole("region", { name: /条件の変更/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "条件変更" }));
     const panel = screen.getByRole("region", { name: /条件の変更/ });
@@ -42,12 +44,18 @@ describe("ScenarioStudio — changing conditions and editing", () => {
     fireEvent.change(within(panel).getByLabelText("ピーク稼働率の上限"), {
       target: { value: "0.9" },
     });
-    fireEvent.change(within(panel).getByLabelText("顧客調整を固定"), { target: { value: "p-c" } });
+    fireEvent.change(within(panel).getByLabelText("顧客調整を固定"), {
+      target: { value: "p-c" },
+    });
     fireEvent.click(within(panel).getByLabelText("Eさん（架空）"));
-    fireEvent.click(within(panel).getByRole("button", { name: "この条件で再計算" }));
+    fireEvent.click(
+      within(panel).getByRole("button", { name: "この条件で再計算" }),
+    );
 
     await screen.findByRole("region", { name: "前回との差分" });
-    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/recompute"));
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith("/recompute"),
+    );
     expect(String(call?.[0])).toContain(run.runId);
     const body = JSON.parse(String(call?.[1]?.body));
     expect(body.policy).toMatchObject({
@@ -78,7 +86,9 @@ describe("ScenarioStudio — changing conditions and editing", () => {
     });
     renderWithClient(<ScenarioStudio />);
     await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
-    const posts = fetchMock.mock.calls.filter(([, init]) => init?.method === "POST");
+    const posts = fetchMock.mock.calls.filter(
+      ([, init]) => init?.method === "POST",
+    );
     expect(posts).toHaveLength(0);
   });
 
@@ -88,13 +98,21 @@ describe("ScenarioStudio — changing conditions and editing", () => {
     fireEvent.click(screen.getByRole("button", { name: "手動編集" }));
     const panel = screen.getByRole("region", { name: /手動で編集/ });
     expect(within(panel).getByText(/担当を変更すると/)).toBeInTheDocument();
-    fireEvent.change(within(panel).getByLabelText("顧客調整の担当"), { target: { value: "p-a" } });
+    fireEvent.change(within(panel).getByLabelText("顧客調整の担当"), {
+      target: { value: "p-a" },
+    });
 
-    expect(await within(panel).findByText(/実行可能な案として保存できません/)).toBeInTheDocument();
-    expect(within(panel).getByText("実行不可（必須条件の違反）")).toBeInTheDocument();
+    expect(
+      await within(panel).findByText(/実行可能な案として保存できません/),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByText("実行不可（必須条件の違反）"),
+    ).toBeInTheDocument();
     expect(within(panel).getAllByText(/必須違反/).length).toBeGreaterThan(0);
     expect(within(panel).queryByText("全条件が確認済みです。")).toBeNull();
-    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/evaluate-team"));
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith("/evaluate-team"),
+    );
     const body = JSON.parse(String(call?.[1]?.body));
     expect(body.assignments).toContainEqual({
       isStretch: false,
@@ -108,11 +126,15 @@ describe("ScenarioStudio — changing conditions and editing", () => {
     await open({ "*/evaluate-team": cloneEdit() });
     fireEvent.click(screen.getByRole("button", { name: "手動編集" }));
     const panel = screen.getByRole("region", { name: /手動で編集/ });
-    const select = within(panel).getByLabelText("顧客調整の担当") as HTMLSelectElement;
+    const select = within(panel).getByLabelText(
+      "顧客調整の担当",
+    ) as HTMLSelectElement;
     const original = select.value;
     fireEvent.change(select, { target: { value: "p-c" } });
     expect(select.value).toBe("p-c");
-    fireEvent.click(within(panel).getByRole("button", { name: "この案の構成に戻す" }));
+    fireEvent.click(
+      within(panel).getByRole("button", { name: "この案の構成に戻す" }),
+    );
     expect(select.value).toBe(original);
     expect(within(panel).getByText(/担当を変更すると/)).toBeInTheDocument();
   });

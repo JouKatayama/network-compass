@@ -22,7 +22,11 @@ export function useDfiRole(): DfiRole {
 
 export function IdentitySwitch() {
   const role = useDfiRole();
-  const storedActor = useSyncExternalStore(subscribeDfiIdentity, getDfiActor, () => "");
+  const storedActor = useSyncExternalStore(
+    subscribeDfiIdentity,
+    getDfiActor,
+    () => "",
+  );
   const [actor, setActor] = useState<string | null>(null);
   const actorValue = actor ?? storedActor;
 

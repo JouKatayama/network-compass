@@ -18,7 +18,13 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
-function PersonCard({ item, publicSkillsLabel }: { item: ScoutPerson; publicSkillsLabel: string }) {
+function PersonCard({
+  item,
+  publicSkillsLabel,
+}: {
+  item: ScoutPerson;
+  publicSkillsLabel: string;
+}) {
   const { person, publicSkills } = item;
   const initials = getInitials(person.displayName);
   const href = `/people/${person.personId}`;
@@ -28,16 +34,24 @@ function PersonCard({ item, publicSkillsLabel }: { item: ScoutPerson; publicSkil
       <div
         aria-hidden="true"
         className="scout-person-avatar"
-        style={person.avatarUrl ? { backgroundImage: `url(${person.avatarUrl})` } : undefined}
+        style={
+          person.avatarUrl
+            ? { backgroundImage: `url(${person.avatarUrl})` }
+            : undefined
+        }
       >
         {!person.avatarUrl && <span>{initials}</span>}
       </div>
       <div className="scout-person-info">
         <p className="scout-person-name">{person.displayName}</p>
         <p className="scout-person-meta">
-          {[person.role, person.organization?.name].filter(Boolean).join(" · ") || "—"}
+          {[person.role, person.organization?.name]
+            .filter(Boolean)
+            .join(" · ") || "—"}
         </p>
-        {person.location && <p className="scout-person-location">{person.location}</p>}
+        {person.location && (
+          <p className="scout-person-location">{person.location}</p>
+        )}
         <div className="scout-skill-chips" aria-label={publicSkillsLabel}>
           {publicSkills.map((s) => (
             <span className="scout-skill-chip" key={s.skillId}>
@@ -123,7 +137,11 @@ export function ScoutView() {
               value={searchInput}
             />
             {dropdownOpen && filteredSkills.length > 0 && (
-              <ul aria-label={t(scoutT.candidatesLabel)} className="skill-dropdown" role="listbox">
+              <ul
+                aria-label={t(scoutT.candidatesLabel)}
+                className="skill-dropdown"
+                role="listbox"
+              >
                 {filteredSkills.slice(0, 12).map((s) => (
                   <li
                     aria-selected={s.skillId === selectedSkillId}

@@ -10,8 +10,14 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const PROCEDURE = { sourceId: "src-demo-procedure", title: "検証手順書（合成）" };
-const RISK = { sourceId: "src-demo-risk-memo", title: "リスク整理メモ（合成）" };
+const PROCEDURE = {
+  sourceId: "src-demo-procedure",
+  title: "検証手順書（合成）",
+};
+const RISK = {
+  sourceId: "src-demo-risk-memo",
+  title: "リスク整理メモ（合成）",
+};
 
 function view(
   request: Partial<JudgmentRequest> = {},
@@ -19,7 +25,8 @@ function view(
 ): RequestView {
   return {
     canReview: false,
-    disclaimer: "合成データ・Shadow Mode。これは判断の記録であり、正式な承認ではありません。",
+    disclaimer:
+      "合成データ・Shadow Mode。これは判断の記録であり、正式な承認ではありません。",
     isMine: true,
     overdue: false,
     sources: [],
@@ -92,7 +99,9 @@ describe("options and sources in the form", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "下書きとして作る" }));
     await waitFor(() => {
-      const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+      const post = fetchMock.mock.calls.find(
+        ([, init]) => init?.method === "POST",
+      );
       const body = JSON.parse(String(post![1]!.body));
       expect(body.options).toEqual(["案A: 追加する", "案B: 見送る"]);
       expect(body.sourceRefs).toEqual([PROCEDURE.sourceId]);
@@ -102,7 +111,9 @@ describe("options and sources in the form", () => {
   it("refuses more than five, or repeated, options before anything is sent", async () => {
     mockFetch(routes(view(), { "/api/dfi/requests": { requests: [] } }));
     renderWithClient(<DfiWorkspace />);
-    const create = await screen.findByRole("button", { name: "下書きとして作る" });
+    const create = await screen.findByRole("button", {
+      name: "下書きとして作る",
+    });
     fireEvent.change(screen.getByLabelText("判断してほしいこと"), {
       target: { value: "追加するか" },
     });
@@ -117,7 +128,9 @@ describe("options and sources in the form", () => {
     });
     expect(await screen.findByRole("alert")).toHaveTextContent("重複");
     expect(create).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("選択肢"), { target: { value: "案A\n案B" } });
+    fireEvent.change(screen.getByLabelText("選択肢"), {
+      target: { value: "案A\n案B" },
+    });
     expect(create).toBeEnabled();
   });
 
@@ -149,7 +162,10 @@ describe("options and sources in the Decision Brief", () => {
     mockFetch(
       routes(
         view(
-          { options: ["案A: 追加する", "案B: 見送る"], sourceRefs: [PROCEDURE.sourceId] },
+          {
+            options: ["案A: 追加する", "案B: 見送る"],
+            sourceRefs: [PROCEDURE.sourceId],
+          },
           { sources: [PROCEDURE] },
         ),
       ),
@@ -188,16 +204,21 @@ describe("options and sources in the Decision Brief", () => {
     );
     renderWithClient(<DfiWorkspace />);
     await openDetail();
-    fireEvent.click(screen.getByRole("button", { name: "情報を足して再提出する" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "情報を足して再提出する" }),
+    );
     expect(
-      (document.querySelector("#dfi-answer-options") as HTMLTextAreaElement).value,
+      (document.querySelector("#dfi-answer-options") as HTMLTextAreaElement)
+        .value,
     ).toBe("案A: 追加する");
     fireEvent.change(document.querySelector("#dfi-answer-options")!, {
       target: { value: "案A: 追加する\n案B: 見送る" },
     });
     fireEvent.click(screen.getByRole("button", { name: "修正して再提出する" }));
     await waitFor(() => {
-      const post = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/resubmit"));
+      const post = fetchMock.mock.calls.find(([url]) =>
+        String(url).endsWith("/resubmit"),
+      );
       const body = JSON.parse(String(post![1]!.body));
       expect(body.options).toEqual(["案A: 追加する", "案B: 見送る"]);
       expect(body.sourceRefs).toEqual([PROCEDURE.sourceId]);

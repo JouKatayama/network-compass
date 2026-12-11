@@ -13,19 +13,38 @@ export { formatDateTime } from "../tste/labels";
 export const STATUS_PRESENTATION: Record<JudgmentStatus, StatusPresentation> = {
   agreed_on_record: { glyph: "✓", label: "合意を記録済み", tone: "ok" },
   cancelled: { glyph: "—", label: "取消し", tone: "pending" },
-  declined_on_record: { glyph: "✕", label: "見送りを記録済み", tone: "violation" },
+  declined_on_record: {
+    glyph: "✕",
+    label: "見送りを記録済み",
+    tone: "violation",
+  },
   draft: { glyph: "◌", label: "下書き", tone: "pending" },
-  escalation_requested: { glyph: "⚑", label: "エスカレーション依頼中", tone: "approval" },
+  escalation_requested: {
+    glyph: "⚑",
+    label: "エスカレーション依頼中",
+    tone: "approval",
+  },
   needs_information: { glyph: "?", label: "情報の追加待ち", tone: "approval" },
   pending_review: { glyph: "◌", label: "審査待ち", tone: "pending" },
   withdrawn: { glyph: "—", label: "取下げ", tone: "pending" },
 };
 
 /** Blocked is the default. Only an explicitly marked preparation task is ever called safe. */
-export const CONTINUATION_PRESENTATION: Record<Continuation, StatusPresentation> = {
+export const CONTINUATION_PRESENTATION: Record<
+  Continuation,
+  StatusPresentation
+> = {
   no_pending_judgment: { glyph: "—", label: "判断待ちなし", tone: "pending" },
-  safe_preparation: { glyph: "✓", label: "判断を待たずに進められる準備作業", tone: "ok" },
-  unknown_dependency: { glyph: "✕", label: "依存が不明のため止める", tone: "violation" },
+  safe_preparation: {
+    glyph: "✓",
+    label: "判断を待たずに進められる準備作業",
+    tone: "ok",
+  },
+  unknown_dependency: {
+    glyph: "✕",
+    label: "依存が不明のため止める",
+    tone: "violation",
+  },
   waits_for_judgment: { glyph: "⚑", label: "判断を待つ", tone: "approval" },
 };
 
@@ -63,7 +82,8 @@ export const REASON_LABEL: Record<ReasonCode, string> = {
   policy_conflict: "ポリシーのルールが衝突している",
   policy_undefined: "該当するポリシーが無い",
   request_revised: "依頼が更新された",
-  security_or_contract_gate: "契約・予算・人事・個人情報・セキュリティの条件がある",
+  security_or_contract_gate:
+    "契約・予算・人事・個人情報・セキュリティの条件がある",
 };
 
 export const OWNER_LABEL: Record<string, string> = {

@@ -14,7 +14,9 @@ export function SupportPanel({
     <section aria-labelledby="tste-support-heading" className="tste-card">
       <h3 id="tste-support-heading">支援関係（Expert / Mentor）</h3>
       {scenario.supportPlan.length === 0 ? (
-        <p className="tste-muted">この案で想定する Expert の支援はありません。</p>
+        <p className="tste-muted">
+          この案で想定する Expert の支援はありません。
+        </p>
       ) : (
         <ul className="tste-support-list">
           {scenario.supportPlan.map((request) => {
@@ -25,7 +27,9 @@ export function SupportPanel({
                 className={`tste-support ${accepted ? "" : "tste-support--pending"}`}
                 key={request.requestId}
               >
-                <span className="tste-support-role">{lookup.roleTitle(request.roleId)}</span>
+                <span className="tste-support-role">
+                  {lookup.roleTitle(request.roleId)}
+                </span>
                 <span aria-hidden="true" className="tste-support-line">
                   {accepted ? "───" : "┄┄┄"}
                 </span>
@@ -36,7 +40,9 @@ export function SupportPanel({
                     {request.hoursPerWeek}h/週
                   </span>
                 </span>
-                <span className={`tste-tag tste-tag--${accepted ? "ok" : "pending"}`}>
+                <span
+                  className={`tste-tag tste-tag--${accepted ? "ok" : "pending"}`}
+                >
                   {accepted ? "承諾済み" : "承諾待ち（確定工数に含めない）"}
                 </span>
               </li>
@@ -45,7 +51,8 @@ export function SupportPanel({
         </ul>
       )}
       <p className="tste-muted tste-note">
-        本人が支援可能と申告した Expert のみを表示します。この画面は人間関係のデータを使っていません。
+        本人が支援可能と申告した Expert
+        のみを表示します。この画面は人間関係のデータを使っていません。
       </p>
     </section>
   );

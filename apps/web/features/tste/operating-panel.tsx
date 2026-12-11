@@ -10,7 +10,9 @@ export function OperatingPanel({
 }) {
   return (
     <section aria-labelledby="tste-operating-heading" className="tste-card">
-      <h3 id="tste-operating-heading">現行チームの運営改善案（人員は変更しません）</h3>
+      <h3 id="tste-operating-heading">
+        現行チームの運営改善案（人員は変更しません）
+      </h3>
       <p className="tste-muted tste-note">{improvement.note}</p>
       <ul className="tste-plain-list tste-inline-list">
         {improvement.baseAssignments.map((a) => (

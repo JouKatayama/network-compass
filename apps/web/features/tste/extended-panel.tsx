@@ -2,7 +2,13 @@ import type { Scenario } from "../../lib/api/tste";
 import type { RunLookup } from "./lookup";
 
 /** What S4 (outside help) and S5 (stand-ins) add. Counts and names by pseudonym, never a ranking. */
-export function ExtendedPanel({ lookup, scenario }: { lookup: RunLookup; scenario: Scenario }) {
+export function ExtendedPanel({
+  lookup,
+  scenario,
+}: {
+  lookup: RunLookup;
+  scenario: Scenario;
+}) {
   const { opportunity, resilience } = scenario;
   const backups = scenario.proposal.backups ?? [];
   if (!opportunity && !resilience) return null;
@@ -17,8 +23,8 @@ export function ExtendedPanel({ lookup, scenario }: { lookup: RunLookup; scenari
       </h3>
       {opportunity ? (
         <p>
-          チーム外の Expert の支援 {opportunity.externalSupportCount} 件・再利用できる資産{" "}
-          {opportunity.assetReuseCount} 件
+          チーム外の Expert の支援 {opportunity.externalSupportCount}{" "}
+          件・再利用できる資産 {opportunity.assetReuseCount} 件
           <span className="tste-muted">
             （承諾や承認を得るまでは、確定した支援には数えません）
           </span>
@@ -27,8 +33,8 @@ export function ExtendedPanel({ lookup, scenario }: { lookup: RunLookup; scenari
       {resilience ? (
         <>
           <p>
-            副担当を置ける Role: {Math.round(resilience.backupCoverage * 100)}%・
-            副担当のいない必須 Role: {resilience.singlePointsOfFailure} 件・
+            副担当を置ける Role: {Math.round(resilience.backupCoverage * 100)}
+            %・ 副担当のいない必須 Role: {resilience.singlePointsOfFailure} 件・
             1人が担う Role の最大数: {resilience.maxRolesPerPerson}
           </p>
           {backups.length === 0 ? (
@@ -37,7 +43,8 @@ export function ExtendedPanel({ lookup, scenario }: { lookup: RunLookup; scenari
             <ul className="tste-plain-list">
               {backups.map((b) => (
                 <li key={b.roleId}>
-                  {lookup.roleTitle(b.roleId)}: 副担当 {lookup.personName(b.personId)}
+                  {lookup.roleTitle(b.roleId)}: 副担当{" "}
+                  {lookup.personName(b.personId)}
                 </li>
               ))}
             </ul>

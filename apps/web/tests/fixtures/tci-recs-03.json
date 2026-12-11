@@ -9,9 +9,7 @@
       "title": "設計方針メモ（架空）",
       "itemLabel": "必読資料",
       "reuseStatus": null,
-      "reasonCodes": [
-        "PROJECT_ONBOARDING"
-      ],
+      "reasonCodes": ["PROJECT_ONBOARDING"],
       "reasonText": "案件に新しく参画したため、まず読む資料です。",
       "taskId": null,
       "taskTitle": null,
@@ -34,9 +32,7 @@
       "title": "顧客問い合わせ対応メモ（架空）",
       "itemLabel": "資料",
       "reuseStatus": "permitted",
-      "reasonCodes": [
-        "TASK_SKILL_RELEVANCE"
-      ],
+      "reasonCodes": ["TASK_SKILL_RELEVANCE"],
       "reasonText": "担当タスク「顧客要望の整理」に必要なスキルに関連します。",
       "taskId": "task-a-4",
       "taskTitle": "顧客要望の整理",

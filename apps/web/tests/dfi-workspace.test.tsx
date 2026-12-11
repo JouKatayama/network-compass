@@ -69,7 +69,10 @@ function setIdentity(role: string, actor = "") {
   window.sessionStorage.setItem("dfi-actor", actor);
 }
 
-function routes(current: RequestView | null, extra: Record<string, unknown> = {}) {
+function routes(
+  current: RequestView | null,
+  extra: Record<string, unknown> = {},
+) {
   return {
     "/api/dfi/features": { dfi: true },
     "/api/dfi/sources": { sources: [] },
@@ -95,10 +98,17 @@ async function openDetail(label = /検証対象にデータセットB/) {
 
 describe("DfiWorkspace", () => {
   it("shows only a notice when this deployment has not turned the flow on", async () => {
-    mockFetch({ "/api/dfi/features": { dfi: false }, "/api/people/me": new Response("{}", { status: 404 }) });
+    mockFetch({
+      "/api/dfi/features": { dfi: false },
+      "/api/people/me": new Response("{}", { status: 404 }),
+    });
     renderWithClient(<DfiWorkspace />);
-    expect(await screen.findByText(/まだ有効になっていません/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "下書きとして作る" })).toBeNull();
+    expect(
+      await screen.findByText(/まだ有効になっていません/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "下書きとして作る" }),
+    ).toBeNull();
   });
 
   it("says in the header that it is Shadow Mode and synthetic, and never offers approval", async () => {
@@ -115,18 +125,21 @@ describe("DfiWorkspace", () => {
   });
 
   it("creates a draft with an ISO deadline and then shows it", async () => {
-    const draft = view({ status: "draft", classification: null }, { isMine: true });
+    const draft = view(
+      { status: "draft", classification: null },
+      { isMine: true },
+    );
     const fetchMock = mockFetch(
       routes(null, {
         "/api/dfi/requests": (init?: RequestInit) =>
-          init?.method === "POST"
-            ? draft
-            : { requests: [] },
+          init?.method === "POST" ? draft : { requests: [] },
         "/api/dfi/requests/jdg-1": draft,
       }),
     );
     renderWithClient(<DfiWorkspace />);
-    const create = await screen.findByRole("button", { name: "下書きとして作る" });
+    const create = await screen.findByRole("button", {
+      name: "下書きとして作る",
+    });
     expect(create).toBeDisabled();
     fireEvent.change(screen.getByLabelText("判断してほしいこと"), {
       target: { value: "検証対象を追加するか" },
@@ -134,7 +147,9 @@ describe("DfiWorkspace", () => {
     expect(create).toBeEnabled();
     fireEvent.click(create);
     await waitFor(() => {
-      const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+      const post = fetchMock.mock.calls.find(
+        ([, init]) => init?.method === "POST",
+      );
       expect(post).toBeDefined();
       const body = JSON.parse(String(post![1]!.body));
       expect(body.question).toBe("検証対象を追加するか");
@@ -149,7 +164,9 @@ describe("DfiWorkspace", () => {
     const fetchMock = mockFetch(routes(null));
     renderWithClient(<DfiWorkspace />);
     await screen.findByText("いま見られる依頼はありません。");
-    const calls = fetchMock.mock.calls.filter(([url]) => String(url) === "/api/dfi/requests");
+    const calls = fetchMock.mock.calls.filter(
+      ([url]) => String(url) === "/api/dfi/requests",
+    );
     expect(calls.length).toBeGreaterThan(0);
     for (const [, init] of calls) {
       const headers = init?.headers as Record<string, string>;
@@ -164,16 +181,26 @@ describe("a reviewer", () => {
     setIdentity("pl", "pl-yamada");
     const fetchMock = mockFetch(
       routes(view({}, { canReview: true }), {
-        "/api/dfi/requests/jdg-1/record-agreement": view({ status: "agreed_on_record" }),
+        "/api/dfi/requests/jdg-1/record-agreement": view({
+          status: "agreed_on_record",
+        }),
       }),
     );
     renderWithClient(<DfiWorkspace />);
     await openDetail();
-    expect(screen.getByText(/正式な承認ではなく、ほかのシステムへは何も送られません/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /正式な承認ではなく、ほかのシステムへは何も送られません/,
+      ),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "合意を記録する" }));
     await waitFor(() => {
-      const post = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/record-agreement"));
-      expect(JSON.parse(String(post![1]!.body))).toEqual({ expectedRevision: 1 });
+      const post = fetchMock.mock.calls.find(([url]) =>
+        String(url).endsWith("/record-agreement"),
+      );
+      expect(JSON.parse(String(post![1]!.body))).toEqual({
+        expectedRevision: 1,
+      });
     });
   });
 
@@ -189,14 +216,20 @@ describe("a reviewer", () => {
         // As soon as it is agreed the server no longer shows it to a reviewer.
         "/api/dfi/requests/jdg-1": () =>
           recorded
-            ? new Response(JSON.stringify({ error: { code: "DFI_REQUEST_NOT_FOUND" } }), {
-                status: 404,
-              })
+            ? new Response(
+                JSON.stringify({ error: { code: "DFI_REQUEST_NOT_FOUND" } }),
+                {
+                  status: 404,
+                },
+              )
             : view({}, { canReview: true }),
         "/api/dfi/requests/jdg-1/history": () =>
-          new Response(JSON.stringify({ error: { code: "DFI_REQUEST_NOT_FOUND" } }), {
-            status: 404,
-          }),
+          new Response(
+            JSON.stringify({ error: { code: "DFI_REQUEST_NOT_FOUND" } }),
+            {
+              status: 404,
+            },
+          ),
         "/api/dfi/requests": () => ({
           requests: recorded ? [] : [view({}, { canReview: true })],
         }),
@@ -215,7 +248,9 @@ describe("a reviewer", () => {
     setIdentity("pl", "pl-yamada");
     const fetchMock = mockFetch(
       routes(view({}, { canReview: true }), {
-        "/api/dfi/requests/jdg-1/record-decline": view({ status: "declined_on_record" }),
+        "/api/dfi/requests/jdg-1/record-decline": view({
+          status: "declined_on_record",
+        }),
       }),
     );
     renderWithClient(<DfiWorkspace />);
@@ -230,7 +265,9 @@ describe("a reviewer", () => {
     expect(decline).toBeEnabled();
     fireEvent.click(decline);
     await waitFor(() => {
-      const post = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/record-decline"));
+      const post = fetchMock.mock.calls.find(([url]) =>
+        String(url).endsWith("/record-decline"),
+      );
       expect(JSON.parse(String(post![1]!.body))).toEqual({
         expectedRevision: 1,
         reason: "範囲が広すぎる",
@@ -251,7 +288,9 @@ describe("a reviewer", () => {
     renderWithClient(<DfiWorkspace />);
     await openDetail();
     fireEvent.click(screen.getByRole("button", { name: "合意を記録する" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("依頼が更新されました");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "依頼が更新されました",
+    );
   });
 
   it("does not see the requester's other controls", async () => {
@@ -267,16 +306,21 @@ describe("a reviewer", () => {
 describe("a requester", () => {
   it("submits a draft", async () => {
     const fetchMock = mockFetch(
-      routes(view({ status: "draft", classification: null }, { isMine: true }), {
-        "/api/dfi/requests/jdg-1/submit": view({}, { isMine: true }),
-      }),
+      routes(
+        view({ status: "draft", classification: null }, { isMine: true }),
+        {
+          "/api/dfi/requests/jdg-1/submit": view({}, { isMine: true }),
+        },
+      ),
     );
     renderWithClient(<DfiWorkspace />);
     await openDetail();
     expect(screen.getByText("提出すると分類されます。")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "提出する" }));
     await waitFor(() =>
-      expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/submit"))).toBe(true),
+      expect(
+        fetchMock.mock.calls.some(([url]) => String(url).endsWith("/submit")),
+      ).toBe(true),
     );
   });
 
@@ -287,49 +331,84 @@ describe("a requester", () => {
     expect(screen.queryByRole("button", { name: "合意を記録する" })).toBeNull();
     expect(screen.getByText(/L3 リードの判断/)).toBeInTheDocument();
     expect(screen.getByText("利用条件を確認すること")).toBeInTheDocument();
-    expect(screen.getByText(/あなたが読める資料だけを表示します/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/あなたが読める資料だけを表示します/),
+    ).toBeInTheDocument();
   });
 
   it("can ask the next owner only after the deadline has passed", async () => {
     mockFetch(routes(view({}, { isMine: true, overdue: false })));
     renderWithClient(<DfiWorkspace />);
     await openDetail();
-    expect(screen.getByRole("button", { name: /次の担当に依頼する/ })).toBeDisabled();
-    expect(screen.getByText(/待つだけでは合意にはなりません/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /次の担当に依頼する/ }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText(/待つだけでは合意にはなりません/),
+    ).toBeInTheDocument();
     cleanup();
 
     const fetchMock = mockFetch(
       routes(view({}, { isMine: true, overdue: true }), {
-        "/api/dfi/requests/jdg-1/escalate": view({ status: "escalation_requested" }, { isMine: true }),
+        "/api/dfi/requests/jdg-1/escalate": view(
+          { status: "escalation_requested" },
+          { isMine: true },
+        ),
       }),
     );
     renderWithClient(<DfiWorkspace />);
     await openDetail();
-    expect(screen.getAllByText("期限超過", { exact: false }).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("期限超過", { exact: false }).length,
+    ).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: /次の担当に依頼する/ }));
     await waitFor(() => {
-      const post = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/escalate"));
-      expect(JSON.parse(String(post![1]!.body))).toEqual({ reason: "due_date_passed" });
+      const post = fetchMock.mock.calls.find(([url]) =>
+        String(url).endsWith("/escalate"),
+      );
+      expect(JSON.parse(String(post![1]!.body))).toEqual({
+        reason: "due_date_passed",
+      });
     });
   });
 
   it("reads the reviewer's note and answers with a new revision", async () => {
     const fetchMock = mockFetch(
       routes(
-        view({ status: "needs_information", reviewNote: "利用条件を教えてください" }, { isMine: true }),
-        { "/api/dfi/requests/jdg-1/resubmit": view({ revision: 2 }, { isMine: true }) },
+        view(
+          {
+            status: "needs_information",
+            reviewNote: "利用条件を教えてください",
+          },
+          { isMine: true },
+        ),
+        {
+          "/api/dfi/requests/jdg-1/resubmit": view(
+            { revision: 2 },
+            { isMine: true },
+          ),
+        },
       ),
     );
     renderWithClient(<DfiWorkspace />);
     await openDetail();
     expect(screen.getByText("利用条件を教えてください")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "情報を足して再提出する" }));
-    fireEvent.change(screen.getByLabelText("判断してほしいこと", { selector: "#dfi-answer-question" }), {
-      target: { value: "A 案件のみ追加するか" },
-    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "情報を足して再提出する" }),
+    );
+    fireEvent.change(
+      screen.getByLabelText("判断してほしいこと", {
+        selector: "#dfi-answer-question",
+      }),
+      {
+        target: { value: "A 案件のみ追加するか" },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: "修正して再提出する" }));
     await waitFor(() => {
-      const post = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/resubmit"));
+      const post = fetchMock.mock.calls.find(([url]) =>
+        String(url).endsWith("/resubmit"),
+      );
       const body = JSON.parse(String(post![1]!.body));
       expect(body.question).toBe("A 案件のみ追加するか");
       expect(body.decisionType).toBe("verification_scope_change");
@@ -398,7 +477,9 @@ describe("an administrator", () => {
     renderWithClient(<DfiWorkspace />);
     expect(await screen.findByText("依頼の閲覧")).toBeInTheDocument();
     expect(screen.getByText("✕ 拒否")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "下書きとして作る" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "下書きとして作る" }),
+    ).toBeNull();
     expect(screen.queryByText("依頼の一覧")).toBeNull();
   });
 });

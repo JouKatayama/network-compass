@@ -22,8 +22,12 @@ test("home screen renders heading and navigation (NC-012)", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "おかえりなさい" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "My Network を開く" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "おかえりなさい" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "My Network を開く" }),
+  ).toBeVisible();
 });
 
 test("RECONNECT section appears with recommendation cards (NC-012)", async ({
@@ -53,9 +57,9 @@ test("DISCOVER section appears with recommendation cards (NC-013)", async ({
 
 test("home feed shows network updates section (NC-014)", async ({ page }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "最近の動き" }),
-  ).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("heading", { name: "最近の動き" })).toBeVisible({
+    timeout: 10_000,
+  });
   const updates = page.getByRole("list", { name: "ネットワーク更新" });
   await expect(updates).toBeVisible();
   const items = updates.locator("li");
@@ -126,7 +130,9 @@ test("/ramp renders ramp page for eligible new joiner (NC-015)", async ({
     page.getByRole("heading", { level: 1, name: "ネットワークを育てましょう" }),
   ).toBeVisible({ timeout: 8_000 });
   await expect(
-    page.getByRole("status").filter({ hasText: "まずは顔を覚えてもらいましょう" }),
+    page
+      .getByRole("status")
+      .filter({ hasText: "まずは顔を覚えてもらいましょう" }),
   ).toBeVisible();
   await expect(
     page.getByRole("region", { name: /まずつながりたい人/ }),
@@ -137,7 +143,9 @@ test("RAMP section on home is hidden for non-eligible P001 (NC-015)", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "おかえりなさい" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "おかえりなさい" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "まずつながりたい人" }),
   ).toHaveCount(0);
@@ -184,7 +192,9 @@ test("capture form anchor person is pre-selected and cannot be deselected (NC-01
     "Synthetic Person P018",
   );
   // Counter starts at 1 (anchor always selected)
-  await expect(page.locator(".capture-group-count")).toContainText("1 名選択中");
+  await expect(page.locator(".capture-group-count")).toContainText(
+    "1 名選択中",
+  );
 });
 
 test("capture form allows selecting additional people via checkbox (NC-016)", async ({
@@ -203,7 +213,9 @@ test("capture form allows selecting additional people via checkbox (NC-016)", as
   // Select first available candidate
   const firstCheckbox = candidateList.locator("input[type=checkbox]").first();
   await firstCheckbox.check();
-  await expect(page.locator(".capture-group-count")).toContainText("2 名選択中");
+  await expect(page.locator(".capture-group-count")).toContainText(
+    "2 名選択中",
+  );
 
   // The selected person appears in chip list
   await expect(page.locator(".capture-group-chips")).toBeVisible();
@@ -252,7 +264,9 @@ test("capture form enforces 5-person maximum (NC-016)", async ({ page }) => {
   for (let i = 0; i < 4; i++) {
     await checkboxes.nth(i).check();
   }
-  await expect(page.locator(".capture-group-count")).toContainText("5 名選択中");
+  await expect(page.locator(".capture-group-count")).toContainText(
+    "5 名選択中",
+  );
 
   // 5th checkbox (index 4) should be disabled since we're at max
   const fifthCheckbox = checkboxes.nth(4);

@@ -9,7 +9,10 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const config = loginConfig();
   if (config === null) {
-    return NextResponse.json({ error: { code: "LOGIN_NOT_CONFIGURED" } }, { status: 404 });
+    return NextResponse.json(
+      { error: { code: "LOGIN_NOT_CONFIGURED" } },
+      { status: 404 },
+    );
   }
   const { location, cookies } = await finishLogin(request, config);
   const response = NextResponse.redirect(location, 302);

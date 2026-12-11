@@ -18,7 +18,9 @@ function task(
   pendingRequestId: string | null = null,
 ): TaskView {
   return {
-    blocked: continuation === "waits_for_judgment" || continuation === "unknown_dependency",
+    blocked:
+      continuation === "waits_for_judgment" ||
+      continuation === "unknown_dependency",
     continuation,
     pendingRequestId,
     task: { projectRef: "project-demo-a", taskId, title, workKind },
@@ -26,8 +28,20 @@ function task(
 }
 
 const TASKS: TaskView[] = [
-  task("task-01", "検証手順書の下書き（合成）", "preparation", "safe_preparation", "jdg-1"),
-  task("task-02", "データセットBの検証実行（合成）", "dependent", "waits_for_judgment", "jdg-1"),
+  task(
+    "task-01",
+    "検証手順書の下書き（合成）",
+    "preparation",
+    "safe_preparation",
+    "jdg-1",
+  ),
+  task(
+    "task-02",
+    "データセットBの検証実行（合成）",
+    "dependent",
+    "waits_for_judgment",
+    "jdg-1",
+  ),
   task("task-03", "環境構築の確認（合成）", null, "unknown_dependency"),
 ];
 
@@ -52,7 +66,9 @@ describe("work that can continue", () => {
   it("shows each task with how it is treated, and stops the ones nobody classified", async () => {
     mockFetch(routes());
     renderWithClient(<DfiWorkspace />);
-    const table = await screen.findByRole("table", { name: "作業ごとの進め方" });
+    const table = await screen.findByRole("table", {
+      name: "作業ごとの進め方",
+    });
     expect(table).toHaveTextContent("判断を待たずに進められる準備作業");
     expect(table).toHaveTextContent("判断を待つ");
     expect(table).toHaveTextContent("依存が不明のため止める");
@@ -64,7 +80,8 @@ describe("work that can continue", () => {
     renderWithClient(<DfiWorkspace />);
     await screen.findByRole("table", { name: "作業ごとの進め方" });
     const rows = screen.getAllByRole("row");
-    const row = (title: string) => rows.find((r) => r.textContent?.includes(title))!;
+    const row = (title: string) =>
+      rows.find((r) => r.textContent?.includes(title))!;
     expect(row("環境構築の確認")).not.toHaveTextContent("進められる");
     expect(row("データセットBの検証実行")).not.toHaveTextContent("進められる");
     expect(row("検証手順書の下書き")).toHaveTextContent("進められる");
@@ -74,7 +91,9 @@ describe("work that can continue", () => {
     mockFetch(routes());
     renderWithClient(<DfiWorkspace />);
     await screen.findByRole("table", { name: "作業ごとの進め方" });
-    expect(screen.getAllByRole("button", { name: "依頼を開く" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "依頼を開く" })).toHaveLength(
+      2,
+    );
     const unknown = screen
       .getAllByRole("row")
       .find((r) => r.textContent?.includes("環境構築の確認"))!;
@@ -84,7 +103,9 @@ describe("work that can continue", () => {
   it("offers no way to change a task or to start work", async () => {
     mockFetch(routes());
     renderWithClient(<DfiWorkspace />);
-    const table = await screen.findByRole("table", { name: "作業ごとの進め方" });
+    const table = await screen.findByRole("table", {
+      name: "作業ごとの進め方",
+    });
     expect(table.querySelectorAll("select, input, textarea")).toHaveLength(0);
     expect(screen.queryByRole("button", { name: /開始|実行|着手/ })).toBeNull();
   });

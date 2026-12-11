@@ -1,24 +1,24 @@
 {
- "datasets": [
-  {
-   "datasetId": "demo-five",
-   "name": "5人デモ（大阪3・名古屋1・東京1）",
-   "description": "顧客調整・AI設計・要件・QA・知識移転の5 Role。架空データ。",
-   "asOf": "2026-11-09",
-   "projectCount": 1,
-   "roleCount": 5,
-   "personCount": 5,
-   "isFictitious": true
-  },
-  {
-   "datasetId": "demo-extended",
-   "name": "PoV規模デモ（15名・3案件・12 Role）",
-   "description": "PoV規模の架空データ。Stretch を許可する Role は含まない。",
-   "asOf": "2026-11-09",
-   "projectCount": 3,
-   "roleCount": 12,
-   "personCount": 15,
-   "isFictitious": true
-  }
- ]
+  "datasets": [
+    {
+      "datasetId": "demo-five",
+      "name": "5人デモ（大阪3・名古屋1・東京1）",
+      "description": "顧客調整・AI設計・要件・QA・知識移転の5 Role。架空データ。",
+      "asOf": "2026-11-09",
+      "projectCount": 1,
+      "roleCount": 5,
+      "personCount": 5,
+      "isFictitious": true
+    },
+    {
+      "datasetId": "demo-extended",
+      "name": "PoV規模デモ（15名・3案件・12 Role）",
+      "description": "PoV規模の架空データ。Stretch を許可する Role は含まない。",
+      "asOf": "2026-11-09",
+      "projectCount": 3,
+      "roleCount": 12,
+      "personCount": 15,
+      "isFictitious": true
+    }
+  ]
 }

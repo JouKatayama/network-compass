@@ -55,7 +55,11 @@ export default function PersonPage({
 }) {
   const { personId } = use(params);
 
-  const { data: detail, isLoading, isError } = useQuery({
+  const {
+    data: detail,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["person", personId],
     queryFn: ({ signal }) => fetchPersonDetail(personId, signal),
   });
@@ -70,7 +74,8 @@ export default function PersonPage({
   }, [detail, projectSkillNames]);
 
   const introIntermediary = useMemo(() => {
-    if (!detail || detail.relationship.connectionType !== "TWO_HOP") return null;
+    if (!detail || detail.relationship.connectionType !== "TWO_HOP")
+      return null;
     const path = detail.connectionPaths[0];
     if (!path || path.length < 3) return null;
     const match = detail.commonContext.mutualConnections?.find(
@@ -92,7 +97,10 @@ export default function PersonPage({
         {isLoading && (
           <div className="person-page-state">
             <div className="loading-orbit">
-              <span /><span /><span /><span />
+              <span />
+              <span />
+              <span />
+              <span />
             </div>
             <p>読み込み中…</p>
           </div>
@@ -123,7 +131,9 @@ export default function PersonPage({
                 )}
               </div>
               <div className="person-page-identity">
-                <h1 className="person-page-name">{detail.person.displayName}</h1>
+                <h1 className="person-page-name">
+                  {detail.person.displayName}
+                </h1>
                 {detail.person.role && (
                   <p className="person-page-role">{detail.person.role}</p>
                 )}
@@ -133,28 +143,40 @@ export default function PersonPage({
                   </p>
                 )}
                 {detail.person.location && (
-                  <p className="person-page-location">{detail.person.location}</p>
+                  <p className="person-page-location">
+                    {detail.person.location}
+                  </p>
                 )}
                 <div className="person-page-badges">
                   {detail.relationship.label && (
-                    <span className={`relationship-badge relationship-${detail.relationship.state?.toLowerCase() ?? "potential"}`}>
+                    <span
+                      className={`relationship-badge relationship-${detail.relationship.state?.toLowerCase() ?? "potential"}`}
+                    >
                       {detail.relationship.label}
                     </span>
                   )}
                   {detail.relationship.state && (
                     <span className="relationship-badge relationship-state-tag">
-                      {STATE_LABEL[detail.relationship.state] ?? detail.relationship.state}
+                      {STATE_LABEL[detail.relationship.state] ??
+                        detail.relationship.state}
                     </span>
                   )}
                 </div>
-              {matchedProjectSkills.length > 0 && (
-                <div className="person-project-skill-row" aria-label="案件に関連するスキル">
-                  <span className="person-project-skill-label">案件関連スキル</span>
-                  {matchedProjectSkills.map((s) => (
-                    <span key={s} className="person-project-skill-chip">{s}</span>
-                  ))}
-                </div>
-              )}
+                {matchedProjectSkills.length > 0 && (
+                  <div
+                    className="person-project-skill-row"
+                    aria-label="案件に関連するスキル"
+                  >
+                    <span className="person-project-skill-label">
+                      案件関連スキル
+                    </span>
+                    {matchedProjectSkills.map((s) => (
+                      <span key={s} className="person-project-skill-chip">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </section>
 
@@ -174,7 +196,8 @@ export default function PersonPage({
                   <div className="person-page-dl-row">
                     <dt>既知の期間</dt>
                     <dd>
-                      {Math.floor(detail.relationship.knownDurationDays / 30)}ヶ月以上
+                      {Math.floor(detail.relationship.knownDurationDays / 30)}
+                      ヶ月以上
                     </dd>
                   </div>
                 )}
@@ -192,8 +215,15 @@ export default function PersonPage({
               <section className="person-page-section intro-path-section">
                 <h2 className="person-page-section-title">紹介パス</h2>
                 <div className="intro-path-card">
-                  <p className="intro-path-via">{introIntermediary}さんを通じてつながれます</p>
-                  <button className="intro-path-btn" disabled type="button" title="近日対応予定">
+                  <p className="intro-path-via">
+                    {introIntermediary}さんを通じてつながれます
+                  </p>
+                  <button
+                    className="intro-path-btn"
+                    disabled
+                    type="button"
+                    title="近日対応予定"
+                  >
                     {introIntermediary}さんに紹介を依頼する
                   </button>
                 </div>
@@ -201,12 +231,10 @@ export default function PersonPage({
             )}
 
             {/* ── Common context ── */}
-            {(
-              (detail.commonContext.projects?.length ?? 0) > 0 ||
+            {((detail.commonContext.projects?.length ?? 0) > 0 ||
               (detail.commonContext.communities?.length ?? 0) > 0 ||
               (detail.commonContext.activities?.length ?? 0) > 0 ||
-              (detail.commonContext.mutualConnections?.length ?? 0) > 0
-            ) && (
+              (detail.commonContext.mutualConnections?.length ?? 0) > 0) && (
               <section className="person-page-section">
                 <h2 className="person-page-section-title">共通のつながり</h2>
                 {(detail.commonContext.projects?.length ?? 0) > 0 && (
@@ -214,7 +242,9 @@ export default function PersonPage({
                     <p className="person-page-context-label">プロジェクト</p>
                     <ul className="person-page-chip-list">
                       {detail.commonContext.projects!.map((p) => (
-                        <li key={p.id} className="person-page-chip">{p.name}</li>
+                        <li key={p.id} className="person-page-chip">
+                          {p.name}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -224,7 +254,9 @@ export default function PersonPage({
                     <p className="person-page-context-label">コミュニティ</p>
                     <ul className="person-page-chip-list">
                       {detail.commonContext.communities!.map((c) => (
-                        <li key={c.id} className="person-page-chip">{c.name}</li>
+                        <li key={c.id} className="person-page-chip">
+                          {c.name}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -234,7 +266,9 @@ export default function PersonPage({
                     <p className="person-page-context-label">活動</p>
                     <ul className="person-page-chip-list">
                       {detail.commonContext.activities!.map((a) => (
-                        <li key={a.id} className="person-page-chip">{a.name}</li>
+                        <li key={a.id} className="person-page-chip">
+                          {a.name}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -244,7 +278,9 @@ export default function PersonPage({
                     <p className="person-page-context-label">共通のつながり</p>
                     <ul className="person-page-chip-list">
                       {detail.commonContext.mutualConnections!.map((m) => (
-                        <li key={m.personId} className="person-page-chip">{m.displayName}</li>
+                        <li key={m.personId} className="person-page-chip">
+                          {m.displayName}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -261,9 +297,13 @@ export default function PersonPage({
                     <li key={i} className="person-page-timeline-item">
                       <span className="person-page-timeline-dot" />
                       <div className="person-page-timeline-body">
-                        <p className="person-page-timeline-title">{item.title}</p>
+                        <p className="person-page-timeline-title">
+                          {item.title}
+                        </p>
                         {item.context && (
-                          <p className="person-page-timeline-context">{item.context.name}</p>
+                          <p className="person-page-timeline-context">
+                            {item.context.name}
+                          </p>
                         )}
                         <p className="person-page-timeline-date">
                           {formatDate(item.occurredAt)}

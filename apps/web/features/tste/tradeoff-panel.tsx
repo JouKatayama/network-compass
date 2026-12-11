@@ -42,7 +42,10 @@ export function metricRows(m: ObjectiveMetrics): MetricRow[] {
     { label: "拠点数", value: `${m.distinctLocations}` },
     {
       label: "最短のコアタイム重複",
-      value: m.minCoreOverlapHours === null ? "—（1人のみ）" : `${m.minCoreOverlapHours} 時間`,
+      value:
+        m.minCoreOverlapHours === null
+          ? "—（1人のみ）"
+          : `${m.minCoreOverlapHours} 時間`,
     },
   ];
 }

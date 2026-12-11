@@ -12,7 +12,10 @@ export function FailurePanel({
   const failure = stored.run.failure;
   if (!failure) return null;
   return (
-    <section aria-labelledby="tste-failure-heading" className="tste-card tste-card--violation">
+    <section
+      aria-labelledby="tste-failure-heading"
+      className="tste-card tste-card--violation"
+    >
       <h3 id="tste-failure-heading">案を生成できませんでした</h3>
       <p>
         <strong>{reasonLabel(failure.reasonCode)}</strong>

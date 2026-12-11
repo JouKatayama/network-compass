@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import {
@@ -294,10 +290,18 @@ export function RequestDetail({ id }: { id: string }) {
 
         {mine && r.status === "draft" ? (
           <div className="tste-actions-row">
-            <button disabled={busy} onClick={() => run({ kind: "submit" })} type="button">
+            <button
+              disabled={busy}
+              onClick={() => run({ kind: "submit" })}
+              type="button"
+            >
               提出する
             </button>
-            <button disabled={busy} onClick={() => run({ kind: "cancel" })} type="button">
+            <button
+              disabled={busy}
+              onClick={() => run({ kind: "cancel" })}
+              type="button"
+            >
               取り消す
             </button>
           </div>
@@ -361,11 +365,17 @@ export function RequestDetail({ id }: { id: string }) {
         ) : null}
 
         {mine &&
-        ["pending_review", "needs_information", "escalation_requested"].includes(
-          r.status,
-        ) ? (
+        [
+          "pending_review",
+          "needs_information",
+          "escalation_requested",
+        ].includes(r.status) ? (
           <div className="tste-actions-row">
-            <button disabled={busy} onClick={() => run({ kind: "withdraw" })} type="button">
+            <button
+              disabled={busy}
+              onClick={() => run({ kind: "withdraw" })}
+              type="button"
+            >
               取り下げる
             </button>
             {r.status === "pending_review" ? (
@@ -391,7 +401,8 @@ export function RequestDetail({ id }: { id: string }) {
           <>
             {view.viaDelegation ? (
               <p className="tste-warning" role="note">
-                記録された委任（{view.viaDelegation}）に基づく、代理としての審査です。委任の範囲は案件・レベル・期間で限られ、記録には代理であることが残ります。
+                記録された委任（{view.viaDelegation}
+                ）に基づく、代理としての審査です。委任の範囲は案件・レベル・期間で限られ、記録には代理であることが残ります。
               </p>
             ) : null}
             <p className="tste-warning" role="note">
@@ -411,7 +422,10 @@ export function RequestDetail({ id }: { id: string }) {
               <button
                 disabled={busy}
                 onClick={() =>
-                  run({ expectedRevision: r.revision, kind: "record-agreement" })
+                  run({
+                    expectedRevision: r.revision,
+                    kind: "record-agreement",
+                  })
                 }
                 type="button"
               >

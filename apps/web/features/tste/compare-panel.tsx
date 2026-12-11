@@ -52,38 +52,53 @@ export function ComparePanel({
             <tr>
               <th scope="row">判定</th>
               {scenarios.map((s) => (
-                <td key={s.scenarioId}>{FEASIBILITY_LABEL[s.evaluation.feasibility]}</td>
+                <td key={s.scenarioId}>
+                  {FEASIBILITY_LABEL[s.evaluation.feasibility]}
+                </td>
               ))}
             </tr>
             {stored.roles.map((role) => {
               const names = scenarios.map((s) =>
                 lookup.personName(
-                  s.proposal.assignments.find((a) => a.roleId === role.roleId)?.personId,
+                  s.proposal.assignments.find((a) => a.roleId === role.roleId)
+                    ?.personId,
                 ),
               );
               const differs = new Set(names).size > 1;
               return (
-                <tr className={differs ? "tste-differs" : undefined} key={role.roleId}>
+                <tr
+                  className={differs ? "tste-differs" : undefined}
+                  key={role.roleId}
+                >
                   <th scope="row">{role.title}</th>
                   {names.map((name, index) => (
                     <td key={scenarios[index]?.scenarioId}>
                       {name}
-                      {differs ? <span className="sr-only">（案により異なる）</span> : null}
+                      {differs ? (
+                        <span className="sr-only">（案により異なる）</span>
+                      ) : null}
                     </td>
                   ))}
                 </tr>
               );
             })}
             {(metricTable[0] ?? []).map((row, rowIndex) => {
-              const values = metricTable.map((rows) => rows[rowIndex]?.value ?? "");
+              const values = metricTable.map(
+                (rows) => rows[rowIndex]?.value ?? "",
+              );
               const differs = new Set(values).size > 1;
               return (
-                <tr className={differs ? "tste-differs" : undefined} key={row.label}>
+                <tr
+                  className={differs ? "tste-differs" : undefined}
+                  key={row.label}
+                >
                   <th scope="row">{row.label}</th>
                   {values.map((value, index) => (
                     <td key={scenarios[index]?.scenarioId}>
                       {value}
-                      {differs ? <span className="sr-only">（案により異なる）</span> : null}
+                      {differs ? (
+                        <span className="sr-only">（案により異なる）</span>
+                      ) : null}
                     </td>
                   ))}
                 </tr>
@@ -92,7 +107,9 @@ export function ComparePanel({
           </tbody>
         </table>
       </div>
-      <p className="tste-muted tste-note">色付きの行は、案によって値が異なる項目です。</p>
+      <p className="tste-muted tste-note">
+        色付きの行は、案によって値が異なる項目です。
+      </p>
     </section>
   );
 }

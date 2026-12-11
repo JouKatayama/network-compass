@@ -1,15 +1,15 @@
 {
- "requests": [
-  {
-   "requestId": "req-483bd30f0cca",
-   "offerId": "offer-a-ai-review",
-   "expertPseudonym": "Aさん（架空）",
-   "roleId": "role-ai-design",
-   "roleTitle": "AI設計",
-   "hoursPerWeek": 2.0,
-   "acceptanceStatus": "pending",
-   "createdAt": "2026-11-13T08:34:15.930840Z",
-   "answeredAt": null
-  }
- ]
+  "requests": [
+    {
+      "requestId": "req-483bd30f0cca",
+      "offerId": "offer-a-ai-review",
+      "expertPseudonym": "Aさん（架空）",
+      "roleId": "role-ai-design",
+      "roleTitle": "AI設計",
+      "hoursPerWeek": 2.0,
+      "acceptanceStatus": "pending",
+      "createdAt": "2026-11-13T08:34:15.930840Z",
+      "answeredAt": null
+    }
+  ]
 }
