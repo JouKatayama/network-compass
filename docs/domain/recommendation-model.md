@@ -51,7 +51,7 @@ Reason codes serve as the machine-readable evidence basis. The UI must map at le
 
 ## Effect × Confidence sorting
 
-> **Under review:** [ADR-020](../architecture/adr/ADR-020-recommendation-order-and-wording.md) (Proposed) proposes to stop sorting across categories and to give INVESTMENT an order with no rank. Not implemented; this section still describes the current code.
+> **Superseded in part (2026-12-11):** [ADR-020](../architecture/adr/ADR-020-recommendation-order-and-wording.md) was adopted provisionally and implemented. The API no longer sorts across categories (the blended list is grouped RECONNECT, then DISCOVER), the Effect × Confidence table below is gone from the code, INVESTMENT is a fixed weekly shuffle with factual text, and DISCOVER no longer counts mutual connections. The text below describes the earlier design.
 
 
 When ranking candidates across categories, use a two-axis framework:

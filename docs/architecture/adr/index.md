@@ -31,6 +31,6 @@ Proposed (not yet approved):
 - ADR-018 Decision Flow Intelligence (DFI) as a separate bounded context — **Proposed; S0-S4 implemented behind flags (S0 2026-11-17, S1-S4 2026-11-18); not an approval of the ADR**
 - ADR-019 How to measure the effect of recommendations (IRA) without a personal behaviour log — **Proposed (2026-11-28); option B adopted provisionally by the user (HC-R4 exception for the PoV, consenting participants, aggregates only); the pure core, storage (3 tables) and an offline operator command are built, with no API or screen that reads it; not for real data until Privacy and the Network owner confirm**
 
-- ADR-020 Order and wording of recommendations (no person rank or prospect; INVESTMENT order and text, cross-category sort, DISCOVER mutual connections) — **Proposed (2026-12-04); nothing implemented**
+- ADR-020 Order and wording of recommendations (no person rank or prospect; INVESTMENT order and text, cross-category sort, DISCOVER mutual connections) — **Proposed (2026-12-04); R-1 to R-5 adopted provisionally by the user on 2026-12-11 and implemented (R-5 needs a Privacy and Network check before real data); not an approval of the ADR**
 
 Any conflicting architectural change requires a new ADR proposal.
