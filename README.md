@@ -58,7 +58,10 @@ npx next dev --hostname 127.0.0.1 --port 3000
 
 Team Context (`NETWORK_COMPASS_TCI`), Decision Flow (`NETWORK_COMPASS_DFI`) and the extra Team
 Design scenarios (`NETWORK_COMPASS_TSTE_V3_SCENARIOS`) are off by default; the screens for them
-say so when they are off. Real people, real data and a real sign-in are not connected; the
+say so when they are off. Docker Compose passes these three switches through (set them in `.env`),
+but its web container runs in production mode, which refuses the demo identity: with Compose the
+screens appear and their data is refused ("identity not configured") until a real sign-in is set
+up. Use the steps above to see them working on synthetic data. Real people, real data and a real sign-in are not connected; the
 identity is a development persona and a demo header (ADR-016). Not for production use.
 
 Compose waits for PostgreSQL, upgrades the Alembic schema, starts the API, and then starts

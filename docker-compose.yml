@@ -30,6 +30,11 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-network_compass}:${POSTGRES_PASSWORD:-network_compass_local}@db:5432/${POSTGRES_DB:-network_compass}
+      # Passed through only when set in the shell or in .env; unset means the code's own default,
+      # which keeps these features off.
+      NETWORK_COMPASS_TCI:
+      NETWORK_COMPASS_DFI:
+      NETWORK_COMPASS_TSTE_V3_SCENARIOS:
     healthcheck:
       test:
         [
@@ -54,6 +59,10 @@ services:
         condition: service_healthy
     environment:
       NETWORK_COMPASS_API_INTERNAL_URL: http://api:8000
+      # The web side reads the same switches to show or hide the screens (unset means off).
+      NETWORK_COMPASS_TCI:
+      NETWORK_COMPASS_DFI:
+      NETWORK_COMPASS_TSTE_V3_SCENARIOS:
     healthcheck:
       test:
         [
