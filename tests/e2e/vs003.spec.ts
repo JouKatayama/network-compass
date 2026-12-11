@@ -26,7 +26,7 @@ test("home screen renders heading and navigation (NC-012)", async ({
     page.getByRole("heading", { level: 1, name: "おかえりなさい" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "My Network を開く" }),
+    page.getByRole("link", { name: "マイネットワークを開く" }),
   ).toBeVisible();
 });
 
@@ -38,7 +38,7 @@ test("RECONNECT section appears with recommendation cards (NC-012)", async ({
     name: /再びつながりたい人/,
   });
   await expect(reconnect).toBeVisible({ timeout: 10_000 });
-  const cards = reconnect.locator(".rec-card");
+  const cards = reconnect.locator(".rec-reconnect-item");
   await expect(cards).toHaveCount(await cards.count());
   expect(await cards.count()).toBeGreaterThan(0);
 });
@@ -51,7 +51,7 @@ test("DISCOVER section appears with recommendation cards (NC-013)", async ({
     name: /新しくつながれそうな人/,
   });
   await expect(discover).toBeVisible({ timeout: 10_000 });
-  const cards = discover.locator(".rec-card");
+  const cards = discover.locator(".ramp-home-card");
   expect(await cards.count()).toBeGreaterThan(0);
 });
 
@@ -81,7 +81,7 @@ test("clicking RECONNECT card navigates to /network with focus param (NC-012)", 
   await page.goto("/");
   const reconnect = page.getByRole("region", { name: /再びつながりたい人/ });
   await expect(reconnect).toBeVisible({ timeout: 10_000 });
-  const firstCard = reconnect.locator(".rec-card").first();
+  const firstCard = reconnect.locator(".rec-reconnect-item").first();
   await firstCard.getByRole("button").click();
   await expect(page).toHaveURL(/\/network\?focus=/);
 });
@@ -112,7 +112,7 @@ test("/ramp renders ramp page for eligible new joiner (NC-015)", async ({
           {
             person: {
               personId: "00000000-0000-0000-0000-000000000201",
-              displayName: "Synthetic Person P201",
+              displayName: "Shibuya Yohei",
               role: "Analyst",
             },
             reasonCodes: ["ORG_PROXIMITY"],
@@ -160,10 +160,10 @@ test("capture form shows initial candidates without search input (NC-017)", asyn
 }) => {
   await page.goto("/network");
   const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("P018");
-  await page.getByRole("option", { name: /Synthetic Person P018/ }).click();
+  await search.fill("Shimizu");
+  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
   await expect(
-    page.getByRole("heading", { level: 2, name: "Synthetic Person P018" }),
+    page.getByRole("heading", { level: 2, name: "Shimizu Emi" }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: /接点を記録/ }).click();
@@ -183,13 +183,13 @@ test("capture form anchor person is pre-selected and cannot be deselected (NC-01
 }) => {
   await page.goto("/network");
   const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("P018");
-  await page.getByRole("option", { name: /Synthetic Person P018/ }).click();
+  await search.fill("Shimizu");
+  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
   await page.getByRole("button", { name: /接点を記録/ }).click();
 
   // Anchor (P018) shown as chip — not a checkbox
   await expect(page.locator(".capture-group-anchor")).toContainText(
-    "Synthetic Person P018",
+    "Shimizu Emi",
   );
   // Counter starts at 1 (anchor always selected)
   await expect(page.locator(".capture-group-count")).toContainText(
@@ -202,8 +202,8 @@ test("capture form allows selecting additional people via checkbox (NC-016)", as
 }) => {
   await page.goto("/network");
   const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("P018");
-  await page.getByRole("option", { name: /Synthetic Person P018/ }).click();
+  await search.fill("Shimizu");
+  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
   await page.getByRole("button", { name: /接点を記録/ }).click();
 
   // Wait for candidates to appear (NC-017 fix)
@@ -252,8 +252,8 @@ test("capture form enforces 5-person maximum (NC-016)", async ({ page }) => {
 
   await page.goto("/network");
   const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("P018");
-  await page.getByRole("option", { name: /Synthetic Person P018/ }).click();
+  await search.fill("Shimizu");
+  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
   await page.getByRole("button", { name: /接点を記録/ }).click();
 
   const candidateList = page.getByRole("list", { name: "検索結果" });

@@ -31,16 +31,14 @@ test("P001 remembers P018 and reaches P067 without fabricated history", async ({
   await page.goto("/network");
 
   const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("P018");
-  await page.getByRole("option", { name: /Synthetic Person P018/ }).click();
+  await search.fill("Shimizu");
+  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
 
+  await expect(page.getByRole("dialog", { name: /Shimizu Emi/ })).toBeFocused();
   await expect(
-    page.getByRole("dialog", { name: /Synthetic Person P018/ }),
-  ).toBeFocused();
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Synthetic Person P018" }),
+    page.getByRole("heading", { level: 2, name: "Shimizu Emi" }),
   ).toBeVisible();
-  await expect(page.locator(".relationship-badge")).toHaveText(
+  await expect(page.locator(".relationship-badge").first()).toHaveText(
     "久しぶりのつながり",
   );
   await expect(page.locator(".timeline-list")).toContainText("Project");
@@ -56,28 +54,26 @@ test("P001 remembers P018 and reaches P067 without fabricated history", async ({
   ).toBeDisabled();
   await expect(page.getByLabel("38人を表示。全体92人")).toBeVisible();
 
-  await search.fill("P067");
+  await search.fill("Otani");
   await expect(
-    page.getByRole("option", { name: /Synthetic Person P067/ }),
+    page.getByRole("option", { name: /Otani Nobuhiro/ }),
   ).toBeVisible();
   await search.press("ArrowDown");
   await search.press("Enter");
 
   await expect(
-    page.getByRole("dialog", { name: /Synthetic Person P067/ }),
+    page.getByRole("dialog", { name: /Otani Nobuhiro/ }),
   ).toBeFocused();
   await expect(
-    page.getByRole("heading", { level: 2, name: "Synthetic Person P067" }),
+    page.getByRole("heading", { level: 2, name: "Otani Nobuhiro" }),
   ).toBeVisible();
-  await expect(page.locator(".relationship-badge")).toHaveText(
+  await expect(page.locator(".relationship-badge").first()).toHaveText(
     "まだ直接話したことはありません",
   );
   await expect(page.locator(".connection-path")).toContainText(
-    "Synthetic Person P001",
+    "Nakamura Takashi",
   );
-  await expect(page.locator(".connection-path")).toContainText(
-    "Synthetic Person P010",
-  );
+  await expect(page.locator(".connection-path")).toContainText("Yamada Haruka");
   await expect(page.locator(".timeline-section")).toContainText(
     "まだ直接話した記録はありません",
   );
@@ -171,10 +167,10 @@ test("analog capture validates, cancels, restores focus, and fits 390 CSS pixels
   await page.goto("/network");
 
   const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("P018");
-  await page.getByRole("option", { name: /Synthetic Person P018/ }).click();
+  await search.fill("Shimizu");
+  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
   await expect(
-    page.getByRole("heading", { level: 2, name: "Synthetic Person P018" }),
+    page.getByRole("heading", { level: 2, name: "Shimizu Emi" }),
   ).toBeVisible();
   const timelineCountBefore = await page.locator(".timeline-list li").count();
   const captureButton = page.getByRole("button", { name: /接点を記録/ });
@@ -197,7 +193,7 @@ test("analog capture validates, cancels, restores focus, and fits 390 CSS pixels
   await page.keyboard.press("Escape");
   await expect(captureButton).toBeFocused();
   await expect(
-    page.getByRole("heading", { level: 2, name: "Synthetic Person P018" }),
+    page.getByRole("heading", { level: 2, name: "Shimizu Emi" }),
   ).toBeVisible();
   await expect(page.locator(".timeline-list li")).toHaveCount(
     timelineCountBefore,
@@ -233,10 +229,10 @@ test("P001 records a retry-safe coffee with dormant P018 and sees RECONNECTED", 
 
   await page.goto("/network");
   const search = page.getByRole("combobox", { name: "人を検索" });
-  await search.fill("P018");
-  await page.getByRole("option", { name: /Synthetic Person P018/ }).click();
+  await search.fill("Shimizu");
+  await page.getByRole("option", { name: /Shimizu Emi/ }).click();
   await expect(
-    page.getByRole("heading", { level: 2, name: "Synthetic Person P018" }),
+    page.getByRole("heading", { level: 2, name: "Shimizu Emi" }),
   ).toBeVisible();
   const coffeeTimelineCountBefore = await page
     .getByText("コーヒーを飲みながら話しました")
@@ -259,15 +255,13 @@ test("P001 records a retry-safe coffee with dormant P018 and sees RECONNECTED", 
   await expect(page.getByRole("radio", { name: "しっかり" })).toBeChecked();
 
   await page.getByRole("button", { name: "この接点を保存" }).click();
-  await expect(page.locator(".relationship-badge")).toHaveText(
+  await expect(page.locator(".relationship-badge").first()).toHaveText(
     "再びつながった関係",
   );
   await expect(page.locator(".timeline-list")).toContainText(
     "コーヒーを飲みながら話しました",
   );
-  await expect(
-    page.getByRole("dialog", { name: /Synthetic Person P018/ }),
-  ).toBeFocused();
+  await expect(page.getByRole("dialog", { name: /Shimizu Emi/ })).toBeFocused();
   await expect(page.getByTestId("network-graph-canvas")).toBeVisible();
 
   expect(captureBodies).toHaveLength(2);
