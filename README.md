@@ -31,10 +31,35 @@ The local services are:
 
 | Service | URL or port | Purpose |
 |---|---|---|
-| Web | <http://localhost:3000> | Minimal NC-001 foundation page |
+| Web | <http://localhost:3000> | The application (home, My Network, recommendations, settings) |
 | API | <http://localhost:8000/api/v1/me/network> | Development-persona personal network endpoint |
 | API docs | <http://localhost:8000/docs> | FastAPI-generated OpenAPI UI |
 | PostgreSQL | `localhost:5432` | Local application database |
+
+## Run it without Docker (synthetic data, SQLite)
+
+This is the path that was exercised for the v7 redesign. Python 3.13 with `uv`/the API's `.venv`,
+and Node 22+ with pnpm. All data is synthetic.
+
+```bash
+# API (from services/api). The demo reset needs the synthetic-data package on the path.
+export DATABASE_URL="sqlite+pysqlite:///$PWD/local.db"
+export NETWORK_COMPASS_ENVIRONMENT=development NETWORK_COMPASS_DEVELOPMENT_PERSONA=P001
+export NETWORK_COMPASS_TCI=1            # Team Context (and its 30-day plan); omit to keep it off
+alembic upgrade head
+PYTHONPATH=".:../../tools/synthetic-data" python -m app.commands.demo_reset
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Web (from apps/web), in a second terminal
+export NETWORK_COMPASS_TCI=1
+export NETWORK_COMPASS_ALLOWED_ORIGINS=http://127.0.0.1:3000   # only if you open it by 127.0.0.1
+npx next dev --hostname 127.0.0.1 --port 3000
+```
+
+Team Context (`NETWORK_COMPASS_TCI`), Decision Flow (`NETWORK_COMPASS_DFI`) and the extra Team
+Design scenarios (`NETWORK_COMPASS_TSTE_V3_SCENARIOS`) are off by default; the screens for them
+say so when they are off. Real people, real data and a real sign-in are not connected; the
+identity is a development persona and a demo header (ADR-016). Not for production use.
 
 Compose waits for PostgreSQL, upgrades the Alembic schema, starts the API, and then starts
 the web application. Stop the stack without deleting its database volume with:
