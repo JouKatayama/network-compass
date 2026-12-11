@@ -7,10 +7,6 @@ import { useT } from "../../lib/i18n/locale-context";
 import { health as healthT } from "../../lib/i18n/translations";
 import { AppRail } from "../shared/app-rail";
 
-function pct(value: number): string {
-  return `${Math.round(value * 100)}%`;
-}
-
 export function NetworkHealthView() {
   const t = useT();
 
@@ -42,7 +38,11 @@ export function NetworkHealthView() {
     <div className="app-shell">
       <AppRail />
       <main className="health-page">
-        <div aria-busy="true" aria-label={t(healthT.loading)} className="home-state">
+        <div
+          aria-busy="true"
+          aria-label={t(healthT.loading)}
+          className="home-state"
+        >
           <div className="loading-orbit">
             <span />
             <span />
@@ -68,11 +68,6 @@ export function NetworkHealthView() {
     );
   }
 
-  const activeRatioPct = pct(data.activeRatio);
-  const strengthPct = pct(Math.min(data.avgRelationshipStrength, 1));
-  const reciprocityPct = pct(Math.min(data.avgReciprocity, 1));
-  const channelPct = pct(Math.min(data.avgChannelDiversity, 1));
-
   return (
     <div className="app-shell">
       <AppRail />
@@ -92,13 +87,17 @@ export function NetworkHealthView() {
 
           <div className="health-card">
             <span className="health-card-label">{t(healthT.activeLabel)}</span>
-            <span className="health-card-value health-card-value--accent">{data.activeCount}</span>
+            <span className="health-card-value health-card-value--accent">
+              {data.activeCount}
+            </span>
             <span className="health-card-sub">{t(healthT.activeSub)}</span>
           </div>
 
           <div className="health-card">
             <span className="health-card-label">{t(healthT.closeLabel)}</span>
-            <span className="health-card-value health-card-value--accent">{data.closeCount}</span>
+            <span className="health-card-value health-card-value--accent">
+              {data.closeCount}
+            </span>
             <span className="health-card-sub">{t(healthT.closeSub)}</span>
           </div>
 
@@ -119,7 +118,9 @@ export function NetworkHealthView() {
           </div>
 
           <div className="health-card">
-            <span className="health-card-label">{t(healthT.reconnectLabel)}</span>
+            <span className="health-card-label">
+              {t(healthT.reconnectLabel)}
+            </span>
             <span
               className={`health-card-value${data.reconnectDueCount > 0 ? " health-card-value--danger" : ""}`}
             >
@@ -130,69 +131,56 @@ export function NetworkHealthView() {
 
           <div className="health-card">
             <span className="health-card-label">{t(healthT.renewalLabel)}</span>
-            <span className="health-card-value health-card-value--accent">{data.renewalCount}</span>
+            <span className="health-card-value health-card-value--accent">
+              {data.renewalCount}
+            </span>
             <span className="health-card-sub">{t(healthT.renewalSub)}</span>
           </div>
 
           <div className="health-card">
-            <span className="health-card-label">{t(healthT.activeRatioLabel)}</span>
-            <div className="health-ratio-row">
-              <span className="health-card-value">{activeRatioPct}</span>
-              <div
-                className="health-ratio-bar-wrap"
-                role="progressbar"
-                aria-valuenow={Math.round(data.activeRatio * 100)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div className="health-ratio-bar" style={{ width: activeRatioPct }} />
-              </div>
-            </div>
+            <span className="health-card-label">
+              {t(healthT.activeRatioLabel)}
+            </span>
+            <span
+              className="health-card-value"
+              data-testid="health-active-count"
+            >
+              {data.activeCount} / {data.totalConnections}
+            </span>
             <span className="health-card-sub">{t(healthT.activeRatioSub)}</span>
           </div>
 
           <div className="health-card">
-            <span className="health-card-label">{t(healthT.strengthCardLabel)}</span>
-            <span className="health-card-value">{strengthLabel(data.avgRelationshipStrength)}</span>
-            <div
-              className="health-strength-bar-wrap"
-              role="progressbar"
-              aria-valuenow={Math.round(data.avgRelationshipStrength * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="health-strength-bar" style={{ width: strengthPct }} />
-            </div>
-            <span className="health-card-sub">{t(healthT.strengthCardSub)}</span>
+            <span className="health-card-label">
+              {t(healthT.strengthCardLabel)}
+            </span>
+            <span className="health-card-value">
+              {strengthLabel(data.avgRelationshipStrength)}
+            </span>
+            <span className="health-card-sub">
+              {t(healthT.strengthCardSub)}
+            </span>
           </div>
 
           <div className="health-card">
-            <span className="health-card-label">{t(healthT.reciprocityCardLabel)}</span>
-            <span className="health-card-value">{reciprocityLabel(data.avgReciprocity)}</span>
-            <div
-              className="health-strength-bar-wrap"
-              role="progressbar"
-              aria-valuenow={Math.round(data.avgReciprocity * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="health-strength-bar" style={{ width: reciprocityPct }} />
-            </div>
-            <span className="health-card-sub">{t(healthT.reciprocityCardSub)}</span>
+            <span className="health-card-label">
+              {t(healthT.reciprocityCardLabel)}
+            </span>
+            <span className="health-card-value">
+              {reciprocityLabel(data.avgReciprocity)}
+            </span>
+            <span className="health-card-sub">
+              {t(healthT.reciprocityCardSub)}
+            </span>
           </div>
 
           <div className="health-card">
-            <span className="health-card-label">{t(healthT.channelCardLabel)}</span>
-            <span className="health-card-value">{channelLabel(data.avgChannelDiversity)}</span>
-            <div
-              className="health-strength-bar-wrap"
-              role="progressbar"
-              aria-valuenow={Math.round(data.avgChannelDiversity * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="health-strength-bar" style={{ width: channelPct }} />
-            </div>
+            <span className="health-card-label">
+              {t(healthT.channelCardLabel)}
+            </span>
+            <span className="health-card-value">
+              {channelLabel(data.avgChannelDiversity)}
+            </span>
             <span className="health-card-sub">{t(healthT.channelCardSub)}</span>
           </div>
         </div>

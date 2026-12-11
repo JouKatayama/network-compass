@@ -5074,38 +5074,6 @@ a:focus-visible {
   font-size: 0.72rem;
   margin-top: 0.1rem;
 }
-.health-strength-bar-wrap {
-  background: var(--surface-soft);
-  border-radius: 999px;
-  height: 6px;
-  margin-top: 0.5rem;
-  overflow: hidden;
-  width: 100%;
-}
-.health-strength-bar {
-  background: var(--accent);
-  border-radius: 999px;
-  height: 100%;
-  transition: width 0.4s ease;
-}
-.health-ratio-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.health-ratio-bar-wrap {
-  background: var(--surface-soft);
-  border-radius: 999px;
-  height: 8px;
-  overflow: hidden;
-  width: 100%;
-}
-.health-ratio-bar {
-  background: var(--mint);
-  border-radius: 999px;
-  height: 100%;
-  transition: width 0.4s ease;
-}
 
 /* ── NC-038: People / Explore ───────────────────────────── */
 .explore-page {

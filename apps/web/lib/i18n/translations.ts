@@ -530,10 +530,13 @@ export const health = {
     ja: "過去30日間に再びつながった関係（アクティブには含めません）",
     en: "Reconnected in the past 30 days (not counted as active)",
   } satisfies T,
-  activeRatioLabel: { ja: "アクティブ率", en: "Active ratio" } satisfies T,
+  activeRatioLabel: {
+    ja: "アクティブな関係",
+    en: "Active relationships",
+  } satisfies T,
   activeRatioSub: {
-    ja: "アクティブ（活発・親密）÷ 総コネクション数",
-    en: "Active (active or close) ÷ total connections",
+    ja: "活発・親密の関係の数 / 総数（再会は含めません）",
+    en: "Active or close relationships / all (met-again not included)",
   } satisfies T,
   strengthCardLabel: {
     ja: "平均的な関係の充実度",
