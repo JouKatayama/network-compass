@@ -122,5 +122,7 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   edit_own_request: "自分の依頼の操作",
   review_request: "審査の操作",
   view_audit: "監査ログの閲覧",
+  view_delegations: "委任の台帳の閲覧",
+  view_policy: "判断の規則の閲覧",
   view_request: "依頼の閲覧",
 };

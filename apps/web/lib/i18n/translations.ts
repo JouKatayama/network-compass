@@ -7,6 +7,10 @@ export const nav = {
   teamDesign: { ja: "チーム設計", en: "Team Design" } satisfies T,
   teamContext: { ja: "チーム・案件", en: "Team Context" } satisfies T,
   decisionFlow: { ja: "判断・業務継続", en: "Decision Flow" } satisfies T,
+  dfiPolicies: {
+    ja: "判断の規則と委任",
+    en: "Rules and delegation",
+  } satisfies T,
   connect: { ja: "関係を深める", en: "Connect" } satisfies T,
   scout: { ja: "スカウト", en: "Scout" } satisfies T,
   networkHealth: { ja: "ネットワーク状態", en: "Network Health" } satisfies T,

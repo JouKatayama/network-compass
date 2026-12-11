@@ -10,6 +10,8 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^sources$/ },
   { method: "GET", pattern: /^tasks$/ },
   { method: "GET", pattern: /^analytics$/ },
+  { method: "GET", pattern: /^policies$/ },
+  { method: "GET", pattern: /^delegations$/ },
   { method: "POST", pattern: /^requests$/ },
   { method: "GET", pattern: /^requests\/[\w-]+$/ },
   { method: "GET", pattern: /^requests\/[\w-]+\/history$/ },

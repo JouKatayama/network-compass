@@ -31,12 +31,21 @@ class DfiAction(StrEnum):
     REVIEW_REQUEST = "review_request"
     VIEW_AUDIT = "view_audit"
     VIEW_ANALYSIS = "view_analysis"
+    VIEW_POLICY = "view_policy"
+    VIEW_DELEGATIONS = "view_delegations"
 
 
+# Everyone who can use the tool may read the rules (they say who judges what). Who may stand in for
+# whom is shown to those who review, not to every member.
 _OWN_WORK = frozenset(
-    {DfiAction.CREATE_REQUEST, DfiAction.VIEW_REQUEST, DfiAction.EDIT_OWN_REQUEST}
+    {
+        DfiAction.CREATE_REQUEST,
+        DfiAction.VIEW_REQUEST,
+        DfiAction.EDIT_OWN_REQUEST,
+        DfiAction.VIEW_POLICY,
+    }
 )
-_REVIEWING = _OWN_WORK | {DfiAction.REVIEW_REQUEST}
+_REVIEWING = _OWN_WORK | {DfiAction.REVIEW_REQUEST, DfiAction.VIEW_DELEGATIONS}
 
 # Least privilege. Administrators see the trail of what was done, never the requests themselves.
 PERMISSIONS: dict[DfiRole, frozenset[DfiAction]] = {

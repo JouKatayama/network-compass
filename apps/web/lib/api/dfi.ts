@@ -415,3 +415,72 @@ export async function actOnRequest(
   const url = `${BASE}/${encodeURIComponent(id)}/${action.kind}`;
   return readJson(await post(url, bodyFor(action)), action.kind);
 }
+
+// ---- the rules and the delegation ledger (read only) ------------------------------------------
+
+export type RuleStanding = "in_force" | "not_yet" | "ended";
+export type DelegationStanding = "active" | "not_started" | "ended" | "revoked";
+
+export interface PolicyRuleView {
+  ruleId: string;
+  decisionType: string;
+  level: JudgmentLevel;
+  ownerRole: string | null;
+  escalationOwnerRole: string | null;
+  confirmConditions: string[];
+  validFrom: string;
+  validUntil: string | null;
+  standing: RuleStanding;
+  delegable: boolean;
+}
+
+export interface PolicyView {
+  policyVersion: string;
+  asOf: string;
+  rules: PolicyRuleView[];
+  formalRoute: {
+    ruleId: string;
+    level: JudgmentLevel;
+    delegable: boolean;
+    triggers: RiskFlag[];
+  };
+  needsReview: string[];
+  note: string;
+  dataClass: "synthetic";
+  mode: "shadow";
+  disclaimer: string;
+}
+
+export interface DelegationView {
+  delegationId: string;
+  delegatorRole: string;
+  delegateRef: string;
+  projectRef: string;
+  maxLevel: JudgmentLevel;
+  validFrom: string;
+  validUntil: string;
+  basis: string;
+  standing: DelegationStanding;
+}
+
+export interface DelegationList {
+  delegations: DelegationView[];
+  asOf: string;
+  note: string;
+  dataClass: "synthetic";
+  mode: "shadow";
+  disclaimer: string;
+}
+
+export async function fetchPolicy(signal?: AbortSignal): Promise<PolicyView> {
+  return readJson(await get("/api/dfi/policies", signal), "load policy");
+}
+
+export async function fetchDelegations(
+  signal?: AbortSignal,
+): Promise<DelegationList> {
+  return readJson(
+    await get("/api/dfi/delegations", signal),
+    "load delegations",
+  );
+}

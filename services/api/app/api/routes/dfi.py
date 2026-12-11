@@ -6,6 +6,7 @@ verified identity exists (ADR-016). Nothing here approves, notifies or writes to
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Query, Request, status
@@ -16,6 +17,12 @@ from app.api.dependencies import DatabaseSession
 from app.api.errors import ApiError
 from app.auth.modes import effective_auth_mode
 from app.dfi.application.access import AccessDeniedError, AccessGate
+from app.dfi.application.policy_views import (
+    DelegationList,
+    PolicyView,
+    delegation_list,
+    policy_view,
+)
 from app.dfi.application.service import JudgmentService, UnknownRequestError
 from app.dfi.application.views import (
     AgreementBody,
@@ -264,6 +271,26 @@ def record_decline(request_id: str, body: DeclineBody, service: Service) -> Requ
 def escalate_request(request_id: str, body: EscalationBody, service: Service) -> RequestView:
     with translated():
         return service.escalate(request_id, body.reason)
+
+
+@router.get("/policies", response_model=PolicyView)
+def get_policies(gate: Gate) -> PolicyView:
+    """The versioned rules, read-only. Nothing can be changed here."""
+    try:
+        gate.require(DfiAction.VIEW_POLICY, detail="policy")
+    except AccessDeniedError:
+        raise _forbidden() from None
+    return policy_view(SYNTHETIC_POLICY_V1, datetime.now(UTC).date())
+
+
+@router.get("/delegations", response_model=DelegationList)
+def get_delegations(gate: Gate) -> DelegationList:
+    """Who may review in someone's place, from the ledger. Read-only."""
+    try:
+        gate.require(DfiAction.VIEW_DELEGATIONS, detail="delegations")
+    except AccessDeniedError:
+        raise _forbidden() from None
+    return delegation_list(SYNTHETIC_DELEGATIONS_V1, datetime.now(UTC))
 
 
 @router.get("/audit", response_model=AuditResponse)
