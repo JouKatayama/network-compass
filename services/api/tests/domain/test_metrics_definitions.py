@@ -103,8 +103,8 @@ def test_the_reconnect_recommendation_uses_the_same_eligibility_as_the_count() -
     from app.domain import metrics_definitions as metrics
     from app.domain import recommendation_engine as engine
 
-    eligible = getattr(engine, "RECONNECT_ELIGIBLE_STATES")
-    depth = getattr(engine, "RECONNECT_MIN_HISTORICAL_DEPTH")
+    eligible = engine.RECONNECT_ELIGIBLE_STATES
+    depth = engine.RECONNECT_MIN_HISTORICAL_DEPTH
     assert eligible is metrics.RECONNECT_ELIGIBLE_STATES
     assert depth == metrics.RECONNECT_MIN_HISTORICAL_DEPTH
 

@@ -3,8 +3,10 @@ from uuid import UUID
 
 from app.domain.enums import RecommendationType
 from app.domain.metrics_definitions import (
-    RECONNECT_ELIGIBLE_STATES,
-    RECONNECT_MIN_HISTORICAL_DEPTH,
+    RECONNECT_ELIGIBLE_STATES as RECONNECT_ELIGIBLE_STATES,
+)
+from app.domain.metrics_definitions import (
+    RECONNECT_MIN_HISTORICAL_DEPTH as RECONNECT_MIN_HISTORICAL_DEPTH,
 )
 from app.domain.recommendation import Recommendation, RecommendationReasonCode
 from app.domain.relationships import RelationshipProfile
