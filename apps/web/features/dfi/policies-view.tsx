@@ -52,15 +52,20 @@ function PolicySection() {
         読み込み中…
       </p>
     );
-  if (policy.isError)
+  if (policy.isError) {
+    // A refusal does not change by asking again.
+    const refused = (policy.error as { status?: number }).status === 403;
     return (
       <p className="tste-error" role="alert">
         {dfiErrorText(policy.error, "規則を読み込めませんでした。")}{" "}
-        <button onClick={() => void policy.refetch()} type="button">
-          再試行
-        </button>
+        {refused ? null : (
+          <button onClick={() => void policy.refetch()} type="button">
+            再試行
+          </button>
+        )}
       </p>
     );
+  }
   const data = policy.data;
   if (!data) return null;
   return (

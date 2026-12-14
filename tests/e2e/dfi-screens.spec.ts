@@ -1,0 +1,195 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The Decision Flow screens: the rules and delegation (UI-21), the work while a judgment is
+// pending (UI-22) and the inbox with its Decision Brief (UI-03). They need an API with synthetic
+// data and NETWORK_COMPASS_DFI on. Each test stands alone. The last one files one judgment request
+// (a write), so run this file after a fresh `make demo-reset-host` if exact counts matter elsewhere.
+
+test.setTimeout(180_000);
+
+async function as(page: Page, role: string) {
+  await page.addInitScript(
+    ([r]) => {
+      sessionStorage.setItem("dfi-role", r as string);
+      sessionStorage.setItem("dfi-actor", `e2e-${r}`);
+    },
+    [role],
+  );
+}
+
+async function noSideways(page: Page, label: string) {
+  const over = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(over, label).toBeLessThanOrEqual(0);
+}
+
+test.beforeEach(async ({ request }) => {
+  const features = await request.get("/api/dfi/features");
+  test.skip(
+    !features.ok() || !(await features.json()).dfi,
+    "Decision Flow is off",
+  );
+});
+
+test("the rules page shows the rules, L4 as not delegable, and nothing to change", async ({
+  page,
+}) => {
+  await as(page, "pl");
+  await page.goto("/dfi/policies", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("heading", { level: 1, name: "判断の規則と委任" }),
+  ).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("dfi-rule").first()).toBeVisible({
+    timeout: 60_000,
+  });
+  expect(await page.getByTestId("dfi-rule").count()).toBeGreaterThanOrEqual(4);
+  await expect(page.getByTestId("dfi-formal-route")).toContainText(
+    "委任できません",
+  );
+  await expect(
+    page.getByRole("button", { name: "規則の変更を提案する" }),
+  ).toBeDisabled();
+  await expect(page.getByTestId("dfi-delegation").first()).toContainText(
+    "いま有効",
+  );
+  await expect(page.locator("aside [aria-current='page']")).toHaveText(
+    "判断の規則と委任",
+  );
+  await page.setViewportSize({ height: 900, width: 390 });
+  await noSideways(page, "/dfi/policies at 390px");
+});
+
+test("a member reads the rules but not the delegation ledger, and an administrator reads neither", async ({
+  page,
+}) => {
+  await as(page, "member");
+  await page.goto("/dfi/policies", { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("dfi-rule").first()).toBeVisible({
+    timeout: 90_000,
+  });
+  await expect(page.getByTestId("dfi-delegations-closed")).toContainText(
+    "この立場では、委任の台帳は見られません",
+  );
+  await expect(page.getByTestId("dfi-delegation")).toHaveCount(0);
+});
+
+test("an administrator is refused the rules without a retry button", async ({
+  page,
+}) => {
+  await as(page, "admin");
+  await page.goto("/dfi/policies", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("alert").filter({ hasText: "許可されていません" }),
+  ).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("dfi-rule")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "再試行" })).toHaveCount(0);
+});
+
+test("the work page sorts tasks into four columns and offers no control", async ({
+  page,
+}) => {
+  await as(page, "pl");
+  await page.goto("/dfi/continuity", { waitUntil: "domcontentloaded" });
+  await expect(
+    page.getByRole("heading", { level: 1, name: "判断待ちの間の業務" }),
+  ).toBeVisible({ timeout: 90_000 });
+  const columns = page.getByTestId("continuity-column");
+  await expect(columns).toHaveCount(4, { timeout: 60_000 });
+  await expect(columns.locator("h2")).toContainText([
+    "判断を待つ",
+    "判断を待たずに進められる準備作業",
+    "依存が不明のため止める",
+    "判断待ちなし",
+  ]);
+  const cards = page.getByTestId("continuity-task");
+  expect(await cards.count()).toBeGreaterThan(0);
+  // Authority, deadline and dependencies are not recorded, and the page says so on every card.
+  for (const text of await cards.allTextContents()) {
+    expect(text.match(/情報未確認/g)?.length).toBe(3);
+  }
+  for (const column of await columns.all()) {
+    await expect(column.getByRole("button")).toHaveCount(0);
+  }
+  await page.setViewportSize({ height: 900, width: 390 });
+  await noSideways(page, "/dfi/continuity at 390px");
+});
+
+test("the inbox and the Brief sit side by side on a wide screen and stack below 1100px", async ({
+  page,
+  request,
+}) => {
+  // One judgment request, filed through the same door the screen uses.
+  await as(page, "pl");
+  await page.goto("/dfi", { waitUntil: "domcontentloaded" });
+  const origin = new URL(page.url()).origin;
+  // A new title each run, so the test can be run again against the same data.
+  const question = `E2E: 検証対象を追加するか ${Date.now()}`;
+  const created = await request.post("/api/dfi/requests", {
+    data: {
+      dueAt: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+      decisionType: "verification_scope_change",
+      options: ["追加する", "見送る"],
+      projectRef: "project-demo-a",
+      question,
+      sourceRefs: [],
+      taskRef: "task-02",
+    },
+    headers: {
+      "X-DFI-Actor": "e2e-member",
+      "X-DFI-Role": "member",
+      origin,
+    },
+  });
+  expect(created.status()).toBe(201);
+  const id = (await created.json()).request.requestId as string;
+  const submitted = await request.post(`/api/dfi/requests/${id}/submit`, {
+    headers: {
+      "X-DFI-Actor": "e2e-member",
+      "X-DFI-Role": "member",
+      origin,
+    },
+  });
+  expect(submitted.status()).toBe(200);
+
+  await page.setViewportSize({ height: 1000, width: 1440 });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const row = page.getByRole("button", { name: question });
+  await expect(row).toBeVisible({ timeout: 90_000 });
+  const box = async (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: Math.round(r.left), top: Math.round(r.top) };
+    });
+  await expect(page.locator(".dfi-bench-brief")).toContainText(
+    "左の受信箱から依頼を選ぶと",
+  );
+  await row.click();
+  await expect(page.getByRole("region", { name: "依頼の詳細" })).toBeVisible();
+  await expect(page.locator(".dfi-bench-brief h4")).toHaveText([
+    "何を判断するか",
+    "選択肢と根拠",
+    "リスクと期限",
+    "段階と権限",
+  ]);
+  await expect(page.locator(".dfi-bench-brief")).toContainText("情報未確認");
+  await expect(page.locator(".dfi-bench-brief")).toContainText(
+    "どれが推奨かを決めません",
+  );
+  const wideInbox = await box(".dfi-bench-inbox");
+  const wideBrief = await box(".dfi-bench-brief");
+  expect(wideBrief.left).toBeGreaterThan(wideInbox.left + 200);
+  expect(Math.abs(wideBrief.top - wideInbox.top)).toBeLessThan(5);
+  await noSideways(page, "/dfi at 1440px");
+
+  await page.setViewportSize({ height: 1000, width: 1000 });
+  await expect
+    .poll(async () => (await box(".dfi-bench-brief")).left)
+    .toBe((await box(".dfi-bench-inbox")).left);
+  expect((await box(".dfi-bench-brief")).top).toBeGreaterThan(
+    (await box(".dfi-bench-inbox")).top,
+  );
+  await noSideways(page, "/dfi at 1000px");
+  await page.setViewportSize({ height: 900, width: 390 });
+  await noSideways(page, "/dfi at 390px");
+});

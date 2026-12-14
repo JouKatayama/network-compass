@@ -221,6 +221,25 @@ describe("Rules and delegation (UI-21)", () => {
     expect(await screen.findByTestId("dfi-delegation")).toBeVisible();
   });
 
+  it("tells an administrator the rules are not theirs, without a retry button that could not help", async () => {
+    window.sessionStorage.setItem("dfi-role", "admin");
+    const refused = () =>
+      new Response(JSON.stringify({ error: { code: "DFI_FORBIDDEN" } }), {
+        headers: { "content-type": "application/json" },
+        status: 403,
+      });
+    world({
+      "/api/dfi/delegations": refused(),
+      "/api/dfi/policies": refused(),
+    });
+    renderWithClient(<PoliciesView />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "許可されていません",
+    );
+    expect(screen.queryByRole("button", { name: "再試行" })).toBeNull();
+    expect(screen.queryAllByTestId("dfi-rule")).toHaveLength(0);
+  });
+
   it("says Decision Flow is off when it is off, and asks for nothing", async () => {
     const fetchMock = world({}, false);
     renderWithClient(<PoliciesView />);
