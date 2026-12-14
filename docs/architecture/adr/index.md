@@ -33,4 +33,6 @@ Proposed (not yet approved):
 
 - ADR-020 Order and wording of recommendations (no person rank or prospect; INVESTMENT order and text, cross-category sort, DISCOVER mutual connections) — **Proposed (2026-12-04); R-1 to R-5 adopted provisionally by the user on 2026-12-11 and implemented (R-5 needs a Privacy and Network check before real data); not an approval of the ADR**
 
+- ADR-021 Storage decisions needed for Phase 2 (Decision Brief fields, task dependency/authority/deadline, source of truth for rules and delegation, personal-only data) — **Proposed (2026-12-14); a decision paper only; nothing implemented**
+
 Any conflicting architectural change requires a new ADR proposal.
