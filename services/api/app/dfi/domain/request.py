@@ -31,6 +31,12 @@ class JudgmentRequest(DfiModel):
     risk_flags: tuple[RiskFlag, ...] = ()
     options: Options = ()
     source_refs: SourceRefs = ()
+    # What the requester says the judgment is for, and what happens if nobody judges (ADR-021 S-1).
+    # Free text the requester writes: shown to the requester and to a reviewer who may read the
+    # request, kept only here, and never copied into an event, the audit or a count. No
+    # recommended option is recorded: the options are equals.
+    purpose: Text | None = None
+    impact_if_undecided: Text | None = None
     due_at: AwareDatetime
     revision: int = Field(default=1, ge=1)
     status: JudgmentStatus = JudgmentStatus.DRAFT
@@ -57,4 +63,6 @@ class RevisionContent(DfiModel):
     risk_flags: tuple[RiskFlag, ...] = ()
     options: Options = ()
     source_refs: SourceRefs = ()
+    purpose: Text | None = None
+    impact_if_undecided: Text | None = None
     due_at: AwareDatetime

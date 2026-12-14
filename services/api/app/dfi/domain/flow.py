@@ -292,6 +292,8 @@ def resubmit(
             "risk_flags": content.risk_flags,
             "options": content.options,
             "source_refs": content.source_refs,
+            "purpose": content.purpose,
+            "impact_if_undecided": content.impact_if_undecided,
             "due_at": content.due_at,
             "revision": request.revision + 1,
             "classification": classification,

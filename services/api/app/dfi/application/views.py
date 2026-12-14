@@ -19,6 +19,8 @@ class NewJudgment(DfiModel):
     risk_flags: tuple[RiskFlag, ...] = ()
     options: Options = ()
     source_refs: SourceRefs = ()
+    purpose: Text | None = None
+    impact_if_undecided: Text | None = None
     due_at: AwareDatetime
 
 

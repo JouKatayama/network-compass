@@ -55,7 +55,7 @@ function DecisionBrief({ view }: { view: RequestView }) {
           <dt>判断してほしいこと</dt>
           <dd>{r.question}</dd>
           <dt>目的</dt>
-          <dd>{UNCONFIRMED}</dd>
+          <dd>{r.purpose ?? UNCONFIRMED}</dd>
           <dt>判断の種類</dt>
           <dd>{decisionTypeLabel(r.decisionType)}</dd>
           <dt>案件 / タスク</dt>
@@ -118,7 +118,7 @@ function DecisionBrief({ view }: { view: RequestView }) {
             ) : null}
           </dd>
           <dt>判断しない場合の影響</dt>
-          <dd>{UNCONFIRMED}</dd>
+          <dd>{r.impactIfUndecided ?? UNCONFIRMED}</dd>
         </dl>
       </div>
 
@@ -251,6 +251,8 @@ export function RequestDetail({ id }: { id: string }) {
     dueAt: string;
     optionsText: string;
     sourceRefs: string[];
+    purpose: string;
+    impactIfUndecided: string;
   }>(null);
 
   const act = useMutation({
@@ -364,6 +366,15 @@ export function RequestDetail({ id }: { id: string }) {
                         question: answer.question.trim(),
                         riskFlags: answer.riskFlags,
                         sourceRefs: answer.sourceRefs,
+                        ...(answer.purpose.trim()
+                          ? { purpose: answer.purpose.trim() }
+                          : {}),
+                        ...(answer.impactIfUndecided.trim()
+                          ? {
+                              impactIfUndecided:
+                                answer.impactIfUndecided.trim(),
+                            }
+                          : {}),
                       },
                       kind: "resubmit",
                     })
@@ -386,6 +397,8 @@ export function RequestDetail({ id }: { id: string }) {
                     question: r.question,
                     riskFlags: r.riskFlags,
                     sourceRefs: r.sourceRefs,
+                    purpose: r.purpose ?? "",
+                    impactIfUndecided: r.impactIfUndecided ?? "",
                   })
                 }
                 type="button"

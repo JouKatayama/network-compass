@@ -20,6 +20,7 @@ export function localInput(date: Date): string {
 }
 
 export const MAX_OPTIONS = 5;
+export const MAX_BRIEF_TEXT = 500;
 
 /** One option per line; blank lines are ignored. */
 export function parseOptions(text: string): string[] {
@@ -52,6 +53,8 @@ export function JudgmentFields({
   dueAt,
   optionsText,
   sourceRefs,
+  purpose,
+  impactIfUndecided,
   onChange,
   idPrefix,
 }: {
@@ -61,6 +64,8 @@ export function JudgmentFields({
   dueAt: string;
   optionsText: string;
   sourceRefs: string[];
+  purpose: string;
+  impactIfUndecided: string;
   idPrefix: string;
   onChange: (
     next: Partial<{
@@ -70,6 +75,8 @@ export function JudgmentFields({
       dueAt: string;
       optionsText: string;
       sourceRefs: string[];
+      purpose: string;
+      impactIfUndecided: string;
     }>,
   ) => void;
 }) {
@@ -94,6 +101,33 @@ export function JudgmentFields({
       </label>
       <p className="tste-muted tste-note">
         健康・家庭の事情、面談や相談の内容、性格や感情についての推測、顧客や社員の実名は書かないでください。合成データの範囲で使います。
+      </p>
+      <label className="tste-field">
+        <span>目的（任意）</span>
+        <textarea
+          aria-label="目的"
+          id={`${idPrefix}-purpose`}
+          maxLength={MAX_BRIEF_TEXT}
+          onChange={(e) => onChange({ purpose: e.target.value })}
+          rows={2}
+          value={purpose}
+        />
+      </label>
+      <label className="tste-field">
+        <span>判断しない場合の影響（任意）</span>
+        <textarea
+          aria-label="判断しない場合の影響"
+          id={`${idPrefix}-impact`}
+          maxLength={MAX_BRIEF_TEXT}
+          onChange={(e) => onChange({ impactIfUndecided: e.target.value })}
+          rows={2}
+          value={impactIfUndecided}
+        />
+      </label>
+      <p className="tste-muted tste-note">
+        この 2
+        つは、依頼者と、依頼を読める審査者だけに見えます。履歴・監査・集計には写しません。{" "}
+        {MAX_BRIEF_TEXT} 文字までです。
       </p>
       <label className="tste-field">
         <span>選択肢（任意・1 行に 1 つ・最大 {MAX_OPTIONS} つ）</span>
@@ -207,6 +241,8 @@ export function NewRequestForm({
     riskFlags: [] as RiskFlag[],
     optionsText: "",
     sourceRefs: [] as string[],
+    purpose: "",
+    impactIfUndecided: "",
   });
 
   const create = useMutation({
@@ -219,6 +255,10 @@ export function NewRequestForm({
         projectRef: projectRef.trim(),
         question: fields.question.trim(),
         riskFlags: fields.riskFlags,
+        ...(fields.purpose.trim() ? { purpose: fields.purpose.trim() } : {}),
+        ...(fields.impactIfUndecided.trim()
+          ? { impactIfUndecided: fields.impactIfUndecided.trim() }
+          : {}),
         ...(taskRef.trim() ? { taskRef: taskRef.trim() } : {}),
       }),
     onSuccess: (view) => {
@@ -228,6 +268,8 @@ export function NewRequestForm({
         riskFlags: [],
         optionsText: "",
         sourceRefs: [],
+        purpose: "",
+        impactIfUndecided: "",
       }));
       void queryClient.invalidateQueries({ queryKey: ["dfi-requests"] });
       onCreated(view);

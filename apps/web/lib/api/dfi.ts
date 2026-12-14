@@ -66,6 +66,9 @@ export interface JudgmentRequest {
   riskFlags: RiskFlag[];
   options: string[];
   sourceRefs: string[];
+  /** Free text the requester wrote; null or absent when they left it out. */
+  purpose?: string | null;
+  impactIfUndecided?: string | null;
   dueAt: string;
   revision: number;
   status: JudgmentStatus;
@@ -118,6 +121,8 @@ export interface NewJudgment {
   riskFlags: RiskFlag[];
   options: string[];
   sourceRefs: string[];
+  purpose?: string;
+  impactIfUndecided?: string;
   dueAt: string;
 }
 

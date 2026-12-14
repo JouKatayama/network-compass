@@ -222,6 +222,8 @@ class JudgmentService:
             risk_flags=data.risk_flags,
             options=data.options,
             source_refs=data.source_refs,
+            purpose=data.purpose,
+            impact_if_undecided=data.impact_if_undecided,
             due_at=data.due_at,
         )
         self._requests.save(request)
