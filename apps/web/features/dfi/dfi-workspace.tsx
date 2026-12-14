@@ -239,7 +239,7 @@ function RequestList({
   });
   return (
     <section aria-labelledby="dfi-list" className="tste-card">
-      <h2 id="dfi-list">依頼の一覧</h2>
+      <h2 id="dfi-list">依頼の一覧（受信箱）</h2>
       <p className="tste-muted tste-note">
         自分の依頼と、自分の立場で審査できる依頼だけが出ます。期限の近い順です。
       </p>
@@ -264,6 +264,7 @@ function RequestList({
               <tr>
                 <th scope="col">判断してほしいこと</th>
                 <th scope="col">状態</th>
+                <th scope="col">段階</th>
                 <th scope="col">担当</th>
                 <th scope="col">期限</th>
                 <th scope="col">あなたの立場</th>
@@ -294,6 +295,13 @@ function RequestList({
                       <StatusBadge
                         presentation={STATUS_PRESENTATION[r.status]}
                       />
+                    </td>
+                    <td data-testid="dfi-inbox-level">
+                      {r.classification?.state === "needs_policy_review"
+                        ? "要確認"
+                        : r.classification?.proposedLevel
+                          ? r.classification.proposedLevel.toUpperCase()
+                          : "—"}
                     </td>
                     <td>{owner ? (OWNER_LABEL[owner] ?? owner) : "—"}</td>
                     <td>
@@ -369,14 +377,25 @@ export function DfiWorkspace() {
                 <NewRequestForm
                   onCreated={(v) => setSelected(v.request.requestId)}
                 />
-                <RequestList onSelect={setSelected} selected={selected} />
-                <TaskPanel onSelect={setSelected} />
+                <div className="dfi-bench">
+                  <div className="dfi-bench-inbox">
+                    <RequestList onSelect={setSelected} selected={selected} />
+                    <TaskPanel onSelect={setSelected} />
+                  </div>
+                  <div className="dfi-bench-brief">
+                    {selected ? (
+                      <RequestDetail id={selected} key={selected} />
+                    ) : (
+                      <p className="tste-card tste-muted" role="note">
+                        左の受信箱から依頼を選ぶと、ここに Decision
+                        Brief（何を判断するか、選択肢と根拠、リスクと期限、段階と権限）が出ます。
+                      </p>
+                    )}
+                  </div>
+                </div>
                 {enabled.data.analytics &&
                 (role === "pl" || role === "sponsor") ? (
                   <AnalyticsPanel />
-                ) : null}
-                {selected ? (
-                  <RequestDetail id={selected} key={selected} />
                 ) : null}
               </>
             )}

@@ -31,6 +31,8 @@ import {
   parseOptions,
 } from "./new-request-form";
 
+const UNCONFIRMED = "情報未確認";
+
 const NOT_REVIEWABLE_NOTE = (view: RequestView): string | null => {
   const c = view.request.classification;
   if (!view.isMine || !c) return null;
@@ -47,91 +49,121 @@ function DecisionBrief({ view }: { view: RequestView }) {
   return (
     <section aria-labelledby="dfi-brief" className="tste-card">
       <h3 id="dfi-brief">Decision Brief</h3>
-      <dl className="tste-dl">
-        <dt>判断してほしいこと</dt>
-        <dd>{r.question}</dd>
-        <dt>判断の種類</dt>
-        <dd>{decisionTypeLabel(r.decisionType)}</dd>
-        <dt>案件 / タスク</dt>
-        <dd>
-          {r.projectRef}
-          {r.taskRef ? ` / ${r.taskRef}` : ""}
-        </dd>
-        <dt>期限</dt>
-        <dd>
-          {formatDateTime(r.dueAt)}{" "}
-          {view.overdue ? (
-            <StatusBadge presentation={OVERDUE_PRESENTATION} />
+      <div className="dfi-brief-group">
+        <h4>何を判断するか</h4>
+        <dl className="tste-dl">
+          <dt>判断してほしいこと</dt>
+          <dd>{r.question}</dd>
+          <dt>目的</dt>
+          <dd>{UNCONFIRMED}</dd>
+          <dt>判断の種類</dt>
+          <dd>{decisionTypeLabel(r.decisionType)}</dd>
+          <dt>案件 / タスク</dt>
+          <dd>
+            {r.projectRef}
+            {r.taskRef ? ` / ${r.taskRef}` : ""}
+          </dd>
+        </dl>
+      </div>
+
+      <div className="dfi-brief-group">
+        <h4>選択肢と根拠</h4>
+        <dl className="tste-dl">
+          <dt>選択肢</dt>
+          <dd>
+            {r.options.length ? (
+              <>
+                <ul className="tste-muted-list">
+                  {r.options.map((o) => (
+                    <li key={o}>{o}</li>
+                  ))}
+                </ul>
+                <span className="tste-muted">
+                  同格に並べています。このツールは、どれが推奨かを決めません。
+                </span>
+              </>
+            ) : (
+              "登録なし"
+            )}
+          </dd>
+          <dt>出典</dt>
+          <dd>
+            {view.sources.length ? (
+              <ul className="tste-muted-list">
+                {view.sources.map((s) => (
+                  <li key={s.sourceId}>{s.title}</li>
+                ))}
+              </ul>
+            ) : (
+              "添付なし"
+            )}
+          </dd>
+        </dl>
+      </div>
+
+      <div className="dfi-brief-group">
+        <h4>リスクと期限</h4>
+        <dl className="tste-dl">
+          <dt>条件</dt>
+          <dd>
+            {r.riskFlags.length
+              ? r.riskFlags.map((f) => RISK_LABEL[f]).join("・")
+              : "なし"}
+          </dd>
+          <dt>期限</dt>
+          <dd>
+            {formatDateTime(r.dueAt)}{" "}
+            {view.overdue ? (
+              <StatusBadge presentation={OVERDUE_PRESENTATION} />
+            ) : null}
+          </dd>
+          <dt>判断しない場合の影響</dt>
+          <dd>{UNCONFIRMED}</dd>
+        </dl>
+      </div>
+
+      <div className="dfi-brief-group">
+        <h4>段階と権限</h4>
+        <dl className="tste-dl">
+          <dt>分類（ポリシー版 {c?.policyVersion ?? "—"}）</dt>
+          <dd>
+            {!c
+              ? "提出すると分類されます。"
+              : c.state === "needs_policy_review"
+                ? "未確定（ポリシーの確認が必要）"
+                : c.proposedLevel
+                  ? LEVEL_LABEL[c.proposedLevel]
+                  : "未確定"}
+            {c?.ownerRole
+              ? `（担当: ${OWNER_LABEL[c.ownerRole] ?? c.ownerRole}${
+                  c.escalationOwnerRole
+                    ? ` / 次の担当: ${OWNER_LABEL[c.escalationOwnerRole] ?? c.escalationOwnerRole}`
+                    : ""
+                }）`
+              : ""}
+          </dd>
+          {c?.reasonCodes.length ? (
+            <>
+              <dt>理由</dt>
+              <dd>{c.reasonCodes.map((x) => REASON_LABEL[x]).join("・")}</dd>
+            </>
           ) : null}
-        </dd>
-        <dt>選択肢</dt>
-        <dd>
-          {r.options.length ? (
-            <ul className="tste-muted-list">
-              {r.options.map((o) => (
-                <li key={o}>{o}</li>
-              ))}
-            </ul>
-          ) : (
-            "登録なし"
-          )}
-        </dd>
-        <dt>出典</dt>
-        <dd>
-          {view.sources.length ? (
-            <ul className="tste-muted-list">
-              {view.sources.map((s) => (
-                <li key={s.sourceId}>{s.title}</li>
-              ))}
-            </ul>
-          ) : (
-            "添付なし"
-          )}
-        </dd>
-        <dt>条件</dt>
-        <dd>
-          {r.riskFlags.length
-            ? r.riskFlags.map((f) => RISK_LABEL[f]).join("・")
-            : "なし"}
-        </dd>
-        <dt>版</dt>
-        <dd>第 {r.revision} 版</dd>
-        <dt>分類（ポリシー版 {c?.policyVersion ?? "—"}）</dt>
-        <dd>
-          {!c
-            ? "提出すると分類されます。"
-            : c.state === "needs_policy_review"
-              ? "未確定（ポリシーの確認が必要）"
-              : c.proposedLevel
-                ? LEVEL_LABEL[c.proposedLevel]
-                : "未確定"}
-          {c?.ownerRole
-            ? `（担当: ${OWNER_LABEL[c.ownerRole] ?? c.ownerRole}${
-                c.escalationOwnerRole
-                  ? ` / 次の担当: ${OWNER_LABEL[c.escalationOwnerRole] ?? c.escalationOwnerRole}`
-                  : ""
-              }）`
-            : ""}
-        </dd>
-        {c?.reasonCodes.length ? (
-          <>
-            <dt>理由</dt>
-            <dd>{c.reasonCodes.map((x) => REASON_LABEL[x]).join("・")}</dd>
-          </>
-        ) : null}
-        <dt>まだ確認が必要なこと</dt>
-        <dd>
-          {c?.unresolvedConditions.length
-            ? c.unresolvedConditions.join("・")
-            : "登録された条件はありません"}
-        </dd>
-        {r.reviewNote ? (
-          <>
-            <dt>審査者からの一言</dt>
-            <dd>{r.reviewNote}</dd>
-          </>
-        ) : null}
-      </dl>
+          <dt>まだ確認が必要なこと</dt>
+          <dd>
+            {c?.unresolvedConditions.length
+              ? c.unresolvedConditions.join("・")
+              : "登録された条件はありません"}
+          </dd>
+          <dt>版</dt>
+          <dd>第 {r.revision} 版</dd>
+          {r.reviewNote ? (
+            <>
+              <dt>審査者からの一言</dt>
+              <dd>{r.reviewNote}</dd>
+            </>
+          ) : null}
+        </dl>
+      </div>
       <p className="tste-muted tste-note">
         出典は、あなたが読める資料だけを表示します。権限が外れた資料は、その時点で表示されなくなります。
       </p>
