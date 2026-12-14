@@ -96,6 +96,9 @@ class ApiSettings:
     dfi_analytics: bool = False
     # DR-29: the smallest cell the analysis may show. Unset until Privacy and the Data Owner decide.
     dfi_min_cell: int | None = None
+    # ADR-021 S-3b: a file holding a read-only copy of the rules and the delegation ledger.
+    # Unset means the synthetic copy. A file that cannot be read or checked stops the start.
+    dfi_policy_file: str = ""
     # ADR-017: the TCI routes exist only when this is on.
     tci: bool = False
     # ADR-016: how the callers of TSTE and DFI are identified. Unset means "demo" outside
@@ -180,6 +183,7 @@ class ApiSettings:
             dfi_analytics=os.environ.get("NETWORK_COMPASS_DFI_ANALYTICS", "").strip().lower()
             in ("1", "true", "yes", "on"),
             dfi_min_cell=_optional_positive_int("NETWORK_COMPASS_DFI_MIN_CELL"),
+            dfi_policy_file=os.environ.get("NETWORK_COMPASS_DFI_POLICY_FILE", "").strip(),
             tci=os.environ.get("NETWORK_COMPASS_TCI", "").strip().lower()
             in ("1", "true", "yes", "on"),
             tste_auth=_auth_mode("NETWORK_COMPASS_TSTE_AUTH"),

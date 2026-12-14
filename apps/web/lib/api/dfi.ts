@@ -439,6 +439,15 @@ export interface PolicyRuleView {
   delegable: boolean;
 }
 
+/** Where a read-only copy of the rules and the ledger came from (ADR-021 S-3b). */
+export interface CopySource {
+  sourceLabel: string;
+  sourceVersion: string;
+  sourceUpdatedOn: string;
+  copiedOn: string;
+  dataClass: "synthetic";
+}
+
 export interface PolicyView {
   policyVersion: string;
   asOf: string;
@@ -450,6 +459,7 @@ export interface PolicyView {
     triggers: RiskFlag[];
   };
   needsReview: string[];
+  source: CopySource;
   note: string;
   dataClass: "synthetic";
   mode: "shadow";
@@ -471,6 +481,7 @@ export interface DelegationView {
 export interface DelegationList {
   delegations: DelegationView[];
   asOf: string;
+  source: CopySource;
   note: string;
   dataClass: "synthetic";
   mode: "shadow";

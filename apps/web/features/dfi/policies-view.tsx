@@ -7,6 +7,7 @@ import {
   fetchDelegations,
   fetchDfiFeatures,
   fetchPolicy,
+  type CopySource,
   type DelegationStanding,
   type RuleStanding,
 } from "../../lib/api/dfi";
@@ -39,6 +40,17 @@ const owner = (role: string | null) =>
   role
     ? (OWNER_LABEL[role] ?? role)
     : "正式な承認の導線（この画面には記録しません）";
+
+// The rules and the ledger are a copy: the record they come from is elsewhere and is not edited here.
+function SourceLine({ id, source }: { id: string; source: CopySource }) {
+  return (
+    <p className="tste-muted tste-note" data-testid={id}>
+      出どころ: {source.sourceLabel}（正本の版 {source.sourceVersion}
+      ・正本の更新 {source.sourceUpdatedOn}・写した日 {source.copiedOn}）。
+      ここにあるのは 読み取り専用の写しで、正本ではありません。
+    </p>
+  );
+}
 
 function PolicySection() {
   const policy = useQuery({
@@ -77,6 +89,7 @@ function PolicySection() {
             （版 {data.policyVersion}・{data.asOf} 時点）
           </span>
         </h2>
+        <SourceLine id="dfi-policy-source" source={data.source} />
         <p className="tste-muted tste-note">{data.note}</p>
         {data.needsReview.length ? (
           <p className="tste-error" data-testid="dfi-needs-review" role="note">
@@ -211,6 +224,7 @@ function DelegationSection() {
   return (
     <section aria-labelledby="dfi-delegations" className="tste-card">
       <h2 id="dfi-delegations">委任の台帳</h2>
+      <SourceLine id="dfi-delegation-source" source={data.source} />
       <p className="tste-muted tste-note">{data.note}</p>
       {data.delegations.length ? (
         <div className="tste-table-wrap">

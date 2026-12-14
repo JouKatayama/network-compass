@@ -16,6 +16,7 @@ from starlette.responses import Response
 from app.api.errors import ApiError
 from app.api.router import api_router
 from app.api.routes.dfi import analytics_router as dfi_analytics_router
+from app.api.routes.dfi import policy_copy_for
 from app.api.routes.dfi import router as dfi_router
 from app.api.routes.tci import router as tci_router
 from app.api.routes.tste_graph import router as capability_graph_router
@@ -203,6 +204,8 @@ def create_app(
     if active_settings.tste_capability_graph:
         application.include_router(capability_graph_router, prefix="/api/v1")
     if active_settings.dfi:
+        # A bad file stops the start: the rules are never replaced by something else silently.
+        application.state.dfi_policy_copy = policy_copy_for(active_settings.dfi_policy_file)
         application.include_router(dfi_router, prefix="/api/v1")
         if active_settings.dfi_analytics:
             application.include_router(dfi_analytics_router, prefix="/api/v1")

@@ -53,6 +53,11 @@ test("the rules page shows the rules, L4 as not delegable, and nothing to change
   await expect(page.getByTestId("dfi-delegation").first()).toContainText(
     "いま有効",
   );
+  // the rules and the ledger say where they came from, and that this is a copy
+  for (const id of ["dfi-policy-source", "dfi-delegation-source"]) {
+    await expect(page.getByTestId(id)).toContainText("正本の版 synthetic-v1");
+    await expect(page.getByTestId(id)).toContainText("読み取り専用の写し");
+  }
   await expect(page.locator("aside [aria-current='page']")).toHaveText(
     "判断の規則と委任",
   );

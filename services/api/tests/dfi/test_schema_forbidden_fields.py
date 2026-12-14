@@ -8,7 +8,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from app.dfi.application import policy_views
-from app.dfi.domain import analytics, enums, flow, policy, request
+from app.dfi.domain import analytics, enums, flow, policy, policy_copy, request
 from tests.dfi.support import draft
 
 FORBIDDEN_TOKENS = {
@@ -35,7 +35,7 @@ def tokens(name: str) -> set[str]:
 
 def model_classes() -> list[type[BaseModel]]:
     found: list[type[BaseModel]] = []
-    for module in (policy, request, flow, analytics, policy_views):
+    for module in (policy, policy_copy, request, flow, analytics, policy_views):
         for _, member in inspect.getmembers(module, inspect.isclass):
             if (
                 issubclass(member, BaseModel)

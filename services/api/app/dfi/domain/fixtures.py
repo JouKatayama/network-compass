@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime
 from app.dfi.domain.delegation import Delegation
 from app.dfi.domain.enums import JudgmentLevel
 from app.dfi.domain.policy import PolicyRule, PolicySet
+from app.dfi.domain.policy_copy import CopySource, PolicyCopy
 from app.dfi.domain.sources import SourceCatalog, SourceEntry
 from app.dfi.domain.work import Task, WorkKind
 
@@ -97,4 +98,17 @@ SYNTHETIC_DELEGATIONS_V1 = (
         valid_until=datetime(2030, 12, 31, tzinfo=UTC),
         basis="PL 不在期間の代理（合成）",
     ),
+)
+
+# The copy the tool starts with. It is not a copy of any real record: the label says so.
+SYNTHETIC_COPY_V1 = PolicyCopy(
+    source=CopySource(
+        source_label="合成データ（組織の正本の写しではありません）",
+        source_version="synthetic-v1",
+        source_updated_on=date(2026, 11, 1),
+        copied_on=date(2026, 11, 1),
+        data_class="synthetic",
+    ),
+    policy=SYNTHETIC_POLICY_V1,
+    delegations=SYNTHETIC_DELEGATIONS_V1,
 )

@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 
 import { PoliciesView } from "../features/dfi/policies-view";
-import type { DelegationList, PolicyView } from "../lib/api/dfi";
+import type { CopySource, DelegationList, PolicyView } from "../lib/api/dfi";
 import { mockFetch, renderWithClient } from "./tste-helpers";
 
 vi.mock("next/navigation", () => ({
@@ -16,6 +16,14 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
+const SOURCE: CopySource = {
+  copiedOn: "2026-12-05",
+  dataClass: "synthetic",
+  sourceLabel: "合成の権限表（試験用）",
+  sourceUpdatedOn: "2026-12-01",
+  sourceVersion: "copy-2",
+};
+
 const POLICY: PolicyView = {
   asOf: "2026-12-11",
   dataClass: "synthetic",
@@ -28,6 +36,7 @@ const POLICY: PolicyView = {
   },
   mode: "shadow",
   needsReview: [],
+  source: SOURCE,
   note: "ここに無い判断の種類は「要確認」になり、いちばん低い段階とは読みません。",
   policyVersion: "dfi-policy-v1",
   rules: [
@@ -88,6 +97,7 @@ const DELEGATIONS: DelegationList = {
   ],
   disclaimer: "合成データ・Shadow Mode。",
   mode: "shadow",
+  source: SOURCE,
   note: "委任は、台帳に記録があるときだけ成り立ちます。",
 };
 
@@ -208,6 +218,11 @@ describe("Rules and delegation (UI-21)", () => {
     ).toHaveTextContent("この立場では、委任の台帳は見られません");
     expect(screen.queryByRole("alert")).toBeNull();
     expect(await screen.findAllByTestId("dfi-rule")).toHaveLength(3);
+    // the rules still say where they came from; the closed ledger shows no source line
+    expect(screen.getByTestId("dfi-policy-source")).toHaveTextContent(
+      "正本の版 copy-2",
+    );
+    expect(screen.queryByTestId("dfi-delegation-source")).toBeNull();
   });
 
   it("fails the rules section with a retry and leaves the ledger alone", async () => {
@@ -249,6 +264,21 @@ describe("Rules and delegation (UI-21)", () => {
     expect(
       fetchMock.mock.calls.some(([url]) => String(url).includes("/policies")),
     ).toBe(false);
+  });
+
+  it("says where the rules and the ledger came from, and that this is a read-only copy", async () => {
+    window.sessionStorage.setItem("dfi-role", "pl");
+    world();
+    renderWithClient(<PoliciesView />);
+    await screen.findAllByTestId("dfi-rule");
+    for (const id of ["dfi-policy-source", "dfi-delegation-source"]) {
+      const line = await screen.findByTestId(id);
+      expect(line).toHaveTextContent("合成の権限表（試験用）");
+      expect(line).toHaveTextContent("正本の版 copy-2");
+      expect(line).toHaveTextContent("正本の更新 2026-12-01");
+      expect(line).toHaveTextContent("写した日 2026-12-05");
+      expect(line).toHaveTextContent("読み取り専用の写し");
+    }
   });
 
   it("uses no score, rank, percentage or the word approved", async () => {

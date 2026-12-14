@@ -14,13 +14,18 @@ from app.dfi.application.policy_views import (
 )
 from app.dfi.domain.delegation import Delegation
 from app.dfi.domain.enums import JudgmentLevel, RiskFlag
-from app.dfi.domain.fixtures import SYNTHETIC_DELEGATIONS_V1, SYNTHETIC_POLICY_V1
+from app.dfi.domain.fixtures import (
+    SYNTHETIC_COPY_V1,
+    SYNTHETIC_DELEGATIONS_V1,
+    SYNTHETIC_POLICY_V1,
+)
 from app.dfi.domain.governance import DfiAction, DfiRole, is_allowed
 from app.dfi.domain.policy import PolicyRule, PolicySet
 from tests.dfi.test_api import BASE, make_client, who
 
 TODAY = date(2026, 12, 11)
 NOW = datetime(2026, 12, 11, 9, tzinfo=UTC)
+SRC = SYNTHETIC_COPY_V1.source
 
 
 @pytest.fixture
@@ -32,7 +37,7 @@ def client() -> Iterator[TestClient]:
 
 
 def test_the_view_lists_every_rule_with_its_level_owner_and_standing() -> None:
-    view = policy_view(SYNTHETIC_POLICY_V1, TODAY)
+    view = policy_view(SYNTHETIC_POLICY_V1, TODAY, SRC)
     assert view.policy_version == "dfi-policy-v1"
     assert {r.rule_id for r in view.rules} == {r.rule_id for r in SYNTHETIC_POLICY_V1.rules}
     assert all(r.standing is RuleStanding.IN_FORCE for r in view.rules)
@@ -46,7 +51,7 @@ def test_the_view_lists_every_rule_with_its_level_owner_and_standing() -> None:
 
 
 def test_the_formal_route_is_l4_and_cannot_be_delegated_and_any_risk_flag_leads_to_it() -> None:
-    view = policy_view(SYNTHETIC_POLICY_V1, TODAY)
+    view = policy_view(SYNTHETIC_POLICY_V1, TODAY, SRC)
     assert view.formal_route.level is JudgmentLevel.L4
     assert view.formal_route.delegable is False
     assert view.formal_route.rule_id == SYNTHETIC_POLICY_V1.formal_gate_rule_id
@@ -69,7 +74,7 @@ def test_a_rule_at_l4_is_listed_as_not_delegable_and_the_others_as_delegable() -
             ),
         ),
     )  # fmt: skip
-    delegable = {r.rule_id: r.delegable for r in policy_view(policy, TODAY).rules}
+    delegable = {r.rule_id: r.delegable for r in policy_view(policy, TODAY, SRC).rules}
     assert delegable == {"formal": False, "peer": True}
 
 
@@ -89,7 +94,7 @@ def test_a_rule_not_yet_in_force_or_already_ended_says_so() -> None:
             ),
         ),
     )  # fmt: skip
-    standing = {r.rule_id: r.standing for r in policy_view(policy, TODAY).rules}
+    standing = {r.rule_id: r.standing for r in policy_view(policy, TODAY, SRC).rules}
     assert standing == {"future": RuleStanding.NOT_YET, "past": RuleStanding.ENDED}
 
 
@@ -112,12 +117,12 @@ def test_two_rules_in_force_that_disagree_are_shown_as_needing_review_not_as_the
             ),
         ),
     )  # fmt: skip
-    assert policy_view(policy, TODAY).needs_review == ("same",)
-    assert policy_view(SYNTHETIC_POLICY_V1, TODAY).needs_review == ()
+    assert policy_view(policy, TODAY, SRC).needs_review == ("same",)
+    assert policy_view(SYNTHETIC_POLICY_V1, TODAY, SRC).needs_review == ()
 
 
 def test_the_view_carries_no_person_only_roles() -> None:
-    text = policy_view(SYNTHETIC_POLICY_V1, TODAY).model_dump_json()
+    text = policy_view(SYNTHETIC_POLICY_V1, TODAY, SRC).model_dump_json()
     for needle in ("m-requester", "m-pl", "demo-peer-reviewer"):
         assert needle not in text
 
@@ -157,7 +162,7 @@ def _delegation(**changes: object) -> Delegation:
 def test_a_delegation_shows_whether_it_is_in_effect_right_now(
     changes: dict[str, object], standing: DelegationStanding
 ) -> None:
-    shown = delegation_list((_delegation(**changes),), NOW).delegations[0]
+    shown = delegation_list((_delegation(**changes),), NOW, SRC).delegations[0]
     assert shown.standing is standing
 
 

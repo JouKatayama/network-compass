@@ -15,6 +15,7 @@ from app.dfi.domain.base import DfiModel, Identifier, Text
 from app.dfi.domain.delegation import Delegation
 from app.dfi.domain.enums import JudgmentLevel, RiskFlag
 from app.dfi.domain.policy import PolicyRule, PolicySet
+from app.dfi.domain.policy_copy import CopySource
 
 UNCONFIRMED = "情報未確認"
 
@@ -51,6 +52,7 @@ class PolicyView(DfiModel):
     rules: tuple[RuleView, ...]
     formal_route: FormalRouteView
     needs_review: tuple[Identifier, ...]  # decision types whose in-force rules disagree
+    source: CopySource  # where this read-only copy came from
     note: str
     data_class: str = "synthetic"
     mode: str = "shadow"
@@ -79,6 +81,7 @@ class DelegationView(DfiModel):
 class DelegationList(DfiModel):
     delegations: tuple[DelegationView, ...]
     as_of: AwareDatetime
+    source: CopySource
     note: str
     data_class: str = "synthetic"
     mode: str = "shadow"
@@ -89,6 +92,7 @@ POLICY_NOTE = (
     "ここに無い判断の種類は「要確認」になり、いちばん低い段階とは読みません。"
     "リスクの印が 1 つでもあれば、規則にかかわらず L4（正式な承認の導線）です。"
     "この画面は規則を見せるだけで、変更はできません。"
+    "規則の正本は、組織の記録です。ここにあるのは、その写しです。"
 )
 DELEGATION_NOTE = (
     "委任は、台帳に記録があるときだけ成り立ちます。立場が上であること、同僚であることは、"
@@ -104,7 +108,7 @@ def _standing(rule: PolicyRule, on: date) -> RuleStanding:
     return RuleStanding.IN_FORCE
 
 
-def policy_view(policy: PolicySet, on: date) -> PolicyView:
+def policy_view(policy: PolicySet, on: date, source: CopySource) -> PolicyView:
     rules = tuple(
         RuleView(
             rule_id=r.rule_id,
@@ -137,6 +141,7 @@ def policy_view(policy: PolicySet, on: date) -> PolicyView:
             triggers=tuple(RiskFlag),
         ),
         needs_review=tuple(sorted(t for t, kinds in by_type.items() if len(kinds) > 1)),
+        source=source,
         note=POLICY_NOTE,
     )
 
@@ -151,7 +156,9 @@ def _delegation_standing(d: Delegation, now: datetime) -> DelegationStanding:
     return DelegationStanding.ACTIVE
 
 
-def delegation_list(delegations: tuple[Delegation, ...], now: AwareDatetime) -> DelegationList:
+def delegation_list(
+    delegations: tuple[Delegation, ...], now: AwareDatetime, source: CopySource
+) -> DelegationList:
     return DelegationList(
         delegations=tuple(
             DelegationView(
@@ -168,5 +175,6 @@ def delegation_list(delegations: tuple[Delegation, ...], now: AwareDatetime) -> 
             for d in sorted(delegations, key=lambda d: d.delegation_id)
         ),
         as_of=now,
+        source=source,
         note=DELEGATION_NOTE,
     )

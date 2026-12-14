@@ -7,6 +7,7 @@ verified identity exists (ADR-016). Nothing here approves, notifies or writes to
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Query, Request, status
@@ -17,6 +18,7 @@ from app.api.dependencies import DatabaseSession
 from app.api.errors import ApiError
 from app.auth.modes import effective_auth_mode
 from app.dfi.application.access import AccessDeniedError, AccessGate
+from app.dfi.application.policy_copy_loader import load_policy_copy
 from app.dfi.application.policy_views import (
     DelegationList,
     PolicyView,
@@ -36,13 +38,13 @@ from app.dfi.application.views import (
 from app.dfi.domain.analytics import AnalyticsReport
 from app.dfi.domain.enums import ReasonCode
 from app.dfi.domain.fixtures import (
-    SYNTHETIC_DELEGATIONS_V1,
-    SYNTHETIC_POLICY_V1,
+    SYNTHETIC_COPY_V1,
     SYNTHETIC_SOURCES_V1,
     SYNTHETIC_TASKS_V1,
 )
 from app.dfi.domain.flow import FlowError, JudgmentEvent
 from app.dfi.domain.governance import Actor, DfiAction, DfiAuditEvent, DfiRole
+from app.dfi.domain.policy_copy import PolicyCopy
 from app.dfi.domain.request import RevisionContent
 from app.dfi.domain.sources import SourceNotAvailableError, SourceView
 from app.infrastructure.persistence.dfi import (
@@ -110,16 +112,25 @@ def get_gate(
 Gate = Annotated[AccessGate, Depends(get_gate)]
 
 
+def policy_copy_for(path: str) -> PolicyCopy:
+    """The copy of the rules and the ledger to serve: the file if set, else the synthetic one.
+
+    A file that cannot be read or checked raises, so the API does not start with other rules.
+    """
+    return load_policy_copy(Path(path)) if path else SYNTHETIC_COPY_V1
+
+
 def get_service(request: Request, session: DatabaseSession, gate: Gate) -> JudgmentService:
     settings: ApiSettings = request.app.state.settings
+    copy: PolicyCopy = request.app.state.dfi_policy_copy
     return JudgmentService(
         SqlAlchemyDfiRequestStore(session),
         SqlAlchemyDfiEventStore(session),
-        SYNTHETIC_POLICY_V1,
+        copy.policy,
         gate,
         SYNTHETIC_SOURCES_V1,
         SYNTHETIC_TASKS_V1,
-        SYNTHETIC_DELEGATIONS_V1,
+        copy.delegations,
         settings.dfi_min_cell,
     )
 
@@ -274,23 +285,25 @@ def escalate_request(request_id: str, body: EscalationBody, service: Service) ->
 
 
 @router.get("/policies", response_model=PolicyView)
-def get_policies(gate: Gate) -> PolicyView:
+def get_policies(gate: Gate, request: Request) -> PolicyView:
     """The versioned rules, read-only. Nothing can be changed here."""
     try:
         gate.require(DfiAction.VIEW_POLICY, detail="policy")
     except AccessDeniedError:
         raise _forbidden() from None
-    return policy_view(SYNTHETIC_POLICY_V1, datetime.now(UTC).date())
+    copy: PolicyCopy = request.app.state.dfi_policy_copy
+    return policy_view(copy.policy, datetime.now(UTC).date(), copy.source)
 
 
 @router.get("/delegations", response_model=DelegationList)
-def get_delegations(gate: Gate) -> DelegationList:
+def get_delegations(gate: Gate, request: Request) -> DelegationList:
     """Who may review in someone's place, from the ledger. Read-only."""
     try:
         gate.require(DfiAction.VIEW_DELEGATIONS, detail="delegations")
     except AccessDeniedError:
         raise _forbidden() from None
-    return delegation_list(SYNTHETIC_DELEGATIONS_V1, datetime.now(UTC))
+    copy: PolicyCopy = request.app.state.dfi_policy_copy
+    return delegation_list(copy.delegations, datetime.now(UTC), copy.source)
 
 
 @router.get("/audit", response_model=AuditResponse)
