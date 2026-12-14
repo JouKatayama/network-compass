@@ -29,7 +29,7 @@
 | UI-18 NC18 | AI Output Review `/growth/review` | 新規 | 2 | planned | なし | — | 9: 「総合評価（AI支援）」信頼度の割合ゲージ＋事実性/妥当性/網羅性/実現可能性のスコアバ／「リスク評価：低〜中」／「承認（次の工程へ）」ボタン |
 | UI-19 NC19 | People Leadership Studio `/collaboration/leadership` | 新規 | 3 | planned | なし | — | 8: 「チームヘルス（総合）」ゲージ＋「良好」判定、エンゲージメント・心理的安全性・成長実感の／インサイト「業務負荷の高まりとストレス傾向」「学習意欲が高い」／1on1計画の氏名・顔写真・議題タグ（業務負荷・優先順位、キャリア・成長、役割・期待のす |
 | UI-20 NC20 | Enterprise Learning & ROI `/insights` | 新規 | 3 | planned | なし | TSTE Executive Overview の KPI は別（既存・集計のみ） | 9: 「推定ROI」（倍率）、前期比、部門別ROI比較／「スキル強化・向上率」「組織の能力成長」5項目の増加率／「学習のアクティブ利用率」「継続利用率」 |
-| UI-21 NC21 | Decision Rights Matrix `/dfi/policies` | 再利用+新規 | 2 | **implemented（読み取り専用。D25）** | あり | DFI のポリシー・委任（API とドメインのみ。専用画面は無い） | 8: 右上「合成データ・構想モック」だけのバッジ／役職名（上司、マネージャー、事業責任者、経営会議）を権限者として確定表示／「有効」ステータスのピルが全行に付く |
+| UI-21 NC21 | Decision Rights Matrix `/dfi/policies` | 再利用+新規 | 2 | **implemented（読み取り専用。D25。規則と委任は版つきの写し。D30）** | あり | DFI のポリシー・委任（API とドメインのみ。専用画面は無い） | 8: 右上「合成データ・構想モック」だけのバッジ／役職名（上司、マネージャー、事業責任者、経営会議）を権限者として確定表示／「有効」ステータスのピルが全行に付く |
 | UI-22 NC22 | Work Continuity Planner `/dfi/continuity` | 新規 | 2 | **implemented（表示のみ。依存・権限・期限は「情報未確認」。D26）** | 一部あり | — | 12: 円形ゲージの「業務継続の実行可能性」パーセンテージと「高い」判定／「想定の遅延」「品質への影響：軽微（リスク対応済み）」の見積り値／代替リソースの人物3名（写真、氏名、専門領域、「支援可」） |
 | UI-23 NC23 | Decision Bottleneck Analytics `/dfi/analytics` | 再利用+新規 | 3 | planned | あり | `/dfi` の分析（フラグ NETWORK_COMPASS_DFI_ANALYTICS。小セル秘匿） | 12: 「承認者別パフォーマンス」タブ／申請一覧表の「申請者」「承認者」列（顔写真・氏名）と、滞留日数での人別ソート／「承認者の直近の承認負荷」を割合で示す滞留要因（承認者の稼働率に類する値） |
 | UI-24 NC24 | Communication Bridge `/collaboration/communication` | 新規 | 2 | planned | なし | — | 10: 「CA-AIの提案」「CA-AI 3.0」という AI ラベルとキャラクター／「伝えたいポイント」の自由記述欄（会話・出来事を書き込める）／「トーンの調整」（丁寧/簡潔/カジュアル/よりフォーマル）と「メッセージのトーン調整」テ |
