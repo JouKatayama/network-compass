@@ -23,6 +23,8 @@ function task(
       continuation === "unknown_dependency",
     continuation,
     pendingRequestId,
+    plan: null,
+    readiness: { reasons: ["plan_missing"], state: "unknown" },
     task: { projectRef: "project-demo-a", taskId, title, workKind },
   };
 }

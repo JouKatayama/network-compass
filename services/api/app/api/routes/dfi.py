@@ -31,6 +31,7 @@ from app.dfi.application.views import (
     DeclineBody,
     EscalationBody,
     NewJudgment,
+    PlanBody,
     ReasonBody,
     RequestView,
     TaskView,
@@ -51,6 +52,7 @@ from app.infrastructure.persistence.dfi import (
     SqlAlchemyDfiAuditStore,
     SqlAlchemyDfiEventStore,
     SqlAlchemyDfiRequestStore,
+    SqlAlchemyDfiTaskPlanStore,
 )
 from app.settings import ApiSettings
 
@@ -132,6 +134,7 @@ def get_service(request: Request, session: DatabaseSession, gate: Gate) -> Judgm
         SYNTHETIC_TASKS_V1,
         copy.delegations,
         settings.dfi_min_cell,
+        SqlAlchemyDfiTaskPlanStore(session),
     )
 
 
@@ -216,6 +219,19 @@ def list_requests(service: Service) -> RequestListResponse:
 def list_tasks(service: Service, project_ref: str | None = None) -> TaskListResponse:
     with translated():
         return TaskListResponse(tasks=list(service.tasks(project_ref)))
+
+
+@router.post("/tasks/{task_id}/plan", response_model=TaskView)
+def plan_task(task_id: str, body: PlanBody, service: Service) -> TaskView:
+    """Only the PL: what the task depends on, the level it needs, and by when."""
+    with translated():
+        return service.plan_task(task_id, body)
+
+
+@router.post("/tasks/{task_id}/plan/clear", response_model=TaskView)
+def clear_task_plan(task_id: str, service: Service) -> TaskView:
+    with translated():
+        return service.clear_plan(task_id)
 
 
 @router.get("/sources", response_model=SourceListResponse)

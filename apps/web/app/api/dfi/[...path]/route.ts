@@ -20,6 +20,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
     pattern:
       /^requests\/[\w-]+\/(submit|withdraw|cancel|resubmit|request-info|record-agreement|record-decline|escalate)$/,
   },
+  { method: "POST", pattern: /^tasks\/[\w-]+\/plan(\/clear)?$/ },
   { method: "GET", pattern: /^audit$/ },
 ];
 

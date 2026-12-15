@@ -33,6 +33,7 @@ class DfiAction(StrEnum):
     VIEW_ANALYSIS = "view_analysis"
     VIEW_POLICY = "view_policy"
     VIEW_DELEGATIONS = "view_delegations"
+    PLAN_TASK = "plan_task"
 
 
 # Everyone who can use the tool may read the rules (they say who judges what). Who may stand in for
@@ -50,7 +51,8 @@ _REVIEWING = _OWN_WORK | {DfiAction.REVIEW_REQUEST, DfiAction.VIEW_DELEGATIONS}
 # Least privilege. Administrators see the trail of what was done, never the requests themselves.
 PERMISSIONS: dict[DfiRole, frozenset[DfiAction]] = {
     DfiRole.MEMBER: _OWN_WORK,
-    DfiRole.PL: _REVIEWING | {DfiAction.VIEW_ANALYSIS},
+    # Only the PL says what a task depends on, needs and by when.
+    DfiRole.PL: _REVIEWING | {DfiAction.VIEW_ANALYSIS, DfiAction.PLAN_TASK},
     DfiRole.PEER_REVIEWER: _REVIEWING,
     DfiRole.SPONSOR: _REVIEWING | {DfiAction.VIEW_ANALYSIS},
     DfiRole.ADMIN: frozenset({DfiAction.VIEW_AUDIT}),

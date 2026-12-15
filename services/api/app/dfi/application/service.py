@@ -11,7 +11,13 @@ from typing import Protocol
 from uuid import uuid4
 
 from app.dfi.application.access import AccessGate
-from app.dfi.application.views import EscalationReason, NewJudgment, RequestView, TaskView
+from app.dfi.application.views import (
+    EscalationReason,
+    NewJudgment,
+    PlanBody,
+    RequestView,
+    TaskView,
+)
 from app.dfi.domain.analytics import AnalyticsReport, summarize
 from app.dfi.domain.delegation import Delegation
 from app.dfi.domain.enums import OPEN_STATUSES
@@ -40,7 +46,15 @@ from app.dfi.domain.sources import (
     require_readable,
     visible_sources,
 )
-from app.dfi.domain.work import BLOCKED, Task, classify_task, pending_request
+from app.dfi.domain.work import (
+    BLOCKED,
+    Task,
+    TaskPlan,
+    assess_readiness,
+    classify_task,
+    pending_request,
+    would_cycle,
+)
 
 
 class UnknownRequestError(LookupError):
@@ -61,6 +75,14 @@ class EventStore(Protocol):
     def list_for(self, request_id: str) -> tuple[JudgmentEvent, ...]: ...
 
 
+class PlanStore(Protocol):
+    def list_all(self) -> tuple[TaskPlan, ...]: ...
+
+    def save(self, plan: TaskPlan) -> None: ...
+
+    def delete(self, task_id: str) -> None: ...
+
+
 class JudgmentService:
     def __init__(
         self,
@@ -72,6 +94,7 @@ class JudgmentService:
         tasks: tuple[Task, ...] = (),
         delegations: tuple[Delegation, ...] = (),
         min_cell: int | None = None,
+        plans: PlanStore | None = None,
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         new_id: Callable[[], str] = lambda: f"jdg-{uuid4().hex[:12]}",
@@ -84,6 +107,7 @@ class JudgmentService:
         self._tasks = tasks
         self._delegations = delegations
         self._min_cell = min_cell
+        self._plans = plans
         self._clock = clock
         self._new_id = new_id
 
@@ -181,6 +205,8 @@ class JudgmentService:
         """Read-only. The kind of each task is set elsewhere; this never guesses or changes it."""
         self._gate.require(DfiAction.VIEW_REQUEST, detail="tasks")
         requests = self._requests.list_all()
+        plans = {p.task_id: p for p in self._plans.list_all()} if self._plans else {}
+        today = self._clock().date()
         views = []
         for task in self._tasks:
             if project_ref is not None and task.project_ref != project_ref:
@@ -194,9 +220,51 @@ class JudgmentService:
                     continuation=state,
                     blocked=state in BLOCKED,
                     pending_request_id=waiting.request_id if waiting and visible else None,
+                    plan=plans.get(task.task_id),
+                    readiness=assess_readiness(
+                        task, tasks=self._tasks, plans=plans, requests=requests, today=today
+                    ),
                 )
             )
         return tuple(views)
+
+    def _task(self, task_id: str) -> Task:
+        task = next((t for t in self._tasks if t.task_id == task_id), None)
+        if task is None:
+            self._gate.hidden(DfiAction.PLAN_TASK, target_id=task_id)
+            raise UnknownRequestError(task_id)
+        return task
+
+    def plan_task(self, task_id: str, data: PlanBody) -> TaskView:
+        """Only the PL. A loop is refused; an unknown dependency is saved and blocks the task."""
+        self._gate.require(DfiAction.PLAN_TASK, target_id=task_id, detail="plan")
+        if self._plans is None:
+            raise RuntimeError("no store for task plans")
+        task = self._task(task_id)
+        plan = TaskPlan(
+            task_id=task.task_id,
+            project_ref=task.project_ref,
+            depends_on=data.depends_on,
+            required_level=data.required_level,
+            due_on=data.due_on,
+        )
+        others = {p.task_id: p for p in self._plans.list_all() if p.task_id != task_id}
+        if would_cycle(task_id, plan.depends_on, others):
+            raise ValueError("the dependencies make a loop")
+        self._plans.save(plan)
+        return self._task_view(task_id)
+
+    def clear_plan(self, task_id: str) -> TaskView:
+        """Back to unknown, which stops the task. Only the PL."""
+        self._gate.require(DfiAction.PLAN_TASK, target_id=task_id, detail="clear")
+        if self._plans is None:
+            raise RuntimeError("no store for task plans")
+        self._task(task_id)
+        self._plans.delete(task_id)
+        return self._task_view(task_id)
+
+    def _task_view(self, task_id: str) -> TaskView:
+        return next(v for v in self.tasks() if v.task.task_id == task_id)
 
     def analytics(self) -> AnalyticsReport:
         """Per kind of judgment, never per person. Small cells are suppressed once a size is set."""

@@ -43,6 +43,10 @@ describe("the Decision Flow proxy and the rules and delegation pages", () => {
 
   it.each([
     ["POST", "policies"],
+    ["POST", "tasks"],
+    ["POST", "tasks/task-01"],
+    ["POST", "tasks/task-01/plan/extra"],
+    ["GET", "tasks/task-01/plan"],
     ["POST", "delegations"],
     ["GET", "policies/extra"],
     ["GET", "delegations/del-demo-1"],
@@ -53,6 +57,16 @@ describe("the Decision Flow proxy and the rules and delegation pages", () => {
     expect((await call(method, path)).status).toBe(404);
     expect(api).not.toHaveBeenCalled();
   });
+
+  it.each(["tasks/task-01/plan", "tasks/task-01/plan/clear"])(
+    "forwards POST %s (the PL's plan of a task)",
+    async (path) => {
+      const api = stub();
+      expect((await call("POST", path)).status).toBe(200);
+      const [url] = api.mock.calls[0] as unknown as [string];
+      expect(url).toBe(`http://127.0.0.1:8000/api/v1/dfi/${path}`);
+    },
+  );
 
   it("exposes no PUT, PATCH or DELETE, so a rule or a delegation cannot be changed from the browser", () => {
     const exported = Object.keys(route).filter((k) =>

@@ -44,6 +44,30 @@ export type Continuation =
   | "unknown_dependency"
   | "no_pending_judgment";
 
+/** What a PL declared about a task (ADR-021 S-2b). Absent means unknown, and unknown stops. */
+export interface TaskPlan {
+  taskId: string;
+  projectRef: string;
+  dependsOn: string[];
+  requiredLevel: "l1" | "l2" | "l3";
+  dueOn: string;
+}
+
+export type Readiness = "ready" | "blocked" | "unknown";
+export type ReadinessReason =
+  | "plan_missing"
+  | "kind_unknown"
+  | "waits_for_judgment"
+  | "dependency_unknown"
+  | "dependency_waiting"
+  | "dependency_cycle"
+  | "past_due";
+
+export interface TaskReadiness {
+  state: Readiness;
+  reasons: ReadinessReason[];
+}
+
 export interface TaskView {
   task: {
     taskId: string;
@@ -54,6 +78,14 @@ export interface TaskView {
   continuation: Continuation;
   blocked: boolean;
   pendingRequestId: string | null;
+  plan: TaskPlan | null;
+  readiness: TaskReadiness;
+}
+
+export interface NewTaskPlan {
+  dependsOn: string[];
+  requiredLevel: "l1" | "l2" | "l3";
+  dueOn: string;
 }
 
 export interface JudgmentRequest {
@@ -336,6 +368,23 @@ export async function fetchTasks(signal?: AbortSignal): Promise<TaskView[]> {
     "load tasks",
   );
   return body.tasks;
+}
+
+export async function saveTaskPlan(
+  taskId: string,
+  plan: NewTaskPlan,
+): Promise<TaskView> {
+  return readJson(
+    await post(`/api/dfi/tasks/${encodeURIComponent(taskId)}/plan`, plan),
+    "save task plan",
+  );
+}
+
+export async function clearTaskPlan(taskId: string): Promise<TaskView> {
+  return readJson(
+    await post(`/api/dfi/tasks/${encodeURIComponent(taskId)}/plan/clear`),
+    "clear task plan",
+  );
 }
 
 export async function fetchRequests(

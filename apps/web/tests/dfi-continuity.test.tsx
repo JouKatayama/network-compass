@@ -1,4 +1,10 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 import { ContinuityView } from "../features/dfi/continuity-view";
 import type { TaskView } from "../lib/api/dfi";
@@ -29,6 +35,8 @@ function task(
       continuation === "unknown_dependency",
     continuation,
     pendingRequestId,
+    plan: null,
+    readiness: { reasons: ["plan_missing"], state: "unknown" },
     task: { projectRef: "project-demo-a", taskId, title, workKind },
   };
 }
@@ -63,6 +71,149 @@ function world(extra: Record<string, unknown> = {}, dfi = true) {
 
 const column = (name: RegExp) => screen.getByRole("region", { name });
 
+const PLAN = {
+  dependsOn: ["task-02"],
+  dueOn: "2099-01-01",
+  projectRef: "project-demo-a",
+  requiredLevel: "l3" as const,
+  taskId: "task-04",
+};
+
+function planned(
+  state: "ready" | "blocked",
+  reasons: TaskView["readiness"]["reasons"] = [],
+): TaskView {
+  return {
+    ...task(
+      "task-04",
+      "報告書の整形（合成）",
+      "preparation",
+      "no_pending_judgment",
+    ),
+    plan: PLAN,
+    readiness: { reasons, state },
+  };
+}
+
+describe("Work that can be done (UI-22, ADR-021 S-2b)", () => {
+  it("shows a task as 実行できる only when the backend says it is ready, with what the PL declared", async () => {
+    world({
+      "/api/dfi/tasks": { tasks: [planned("ready"), ...TASKS.slice(0, 3)] },
+    });
+    renderWithClient(<ContinuityView />);
+    await screen.findAllByTestId("continuity-task");
+    const ready = within(column(/^実行できる/));
+    const card = ready.getByTestId("continuity-task");
+    expect(card).toHaveTextContent("報告書の整形（合成）");
+    expect(card).toHaveTextContent("L3 リードの判断");
+    expect(card).toHaveTextContent("2099-01-01");
+    expect(card).toHaveTextContent("task-02");
+    expect(within(card).getByTestId("continuity-readiness")).toHaveTextContent(
+      "実行できる",
+    );
+    // a task is in one column only
+    expect(screen.getAllByText("報告書の整形（合成）")).toHaveLength(1);
+  });
+
+  it("stops a blocked or unknown task and says why, in words and not by colour", async () => {
+    world({
+      "/api/dfi/tasks": {
+        tasks: [planned("blocked", ["past_due", "dependency_cycle"]), TASKS[2]],
+      },
+    });
+    renderWithClient(<ContinuityView />);
+    const cards = await screen.findAllByTestId("continuity-task");
+    const text = cards.map((c) => c.textContent).join(" ");
+    expect(text).toContain("止める：期限を過ぎている、依存が輪になっている");
+    expect(text).toContain("不明のため止める：PL の計画");
+    expect(
+      within(column(/^実行できる/)).queryByTestId("continuity-task"),
+    ).toBeNull();
+  });
+
+  it("gives only the PL a form, with L1 to L3 and no L4, and never to anybody else", async () => {
+    for (const role of ["member", "peer_reviewer", "sponsor"]) {
+      window.sessionStorage.setItem("dfi-role", role);
+      world();
+      const { unmount } = renderWithClient(<ContinuityView />);
+      await screen.findAllByTestId("continuity-task");
+      expect(screen.queryByTestId("continuity-plan-form")).toBeNull();
+      unmount();
+      cleanup();
+    }
+    window.sessionStorage.setItem("dfi-role", "pl");
+    world();
+    renderWithClient(<ContinuityView />);
+    await screen.findAllByTestId("continuity-task");
+    const forms = screen.getAllByTestId("continuity-plan-form");
+    expect(forms).toHaveLength(TASKS.length);
+    const options = within(forms[0]).getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual([
+      expect.stringContaining("L1"),
+      expect.stringContaining("L2"),
+      expect.stringContaining("L3"),
+    ]);
+    expect(forms[0].textContent).not.toMatch(/L4 正式/);
+  });
+
+  it("sends what the PL wrote, as given, to the plan route of that very task (the first card is task-02)", async () => {
+    window.sessionStorage.setItem("dfi-role", "pl");
+    const fetchMock = world({
+      "/api/dfi/tasks/": planned("ready"),
+    });
+    renderWithClient(<ContinuityView />);
+    await screen.findAllByTestId("continuity-task");
+    const form = screen.getAllByTestId("continuity-plan-form")[0];
+    form.setAttribute("open", "");
+    fireEvent.change(within(form).getByLabelText(/先に終えるべき作業/), {
+      target: { value: "task-02, task-03" },
+    });
+    fireEvent.change(within(form).getByLabelText("必要な権限の段階"), {
+      target: { value: "l1" },
+    });
+    fireEvent.change(within(form).getByLabelText("期限"), {
+      target: { value: "2099-01-01" },
+    });
+    fireEvent.click(
+      within(form).getByRole("button", { name: "計画を保存する" }),
+    );
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([u]) =>
+        String(u).endsWith("/api/dfi/tasks/task-02/plan"),
+      );
+      expect(call).toBeTruthy();
+      expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+        dependsOn: ["task-02", "task-03"],
+        dueOn: "2099-01-01",
+        requiredLevel: "l1",
+      });
+    });
+  });
+
+  it("shows a refusal in words when the plan is not accepted", async () => {
+    window.sessionStorage.setItem("dfi-role", "pl");
+    world({
+      "/api/dfi/tasks/": new Response(
+        JSON.stringify({ error: { code: "DFI_INVALID_REQUEST" } }),
+        { headers: { "content-type": "application/json" }, status: 422 },
+      ),
+    });
+    renderWithClient(<ContinuityView />);
+    await screen.findAllByTestId("continuity-task");
+    const form = screen.getAllByTestId("continuity-plan-form")[0];
+    form.setAttribute("open", "");
+    fireEvent.change(within(form).getByLabelText("期限"), {
+      target: { value: "2099-01-01" },
+    });
+    fireEvent.click(
+      within(form).getByRole("button", { name: "計画を保存する" }),
+    );
+    expect(await within(form).findByRole("alert")).toHaveTextContent(
+      "入力内容を確認してください",
+    );
+  });
+});
+
 describe("Work while a judgment is pending (UI-22)", () => {
   it("puts each task in the one column that says how it may go on, with a count", async () => {
     world();
@@ -74,6 +225,7 @@ describe("Work while a judgment is pending (UI-22)", () => {
       "判断を待たずに進められる準備作業 （1 件）",
       "依存が不明のため止める （1 件）",
       "判断待ちなし （1 件）",
+      "実行できる （0 件）",
     ]);
     expect(
       within(column(/^判断を待つ/)).getByText(
@@ -142,7 +294,7 @@ describe("Work while a judgment is pending (UI-22)", () => {
     world({ "/api/dfi/tasks": { tasks: [TASKS[0]] } });
     renderWithClient(<ContinuityView />);
     await screen.findAllByTestId("continuity-task");
-    expect(screen.getAllByText("該当する作業は、ありません。")).toHaveLength(3);
+    expect(screen.getAllByText("該当する作業は、ありません。")).toHaveLength(4);
   });
 
   it("shows a safe message and a retry when the tasks cannot be read, and a refusal for an administrator", async () => {

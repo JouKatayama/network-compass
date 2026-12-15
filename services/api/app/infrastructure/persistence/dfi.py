@@ -7,10 +7,12 @@ from sqlalchemy.orm import Session
 from app.dfi.domain.flow import JudgmentEvent
 from app.dfi.domain.governance import DfiAuditEvent
 from app.dfi.domain.request import JudgmentRequest
+from app.dfi.domain.work import TaskPlan
 from app.infrastructure.persistence.models import (
     DfiAuditEventRecord,
     DfiEventRecord,
     DfiRequestRecord,
+    DfiTaskPlanRecord,
 )
 
 
@@ -37,6 +39,32 @@ class SqlAlchemyDfiRequestStore:
     def list_all(self) -> tuple[JudgmentRequest, ...]:
         rows = self._session.scalars(select(DfiRequestRecord).order_by(DfiRequestRecord.request_id))
         return tuple(JudgmentRequest.model_validate_json(r.payload) for r in rows)
+
+
+class SqlAlchemyDfiTaskPlanStore:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def list_all(self) -> tuple[TaskPlan, ...]:
+        rows = self._session.scalars(select(DfiTaskPlanRecord).order_by(DfiTaskPlanRecord.task_id))
+        return tuple(TaskPlan.model_validate_json(r.payload) for r in rows)
+
+    def save(self, plan: TaskPlan) -> None:
+        self._session.merge(
+            DfiTaskPlanRecord(
+                task_id=plan.task_id,
+                project_ref=plan.project_ref,
+                updated_at=datetime.now(UTC),
+                payload=plan.model_dump_json(),
+            )
+        )
+        self._session.commit()
+
+    def delete(self, task_id: str) -> None:
+        record = self._session.get(DfiTaskPlanRecord, task_id)
+        if record is not None:
+            self._session.delete(record)
+            self._session.commit()
 
 
 class SqlAlchemyDfiEventStore:

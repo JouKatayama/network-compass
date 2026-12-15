@@ -1,12 +1,13 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import AwareDatetime
 
 from app.dfi.domain.base import DfiModel, Identifier, Text
-from app.dfi.domain.enums import ReasonCode, RiskFlag
+from app.dfi.domain.enums import JudgmentLevel, ReasonCode, RiskFlag
 from app.dfi.domain.request import JudgmentRequest, Options, SourceRefs
 from app.dfi.domain.sources import SourceView
-from app.dfi.domain.work import Continuation, Task
+from app.dfi.domain.work import Continuation, Task, TaskPlan, TaskReadiness
 
 DISCLAIMER = "合成データ・Shadow Mode。これは判断の記録であり、正式な承認ではありません。"
 
@@ -57,9 +58,20 @@ class RequestView(DfiModel):
     disclaimer: str = DISCLAIMER
 
 
+class PlanBody(DfiModel):
+    """What the PL declares. The project comes from the task, never from the caller."""
+
+    depends_on: tuple[Identifier, ...] = ()
+    required_level: JudgmentLevel
+    due_on: date
+
+
 class TaskView(DfiModel):
     task: Task
     continuation: Continuation
     blocked: bool
     # Only when the viewer may see that request; otherwise the state alone is shown.
     pending_request_id: Identifier | None = None
+    # What the PL declared (None = nothing yet, which is unknown, not "free"), and the result.
+    plan: TaskPlan | None
+    readiness: TaskReadiness

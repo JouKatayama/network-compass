@@ -646,6 +646,20 @@ class DfiRequestRecord(Base):
     payload: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class DfiTaskPlanRecord(Base):
+    """What a PL declared about a task: dependencies, the level it needs, a due date (S-2b).
+
+    One row per task. Standalone: no foreign keys. The payload is a TaskPlan, never about a person.
+    """
+
+    __tablename__ = "dfi_task_plans"
+
+    task_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    project_ref: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class DfiEventRecord(Base):
     """Append-only state history. Structured fields only; nothing a person wrote."""
 

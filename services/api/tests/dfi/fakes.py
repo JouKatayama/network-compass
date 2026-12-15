@@ -11,6 +11,7 @@ from app.dfi.domain.flow import JudgmentEvent
 from app.dfi.domain.governance import Actor, DfiAuditEvent, DfiRole
 from app.dfi.domain.request import JudgmentRequest
 from app.dfi.domain.sources import SourceCatalog
+from app.dfi.domain.work import Task, TaskPlan
 from tests.dfi.support import DUE, NOW, POLICY
 
 
@@ -39,6 +40,20 @@ class MemoryEvents:
         return tuple(e for r, e in self.rows if r == request_id)
 
 
+class MemoryPlans:
+    def __init__(self) -> None:
+        self.rows: dict[str, TaskPlan] = {}
+
+    def list_all(self) -> tuple[TaskPlan, ...]:
+        return tuple(self.rows[k] for k in sorted(self.rows))
+
+    def save(self, plan: TaskPlan) -> None:
+        self.rows[plan.task_id] = plan
+
+    def delete(self, task_id: str) -> None:
+        self.rows.pop(task_id, None)
+
+
 class MemoryAudit:
     def __init__(self) -> None:
         self.rows: list[DfiAuditEvent] = []
@@ -60,6 +75,8 @@ class World:
         self.now: datetime = NOW
         self.catalog: SourceCatalog = SYNTHETIC_SOURCES_V1
         self.delegations: tuple[Delegation, ...] = ()
+        self.plans = MemoryPlans()
+        self.tasks: tuple[Task, ...] = SYNTHETIC_TASKS_V1
         self._ids = count(1)
 
     def service(self, role: DfiRole, actor_id: str) -> JudgmentService:
@@ -70,8 +87,9 @@ class World:
             POLICY,
             gate,
             self.catalog,
-            SYNTHETIC_TASKS_V1,
+            self.tasks,
             self.delegations,
+            plans=self.plans,
             clock=lambda: self.now,
             new_id=self._next_id,
         )

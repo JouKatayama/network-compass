@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // The Decision Flow screens: the rules and delegation (UI-21), the work while a judgment is
 // pending (UI-22) and the inbox with its Decision Brief (UI-03). They need an API with synthetic
 // data and NETWORK_COMPASS_DFI on. Each test stands alone. The last one files one judgment request
-// (a write), so run this file after a fresh `make demo-reset-host` if exact counts matter elsewhere.
+// (a write), and one PL test writes a task plan and clears it again; run this file after a fresh `make demo-reset-host` if exact counts matter elsewhere.
 
 test.setTimeout(180_000);
 
@@ -91,25 +91,26 @@ test("an administrator is refused the rules without a retry button", async ({
   await expect(page.getByRole("button", { name: "再試行" })).toHaveCount(0);
 });
 
-test("the work page sorts tasks into four columns and offers no control", async ({
+test("the work page sorts tasks into five columns and gives a member no control", async ({
   page,
 }) => {
-  await as(page, "pl");
+  await as(page, "member");
   await page.goto("/dfi/continuity", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("heading", { level: 1, name: "判断待ちの間の業務" }),
   ).toBeVisible({ timeout: 90_000 });
   const columns = page.getByTestId("continuity-column");
-  await expect(columns).toHaveCount(4, { timeout: 60_000 });
+  await expect(columns).toHaveCount(5, { timeout: 60_000 });
   await expect(columns.locator("h2")).toContainText([
     "判断を待つ",
     "判断を待たずに進められる準備作業",
     "依存が不明のため止める",
     "判断待ちなし",
+    "実行できる",
   ]);
   const cards = page.getByTestId("continuity-task");
   expect(await cards.count()).toBeGreaterThan(0);
-  // Authority, deadline and dependencies are not recorded, and the page says so on every card.
+  // No PL has declared a plan yet, and the page says so on every card (and stops each task).
   for (const text of await cards.allTextContents()) {
     expect(text.match(/情報未確認/g)?.length).toBe(3);
   }
@@ -118,6 +119,59 @@ test("the work page sorts tasks into four columns and offers no control", async 
   }
   await page.setViewportSize({ height: 900, width: 390 });
   await noSideways(page, "/dfi/continuity at 390px");
+});
+
+test("a PL declares a plan, the task moves to 実行できる, and clearing it stops the task again", async ({
+  page,
+}) => {
+  await as(page, "pl");
+  await page.goto("/dfi/continuity", { waitUntil: "domcontentloaded" });
+  const card = page
+    .getByTestId("continuity-task")
+    .filter({ hasText: "task-01" });
+  await expect(card).toBeVisible({ timeout: 90_000 });
+  await expect(card.getByTestId("continuity-readiness")).toContainText(
+    "不明のため止める",
+  );
+  await card.getByText("計画を書く・変える（PL）").click();
+  const options = await card
+    .getByLabel("必要な権限の段階")
+    .locator("option")
+    .allTextContents();
+  expect(options.some((o) => o.includes("L4"))).toBe(false);
+  await card.getByLabel("必要な権限の段階").selectOption("l3");
+  await card.getByLabel("期限").fill("2099-01-01");
+  await card.getByRole("button", { name: "計画を保存する" }).click();
+  const ready = page
+    .getByTestId("continuity-column")
+    .filter({ has: page.getByRole("heading", { name: /^実行できる/ }) });
+  const moved = ready
+    .getByTestId("continuity-task")
+    .filter({ hasText: "task-01" });
+  await expect(moved).toBeVisible({ timeout: 30_000 });
+  await expect(moved.getByTestId("continuity-readiness")).toHaveText(
+    /実行できる/,
+  );
+  await expect(moved).toContainText("2099-01-01");
+  // after a reload it is still there (it is stored), and a member sees it too
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(
+    ready.getByTestId("continuity-task").filter({ hasText: "task-01" }),
+  ).toBeVisible({
+    timeout: 60_000,
+  });
+  // put it back, so other tests start from the same place
+  const again = ready
+    .getByTestId("continuity-task")
+    .filter({ hasText: "task-01" });
+  await again.getByText("計画を書く・変える（PL）").click();
+  await again.getByRole("button", { name: "計画を消す（不明に戻す）" }).click();
+  await expect(
+    page
+      .getByTestId("continuity-task")
+      .filter({ hasText: "task-01" })
+      .getByTestId("continuity-readiness"),
+  ).toContainText("不明のため止める", { timeout: 30_000 });
 });
 
 test("the inbox and the Brief sit side by side on a wide screen and stack below 1100px", async ({
