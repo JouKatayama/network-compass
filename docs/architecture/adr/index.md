@@ -33,7 +33,7 @@ Proposed (not yet approved):
 
 - ADR-020 Order and wording of recommendations (no person rank or prospect; INVESTMENT order and text, cross-category sort, DISCOVER mutual connections) — **Proposed (2026-12-04); R-1 to R-5 adopted provisionally by the user on 2026-12-11 and implemented (R-5 needs a Privacy and Network check before real data); not an approval of the ADR**
 
-- ADR-021 Storage decisions needed for Phase 2 (Decision Brief fields, task dependency/authority/deadline, source of truth for rules and delegation, personal-only data) — **Proposed (2026-12-14); a decision paper only; nothing implemented**
+- ADR-021 Storage decisions needed for Phase 2 (Decision Brief fields, task dependency/authority/deadline, source of truth for rules and delegation, personal-only data) — **Proposed (2026-12-14); S-1b, S-2b, S-3b and S-4b (Learning Journal) implemented on the owner's instruction (2026-12-14 to 2026-12-16); approval records by the deciders are not in the repository**
 
 - ADR-022 Personal-only screens, one at a time (Growth Studio, Responsible Challenge Canvas, AI Output Review, Career Architecture; Re:Mind) — **Proposed (2026-12-15); a decision paper only; nothing implemented; Claude is not the approver**
 
