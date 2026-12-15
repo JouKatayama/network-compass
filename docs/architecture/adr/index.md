@@ -35,4 +35,6 @@ Proposed (not yet approved):
 
 - ADR-021 Storage decisions needed for Phase 2 (Decision Brief fields, task dependency/authority/deadline, source of truth for rules and delegation, personal-only data) — **Proposed (2026-12-14); a decision paper only; nothing implemented**
 
+- ADR-022 Personal-only screens, one at a time (Growth Studio, Responsible Challenge Canvas, AI Output Review, Career Architecture; Re:Mind) — **Proposed (2026-12-15); a decision paper only; nothing implemented; Claude is not the approver**
+
 Any conflicting architectural change requires a new ADR proposal.
