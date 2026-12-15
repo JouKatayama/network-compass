@@ -41,7 +41,7 @@
 | UI-30 NC30 | Consent Management `/settings/privacy` | 再利用+新規 | 1 | **implemented（Slice 6。履歴・目的別公開を除く。D20）** | あり | `/settings`（スキルの公開／非公開）。目的別の公開管理は無い | 10: スキル名ごとのレベル表記（Lv）と横棒グラフ／「ネットワーク（つながりの表示）」を社内公開に設定できる項目／「活動履歴（プロジェクト・発信など）」の公開 |
 | UI-31 NC31 | Career Partner Workspace | 保留 | HOLD | hold | なし | HOLD。作らない | HOLD のため監査のみ（作らない） |
 | UI-32 NC32 | Human-AI Work Design `/team-design/work` | 新規 | 3 | planned | なし | — | 9: 題材が「採用業務」（候補者の選考・配置・採用の推奨内容の確認）／「機会性」の高/中/低の色付きラベル／「自動化候補」列に「承認前の論点整理（要約化）」「候補者情報のタグ付け」等の人物評価に近 |
-| UI-33 NC33 | Learning Journal `/growth/journal` | 新規 | 2 | planned | なし | — | 9: ジャーナル一覧の「共有」状態が記録単位（記録本文を共有）／共有設定の「メンターと共有」「チームと共有」（記録そのもの）／「共有ノート（チーム・メンターと共有）」欄を記録画面に常設 |
+| UI-33 NC33 | Learning Journal `/growth/journal` | 新規 | 2 | **implemented（本人専用。ADR-021 S-4b。D32）** | あり（フラグ NETWORK_COMPASS_JOURNAL） | `/growth/journal` | 9: ジャーナル一覧の「共有」状態が記録単位（記録本文を共有）／共有設定の「メンターと共有」「チームと共有」（記録そのもの）／「共有ノート（チーム・メンターと共有）」欄を記録画面に常設 |
 | UI-34 NC34 | Team Agreement `/collaboration/agreement` | 新規 | 2 | planned | なし | — | 10: 承認SLA（時間目安）とエスカレーション連鎖（メンバー→リード→マネージャー→スポンサー／緊急案件で「リードの判断で事後承認」の記述／「今の摩擦ポイント」表の重要度（高/中）と担当者名（実在風） |
 | UI-35 NC35 | Governance & Audit `/governance` | 再利用+新規 | 3 | planned | 一部あり | `/tste/audit`（admin。TSTE の監査）。DFI・TCI の監査は API のみ | 12: Feature Flags のトグルスイッチ（S1〜S6、有効/無効の切替）／S3 を有効化した監査ログ（Feature Flag変更の実行例）や「S4」の「Oppo／「同意・共有範囲」表にキャリア支援情報、ネットワーク候補、チーム設計支援を対象とした同意 |
 | UI-36 NC36 | Administration `/admin` | 新規 | 3 | planned | なし | — | 13: 機能トグル（S1〜S6）の操作可能なスイッチと「一括編集」／トグルの名称・説明の誤記（S4「組織影響を評価」、S5「リスク・制約の確認」、S6「代替／データソース接続の一覧（HR Master、Project Data、Learning  |
