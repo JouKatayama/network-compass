@@ -7,6 +7,7 @@ import "./tci.css";
 import "./privacy.css";
 import "./continuity.css";
 import "./dfi.css";
+import "./journal.css";
 import "./recommendations.css";
 import "./work-hub.css";
 import { SyntheticModeBanner } from "../features/shared/synthetic-banner";

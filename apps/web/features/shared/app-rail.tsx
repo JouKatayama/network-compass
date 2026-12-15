@@ -21,6 +21,7 @@ import {
   signOut,
   type LoginErrorCode,
 } from "../../lib/api/session";
+import { fetchJournalFeatures } from "../../lib/api/journal";
 import { fetchTciFeatures } from "../../lib/api/tci";
 import { NavIcon } from "./nav-icons";
 import {
@@ -71,6 +72,7 @@ const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
   dfiPolicies: "dfiPolicies",
   discovery: "discovery",
   home: "home",
+  learningJournal: "learningJournal",
   myNetwork: "myNetwork",
   networkHealth: "networkHealth",
   privacy: "privacy",
@@ -119,11 +121,17 @@ export function AppRail() {
     queryKey: ["features", "dfi"],
     staleTime: 5 * 60 * 1000,
   });
+  const { data: journalFeatures } = useQuery({
+    queryFn: ({ signal }) => fetchJournalFeatures(signal),
+    queryKey: ["features", "journal"],
+    staleTime: 5 * 60 * 1000,
+  });
   const loginError = useLoginError();
   const [dismissedError, setDismissedError] = useState(false);
 
   const groups = navGroups({
     dfi: dfiFeatures?.dfi === true,
+    journal: journalFeatures?.journal === true,
     tci: tciFeatures?.tci === true,
   });
   const current = currentItem(groups, pathname);

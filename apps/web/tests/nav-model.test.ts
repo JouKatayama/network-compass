@@ -34,6 +34,16 @@ describe("navGroups — which links exist", () => {
     );
   });
 
+  it("has no link for the Learning Journal unless it is on, and then one only", () => {
+    expect(hrefs(OFF)).not.toContain("/growth/journal");
+    expect(hrefs(ON)).not.toContain("/growth/journal");
+    const on = hrefs({ ...OFF, journal: true });
+    expect(on.filter((h) => h === "/growth/journal")).toHaveLength(1);
+    expect(
+      currentItem(navGroups({ ...OFF, journal: true }), "/growth/journal"),
+    ).toBe("learningJournal");
+  });
+
   it("has no link for Team Context or Decision Flow unless each is on", () => {
     expect(hrefs(OFF)).not.toContain("/tci");
     expect(hrefs(OFF)).not.toContain("/dfi");

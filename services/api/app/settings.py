@@ -101,12 +101,15 @@ class ApiSettings:
     dfi_policy_file: str = ""
     # ADR-017: the TCI routes exist only when this is on.
     tci: bool = False
+    # ADR-021 S-4b: the Learning Journal routes exist only when this is on.
+    journal: bool = False
     # ADR-016: how the callers of TSTE and DFI are identified. Unset means "demo" outside
     # production and "not configured" (everything refused) in production. Production never
     # accepts "demo".
     tste_auth: str | None = None
     dfi_auth: str | None = None
     tci_auth: str | None = None
+    journal_auth: str | None = None
     oidc_issuer: str = ""
     oidc_audience: str = ""
     # Where the provider publishes its signing keys. https only; unset means no verifier.
@@ -125,9 +128,10 @@ class ApiSettings:
     tste_role_map: tuple[tuple[str, str], ...] = ()
     dfi_role_map: tuple[tuple[str, str], ...] = ()
     tci_role_map: tuple[tuple[str, str], ...] = ()
+    journal_role_map: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
-        for mode in (self.tste_auth, self.dfi_auth, self.tci_auth):
+        for mode in (self.tste_auth, self.dfi_auth, self.tci_auth, self.journal_auth):
             if mode is not None and mode not in AUTH_MODES:
                 raise ValueError(f"auth mode must be one of: {', '.join(AUTH_MODES)}")
             if mode == "demo" and self.environment is ApiEnvironment.PRODUCTION:
@@ -186,6 +190,10 @@ class ApiSettings:
             dfi_policy_file=os.environ.get("NETWORK_COMPASS_DFI_POLICY_FILE", "").strip(),
             tci=os.environ.get("NETWORK_COMPASS_TCI", "").strip().lower()
             in ("1", "true", "yes", "on"),
+            journal=os.environ.get("NETWORK_COMPASS_JOURNAL", "").strip().lower()
+            in ("1", "true", "yes", "on"),
+            journal_auth=_auth_mode("NETWORK_COMPASS_JOURNAL_AUTH"),
+            journal_role_map=_role_map("NETWORK_COMPASS_JOURNAL_ROLE_MAP"),
             tste_auth=_auth_mode("NETWORK_COMPASS_TSTE_AUTH"),
             dfi_auth=_auth_mode("NETWORK_COMPASS_DFI_AUTH"),
             tci_auth=_auth_mode("NETWORK_COMPASS_TCI_AUTH"),

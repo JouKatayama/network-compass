@@ -17,6 +17,7 @@ export type NavItemId =
   | "scout"
   | "recommendations"
   | "teamDesign"
+  | "learningJournal"
   | "settings"
   | "privacy";
 
@@ -36,6 +37,7 @@ export interface NavGroup {
 export interface NavFeatures {
   tci: boolean;
   dfi: boolean;
+  journal?: boolean;
 }
 
 const HOME: NavItem = { href: "/", id: "home", prefix: "/" };
@@ -89,6 +91,12 @@ const TEAM_DESIGN: NavItem = {
   prefix: "/tste",
 };
 
+const LEARNING_JOURNAL: NavItem = {
+  href: "/growth/journal",
+  id: "learningJournal",
+  prefix: "/growth/journal",
+};
+
 const SETTINGS: NavItem = {
   children: [
     { href: "/settings/privacy", id: "privacy", prefix: "/settings/privacy" },
@@ -98,7 +106,7 @@ const SETTINGS: NavItem = {
   prefix: "/settings",
 };
 
-/** Team Context and Decision Flow appear only where this deployment has turned them on. */
+/** Team Context, Decision Flow and the Learning Journal appear only where this deployment has turned them on. */
 export function navGroups(features: NavFeatures): NavGroup[] {
   return [
     {
@@ -110,7 +118,10 @@ export function navGroups(features: NavFeatures): NavGroup[] {
       ],
     },
     { id: "discover", items: [MY_NETWORK, DISCOVERY] },
-    { id: "enablement", items: [TEAM_DESIGN] },
+    {
+      id: "enablement",
+      items: [TEAM_DESIGN, ...(features.journal ? [LEARNING_JOURNAL] : [])],
+    },
     { id: "preferences", items: [SETTINGS] },
   ];
 }

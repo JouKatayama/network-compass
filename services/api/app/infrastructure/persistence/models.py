@@ -684,6 +684,39 @@ class DfiAuditEventRecord(Base):
     payload: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class JournalEntryRecord(Base):
+    """One line of a member's own Learning Journal. Every read names the member (ADR-021 S-4b).
+
+    Free text the member wrote for themself. Nothing here is read for anyone else, and nothing
+    refers to another table.
+    """
+
+    __tablename__ = "journal_entries"
+
+    actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    entry_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    entry_on: Mapped[date] = mapped_column(Date, nullable=False)
+    learned: Mapped[str] = mapped_column(Text, nullable=False)
+    next_step: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+
+
+class JournalAuditEventRecord(Base):
+    """Structured access events (allowed and denied). Never stores what a person wrote."""
+
+    __tablename__ = "journal_audit_events"
+
+    event_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    actor_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class TciAuditEventRecord(Base):
     """Structured access events (allowed and denied). Never stores what a person was shown."""
 

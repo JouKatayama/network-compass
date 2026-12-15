@@ -14,7 +14,7 @@ import pytest
 
 APP = Path(__file__).resolve().parents[1] / "app"
 
-CONTEXTS = ("tste", "dfi", "tci")
+CONTEXTS = ("tste", "dfi", "tci", "journal")
 # Composition roots wire the adapters together and may name every adapter, nothing deeper.
 COMPOSITION_ROOTS = {"main.py", "api/router.py"}
 
@@ -91,7 +91,17 @@ def sources() -> list[Path]:
 
 def test_the_scan_covers_every_context_and_both_adapter_kinds() -> None:
     kinds = {file_kind(rel(p)) for p in sources()}
-    assert {"tste", "dfi", "tci", "adapter:tste", "adapter:dfi", "adapter:tci", "other"} <= kinds
+    assert {
+        "tste",
+        "dfi",
+        "tci",
+        "journal",
+        "adapter:tste",
+        "adapter:dfi",
+        "adapter:tci",
+        "adapter:journal",
+        "other",
+    } <= kinds
 
 
 @pytest.mark.parametrize("path", sources(), ids=rel)

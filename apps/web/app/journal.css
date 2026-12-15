@@ -1,0 +1,27 @@
+/*
+ * Learning Journal: one column, the form first and then the entries. Nothing here counts,
+ * scores or compares; the page is for the person who writes in it.
+ */
+
+.journal-form {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  max-width: 44rem;
+}
+
+.journal-form textarea,
+.journal-form input {
+  font: inherit;
+  max-width: 100%;
+  padding: 0.4rem 0.5rem;
+}
+
+.journal-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.journal-entry {
+  max-width: 44rem;
+}
