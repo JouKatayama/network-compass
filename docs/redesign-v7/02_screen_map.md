@@ -22,8 +22,8 @@
 | UI-11 NC11 | Professional Context Profile `/people/[id]` | 再利用+新規 | 1 | planned | 一部あり | `/people/[personId]`（関係の概要。公開職務プロフィールは無い） | 12: 顔写真（実在人物に見える写真）／日本語名 + ローマ字名／職位ラベル（「マネージャー」）+ 部門名 |
 | UI-12 NC12 | Project Onboarding（`/tci` の中。D19） | 再利用+新規 | 1 | **implemented（Slice 4）** | あり | `/tci` の「最初の 30 日」。入社 365 日の Ramp は別（変更なし） | 9: 「Project Onboarding」を独立したトップナビ項目にする／全体進捗の百分率／今日のおすすめアクション（AI） |
 | UI-13 NC13 | Recommendation Studio `/recommendations` | 再利用+新規 | 1 | **implemented（Slice 5。成長・貢献は未実装と明記。D21）** | あり | ホームの推薦（RECONNECT・DISCOVER）、`GET /me/recommendations`（INVESTMENT は type で）。専用画面は無い | 10: 「高優先／中優先」の優先度バッジ（人カードにも付く）／並び替え「推奨度が高い順」／顔写真付きの実在風の氏名・役職（アーキテクト／マネージャー） |
-| UI-14 NC14 | Capability Graph `/tste/...` | 再利用 | 2 | planned | あり | TSTE の Capability Graph（フラグ NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH） | 10: 熟練度「Lv.＋段階バー＋上級（リードできる）」／対象人物セレクタ（他人の能力グラフを選べる）／「関連の強さ」トグルと線の太さ |
-| UI-15 NC15 | Gap Resolution Planner `/tste/...` | 再利用+新規 | 2 | planned | あり | TSTE の補完プラン CG-05（同フラグ） | 10: 解消の進捗（全体）割合バー・目標割合／ギャップのカテゴリ割合ドーナツ／担当者の氏名・顔写真、担当列に特定人物を割り当てる |
+| UI-14 NC14 | Capability Graph `/tste/scenarios` の中 | 再利用 | 2 | **implemented（既存の根拠ネットワークに種類の絞り込み。割合を件数に。D41）** | あり | TSTE の Capability Graph（フラグ NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH） | 10: 熟練度「Lv.＋段階バー＋上級（リードできる）」／対象人物セレクタ（他人の能力グラフを選べる）／「関連の強さ」トグルと線の太さ |
+| UI-15 NC15 | Gap Resolution Planner `/tste/scenarios` の中 | 再利用+新規 | 2 | **implemented（既存の補完の計画に、条件と補完の状態の件数、支援の時間を承諾済み／承諾待ちで分けた要約。D41）** | あり | TSTE の補完プラン CG-05（同フラグ） | 10: 解消の進捗（全体）割合バー・目標割合／ギャップのカテゴリ割合ドーナツ／担当者の氏名・顔写真、担当列に特定人物を割り当てる |
 | UI-16 NC16 | Re:Align Workspace `/collaboration/realign` | 新規+再利用 | 2 | planned | 一部あり | TSTE の S6 Re:Align（フラグ NETWORK_COMPASS_TSTE_V3_SCENARIOS） | 8: チームマップの人物の顔写真・氏名・「中堅/新人」区分、リード/PM表記／切替「業務負担」（人別負荷）／「検出された協働の課題」の高/中バッジ、負荷の割合、人物名に紐づくレビュー負荷 |
 | UI-17 NC17 | Responsible Challenge Canvas `/growth/challenges/[id]` | 新規 | 2 | planned | なし | — | 9: チャレンジテーマの「30%向上」のような目標数値／根拠・事実内の「平均20時間/人」「25〜40%の工数削減」／意思決定の基準の配点％（効果40%、実現性20%…） |
 | UI-18 NC18 | AI Output Review `/growth/review` | 新規 | 2 | planned | なし | — | 9: 「総合評価（AI支援）」信頼度の割合ゲージ＋事実性/妥当性/網羅性/実現可能性のスコアバ／「リスク評価：低〜中」／「承認（次の工程へ）」ボタン |
