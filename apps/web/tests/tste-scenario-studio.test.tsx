@@ -49,6 +49,58 @@ describe("ScenarioStudio", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows S1 to S6 in a fixed order, each with what this run did, and no winner", async () => {
+    const run = cloneRun();
+    run.run.unavailablePurposes = [
+      {
+        detail: "合成の理由",
+        purpose: "resilience",
+        reasonCode: "NO_CONSENTED_PREFERENCE",
+        safeAlternatives: [],
+      },
+    ];
+    await openStudio(run);
+    const strip = screen.getByRole("region", {
+      name: "設計シナリオ（S1〜S6）",
+    });
+    const items = within(strip).getAllByRole("listitem");
+    expect(items.map((i) => i.querySelector("strong")?.textContent)).toEqual([
+      "S1 Delivery",
+      "S2 Balanced",
+      "S3 Growth",
+      "S4 Opportunity",
+      "S5 Resilience",
+      "S6 Re:Align（配置変更なし）",
+    ]);
+    expect(screen.getByTestId("tste-status-delivery")).toHaveTextContent(
+      "この実行で作成",
+    );
+    expect(screen.getByTestId("tste-status-growth")).toHaveTextContent(
+      "この実行で作成",
+    );
+    expect(screen.getByTestId("tste-status-resilience")).toHaveTextContent(
+      "作れなかった",
+    );
+    expect(screen.getByTestId("tste-status-opportunity")).toHaveTextContent(
+      "この実行の対象外",
+    );
+    expect(screen.getByTestId("tste-status-realign")).toHaveTextContent(
+      "この実行の対象外",
+    );
+    expect(strip.textContent).not.toMatch(/推奨|おすすめ|最適|%|％/);
+  });
+
+  it("says that the plans are searched by fixed rules and that people decide, with the guardrails", async () => {
+    await openStudio();
+    const main = document.querySelector("main")?.textContent ?? "";
+    expect(main).toContain("AI が配置を決めることはありません");
+    const rails = screen.getByRole("region", { name: "守っていること" });
+    expect(rails).toHaveTextContent("配置や人事を自動で決めない");
+    expect(rails).toHaveTextContent("チーム設計の計算に使わない");
+    expect(rails).toHaveTextContent("実配置への書き込みなし");
+    expect(main).not.toMatch(/を推奨します|AIが複数案|実現可能性/);
+  });
+
   it("merges purposes that chose the same team into one tab", async () => {
     await openStudio();
     const tabs = screen.getAllByRole("tab");

@@ -42,6 +42,7 @@ import { buildLookup } from "./lookup";
 import { OperatingPanel } from "./operating-panel";
 import { ExtendedPanel } from "./extended-panel";
 import { InterventionsPanel } from "./interventions-panel";
+import { GuardrailStrip, ScenarioStatusStrip } from "./scenario-status-strip";
 import { SentRequestsPanel } from "./sent-requests-panel";
 import { SupportPanel } from "./support-panel";
 import { TeamTable } from "./team-table";
@@ -204,6 +205,10 @@ export function ScenarioStudio() {
           <div>
             <p className="page-kicker">TEAM DESIGN · 05 TEAM SCENARIO STUDIO</p>
             <h1>チーム設計シナリオ</h1>
+            <p className="tste-muted tste-lede">
+              複数のチーム案を同格に並べ、人が比べて選ぶための画面です。案は決まった手順の探索で作ります（AI
+              が配置を決めることはありません）。
+            </p>
             <TsteNav current="scenarios" />
           </div>
           <div className="tste-header-badges">
@@ -286,6 +291,7 @@ export function ScenarioStudio() {
         {stored && lookup ? (
           <>
             <FailurePanel lookup={lookup} stored={stored} />
+            <ScenarioStatusStrip stored={stored} />
             {recomputed ? (
               <DiffPanel diff={recomputed.diff} lookup={lookup} />
             ) : null}
@@ -568,6 +574,7 @@ export function ScenarioStudio() {
             <Link href="/tste/projects"> Project &amp; Role Studio</Link>
           </p>
         </footer>
+        <GuardrailStrip />
       </main>
     </div>
   );

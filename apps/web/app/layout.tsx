@@ -9,6 +9,7 @@ import "./continuity.css";
 import "./dfi.css";
 import "./growth.css";
 import "./journal.css";
+import "./team-design.css";
 import "./recommendations.css";
 import "./work-hub.css";
 import { SyntheticModeBanner } from "../features/shared/synthetic-banner";

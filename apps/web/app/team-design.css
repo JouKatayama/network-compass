@@ -1,0 +1,39 @@
+/*
+ * Team Design (UI-06): the S1 to S6 strip and the guardrails. All chips look the same apart from
+ * the state written in them; none is highlighted as better than another.
+ */
+
+.tste-lede {
+  margin: 0.25rem 0 0;
+  max-width: 48rem;
+}
+
+.tste-status-list {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+
+.tste-status-list li {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.65rem;
+}
+
+.tste-status-list li[data-state="not_in_run"],
+.tste-status-list li[data-state="not_made"] {
+  border-style: dashed;
+}
+
+.tste-guardrails ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+}
