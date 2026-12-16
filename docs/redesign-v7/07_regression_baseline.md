@@ -179,6 +179,17 @@ E2E を実行するときは、スクラッチの SQLite に `alembic upgrade he
 | 試験が効いているか | 壊して確認: バックエンド 11 通り（全員の記録を読む、全員分を消す、持ち主を見ない、管理者が見られる、書き出しに権限が無い、監査に本文、上限なし、余計な項目を許す、保持の向きが逆、操作者なしで削除）、Web 8 通り。1 件の抜け（ID の形）を見つけて試験を足し、すべて落ちるようにした |
 | E2E（Chrome、使い捨ての DB） | `journal.spec.ts` **3 件**（書く・再読み込み・直す・書き出し・別のメンバーには見えない・2 段階の削除、すべて削除、スマホ幅とナビ）と `dfi-screens.spec.ts` 7 件が通る |
 
+## UI-29 Team Capacity Planner（2026-12-16）
+
+| 区分 | 結果 |
+|---|---|
+| バックエンド試験 | **2988 passed**、8 skipped。新規 `tests/tste/test_capacity_plan.py` 16、OpenAPI のパス一覧に 1 行 |
+| `ruff`・`mypy`・OpenAPI の整合 | すべて問題なし。OpenAPI の成果物と Web の生成型を更新（追加だけ） |
+| Web 試験 | **978 passed**（70 ファイル）。新規 `tste-capacity.test.tsx` 12、ナビ（PL・Staffing のタブ）、BFF の capacity ルート 1 |
+| `tsc`・`eslint . --max-warnings=0`・`prettier --check`（変更したファイル） | すべて問題なし |
+| 試験が効いているか | 壊して確認: バックエンド 12 通り、Web 8 通り（1 通りが通り抜け、試験を足した）。すべて落ちる |
+| 実ブラウザ（Chrome、PL、合成データ） | シナリオ比較の「稼働の見通し」から開き、11 週・5 役割・候補なし（デモは全週が範囲内）、タブの現在地。1440・390 で、はみ出し 0、ページエラー 0 |
+
 ## UI-27 Expert Support Request（2026-12-16）
 
 | 区分 | 結果 |
