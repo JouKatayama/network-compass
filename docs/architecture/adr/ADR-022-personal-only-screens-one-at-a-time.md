@@ -1,6 +1,6 @@
 # ADR-022: 本人専用の次の画面を、1 画面ずつ承認するための資料 — Growth・Challenge・AI Output Review・Career・Re:Mind
 
-**Status:** **Proposed（未承認）** — 承認のための資料。**Claude は承認者にならない。** 承認は、決める人（DEC-07: HR / Privacy / Product Owner）が画面ごとに行い、その記録をこのリポジトリに残す。承認が出るまで、**コードは変えない**。
+**Status:** **Proposed（未承認）** — 承認のための資料。**Claude は承認者にならない。** 承認は、決める人（DEC-07: HR / Privacy / Product Owner）が画面ごとに行い、その記録をこのリポジトリに残す。承認が出るまで、**その画面のコードは作らない**。**2026-12-17: オーナーが P-1（Growth Studio）の承認を伝え、P-1 を実装した。ほかの画面は未承認。**
 **Date:** 2026-12-15
 **Relates to:** ADR-021（S-4b。Learning Journal は実装済み）、ADR-014（Career Partner = HOLD）、指示書 DEC-07・DEC-09・RM-01〜07、`docs/redesign-v7/09_decision_log.md`（D32）、`02_screen_map.md`、HC-R1〜R4、HC-T3・T6
 
@@ -125,4 +125,6 @@ ADR-021 の S-4b で、本人専用の最初の画面（Learning Journal、UI-33
 
 ## 実装状況
 
-**未着手。** 承認が出た画面から、1 画面ずつ実装する。承認の記録（誰が・いつ・どの画面を）は、承認を受けた人が、このリポジトリに残す。
+**P-1（Growth Studio）: 実装済み（2026-12-17。オーナーが P-1b の承認を伝えて実装を指示した。担当者の承認の記録そのものは、このリポジトリに無い）。** 独立した文脈 `app/growth/`、表 `growth_profiles`・`growth_audit_events`（移行 20261205_0022）、本人専用の API、画面 `/growth`、保持コマンド、フラグ `NETWORK_COMPASS_GROWTH`。学習機会は本人が書いたものだけで、おすすめは作っていない。決定ログ D34。
+
+**P-2・P-3・P-4: 未着手。** 承認が出た画面から、1 画面ずつ実装する。承認の記録（誰が・いつ・どの画面を）は、承認を受けた人が、このリポジトリに残す。
