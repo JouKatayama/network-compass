@@ -63,6 +63,24 @@ export type AddSkillRequestSchema = {
 };
 
 /**
+ * AdjustmentCandidate
+ */
+export type AdjustmentCandidate = {
+  /**
+   * Kinds
+   */
+  kinds?: Array<"shift_timing" | "split_review" | "accepted_support">;
+  /**
+   * Roleids
+   */
+  roleIds: Array<string>;
+  /**
+   * Weekstart
+   */
+  weekStart: string;
+};
+
+/**
  * AnswerInput
  */
 export type AnswerInput = {
@@ -271,6 +289,36 @@ export type BusinessNetworkingPersonSchema = {
    * Tier
    */
   tier: "direct" | "intro" | "nurture";
+};
+
+/**
+ * CapacityPlan
+ */
+export type CapacityPlan = {
+  /**
+   * Candidates
+   */
+  candidates: Array<AdjustmentCandidate>;
+  /**
+   * Peakweeks
+   */
+  peakWeeks: number;
+  /**
+   * Roles
+   */
+  roles: Array<RoleLoad>;
+  /**
+   * Scenarioid
+   */
+  scenarioId: string;
+  /**
+   * Unknownweeks
+   */
+  unknownWeeks: number;
+  /**
+   * Weeks
+   */
+  weeks: Array<WeekLoad>;
 };
 
 /**
@@ -2733,6 +2781,37 @@ export type RoleLabel = {
 };
 
 /**
+ * RoleLoad
+ */
+export type RoleLoad = {
+  /**
+   * Allocatedhoursperweek
+   */
+  allocatedHoursPerWeek: number | null;
+  /**
+   * Demandhoursperweek
+   */
+  demandHoursPerWeek: number;
+  period: Period;
+  /**
+   * Roleid
+   */
+  roleId: string;
+  /**
+   * Roletitle
+   */
+  roleTitle: string;
+  /**
+   * Supportconfirmedhours
+   */
+  supportConfirmedHours: number;
+  /**
+   * Supportpendinghours
+   */
+  supportPendingHours: number;
+};
+
+/**
  * RoleRequirement
  */
 export type RoleRequirement = {
@@ -3526,6 +3605,40 @@ export type ValidationError = {
    * Error Type
    */
   type: string;
+};
+
+/**
+ * WeekLoad
+ */
+export type WeekLoad = {
+  /**
+   * Demandhours
+   */
+  demandHours: number;
+  /**
+   * Permittedhours
+   */
+  permittedHours: number;
+  /**
+   * State
+   */
+  state: "within" | "peak" | "unknown";
+  /**
+   * Unassignedroles
+   */
+  unassignedRoles: number;
+  /**
+   * Unmeasuredpeople
+   */
+  unmeasuredPeople: number;
+  /**
+   * Weekend
+   */
+  weekEnd: string;
+  /**
+   * Weekstart
+   */
+  weekStart: string;
 };
 
 /**
@@ -5610,6 +5723,57 @@ export type GetScenarioRunApiV1TsteScenariosRunIdGetResponses = {
 
 export type GetScenarioRunApiV1TsteScenariosRunIdGetResponse =
   GetScenarioRunApiV1TsteScenariosRunIdGetResponses[keyof GetScenarioRunApiV1TsteScenariosRunIdGetResponses];
+
+export type ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetData = {
+  body?: never;
+  headers?: {
+    /**
+     * X-Tste-Role
+     *
+     * Demo role switch: pl, staffing, member, tno_hr or admin.
+     */
+    "X-TSTE-Role"?: string | null;
+    /**
+     * X-Tste-Actor
+     *
+     * Optional pseudonymous actor id.
+     */
+    "X-TSTE-Actor"?: string | null;
+  };
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+  };
+  query: {
+    /**
+     * Scenarioid
+     */
+    scenarioId: string;
+  };
+  url: "/api/v1/tste/scenarios/{run_id}/capacity";
+};
+
+export type ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetError =
+  ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetErrors[keyof ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetErrors];
+
+export type ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: CapacityPlan;
+};
+
+export type ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetResponse =
+  ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetResponses[keyof ScenarioCapacityApiV1TsteScenariosRunIdCapacityGetResponses];
 
 export type ListDecisionsApiV1TsteScenariosRunIdDecisionsGetData = {
   body?: never;

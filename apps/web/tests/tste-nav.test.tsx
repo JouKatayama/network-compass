@@ -34,6 +34,7 @@ afterEach(() => {
 
 const LABELS: Record<string, string> = {
   audit: "監査ログ",
+  capacity: "稼働の見通し",
   decisions: "決裁（Decision Log）",
   me: "自分の希望",
   overview: "Executive Overview",
@@ -52,10 +53,27 @@ function tabsFor(role: TsteRole) {
 
 describe("TsteNav — only the screens a role can use", () => {
   it.each([
-    ["pl", ["scenarios", "replanning", "decisions", "projects", "overview"]],
+    [
+      "pl",
+      [
+        "scenarios",
+        "replanning",
+        "capacity",
+        "decisions",
+        "projects",
+        "overview",
+      ],
+    ],
     [
       "staffing",
-      ["scenarios", "replanning", "decisions", "projects", "overview"],
+      [
+        "scenarios",
+        "replanning",
+        "capacity",
+        "decisions",
+        "projects",
+        "overview",
+      ],
     ],
     ["member", ["me"]],
     ["tno_hr", ["projects", "overview"]],

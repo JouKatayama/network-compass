@@ -65,6 +65,12 @@ function decisionHref(
   if (kind) query.set("kind", kind);
   return `/tste/decisions?${query.toString()}`;
 }
+/** UI-29: this scenario's weeks against permitted hours (read-only). */
+function capacityHref(runId: string, scenarioId: string | undefined): string {
+  const query = new URLSearchParams({ run: runId });
+  if (scenarioId) query.set("scenario", scenarioId);
+  return `/tste/capacity?${query.toString()}`;
+}
 const REQUESTERS: TsteRole[] = ["pl", "staffing"];
 
 export function ScenarioStudio() {
@@ -557,6 +563,12 @@ export function ScenarioStudio() {
                   href={decisionHref(stored.runId, active?.scenarioId, null)}
                 >
                   Decision Log へ
+                </Link>
+                <Link
+                  className="tste-link-button"
+                  href={capacityHref(stored.runId, active?.scenarioId)}
+                >
+                  稼働の見通し
                 </Link>
               </>
             ) : null}

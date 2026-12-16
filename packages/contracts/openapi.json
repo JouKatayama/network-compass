@@ -76,6 +76,46 @@
         "title": "AddSkillRequestSchema",
         "type": "object"
       },
+      "AdjustmentCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "kinds": {
+            "default": [
+              "shift_timing",
+              "split_review",
+              "accepted_support"
+            ],
+            "items": {
+              "enum": [
+                "shift_timing",
+                "split_review",
+                "accepted_support"
+              ],
+              "type": "string"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "roleIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roleids",
+            "type": "array"
+          },
+          "weekStart": {
+            "format": "date",
+            "title": "Weekstart",
+            "type": "string"
+          }
+        },
+        "required": [
+          "weekStart",
+          "roleIds"
+        ],
+        "title": "AdjustmentCandidate",
+        "type": "object"
+      },
       "AnswerInput": {
         "additionalProperties": false,
         "properties": {
@@ -473,6 +513,54 @@
           "reasonText"
         ],
         "title": "BusinessNetworkingPersonSchema",
+        "type": "object"
+      },
+      "CapacityPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/AdjustmentCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "peakWeeks": {
+            "title": "Peakweeks",
+            "type": "integer"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleLoad"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "scenarioId": {
+            "title": "Scenarioid",
+            "type": "string"
+          },
+          "unknownWeeks": {
+            "title": "Unknownweeks",
+            "type": "integer"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekLoad"
+            },
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenarioId",
+          "weeks",
+          "roles",
+          "candidates",
+          "peakWeeks",
+          "unknownWeeks"
+        ],
+        "title": "CapacityPlan",
         "type": "object"
       },
       "ChangeStatus": {
@@ -5022,6 +5110,56 @@
         "title": "RoleLabel",
         "type": "object"
       },
+      "RoleLoad": {
+        "additionalProperties": false,
+        "properties": {
+          "allocatedHoursPerWeek": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocatedhoursperweek"
+          },
+          "demandHoursPerWeek": {
+            "title": "Demandhoursperweek",
+            "type": "number"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "roleId": {
+            "title": "Roleid",
+            "type": "string"
+          },
+          "roleTitle": {
+            "title": "Roletitle",
+            "type": "string"
+          },
+          "supportConfirmedHours": {
+            "title": "Supportconfirmedhours",
+            "type": "number"
+          },
+          "supportPendingHours": {
+            "title": "Supportpendinghours",
+            "type": "number"
+          }
+        },
+        "required": [
+          "roleId",
+          "roleTitle",
+          "period",
+          "demandHoursPerWeek",
+          "allocatedHoursPerWeek",
+          "supportConfirmedHours",
+          "supportPendingHours"
+        ],
+        "title": "RoleLoad",
+        "type": "object"
+      },
       "RoleRequirement": {
         "additionalProperties": false,
         "properties": {
@@ -6494,6 +6632,57 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WeekLoad": {
+        "additionalProperties": false,
+        "properties": {
+          "demandHours": {
+            "title": "Demandhours",
+            "type": "number"
+          },
+          "permittedHours": {
+            "title": "Permittedhours",
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "within",
+              "peak",
+              "unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unassignedRoles": {
+            "title": "Unassignedroles",
+            "type": "integer"
+          },
+          "unmeasuredPeople": {
+            "title": "Unmeasuredpeople",
+            "type": "integer"
+          },
+          "weekEnd": {
+            "format": "date",
+            "title": "Weekend",
+            "type": "string"
+          },
+          "weekStart": {
+            "format": "date",
+            "title": "Weekstart",
+            "type": "string"
+          }
+        },
+        "required": [
+          "weekStart",
+          "weekEnd",
+          "demandHours",
+          "permittedHours",
+          "unmeasuredPeople",
+          "unassignedRoles",
+          "state"
+        ],
+        "title": "WeekLoad",
         "type": "object"
       },
       "WorkContextAction": {
@@ -10231,6 +10420,98 @@
           }
         },
         "summary": "Get Scenario Run",
+        "tags": [
+          "tste"
+        ]
+      }
+    },
+    "/api/v1/tste/scenarios/{run_id}/capacity": {
+      "get": {
+        "description": "UI-29: weekly demand against permitted hours, as totals and per role. Nothing per person.",
+        "operationId": "scenario_capacity_api_v1_tste_scenarios__run_id__capacity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scenarioId",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Scenarioid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
+            "in": "header",
+            "name": "X-TSTE-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
+              "title": "X-Tste-Role"
+            }
+          },
+          {
+            "description": "Optional pseudonymous actor id.",
+            "in": "header",
+            "name": "X-TSTE-Actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional pseudonymous actor id.",
+              "title": "X-Tste-Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Scenario Capacity",
         "tags": [
           "tste"
         ]

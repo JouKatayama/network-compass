@@ -17,6 +17,8 @@ from app.infrastructure.persistence.tste_person import SqlAlchemyTstePersonStore
 from app.infrastructure.persistence.tste_runs import SqlAlchemyTsteRunStore
 from app.settings import ApiSettings
 from app.tste.application.access import AccessDeniedError, AccessGate
+from app.tste.application.capability_service import UnknownScenarioError
+from app.tste.application.capacity_service import CapacityPlanService
 from app.tste.application.decision_service import (
     DecisionBlockedError,
     DecisionService,
@@ -55,6 +57,7 @@ from app.tste.application.views import (
     TeamEditRequest,
 )
 from app.tste.domain.base import TsteModel
+from app.tste.domain.capacity_plan import CapacityPlan
 from app.tste.domain.decision import ConfirmationRequest, DecisionRequest, DecisionView
 from app.tste.domain.edit import TeamEditResult
 from app.tste.domain.governance import Action, Actor, AuditEvent, TsteRole
@@ -360,6 +363,28 @@ def evaluate_team(
         raise _run_not_found() from None
     except ValueError as error:
         raise _invalid_request(error) from None
+
+
+@router.get("/scenarios/{run_id}/capacity", response_model=CapacityPlan)
+def scenario_capacity(
+    run_id: str,
+    service: Service,
+    gate: Gate,
+    scenario_id: Annotated[str, Query(alias="scenarioId", min_length=1, max_length=64)],
+) -> CapacityPlan:
+    """UI-29: weekly demand against permitted hours, as totals and per role. Nothing per person."""
+    # Authorise before looking anything up, so a refusal says nothing about whether the run exists.
+    allow(gate, Action.VIEW_RUN, run_id=run_id, detail="capacity_plan")
+    try:
+        return CapacityPlanService(service).plan(run_id, scenario_id)
+    except UnknownRunError:
+        raise _run_not_found() from None
+    except UnknownScenarioError:
+        raise ApiError(
+            status.HTTP_404_NOT_FOUND,
+            "TSTE_SCENARIO_NOT_FOUND",
+            "The scenario was not found in this run.",
+        ) from None
 
 
 @router.get("/scenarios/{run_id}/decisions", response_model=DecisionListResponse)

@@ -53,3 +53,30 @@ describe("withdrawing a support request through the TSTE proxy", () => {
     expect(api).not.toHaveBeenCalled();
   });
 });
+
+describe("the capacity route (UI-29)", () => {
+  it("forwards GET with the scenario query to the run's capacity, and nothing else", async () => {
+    const { GET } =
+      await import("../app/api/tste/scenarios/[runId]/capacity/route");
+    const capacity =
+      await import("../app/api/tste/scenarios/[runId]/capacity/route");
+    expect(
+      Object.keys(capacity).filter((k) =>
+        ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(k),
+      ),
+    ).toEqual(["GET"]);
+    const api = stubApi();
+    const response = await GET(
+      new Request(
+        "http://localhost:3100/api/tste/scenarios/run-1/capacity?scenarioId=S-1",
+        { headers: { "x-tste-role": "pl" } },
+      ),
+      { params: Promise.resolve({ runId: "run-1" }) },
+    );
+    expect(response.status).toBe(200);
+    const [url] = api.mock.calls[0] as unknown as [string];
+    expect(url).toBe(
+      "http://127.0.0.1:8000/api/v1/tste/scenarios/run-1/capacity?scenarioId=S-1",
+    );
+  });
+});

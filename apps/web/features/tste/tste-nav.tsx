@@ -15,6 +15,7 @@ import {
 const ITEMS = [
   { href: "/tste/scenarios", key: "scenarios", label: "シナリオ比較" },
   { href: "/tste/replanning", key: "replanning", label: "再計画（What-if）" },
+  { href: "/tste/capacity", key: "capacity", label: "稼働の見通し" },
   { href: "/tste/decisions", key: "decisions", label: "決裁（Decision Log）" },
   { href: "/tste/projects", key: "projects", label: "Project & Role" },
   { href: "/tste/overview", key: "overview", label: "Executive Overview" },
@@ -28,8 +29,22 @@ type ScreenKey = (typeof ITEMS)[number]["key"];
 export const SCREENS_BY_ROLE: Record<TsteRole, readonly ScreenKey[]> = {
   admin: ["audit"],
   member: ["me"],
-  pl: ["scenarios", "replanning", "decisions", "projects", "overview"],
-  staffing: ["scenarios", "replanning", "decisions", "projects", "overview"],
+  pl: [
+    "scenarios",
+    "replanning",
+    "capacity",
+    "decisions",
+    "projects",
+    "overview",
+  ],
+  staffing: [
+    "scenarios",
+    "replanning",
+    "capacity",
+    "decisions",
+    "projects",
+    "overview",
+  ],
   tno_hr: ["projects", "overview"],
 };
 

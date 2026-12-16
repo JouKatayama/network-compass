@@ -1037,6 +1037,62 @@ export async function fetchTsteRun(
   );
 }
 
+// ---- UI-29: weekly demand against permitted hours (totals and per role; nothing per person) ---
+
+export type WeekState = "within" | "peak" | "unknown";
+export type CandidateKind =
+  "shift_timing" | "split_review" | "accepted_support";
+
+export interface WeekLoad {
+  weekStart: string;
+  weekEnd: string;
+  demandHours: number;
+  permittedHours: number;
+  unmeasuredPeople: number;
+  unassignedRoles: number;
+  state: WeekState;
+}
+
+export interface RoleLoad {
+  roleId: string;
+  roleTitle: string;
+  period: { start: string; end: string };
+  demandHoursPerWeek: number;
+  allocatedHoursPerWeek: number | null;
+  supportConfirmedHours: number;
+  supportPendingHours: number;
+}
+
+export interface AdjustmentCandidate {
+  weekStart: string;
+  roleIds: string[];
+  kinds: CandidateKind[];
+}
+
+export interface CapacityPlan {
+  scenarioId: string;
+  weeks: WeekLoad[];
+  roles: RoleLoad[];
+  candidates: AdjustmentCandidate[];
+  peakWeeks: number;
+  unknownWeeks: number;
+}
+
+export async function fetchCapacityPlan(
+  runId: string,
+  scenarioId: string,
+  signal?: AbortSignal,
+): Promise<CapacityPlan> {
+  const query = new URLSearchParams({ scenarioId });
+  return readJson<CapacityPlan>(
+    await get(
+      `/api/tste/scenarios/${encodeURIComponent(runId)}/capacity?${query.toString()}`,
+      signal,
+    ),
+    "fetch capacity plan",
+  );
+}
+
 export async function recomputeTste(
   runId: string,
   request: RecomputeRequest,
