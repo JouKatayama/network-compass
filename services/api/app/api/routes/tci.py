@@ -29,7 +29,13 @@ from app.tci.domain.fixtures import SYNTHETIC_TCI_V1
 from app.tci.domain.governance import Actor, TciAction, TciAuditEvent, TciRole
 from app.tci.domain.onboarding import MAX_OWN_ITEMS, CheckBody, OnboardingPlan, OwnItemBody
 from app.tci.domain.preferences import FeedbackBody, FeedbackEntry, FeedbackList, Settings
-from app.tci.domain.views import BriefView, Explanation, ProjectList, RecommendationList
+from app.tci.domain.views import (
+    AssetLibrary,
+    BriefView,
+    Explanation,
+    ProjectList,
+    RecommendationList,
+)
 
 router = APIRouter(prefix="/tci", tags=["tci"])
 
@@ -113,6 +119,15 @@ def _forbidden() -> ApiError:
 
 def _not_found() -> ApiError:
     return ApiError(status.HTTP_404_NOT_FOUND, "TCI_NOT_FOUND", "Nothing was found.")
+
+
+@router.get("/me/assets", response_model=AssetLibrary)
+def my_assets(service: Service) -> AssetLibrary:
+    """UI-26: what the caller may reuse in their own projects. Metadata only, no files."""
+    try:
+        return service.assets()
+    except AccessDeniedError:
+        raise _forbidden() from None
 
 
 @router.get("/me/projects", response_model=ProjectList)

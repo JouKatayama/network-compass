@@ -87,6 +87,18 @@ describe("navGroups — which links exist", () => {
     expect(hrefs(ON)).toEqual(expect.arrayContaining(["/tci", "/dfi"]));
   });
 
+  it("links the asset library under Team Context, and only when Team Context is on", () => {
+    expect(hrefs(OFF)).not.toContain("/tci/assets");
+    expect(hrefs({ dfi: true, tci: false })).not.toContain("/tci/assets");
+    const groups = navGroups({ dfi: false, tci: true });
+    const team = groups
+      .flatMap((g) => g.items)
+      .find((i) => i.id === "teamContext");
+    expect(team?.children?.map((c) => c.href)).toEqual(["/tci/assets"]);
+    expect(currentItem(groups, "/tci/assets")).toBe("tciAssets");
+    expect(currentItem(groups, "/tci")).toBe("teamContext");
+  });
+
   it("lists no area whose route does not exist yet (no dead links)", () => {
     const all = hrefs(ON);
     for (const dead of [

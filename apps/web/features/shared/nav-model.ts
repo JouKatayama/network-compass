@@ -7,6 +7,7 @@ export type NavGroupId =
 export type NavItemId =
   | "home"
   | "teamContext"
+  | "tciAssets"
   | "decisionFlow"
   | "dfiPolicies"
   | "dfiAnalytics"
@@ -48,6 +49,7 @@ export interface NavFeatures {
 const HOME: NavItem = { href: "/", id: "home", prefix: "/" };
 
 const TEAM_CONTEXT: NavItem = {
+  children: [{ href: "/tci/assets", id: "tciAssets", prefix: "/tci/assets" }],
   href: "/tci",
   id: "teamContext",
   prefix: "/tci",

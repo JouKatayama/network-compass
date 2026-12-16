@@ -12,6 +12,7 @@ export const nav = {
     en: "Learning Journal",
   } satisfies T,
   teamContext: { ja: "チーム・案件", en: "Team Context" } satisfies T,
+  tciAssets: { ja: "使える資産", en: "Asset library" } satisfies T,
   decisionFlow: { ja: "判断・業務継続", en: "Decision Flow" } satisfies T,
   dfiAnalytics: {
     ja: "判断の流れの集計",

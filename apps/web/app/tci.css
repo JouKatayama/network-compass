@@ -204,3 +204,41 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* UI-26: the asset library. One card per asset, two columns where there is room. */
+
+.tci-asset-list {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  margin-top: 0.75rem;
+}
+
+.tci-asset {
+  min-width: 0;
+}
+
+.tci-asset-facts {
+  display: grid;
+  gap: 0.25rem 0.75rem;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0 0 0.75rem;
+}
+
+.tci-asset-facts dt {
+  color: var(--muted);
+}
+
+.tci-asset-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tci-asset-filter {
+  flex-wrap: wrap;
+}
+
+.tci-asset .tci-block-head .tste-tag {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

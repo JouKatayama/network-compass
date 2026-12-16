@@ -108,6 +108,32 @@ export interface TciSettings {
   shownKinds: ItemKind[];
 }
 
+export type AssetKind = "document" | "template" | "agent";
+
+/** One asset a member may reuse in one of their own projects (UI-26). Metadata only, no file. */
+export interface LibraryAsset {
+  assetId: string;
+  projectId: string;
+  projectName: string;
+  name: string;
+  kind: AssetKind;
+  itemLabel: string;
+  reuseStatus: string;
+  evidence: EvidenceRef;
+  expiresAt: string | null;
+  permissionScope: string;
+}
+
+/** Only what this member may reuse: what they may not is neither listed nor counted. */
+export interface AssetLibrary {
+  items: LibraryAsset[];
+  policyVersion: string;
+  asOf: string;
+  dataClass: "synthetic";
+  mode: "shadow";
+  disclaimer: string;
+}
+
 export interface TciFeatures {
   tci: boolean;
 }
@@ -249,6 +275,15 @@ export async function fetchTciProjects(
   return readJson<ProjectList>(
     await get(`${BASE}/me/projects`, signal),
     "fetch projects",
+  );
+}
+
+export async function fetchTciAssets(
+  signal?: AbortSignal,
+): Promise<AssetLibrary> {
+  return readJson<AssetLibrary>(
+    await get(`${BASE}/me/assets`, signal),
+    "fetch assets",
   );
 }
 

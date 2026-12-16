@@ -639,6 +639,7 @@ def test_the_preference_table_keeps_one_choice_per_member(session: Session) -> N
 
 EXPECTED_OPERATIONS = {
     ("GET", "/me/projects"),
+    ("GET", "/me/assets"),
     ("GET", "/projects/{project_id}/brief"),
     ("GET", "/projects/{project_id}/recommendations"),
     ("GET", "/recommendations/{recommendation_id}/explanation"),

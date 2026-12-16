@@ -83,6 +83,7 @@ const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
   recommendations: "recommendations",
   scout: "scout",
   settings: "settings",
+  tciAssets: "tciAssets",
   teamContext: "teamContext",
   teamDesign: "teamDesign",
 };

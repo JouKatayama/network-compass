@@ -12,6 +12,7 @@ const OWN_ITEM = /^projects\/[\w-]+\/onboarding\/own-items\/own-[0-9a-f]{16}$/;
 
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^me\/projects$/ },
+  { method: "GET", pattern: /^me\/assets$/ },
   { method: "GET", pattern: /^projects\/[\w-]+\/brief$/ },
   { method: "GET", pattern: /^projects\/[\w-]+\/recommendations$/ },
   { method: "GET", pattern: /^recommendations\/[\w-]+\/explanation$/ },

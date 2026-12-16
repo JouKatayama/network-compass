@@ -45,11 +45,11 @@ const BLOCK_GLYPH: Record<BriefBlock["kind"], string> = {
   review_method: "■",
 };
 
-function useActor(): string {
+export function useActor(): string {
   return useSyncExternalStore(subscribeTciIdentity, getTciActor, () => "");
 }
 
-function IdentitySwitch() {
+export function IdentitySwitch() {
   const actor = useActor();
   return (
     <div
@@ -618,6 +618,12 @@ export function TciWorkspace() {
               このページは、案件の経緯と資料だけを出します。人についての評価や比較は出しません。
             </p>
             <Projects />
+            <p className="tste-muted tste-note">
+              <a data-testid="tci-assets-link" href="/tci/assets">
+                自分の案件で使える資産の一覧
+              </a>
+              （再利用が認められたものだけ）
+            </p>
           </>
         ) : null}
       </main>

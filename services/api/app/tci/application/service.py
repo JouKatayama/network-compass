@@ -9,6 +9,7 @@ from app.tci.domain.context import (
     MAX_SHOWN,
     MemberContext,
     all_recommendations,
+    asset_library,
     build_brief,
     explain,
     find_context,
@@ -25,6 +26,7 @@ from app.tci.domain.preferences import (
     Settings,
 )
 from app.tci.domain.views import (
+    AssetLibrary,
     BriefView,
     Explanation,
     ProjectList,
@@ -80,6 +82,11 @@ class ContextService:
                     return rec
         self._gate.hidden(action, target_id=recommendation_id)
         raise NotVisibleError(recommendation_id)
+
+    def assets(self) -> AssetLibrary:
+        """The member's own reusable assets. Nothing they may not reuse is listed or counted."""
+        self._gate.require(TciAction.VIEW_ASSETS, detail="asset_library")
+        return asset_library(self._dataset, self._actor_id)
 
     def projects(self) -> ProjectList:
         self._gate.require(TciAction.VIEW_PROJECTS)

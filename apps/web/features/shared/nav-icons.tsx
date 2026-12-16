@@ -127,6 +127,14 @@ const ICONS: Record<NavItemId, ReactNode> = {
       <path d="M9 8h6M9 12h6M9 16h3" strokeLinecap="round" />
     </>
   ),
+  tciAssets: (
+    <>
+      <rect height="7" rx="1.5" width="7" x="4" y="4" />
+      <rect height="7" rx="1.5" width="7" x="13" y="4" />
+      <rect height="7" rx="1.5" width="7" x="4" y="13" />
+      <path d="M13 16.5h7" strokeLinecap="round" />
+    </>
+  ),
   teamContext: (
     <>
       <path d="M5 4h10l4 4v12H5Z" strokeLinejoin="round" />

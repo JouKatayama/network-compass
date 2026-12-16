@@ -23,11 +23,13 @@ from app.tci.domain.models import (
 )
 from app.tci.domain.views import (
     UNKNOWN_TEXT,
+    AssetLibrary,
     BriefBlock,
     BriefItem,
     BriefView,
     EvidenceRef,
     Explanation,
+    LibraryAsset,
     ProjectLabel,
     ProjectList,
     Recommendation,
@@ -291,4 +293,41 @@ def explain(dataset: TciDataset, rec: Recommendation) -> Explanation:
         unknown_fields=unknown if rec.item_kind is ItemKind.KNOWLEDGE else (),
         policy_version=dataset.policy_version,
         as_of=dataset.as_of,
+    )
+
+
+def asset_library(dataset: TciDataset, actor_id: str) -> AssetLibrary:
+    """Assets the member may reuse, in the projects they belong to (UI-26).
+
+    The same checks as a recommendation: the asset's project is one of theirs, reuse is permitted,
+    the purpose is Team Context, it has not expired, and its source is usable. Anything else is
+    left out entirely, so neither its existence nor a count of it can be read here. The order is
+    fixed (project, kind, name, id): nothing is ranked by use or popularity.
+    """
+    member = next((m for m in dataset.members if m.member_id == actor_id), None)
+    names = {p.project_id: p.name for p in dataset.projects}
+    mine = {m.project_id for m in member.memberships} if member else set()
+    found: list[LibraryAsset] = []
+    for asset in dataset.assets:
+        if asset.project_id not in mine or asset.project_id not in names:
+            continue
+        source = _asset_usable_for(dataset, asset, asset.project_id)
+        if source is None:
+            continue
+        found.append(
+            LibraryAsset(
+                asset_id=asset.asset_id,
+                project_id=asset.project_id,
+                project_name=names[asset.project_id],
+                name=asset.name,
+                kind=asset.kind,
+                item_label=ASSET_LABEL[asset.kind.value],
+                reuse_status=asset.reuse_rights.value,
+                evidence=_evidence(source),
+                expires_at=_expiry(asset.valid_until, source.valid_until),
+            )
+        )
+    found.sort(key=lambda a: (a.project_id, a.kind.value, a.name, a.asset_id))
+    return AssetLibrary(
+        items=tuple(found), policy_version=dataset.policy_version, as_of=dataset.as_of
     )

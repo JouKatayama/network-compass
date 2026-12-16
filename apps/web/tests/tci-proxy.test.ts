@@ -49,6 +49,7 @@ const MY_ORIGIN = { origin: "http://localhost:3100" };
 describe("the TCI proxy lets through only the reads and the writes the screen uses", () => {
   it.each([
     "me/projects",
+    "me/assets",
     "projects/project-demo-a/brief",
     "projects/project-demo-a/recommendations",
     "recommendations/tci-rec-0123456789abcdef/explanation",
@@ -77,6 +78,8 @@ describe("the TCI proxy lets through only the reads and the writes the screen us
     "projects/../audit",
     "recommendations/x/feedback",
     "settings",
+    "me/assets/asset-design-template",
+    "assets",
   ])("answers 404 for GET %s without asking the API", async (path) => {
     const api = stubApi();
     expect((await call("GET", path)).status).toBe(404);
@@ -115,6 +118,7 @@ describe("the TCI proxy lets through only the reads and the writes the screen us
   it.each([
     "audit",
     "me/projects",
+    "me/assets",
     "projects/project-demo-a/feedback",
     "projects/project-demo-a/brief",
     "recommendations/x/explanation",
@@ -191,6 +195,7 @@ describe("the TCI proxy lets through only the reads and the writes the screen us
   it.each([
     "audit",
     "me/projects",
+    "me/assets",
     "me/settings",
     "me/feedback/extra",
     "me/feedback/..",
