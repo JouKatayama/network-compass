@@ -25,7 +25,6 @@ import {
   SKILL_STATUS_PRESENTATION,
   STATUS_PRESENTATION,
   SUPPORT_TYPE_LABEL,
-  formatPercent,
   type StatusPresentation,
 } from "./labels";
 import { StatusBadge } from "./status-badge";
@@ -89,6 +88,19 @@ export const ASSET_AVAILABILITY_PRESENTATION: Record<
 
 const SEVERITY_LABEL: Record<Severity, string> = { hard: "必須", soft: "参考" };
 
+/** UI-14: kinds a person may hide. Project and Role always stay, so the tree keeps its shape. */
+export const FILTERABLE: readonly GraphNodeType[] = [
+  "skill",
+  "evidence",
+  "support_offer",
+  "asset",
+  "person",
+  "intervention",
+  "task",
+];
+
+type Shown = ReadonlySet<GraphNodeType>;
+
 function Kind({ type }: { type: GraphNodeType }) {
   const { glyph, label } = NODE_LABEL[type];
   return (
@@ -133,9 +145,11 @@ function InterventionLine({ item }: { item: InterventionView }) {
 function RoleBranch({
   view,
   graph,
+  shown,
 }: {
   view: RoleCoverageView;
   graph: GraphProjection;
+  shown: Shown;
 }) {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const tasks = graph.edges
@@ -160,12 +174,12 @@ function RoleBranch({
         <span className="tste-muted">担当なし</span>
       )}
       <ul>
-        {view.assigneeLabel ? (
+        {view.assigneeLabel && shown.has("person") ? (
           <li>
             <Kind type="person" /> {view.assigneeLabel}
           </li>
         ) : null}
-        {view.skills.map((skill) => (
+        {(shown.has("skill") ? view.skills : []).map((skill) => (
           <li key={skill.skillId}>
             <Kind type="skill" /> {skill.skillId}{" "}
             <span className="tste-muted">
@@ -180,7 +194,7 @@ function RoleBranch({
                 ? `確認済みの最高水準: ${EVIDENCE_LEVEL_LABEL[skill.verifiedLevel]}`
                 : "確認済みの水準はまだありません"}
             </span>
-            {skill.evidenceIds.length > 0 ? (
+            {skill.evidenceIds.length > 0 && shown.has("evidence") ? (
               <ul>
                 {skill.evidenceIds.map((id) => (
                   <EvidenceLine key={id} node={nodes.get(`evidence:${id}`)} />
@@ -189,14 +203,14 @@ function RoleBranch({
             ) : null}
           </li>
         ))}
-        {view.support.map((s) => (
+        {(shown.has("support_offer") ? view.support : []).map((s) => (
           <li key={s.requestId}>
             <Kind type="support_offer" /> {s.expertLabel}の支援（
             {SUPPORT_TYPE_LABEL[s.supportType]}・{s.hoursPerWeek}h/週）{" "}
             <StatusBadge presentation={SUPPORT_STATUS_PRESENTATION[s.status]} />
           </li>
         ))}
-        {view.assets.map((a) => (
+        {(shown.has("asset") ? view.assets : []).map((a) => (
           <li key={`${a.assetId}-${a.skillId}`}>
             <Kind type="asset" /> {a.name}{" "}
             <span className="tste-muted">（{a.skillId} の補助）</span>{" "}
@@ -205,11 +219,11 @@ function RoleBranch({
             />
           </li>
         ))}
-        {view.backups.map((b) => (
+        {(shown.has("person") ? view.backups : []).map((b) => (
           <li key={b.personId}>
             <Kind type="person" /> 副担当（案）: {b.label}{" "}
             <span className="tste-muted">本人の合意はまだ取っていません</span>
-            {b.evidenceIds.length > 0 ? (
+            {b.evidenceIds.length > 0 && shown.has("evidence") ? (
               <ul>
                 {b.evidenceIds.map((id) => (
                   <EvidenceLine key={id} node={nodes.get(`evidence:${id}`)} />
@@ -218,10 +232,10 @@ function RoleBranch({
             ) : null}
           </li>
         ))}
-        {changes.map((item) => (
+        {(shown.has("intervention") ? changes : []).map((item) => (
           <InterventionLine item={item} key={item.interventionId} />
         ))}
-        {tasks.length > 0 ? (
+        {tasks.length > 0 && shown.has("task") ? (
           <li>
             <Kind type="task" /> {tasks.join("、")}
           </li>
@@ -231,13 +245,15 @@ function RoleBranch({
   );
 }
 
-function Hierarchy({ graph }: { graph: GraphProjection }) {
+function Hierarchy({ graph, shown }: { graph: GraphProjection; shown: Shown }) {
   const projectOf = new Map(
     graph.edges
       .filter((e) => e.type === "PROJECT_HAS_ROLE")
       .map((e) => [e.target.replace("role:", ""), e.source]),
   );
-  const teamWide = graph.interventions.filter((i) => i.roleId === null);
+  const teamWide = shown.has("intervention")
+    ? graph.interventions.filter((i) => i.roleId === null)
+    : [];
   return (
     <ul className="tste-graph-tree" aria-label="プロジェクトから根拠までの階層">
       {graph.nodes
@@ -249,7 +265,12 @@ function Hierarchy({ graph }: { graph: GraphProjection }) {
               {graph.roles
                 .filter((r) => projectOf.get(r.roleId) === project.id)
                 .map((view) => (
-                  <RoleBranch graph={graph} key={view.roleId} view={view} />
+                  <RoleBranch
+                    graph={graph}
+                    key={view.roleId}
+                    shown={shown}
+                    view={view}
+                  />
                 ))}
               {index === 0
                 ? teamWide.map((item) => (
@@ -272,7 +293,7 @@ function Summary({ graph }: { graph: GraphProjection }) {
   }
   if (graph.resilience) {
     lines.push(
-      `単独の担当に頼る Role ${graph.resilience.singlePointsOfFailure} 件・副担当がある Role の割合 ${formatPercent(graph.resilience.backupCoverage)}`,
+      `単独の担当に頼る Role ${graph.resilience.singlePointsOfFailure} 件・副担当の案がある Role ${graph.roles.filter((r) => r.backups.length > 0).length} 件（全 ${graph.roles.length} 件）`,
     );
   }
   if (graph.blockedAssetRefs.length > 0) {
@@ -316,6 +337,34 @@ function Legend() {
   );
 }
 
+function KindFilter({
+  shown,
+  onToggle,
+}: {
+  shown: Shown;
+  onToggle: (type: GraphNodeType) => void;
+}) {
+  return (
+    <fieldset className="tste-fieldset tste-graph-filter">
+      <legend>表示する種類</legend>
+      {FILTERABLE.map((type) => (
+        <label className="tste-field tste-field--inline" key={type}>
+          <input
+            checked={shown.has(type)}
+            onChange={() => onToggle(type)}
+            type="checkbox"
+          />
+          <Kind type={type} />
+        </label>
+      ))}
+      <p className="tste-muted tste-note">
+        プロジェクトと Role
+        はいつも出します。スキルを隠すと、その下の根拠も隠れます。隠しても、判定は変わりません。
+      </p>
+    </fieldset>
+  );
+}
+
 function GraphView({
   runId,
   scenarioId,
@@ -323,6 +372,14 @@ function GraphView({
   runId: string;
   scenarioId: string;
 }) {
+  const [shown, setShown] = useState<Shown>(() => new Set(FILTERABLE));
+  const toggle = (type: GraphNodeType) =>
+    setShown((current) => {
+      const next = new Set(current);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      return next;
+    });
   const graph = useQuery({
     queryFn: ({ signal }) =>
       fetchTsteCapabilityGraph(runId, scenarioId, signal),
@@ -347,7 +404,8 @@ function GraphView({
     <>
       <Legend />
       <Summary graph={data} />
-      <Hierarchy graph={data} />
+      <KindFilter onToggle={toggle} shown={shown} />
+      <Hierarchy graph={data} shown={shown} />
       {data.warnings.map((w) => (
         <p className="tste-muted tste-note" key={w}>
           {w}

@@ -37,3 +37,29 @@
   margin: 0.25rem 0 0;
   padding-left: 1.1rem;
 }
+
+/* UI-14: the kind filter of the evidence network, one wrapping row. */
+
+.tste-graph-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.tste-graph-filter legend,
+.tste-graph-filter .tste-note {
+  flex-basis: 100%;
+}
+
+.tste-graph-filter .tste-field--inline {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.35rem;
+  width: auto;
+}
+
+.tste-graph-filter .tste-field--inline input {
+  min-width: 0;
+  padding: 0;
+  width: auto;
+}

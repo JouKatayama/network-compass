@@ -268,9 +268,45 @@ describe("CapabilityGraphSection — assets, working-style changes and stand-ins
       rows.length,
     );
     expect(screen.getByText(/副担当は案にすぎません/)).toBeInTheDocument();
+    const withBackup = RESILIENCE.roles.filter(
+      (r) => r.backups.length > 0,
+    ).length;
     expect(
-      screen.getByText(/副担当がある Role の割合 100%/),
+      screen.getByText(
+        new RegExp(
+          `副担当の案がある Role ${withBackup} 件（全 ${RESILIENCE.roles.length} 件）`,
+        ),
+      ),
     ).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\d+%/);
+  });
+
+  it("lets the person hide kinds of node, keeping project and roles, without asking again", async () => {
+    const fetchMock = await openGraph({ [GRAPH_PATH]: RESILIENCE });
+    const view = await tree();
+    const before = asked(fetchMock).filter((u) =>
+      u.includes("capability-graph"),
+    ).length;
+    const filter = screen.getByRole("group", { name: "表示する種類" });
+    const roles = view.getAllByText("Role").length;
+    expect(view.queryAllByText(/副担当（案）:/).length).toBeGreaterThan(0);
+    fireEvent.click(within(filter).getByRole("checkbox", { name: /担当/ }));
+    expect(view.queryAllByText(/副担当（案）:/)).toHaveLength(0);
+    expect(view.getAllByText("Role")).toHaveLength(roles);
+    const evidence = view.queryAllByText("根拠").length;
+    expect(evidence).toBeGreaterThan(0);
+    fireEvent.click(within(filter).getByRole("checkbox", { name: /スキル/ }));
+    expect(view.queryAllByText("スキル")).toHaveLength(0);
+    expect(view.queryAllByText("根拠")).toHaveLength(0);
+    fireEvent.click(within(filter).getByRole("checkbox", { name: /スキル/ }));
+    expect(view.getAllByText("根拠")).toHaveLength(evidence);
+    const skills = view.getAllByText("スキル").length;
+    fireEvent.click(within(filter).getByRole("checkbox", { name: /根拠/ }));
+    expect(view.queryAllByText("根拠")).toHaveLength(0);
+    expect(view.getAllByText("スキル")).toHaveLength(skills);
+    expect(
+      asked(fetchMock).filter((u) => u.includes("capability-graph")).length,
+    ).toBe(before);
   });
 
   it("shows the evidence behind a stand-in the same way as for the main person", async () => {

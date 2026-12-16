@@ -138,6 +138,74 @@ function Gap({
   );
 }
 
+/** Each complement once, however many gaps it helps with. */
+function uniqueHere(plan: ComplementPlan): Complement[] {
+  const seen = new Map<string, Complement>();
+  for (const gap of plan.gaps)
+    for (const item of gap.here) seen.set(`${item.kind}:${item.ref}`, item);
+  return [...seen.values()];
+}
+
+/**
+ * UI-15: where the complements already in this scenario stand, in words and counts only. No
+ * progress rate, no percentage: an unanswered request is never counted as settled.
+ */
+function PlanSummary({ plan }: { plan: ComplementPlan }) {
+  const hard = plan.gaps.filter((g) => g.severity === "hard").length;
+  const items = uniqueHere(plan);
+  const rows = new Map<
+    string,
+    { kind: string; state: string; count: number }
+  >();
+  for (const item of items) {
+    const kind = KIND_LABEL[item.kind].label;
+    const state = stateOf(item).label;
+    const key = `${kind}|${state}`;
+    const row = rows.get(key) ?? { count: 0, kind, state };
+    row.count += 1;
+    rows.set(key, row);
+  }
+  const support = items.filter((i) => i.kind === "support");
+  const hoursWhere = (status: string) =>
+    support
+      .filter((i) => i.status === status)
+      .reduce((n, i) => n + (i.hoursPerWeek ?? 0), 0);
+  return (
+    <div className="tste-plan-summary" data-testid="plan-summary">
+      <p>
+        必須の条件 {hard} 件・参考の条件 {plan.gaps.length - hard} 件
+      </p>
+      {rows.size > 0 ? (
+        <table className="tste-table">
+          <caption>この案にある補完の状態</caption>
+          <thead>
+            <tr>
+              <th scope="col">種類</th>
+              <th scope="col">状態</th>
+              <th scope="col">件数</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...rows.values()].map((row) => (
+              <tr key={`${row.kind}|${row.state}`}>
+                <td>{row.kind}</td>
+                <td>{row.state}</td>
+                <td>{row.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+      {support.length > 0 ? (
+        <p className="tste-muted" data-testid="plan-support-hours">
+          支援の時間: 承諾済み 週 {hoursWhere("accepted")} 時間・承諾待ち 週{" "}
+          {hoursWhere("pending")} 時間（承諾待ちは確定に数えません）
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function PlanView({
   plan,
   nameOf,
@@ -153,6 +221,7 @@ function PlanView({
           ? `（どの案にも補完の材料がないもの ${plan.gapsWithoutAnyComplement} 件）`
           : ""}
       </p>
+      {plan.gaps.length ? <PlanSummary plan={plan} /> : null}
       {plan.gaps.length ? (
         <ul className="tste-plain-list">
           {plan.gaps.map((gap) => (

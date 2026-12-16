@@ -248,3 +248,74 @@ describe("CapabilityPlanSection — errors", () => {
     );
   });
 });
+
+describe("CapabilityPlanSection — the summary (UI-15)", () => {
+  const gap = REALIGN.gaps[0]!;
+  const pending = {
+    hoursPerWeek: 2,
+    kind: "support" as const,
+    label: "Aさんのレビュー",
+    ref: "req-pending",
+    status: "pending",
+  };
+  const accepted = {
+    hoursPerWeek: 3,
+    kind: "support" as const,
+    label: "Bさんのレビュー",
+    ref: "req-accepted",
+    status: "accepted",
+  };
+  const backup = {
+    hoursPerWeek: null,
+    kind: "backup" as const,
+    label: "メンバーC",
+    ref: "p-c",
+    status: "proposed",
+  };
+  const SUMMARY_PLAN: ComplementPlan = {
+    ...REALIGN,
+    gaps: [
+      { ...gap, here: [pending, backup], severity: "hard", skillId: "s-1" },
+      {
+        ...gap,
+        here: [pending, accepted, { ...pending, ref: "req-pending-2" }],
+        severity: "soft",
+        skillId: "s-2",
+      },
+    ],
+  };
+
+  it("counts required and reference conditions, and each complement once by kind and state", async () => {
+    await openPlan(SUMMARY_PLAN);
+    const summary = await screen.findByTestId("plan-summary");
+    expect(summary).toHaveTextContent("必須の条件 1 件・参考の条件 1 件");
+    const rows = within(summary)
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => r.textContent);
+    expect(rows).toEqual([
+      "支援承諾待ち（確定扱いにしない）2",
+      "副担当本人の合意は未取得（確定扱いにしない）1",
+      "支援承諾済み1",
+    ]);
+  });
+
+  it("keeps accepted and pending support hours apart, counting a shared request once", async () => {
+    await openPlan(SUMMARY_PLAN);
+    expect(await screen.findByTestId("plan-support-hours")).toHaveTextContent(
+      "承諾済み 週 3 時間・承諾待ち 週 4 時間",
+    );
+  });
+
+  it("shows no rate or percentage", async () => {
+    await openPlan(SUMMARY_PLAN);
+    await screen.findByTestId("plan-summary");
+    expect(document.body.textContent).not.toMatch(/%|進捗|解消率/);
+  });
+
+  it("has no summary when nothing is missing", async () => {
+    await openPlan({ ...REALIGN, gaps: [], gapsWithoutAnyComplement: 0 });
+    await screen.findByText(/足りない・確認が要るスキルはありません/);
+    expect(screen.queryByTestId("plan-summary")).toBeNull();
+  });
+});
