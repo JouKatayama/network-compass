@@ -57,9 +57,9 @@ npx next dev --hostname 127.0.0.1 --port 3000
 ```
 
 Team Context (`NETWORK_COMPASS_TCI`), Decision Flow (`NETWORK_COMPASS_DFI`), the Learning Journal
-(`NETWORK_COMPASS_JOURNAL`) and the extra Team
+(`NETWORK_COMPASS_JOURNAL`), Growth Studio (`NETWORK_COMPASS_GROWTH`) and the extra Team
 Design scenarios (`NETWORK_COMPASS_TSTE_V3_SCENARIOS`) are off by default; the screens for them
-say so when they are off. Docker Compose passes these four switches through (set them in `.env`),
+say so when they are off. Docker Compose passes these switches through (set them in `.env`),
 but its web container runs in production mode, which refuses the demo identity: with Compose the
 screens appear and their data is refused ("identity not configured") until a real sign-in is set
 up. Use the steps above to see them working on synthetic data. The Decision Flow rules and delegation

@@ -44,6 +44,18 @@ describe("navGroups — which links exist", () => {
     ).toBe("learningJournal");
   });
 
+  it("has no link for Growth Studio unless it is on, and then one only", () => {
+    expect(hrefs(OFF)).not.toContain("/growth");
+    expect(hrefs(ON)).not.toContain("/growth");
+    expect(
+      hrefs({ ...OFF, growth: true }).filter((h) => h === "/growth"),
+    ).toHaveLength(1);
+    const both = navGroups({ ...OFF, growth: true, journal: true });
+    expect(currentItem(both, "/growth")).toBe("growthStudio");
+    // The longer prefix wins, so only one of the two links is current.
+    expect(currentItem(both, "/growth/journal")).toBe("learningJournal");
+  });
+
   it("has no link for Team Context or Decision Flow unless each is on", () => {
     expect(hrefs(OFF)).not.toContain("/tci");
     expect(hrefs(OFF)).not.toContain("/dfi");
@@ -57,7 +69,6 @@ describe("navGroups — which links exist", () => {
   it("lists no area whose route does not exist yet (no dead links)", () => {
     const all = hrefs(ON);
     for (const dead of [
-      "/growth",
       "/collaboration",
       "/team-improvement",
       "/insights",

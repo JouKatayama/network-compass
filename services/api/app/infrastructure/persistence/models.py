@@ -717,6 +717,39 @@ class JournalAuditEventRecord(Base):
     payload: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class GrowthProfileRecord(Base):
+    """A member's own Growth Studio profile: one row per member (ADR-022 P-1).
+
+    Lines the member wrote for themself. Nothing here is read for anyone else, and nothing
+    refers to another table.
+    """
+
+    __tablename__ = "growth_profiles"
+
+    actor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    support_mode: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    focus: Mapped[str] = mapped_column(Text, nullable=False)
+    experiences: Mapped[str] = mapped_column(Text, nullable=False)
+    chosen_opportunities: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+
+
+class GrowthAuditEventRecord(Base):
+    """Structured access events (allowed and denied). Never stores what a person wrote."""
+
+    __tablename__ = "growth_audit_events"
+
+    event_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    actor_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class TciAuditEventRecord(Base):
     """Structured access events (allowed and denied). Never stores what a person was shown."""
 

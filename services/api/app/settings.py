@@ -103,6 +103,8 @@ class ApiSettings:
     tci: bool = False
     # ADR-021 S-4b: the Learning Journal routes exist only when this is on.
     journal: bool = False
+    # ADR-022 P-1: the Growth Studio routes exist only when this is on.
+    growth: bool = False
     # ADR-016: how the callers of TSTE and DFI are identified. Unset means "demo" outside
     # production and "not configured" (everything refused) in production. Production never
     # accepts "demo".
@@ -110,6 +112,7 @@ class ApiSettings:
     dfi_auth: str | None = None
     tci_auth: str | None = None
     journal_auth: str | None = None
+    growth_auth: str | None = None
     oidc_issuer: str = ""
     oidc_audience: str = ""
     # Where the provider publishes its signing keys. https only; unset means no verifier.
@@ -129,9 +132,16 @@ class ApiSettings:
     dfi_role_map: tuple[tuple[str, str], ...] = ()
     tci_role_map: tuple[tuple[str, str], ...] = ()
     journal_role_map: tuple[tuple[str, str], ...] = ()
+    growth_role_map: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
-        for mode in (self.tste_auth, self.dfi_auth, self.tci_auth, self.journal_auth):
+        for mode in (
+            self.tste_auth,
+            self.dfi_auth,
+            self.tci_auth,
+            self.journal_auth,
+            self.growth_auth,
+        ):
             if mode is not None and mode not in AUTH_MODES:
                 raise ValueError(f"auth mode must be one of: {', '.join(AUTH_MODES)}")
             if mode == "demo" and self.environment is ApiEnvironment.PRODUCTION:
@@ -192,6 +202,10 @@ class ApiSettings:
             in ("1", "true", "yes", "on"),
             journal=os.environ.get("NETWORK_COMPASS_JOURNAL", "").strip().lower()
             in ("1", "true", "yes", "on"),
+            growth=os.environ.get("NETWORK_COMPASS_GROWTH", "").strip().lower()
+            in ("1", "true", "yes", "on"),
+            growth_auth=_auth_mode("NETWORK_COMPASS_GROWTH_AUTH"),
+            growth_role_map=_role_map("NETWORK_COMPASS_GROWTH_ROLE_MAP"),
             journal_auth=_auth_mode("NETWORK_COMPASS_JOURNAL_AUTH"),
             journal_role_map=_role_map("NETWORK_COMPASS_JOURNAL_ROLE_MAP"),
             tste_auth=_auth_mode("NETWORK_COMPASS_TSTE_AUTH"),

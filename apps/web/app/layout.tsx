@@ -7,6 +7,7 @@ import "./tci.css";
 import "./privacy.css";
 import "./continuity.css";
 import "./dfi.css";
+import "./growth.css";
 import "./journal.css";
 import "./recommendations.css";
 import "./work-hub.css";

@@ -35,6 +35,7 @@ services:
       NETWORK_COMPASS_TCI:
       NETWORK_COMPASS_DFI:
       NETWORK_COMPASS_JOURNAL:
+      NETWORK_COMPASS_GROWTH:
       NETWORK_COMPASS_TSTE_V3_SCENARIOS:
     healthcheck:
       test:
@@ -64,6 +65,7 @@ services:
       NETWORK_COMPASS_TCI:
       NETWORK_COMPASS_DFI:
       NETWORK_COMPASS_JOURNAL:
+      NETWORK_COMPASS_GROWTH:
       NETWORK_COMPASS_TSTE_V3_SCENARIOS:
     healthcheck:
       test:

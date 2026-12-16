@@ -18,6 +18,7 @@ from app.api.router import api_router
 from app.api.routes.dfi import analytics_router as dfi_analytics_router
 from app.api.routes.dfi import policy_copy_for
 from app.api.routes.dfi import router as dfi_router
+from app.api.routes.growth import router as growth_router
 from app.api.routes.journal import router as journal_router
 from app.api.routes.tci import router as tci_router
 from app.api.routes.tste_graph import router as capability_graph_router
@@ -86,6 +87,7 @@ def create_app(
             active_settings.dfi_auth,
             active_settings.tci_auth,
             active_settings.journal_auth,
+            active_settings.growth_auth,
         )
         and active_authenticator is None
     ):
@@ -219,6 +221,8 @@ def create_app(
         application.include_router(tci_router, prefix="/api/v1")
     if active_settings.journal:
         application.include_router(journal_router, prefix="/api/v1")
+    if active_settings.growth:
+        application.include_router(growth_router, prefix="/api/v1")
     return application
 
 

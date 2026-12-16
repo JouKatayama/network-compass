@@ -21,6 +21,7 @@ import {
   signOut,
   type LoginErrorCode,
 } from "../../lib/api/session";
+import { fetchGrowthFeatures } from "../../lib/api/growth";
 import { fetchJournalFeatures } from "../../lib/api/journal";
 import { fetchTciFeatures } from "../../lib/api/tci";
 import { NavIcon } from "./nav-icons";
@@ -72,6 +73,7 @@ const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
   dfiPolicies: "dfiPolicies",
   discovery: "discovery",
   home: "home",
+  growthStudio: "growthStudio",
   learningJournal: "learningJournal",
   myNetwork: "myNetwork",
   networkHealth: "networkHealth",
@@ -126,11 +128,17 @@ export function AppRail() {
     queryKey: ["features", "journal"],
     staleTime: 5 * 60 * 1000,
   });
+  const { data: growthFeatures } = useQuery({
+    queryFn: ({ signal }) => fetchGrowthFeatures(signal),
+    queryKey: ["features", "growth"],
+    staleTime: 5 * 60 * 1000,
+  });
   const loginError = useLoginError();
   const [dismissedError, setDismissedError] = useState(false);
 
   const groups = navGroups({
     dfi: dfiFeatures?.dfi === true,
+    growth: growthFeatures?.growth === true,
     journal: journalFeatures?.journal === true,
     tci: tciFeatures?.tci === true,
   });

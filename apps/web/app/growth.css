@@ -1,0 +1,27 @@
+/*
+ * Growth Studio: one column, the profile form and then what the member can do with their data.
+ * Nothing here counts, scores, recommends or compares; the page is for the person who writes in it.
+ */
+
+.growth-form {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  max-width: 44rem;
+}
+
+.growth-form textarea {
+  font: inherit;
+  max-width: 100%;
+  padding: 0.4rem 0.5rem;
+}
+
+.growth-form fieldset {
+  border: 1px solid currentColor;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+}
+
+.growth-form fieldset label {
+  display: block;
+}
