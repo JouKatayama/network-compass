@@ -179,6 +179,17 @@ E2E を実行するときは、スクラッチの SQLite に `alembic upgrade he
 | 試験が効いているか | 壊して確認: バックエンド 11 通り（全員の記録を読む、全員分を消す、持ち主を見ない、管理者が見られる、書き出しに権限が無い、監査に本文、上限なし、余計な項目を許す、保持の向きが逆、操作者なしで削除）、Web 8 通り。1 件の抜け（ID の形）を見つけて試験を足し、すべて落ちるようにした |
 | E2E（Chrome、使い捨ての DB） | `journal.spec.ts` **3 件**（書く・再読み込み・直す・書き出し・別のメンバーには見えない・2 段階の削除、すべて削除、スマホ幅とナビ）と `dfi-screens.spec.ts` 7 件が通る |
 
+## UI-26 Enterprise Asset Library（2026-12-16）
+
+| 区分 | 結果 |
+|---|---|
+| バックエンド試験 | **2949 passed**、8 skipped。新規 `tests/tci/test_asset_library.py` 8、`test_member_state.py` の操作一覧に 1 行 |
+| `ruff`・`mypy`・OpenAPI の整合 | すべて問題なし（TCI のルートはフラグ配下で、OpenAPI の成果物に含まれない） |
+| Web 試験 | **956 passed**（68 ファイル）。新規 `tci-asset-library.test.tsx` 11、ナビ 1、BFF の許可・拒否 4 |
+| `tsc`・`eslint . --max-warnings=0`・`prettier --check`（変更したファイル） | すべて問題なし |
+| 試験が効いているか | 壊して確認: バックエンド 5 通り（1 通りが通り抜け、試験を足した）、Web 9 通り。すべて落ちる |
+| 実ブラウザ（Chrome、TCI を有効、合成データ） | 1440・390 で、メンバー 01 は案件 A の 3 件（資料 2・テンプレート 1・Agent 0）、メンバー 04 は案件 B の 1 件だけ。ナビの現在地は「使える資産」。ダウンロードは無効。はみ出し 0、ページエラー 0 |
+
 ## UI-23 Decision Bottleneck Analytics（2026-12-16）
 
 | 区分 | 結果 |

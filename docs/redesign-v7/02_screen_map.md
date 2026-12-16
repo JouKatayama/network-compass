@@ -34,7 +34,7 @@
 | UI-23 NC23 | Decision Bottleneck Analytics `/dfi/analytics` | 再利用+新規 | 3 | **implemented（専用の画面。種類ごとの集計に差戻し・期間・見直す場所を追加。人ごとの数字なし。D37）** | あり | `/dfi` の分析（フラグ NETWORK_COMPASS_DFI_ANALYTICS。小セル秘匿） | 12: 「承認者別パフォーマンス」タブ／申請一覧表の「申請者」「承認者」列（顔写真・氏名）と、滞留日数での人別ソート／「承認者の直近の承認負荷」を割合で示す滞留要因（承認者の稼働率に類する値） |
 | UI-24 NC24 | Communication Bridge `/collaboration/communication` | 新規 | 2 | planned | なし | — | 10: 「CA-AIの提案」「CA-AI 3.0」という AI ラベルとキャラクター／「伝えたいポイント」の自由記述欄（会話・出来事を書き込める）／「トーンの調整」（丁寧/簡潔/カジュアル/よりフォーマル）と「メッセージのトーン調整」テ |
 | UI-25 NC25 | Career Architecture Studio `/growth/career` | 新規 | 2 | planned | なし | — | 13: 昇格を線で結んだキャリアパス（Manager、Sr. Manager 等への到達年数）／「目標ロール：Manager（最短）」／現在値・目標値・ギャップ（小数の数値）と「優先度 高/中/低」、レーダーチャート |
-| UI-26 NC26 | Enterprise Asset Library `/discovery/assets` | 新規 | 3 | planned | 一部あり | TCI の資産（合成、再利用が承認済みのものだけ）。ライブラリ画面は無い | 10: 種別カードと絞り込みの全体件数（数千件規模）／「ダウンロード」ボタン／「資産を登録」「新規作成（AI支援）」 |
+| UI-26 NC26 | Enterprise Asset Library `/tci/assets`（仕様は `/discovery/assets`。D38） | 新規 | 3 | **implemented（自分の案件で再利用できる資産だけ。種類の絞り込み、ファイル・管理者なし。D38）** | 一部あり | TCI の資産（合成、再利用が承認済みのものだけ） | 10: 種別カードと絞り込みの全体件数（数千件規模）／「ダウンロード」ボタン／「資産を登録」「新規作成（AI支援）」 |
 | UI-27 NC27 | Expert Support Request `/tste/.../support` | 再利用+新規 | 2 | planned | あり | TSTE の支援依頼・Offer・承諾（`/tste/me`、シナリオ内） | 13: 専門家カードの「マッチ度」パーセンテージ／「おすすめの専門家（3名）」という絞り込み推薦と、各人への肩書・経験年数／専門家の顔写真・氏名・タグ |
 | UI-28 NC28 | Rule Evolution Studio `/team-improvement/rules` | 新規 | 3 | planned | なし | — | 11: 期待効果の「承認時間 -〇〇%」「工数削減 約〇〇時間」「生産性効果 約〇〇万円」と、差／「承認フロー：平均◯日」の現行/提案の平均日数／関係者レビューの氏名・役職・部署・「承認済み」ピル |
 | UI-29 NC29 | Team Capacity Planner `/tste/.../capacity` | 再利用+新規 | 2 | planned | 一部あり | TSTE の稼働・ピーク稼働の指標。専用画面は無い | 11: 個人別の稼働率ピル（％、100％超は色付き強調）／「高負荷メンバー」KPI（人数）と強調色／平均稼働率・前週比・計画比などの百分率KPI |
