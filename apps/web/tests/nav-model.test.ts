@@ -56,6 +56,11 @@ describe("navGroups — which links exist", () => {
     expect(currentItem(both, "/growth/journal")).toBe("learningJournal");
   });
 
+  it("links the read-only audit screen under the settings group", () => {
+    expect(hrefs(OFF)).toContain("/governance");
+    expect(currentItem(navGroups(OFF), "/governance")).toBe("governance");
+  });
+
   it("has no link for Team Context or Decision Flow unless each is on", () => {
     expect(hrefs(OFF)).not.toContain("/tci");
     expect(hrefs(OFF)).not.toContain("/dfi");
@@ -72,7 +77,6 @@ describe("navGroups — which links exist", () => {
       "/collaboration",
       "/team-improvement",
       "/insights",
-      "/governance",
       "/admin",
       "/career-partner",
     ]) {

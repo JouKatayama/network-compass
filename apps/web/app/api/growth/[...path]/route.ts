@@ -4,8 +4,8 @@ import { proxyGrowth } from "../../../../lib/server/growth-proxy";
 
 export const dynamic = "force-dynamic";
 
-// Exactly the endpoints the screen uses, all of them the caller's own. The audit is not among
-// them, and nothing under /growth that is not listed here is reachable from the browser.
+// Exactly the endpoints the screen uses, all of them the caller's own. The audit has its own
+// route (../audit, administrators only, UI-35), and nothing under /growth that is not listed here is reachable from the browser.
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^me\/profile$/ },
   { method: "PUT", pattern: /^me\/profile$/ },

@@ -4,8 +4,8 @@ import { proxyTci } from "../../../../lib/server/tci-proxy";
 
 export const dynamic = "force-dynamic";
 
-// Exactly the endpoints the screen uses. The audit is not among them: nothing under /tci that
-// is not listed here is reachable from the browser. The only writes are a member's own feedback
+// Exactly the endpoints the screen uses. The audit has its own route (../audit, administrators
+// only, UI-35): nothing else under /tci that is not listed here is reachable from the browser. The only writes are a member's own feedback
 // and display choice, and own 30-day plan (PUT), and taking one reaction, one item or all of them
 // back (DELETE). All answer for the caller alone.
 const OWN_ITEM = /^projects\/[\w-]+\/onboarding\/own-items\/own-[0-9a-f]{16}$/;

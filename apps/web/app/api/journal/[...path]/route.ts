@@ -4,8 +4,8 @@ import { proxyJournal } from "../../../../lib/server/journal-proxy";
 
 export const dynamic = "force-dynamic";
 
-// Exactly the endpoints the screen uses, all of them the caller's own. The audit is not among
-// them, and nothing under /journal that is not listed here is reachable from the browser.
+// Exactly the endpoints the screen uses, all of them the caller's own. The audit has its own
+// route (../audit, administrators only, UI-35), and nothing under /journal that is not listed here is reachable from the browser.
 const ENTRY = /^me\/entries\/jr-[0-9a-f]{16}$/;
 
 const ALLOWED: { method: string; pattern: RegExp }[] = [

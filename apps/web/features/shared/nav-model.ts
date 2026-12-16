@@ -20,6 +20,7 @@ export type NavItemId =
   | "learningJournal"
   | "growthStudio"
   | "settings"
+  | "governance"
   | "privacy";
 
 export interface NavItem {
@@ -105,6 +106,12 @@ const LEARNING_JOURNAL: NavItem = {
   prefix: "/growth/journal",
 };
 
+const GOVERNANCE: NavItem = {
+  href: "/governance",
+  id: "governance",
+  prefix: "/governance",
+};
+
 const SETTINGS: NavItem = {
   children: [
     { href: "/settings/privacy", id: "privacy", prefix: "/settings/privacy" },
@@ -134,7 +141,7 @@ export function navGroups(features: NavFeatures): NavGroup[] {
         ...(features.journal ? [LEARNING_JOURNAL] : []),
       ],
     },
-    { id: "preferences", items: [SETTINGS] },
+    { id: "preferences", items: [GOVERNANCE, SETTINGS] },
   ];
 }
 

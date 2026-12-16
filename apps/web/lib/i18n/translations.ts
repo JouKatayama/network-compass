@@ -5,6 +5,7 @@ export const nav = {
   home: { ja: "ホーム", en: "Home" } satisfies T,
   myNetwork: { ja: "マイネットワーク", en: "My Network" } satisfies T,
   teamDesign: { ja: "チーム設計", en: "Team Design" } satisfies T,
+  governance: { ja: "監査と機能の状態", en: "Audit & features" } satisfies T,
   growthStudio: { ja: "成長のスタジオ", en: "Growth Studio" } satisfies T,
   learningJournal: {
     ja: "学びのジャーナル",
