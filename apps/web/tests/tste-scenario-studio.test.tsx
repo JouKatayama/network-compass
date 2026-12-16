@@ -255,13 +255,88 @@ describe("ScenarioStudio", () => {
         );
         expect(JSON.parse(String(call?.[1]?.body))).toEqual({
           hoursPerWeek: 2,
+          neededBy: null,
           offerId: "offer-a-ai-review",
+          purpose: null,
           roleId: "role-ai-design",
         });
       });
       expect(
         await screen.findByText(/1件の支援依頼を送りました/),
       ).toBeInTheDocument();
+    });
+
+    it("sends the chosen purpose and date with the requests, and offers no free text", async () => {
+      const fetchMock = await openWith();
+      const fields = await screen.findByRole("group", {
+        name: "支援の依頼に添えること（任意）",
+      });
+      expect(within(fields).queryByRole("textbox")).toBeNull();
+      fireEvent.change(within(fields).getByLabelText("依頼の目的"), {
+        target: { value: "design_advice" },
+      });
+      fireEvent.change(within(fields).getByLabelText("必要な日"), {
+        target: { value: "2026-12-01" },
+      });
+      fireEvent.click(
+        screen.getByRole("button", { name: "支援を依頼（1件）" }),
+      );
+      await waitFor(() => {
+        const call = fetchMock.mock.calls.find(
+          ([url, init]) =>
+            String(url).endsWith("/support-requests") &&
+            init?.method === "POST",
+        );
+        expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({
+          neededBy: "2026-12-01",
+          purpose: "design_advice",
+        });
+      });
+    });
+
+    it("lets the sender take a request back, and not one that was declined or already withdrawn", async () => {
+      const base = {
+        createdAt: "2026-11-09T01:00:00Z",
+        expertPseudonym: "Aさん（架空）",
+        hoursPerWeek: 2,
+        offerId: "offer-a-ai-review",
+        roleId: "role-ai-design",
+        roleTitle: "AI設計",
+      };
+      const fetchMock = await openWith([
+        {
+          ...base,
+          acceptanceStatus: "pending",
+          neededBy: "2026-12-01",
+          purpose: "review",
+          requestId: "req-open",
+        },
+        { ...base, acceptanceStatus: "declined", requestId: "req-declined" },
+        {
+          ...base,
+          acceptanceStatus: "accepted",
+          requestId: "req-gone",
+          withdrawnAt: "2026-11-10T01:00:00Z",
+        },
+      ]);
+      const panel = await screen.findByRole("region", {
+        name: "送信済みの支援依頼",
+      });
+      const rows = within(panel).getAllByTestId("tste-sent-request");
+      expect(rows[0]).toHaveTextContent("目的: レビュー・2026-12-01 までに");
+      expect(rows[2]).toHaveTextContent("取り消し済み");
+      expect(rows[2]).not.toHaveTextContent("承諾済み");
+      expect(within(rows[1]!).queryByRole("button")).toBeNull();
+      expect(within(rows[2]!).queryByRole("button")).toBeNull();
+      fireEvent.click(
+        within(rows[0]!).getByRole("button", { name: "取り消す" }),
+      );
+      await waitFor(() => {
+        const call = fetchMock.mock.calls.find(([url]) =>
+          String(url).endsWith("/support-requests/req-open/withdraw"),
+        );
+        expect(call?.[1]?.method).toBe("POST");
+      });
     });
 
     it("explains that nothing counts until the expert accepts", async () => {

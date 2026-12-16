@@ -43,7 +43,11 @@ import { OperatingPanel } from "./operating-panel";
 import { ExtendedPanel } from "./extended-panel";
 import { InterventionsPanel } from "./interventions-panel";
 import { GuardrailStrip, ScenarioStatusStrip } from "./scenario-status-strip";
-import { SentRequestsPanel } from "./sent-requests-panel";
+import {
+  SentRequestsPanel,
+  SupportRequestFields,
+  type RequestDetails,
+} from "./sent-requests-panel";
 import { SupportPanel } from "./support-panel";
 import { TeamTable } from "./team-table";
 import { TradeoffPanel } from "./tradeoff-panel";
@@ -74,6 +78,10 @@ export function ScenarioStudio() {
   const [showConditions, setShowConditions] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [paramDismissed, setParamDismissed] = useState(false);
+  const [details, setDetails] = useState<RequestDetails>({
+    neededBy: "",
+    purpose: "",
+  });
   const queryClient = useQueryClient();
   const role = useSyncExternalStore(
     subscribeTsteIdentity,
@@ -154,7 +162,9 @@ export function ScenarioStudio() {
       for (const draft of drafts) {
         await sendSupportRequest(stored?.runId ?? "", {
           hoursPerWeek: draft.hoursPerWeek,
+          neededBy: details.neededBy || null,
           offerId: draft.offerId,
+          purpose: details.purpose || null,
           roleId: draft.roleId,
         });
         count += 1;
@@ -308,7 +318,10 @@ export function ScenarioStudio() {
               <div className="tste-grid">
                 <aside className="tste-col tste-col--left">
                   <SupportPanel lookup={lookup} scenario={active} />
-                  <SentRequestsPanel requests={sent.data ?? []} />
+                  <SentRequestsPanel
+                    requests={sent.data ?? []}
+                    runId={stored?.runId}
+                  />
                   {stored.run.unavailablePurposes.length > 0 ? (
                     <section
                       aria-labelledby="tste-unavailable-heading"
@@ -483,6 +496,13 @@ export function ScenarioStudio() {
         ) : null}
 
         <footer className="tste-actions-bar">
+          {stored && drafts.length > 0 && REQUESTERS.includes(role) ? (
+            <SupportRequestFields
+              minDate={summary?.asOf ?? metadata?.asOf}
+              onChange={setDetails}
+              value={details}
+            />
+          ) : null}
           <div className="tste-actions-row">
             <button
               disabled={!active}

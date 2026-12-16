@@ -331,6 +331,31 @@ describe("MyPage — support offers and requests", () => {
     expect(within(section).queryByRole("button")).toBeNull();
   });
 
+  it("shows what a request is for and by when, and no buttons once the sender took it back", async () => {
+    const withdrawn = {
+      requests: [
+        {
+          ...requestsA.requests[0]!,
+          neededBy: "2026-12-01",
+          purpose: "kickoff",
+          withdrawnAt: "2026-11-10T01:00:00Z",
+        },
+      ],
+    };
+    await open(profileA as unknown as Profile, {
+      "/api/tste/me/support-requests": withdrawn,
+    });
+    const section = screen.getByRole("region", {
+      name: "あなたへの支援の依頼",
+    });
+    expect(section).toHaveTextContent(
+      "目的: 立ち上げの支援・2026-12-01 までに",
+    );
+    expect(section).toHaveTextContent("依頼者が取り消しました");
+    expect(section).not.toHaveTextContent("返事待ち");
+    expect(within(section).queryByRole("button")).toBeNull();
+  });
+
   it("never shows the requester's name or anyone else's", async () => {
     await open(profileA as unknown as Profile);
     const text =

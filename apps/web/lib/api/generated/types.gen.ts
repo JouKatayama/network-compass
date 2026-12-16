@@ -1113,6 +1113,10 @@ export type IncomingRequest = {
    */
   hoursPerWeek: number;
   /**
+   * Neededby
+   */
+  neededBy?: string | null;
+  /**
    * Offerid
    */
   offerId: string;
@@ -1120,6 +1124,7 @@ export type IncomingRequest = {
    * Projectname
    */
   projectName: string;
+  purpose?: SupportPurpose | null;
   /**
    * Requestid
    */
@@ -1133,6 +1138,10 @@ export type IncomingRequest = {
    * Roletitle
    */
   roleTitle: string;
+  /**
+   * Withdrawnat
+   */
+  withdrawnAt?: string | null;
 };
 
 /**
@@ -2911,9 +2920,14 @@ export type RunSupportRequest = {
    */
   hoursPerWeek: number;
   /**
+   * Neededby
+   */
+  neededBy?: string | null;
+  /**
    * Offerid
    */
   offerId: string;
+  purpose?: SupportPurpose | null;
   /**
    * Requestid
    */
@@ -2926,6 +2940,10 @@ export type RunSupportRequest = {
    * Roletitle
    */
   roleTitle: string;
+  /**
+   * Withdrawnat
+   */
+  withdrawnAt?: string | null;
 };
 
 /**
@@ -3287,6 +3305,15 @@ export type SupportOffer = {
 };
 
 /**
+ * SupportPurpose
+ *
+ * What a request is for (UI-27). A fixed list: there is no free text, so a request never
+ * becomes a channel for private consultation.
+ */
+export type SupportPurpose =
+  "review" | "design_advice" | "kickoff" | "knowledge_transfer";
+
+/**
  * SupportRequest
  *
  * A concrete request to an expert. Counts toward confirmed hours only once ACCEPTED.
@@ -3320,9 +3347,14 @@ export type SupportRequestInput = {
    */
   hoursPerWeek: number;
   /**
+   * Neededby
+   */
+  neededBy?: string | null;
+  /**
    * Offerid
    */
   offerId: string;
+  purpose?: SupportPurpose | null;
   /**
    * Roleid
    */
@@ -5858,6 +5890,59 @@ export type SendSupportRequestApiV1TsteScenariosRunIdSupportRequestsPostResponse
 
 export type SendSupportRequestApiV1TsteScenariosRunIdSupportRequestsPostResponse =
   SendSupportRequestApiV1TsteScenariosRunIdSupportRequestsPostResponses[keyof SendSupportRequestApiV1TsteScenariosRunIdSupportRequestsPostResponses];
+
+export type WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostData =
+  {
+    body?: never;
+    headers?: {
+      /**
+       * X-Tste-Role
+       *
+       * Demo role switch: pl, staffing, member, tno_hr or admin.
+       */
+      "X-TSTE-Role"?: string | null;
+      /**
+       * X-Tste-Actor
+       *
+       * Optional pseudonymous actor id.
+       */
+      "X-TSTE-Actor"?: string | null;
+    };
+    path: {
+      /**
+       * Run Id
+       */
+      run_id: string;
+      /**
+       * Request Id
+       */
+      request_id: string;
+    };
+    query?: never;
+    url: "/api/v1/tste/scenarios/{run_id}/support-requests/{request_id}/withdraw";
+  };
+
+export type WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostErrors =
+  {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+  };
+
+export type WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostError =
+  WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostErrors[keyof WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostErrors];
+
+export type WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostResponses =
+  {
+    /**
+     * Successful Response
+     */
+    200: RunSupportRequest;
+  };
+
+export type WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostResponse =
+  WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostResponses[keyof WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostResponses];
 
 export type HealthHealthGetData = {
   body?: never;

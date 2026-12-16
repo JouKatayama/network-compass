@@ -477,6 +477,8 @@ def test_no_route_can_write_to_staffing_or_confirm_a_placement(client: TestClien
         f"{BASE}/me/support-offers",
         f"{BASE}/me/support-offers/{{offer_id}}/revoke",
         f"{BASE}/me/support-requests/{{request_id}}/answer",
+        # UI-27: the sender takes their own request back. It writes nowhere outside TSTE.
+        f"{BASE}/scenarios/{{run_id}}/support-requests/{{request_id}}/withdraw",
     }
     forbidden = ("assign", "placement", "commit", "staffing", "publish", "approve")
     paths = [p for p in client.app.openapi()["paths"] if p.startswith(BASE)]  # type: ignore[attr-defined]

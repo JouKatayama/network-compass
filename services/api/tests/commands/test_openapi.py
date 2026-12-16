@@ -47,6 +47,7 @@ def test_openapi_artifact_is_current_and_scoped_to_nc016() -> None:
         "/api/v1/tste/me/support-requests",
         "/api/v1/tste/me/support-requests/{request_id}/answer",
         "/api/v1/tste/scenarios/{run_id}/support-requests",
+        "/api/v1/tste/scenarios/{run_id}/support-requests/{request_id}/withdraw",
         "/api/v1/tste/datasets",
         "/api/v1/tste/datasets/{dataset_id}/export",
         "/api/v1/tste/datasets/{dataset_id}/kpi",

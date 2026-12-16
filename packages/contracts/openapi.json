@@ -2018,6 +2018,18 @@
             "title": "Hoursperweek",
             "type": "number"
           },
+          "neededBy": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neededby"
+          },
           "offerId": {
             "title": "Offerid",
             "type": "string"
@@ -2025,6 +2037,16 @@
           "projectName": {
             "title": "Projectname",
             "type": "string"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "requestId": {
             "title": "Requestid",
@@ -2040,6 +2062,18 @@
           "roleTitle": {
             "title": "Roletitle",
             "type": "string"
+          },
+          "withdrawnAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawnat"
           }
         },
         "required": [
@@ -5280,9 +5314,31 @@
             "title": "Hoursperweek",
             "type": "number"
           },
+          "neededBy": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neededby"
+          },
           "offerId": {
             "title": "Offerid",
             "type": "string"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "requestId": {
             "title": "Requestid",
@@ -5295,6 +5351,18 @@
           "roleTitle": {
             "title": "Roletitle",
             "type": "string"
+          },
+          "withdrawnAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawnat"
           }
         },
         "required": [
@@ -6017,6 +6085,17 @@
         "title": "SupportOffer",
         "type": "object"
       },
+      "SupportPurpose": {
+        "description": "What a request is for (UI-27). A fixed list: there is no free text, so a request never\nbecomes a channel for private consultation.",
+        "enum": [
+          "review",
+          "design_advice",
+          "kickoff",
+          "knowledge_transfer"
+        ],
+        "title": "SupportPurpose",
+        "type": "string"
+      },
       "SupportRequest": {
         "additionalProperties": false,
         "description": "A concrete request to an expert. Counts toward confirmed hours only once ACCEPTED.",
@@ -6068,11 +6147,33 @@
             "title": "Hoursperweek",
             "type": "number"
           },
+          "neededBy": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neededby"
+          },
           "offerId": {
             "maxLength": 64,
             "minLength": 1,
             "title": "Offerid",
             "type": "string"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "roleId": {
             "maxLength": 64,
@@ -10646,6 +10747,96 @@
           }
         },
         "summary": "Send Support Request",
+        "tags": [
+          "tste"
+        ]
+      }
+    },
+    "/api/v1/tste/scenarios/{run_id}/support-requests/{request_id}/withdraw": {
+      "post": {
+        "description": "Only the person who sent the request may take it back; to anyone else it does not exist.",
+        "operationId": "withdraw_support_request_api_v1_tste_scenarios__run_id__support_requests__request_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
+            "in": "header",
+            "name": "X-TSTE-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
+              "title": "X-Tste-Role"
+            }
+          },
+          {
+            "description": "Optional pseudonymous actor id.",
+            "in": "header",
+            "name": "X-TSTE-Actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional pseudonymous actor id.",
+              "title": "X-Tste-Actor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSupportRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Support Request",
         "tags": [
           "tste"
         ]

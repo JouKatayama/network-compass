@@ -7,6 +7,7 @@ from app.tste.domain.decision import DecisionKind, DecisionStatus, SlotState
 from app.tste.domain.enums import AcceptanceStatus
 from app.tste.domain.governance import AuditEvent, TsteRole
 from app.tste.domain.models import SharedPreference, SupportOffer
+from app.tste.domain.personal import SupportPurpose
 
 
 class MyOffer(TsteModel):
@@ -37,6 +38,9 @@ class IncomingRequest(TsteModel):
     requested_by_role: TsteRole
     created_at: datetime
     answered_at: datetime | None
+    purpose: SupportPurpose | None = None
+    needed_by: date | None = None
+    withdrawn_at: datetime | None = None
 
 
 class RunSupportRequest(TsteModel):
@@ -51,6 +55,9 @@ class RunSupportRequest(TsteModel):
     acceptance_status: AcceptanceStatus
     created_at: datetime
     answered_at: datetime | None
+    purpose: SupportPurpose | None = None
+    needed_by: date | None = None
+    withdrawn_at: datetime | None = None
 
 
 class MyRole(TsteModel):

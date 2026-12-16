@@ -7,6 +7,7 @@ import type {
   InterventionStatus,
   ScenarioPurpose,
   SkillCoverageStatus,
+  SupportPurpose,
   SupportType,
 } from "../../lib/api/tste";
 
@@ -72,6 +73,14 @@ export const EVIDENCE_LEVEL_LABEL: Record<EvidenceLevel, string> = {
   L4: "L4",
   L5: "L5",
   unknown: "未確認",
+};
+
+/** UI-27: what a request is for. A fixed list, so a request never carries a private consultation. */
+export const SUPPORT_PURPOSE_LABEL: Record<SupportPurpose, string> = {
+  design_advice: "設計の相談",
+  kickoff: "立ち上げの支援",
+  knowledge_transfer: "知識の引き継ぎ",
+  review: "レビュー",
 };
 
 export const SUPPORT_TYPE_LABEL: Record<SupportType, string> = {

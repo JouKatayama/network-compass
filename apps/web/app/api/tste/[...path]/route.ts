@@ -10,6 +10,7 @@ const ALLOWED = [
   /^me\/support-offers(\/[\w-]+(\/revoke)?)?$/,
   /^me\/support-requests\/[\w-]+\/answer$/,
   /^scenarios\/[\w-]+\/support-requests$/,
+  /^scenarios\/[\w-]+\/support-requests\/[\w-]+\/withdraw$/,
   /^datasets\/[\w-]+\/roles\/[\w-]+$/,
 ];
 

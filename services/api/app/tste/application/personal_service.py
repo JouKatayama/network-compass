@@ -211,6 +211,9 @@ class PersonalService:
             requested_by_role=stored.requested_by_role,
             created_at=stored.created_at,
             answered_at=stored.answered_at,
+            purpose=stored.purpose,
+            needed_by=stored.needed_by,
+            withdrawn_at=stored.withdrawn_at,
         )
 
     def incoming_requests(self, dataset_id: str, person_id: str) -> tuple[IncomingRequest, ...]:
@@ -234,6 +237,8 @@ class PersonalService:
         )
         if offer is None or offer.expert_person_id != person_id:
             raise UnknownRequestError(request_id)
+        if stored.withdrawn_at is not None:
+            raise ValueError("the requester has withdrawn this request")
         if stored.request.acceptance_status is not AcceptanceStatus.PENDING:
             raise ValueError("this request has already been answered")
         accepting = response is AnswerResponse.ACCEPT
@@ -278,6 +283,8 @@ class PersonalService:
         )
         if data.hours_per_week > remaining:
             raise ValueError("the expert's declared limit would be exceeded")
+        if data.needed_by is not None and data.needed_by < entry.as_of:
+            raise ValueError("the date it is needed by has already passed")
         stored = StoredSupportRequest(
             request=SupportRequest(
                 request_id=f"req-{self._new_id()}",
@@ -291,9 +298,33 @@ class PersonalService:
             requested_by_role=actor.role,
             requested_by_id=actor.actor_id,
             created_at=self._now(),
+            purpose=data.purpose,
+            needed_by=data.needed_by,
         )
         self._store.save_request(stored)
         return self._run_view(dataset, stored)
+
+    def withdraw_request(self, run_id: str, request_id: str, actor: Actor) -> RunSupportRequest:
+        """The person who sent a request takes it back (UI-27). Kept for the trail; the hours it
+        held are released and a new request for the same role and expert may be sent."""
+        stored = self._store.get_request(request_id)
+        # The sender is the same actor in the same role. A verified identity always carries an id;
+        # a demo PL without one is matched by role alone, which is all the demo claim proves.
+        if (
+            stored is None
+            or stored.run_id != run_id
+            or (stored.requested_by_id, stored.requested_by_role) != (actor.actor_id, actor.role)
+        ):
+            raise UnknownRequestError(request_id)
+        if stored.withdrawn_at is not None:
+            raise ValueError("this request has already been withdrawn")
+        if stored.request.acceptance_status is AcceptanceStatus.DECLINED:
+            raise ValueError("a declined request cannot be withdrawn")
+        stored_run = self._scenarios.get_run(run_id)
+        _, dataset, _ = self._scenarios.current_dataset(stored_run.dataset_id)
+        withdrawn = stored.model_copy(update={"withdrawn_at": self._now()})
+        self._store.save_request(withdrawn)
+        return self._run_view(dataset, withdrawn)
 
     def _run_view(self, dataset: TsteDataset, stored: StoredSupportRequest) -> RunSupportRequest:
         offer = next(o for o in dataset.support_offers if o.offer_id == stored.request.offer_id)
@@ -309,6 +340,9 @@ class PersonalService:
             acceptance_status=stored.request.acceptance_status,
             created_at=stored.created_at,
             answered_at=stored.answered_at,
+            purpose=stored.purpose,
+            needed_by=stored.needed_by,
+            withdrawn_at=stored.withdrawn_at,
         )
 
     def run_requests(self, run_id: str) -> tuple[RunSupportRequest, ...]:

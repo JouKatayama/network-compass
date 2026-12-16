@@ -32,6 +32,7 @@ import {
   SUPPORT_TYPE_LABEL,
   formatDateTime,
 } from "./labels";
+import { requestDetail } from "./sent-requests-panel";
 import { StatusBadge } from "./status-badge";
 import { TsteNav } from "./tste-nav";
 
@@ -533,11 +534,14 @@ export function MyPage() {
                       </strong>
                       <span className="tste-muted">
                         週{r.hoursPerWeek}時間・{formatDateTime(r.createdAt)}
+                        {requestDetail(r) ? `・${requestDetail(r)}` : ""}
                       </span>
                       <span className="tste-tag tste-tag--pending">
-                        {REQUEST_STATUS[r.acceptanceStatus]}
+                        {r.withdrawnAt
+                          ? "依頼者が取り消しました"
+                          : REQUEST_STATUS[r.acceptanceStatus]}
                       </span>
-                      {r.acceptanceStatus === "pending" ? (
+                      {r.acceptanceStatus === "pending" && !r.withdrawnAt ? (
                         <span className="tste-slot-actions">
                           <button
                             disabled={answer.isPending}

@@ -644,3 +644,24 @@ def send_support_request(
         return personal.request_support(run_id, gate.actor, request)
     except OWN_ERRORS as error:
         raise own_data_errors(error) from None
+
+
+@router.post(
+    "/scenarios/{run_id}/support-requests/{request_id}/withdraw",
+    response_model=RunSupportRequest,
+)
+def withdraw_support_request(
+    run_id: str, request_id: str, personal: Personal, gate: Gate
+) -> RunSupportRequest:
+    """Only the person who sent the request may take it back; to anyone else it does not exist."""
+    allow(
+        gate,
+        Action.REQUEST_SUPPORT,
+        run_id=run_id,
+        target_id=request_id[:64],
+        detail="withdraw_request",
+    )
+    try:
+        return personal.withdraw_request(run_id, request_id, gate.actor)
+    except OWN_ERRORS as error:
+        raise own_data_errors(error) from None

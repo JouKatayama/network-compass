@@ -1276,6 +1276,10 @@ export interface OfferForm {
   expiresAt: string | null;
 }
 
+/** What a support request is for (UI-27). A fixed list: there is no free text. */
+export type SupportPurpose =
+  "review" | "design_advice" | "kickoff" | "knowledge_transfer";
+
 export interface IncomingRequest {
   requestId: string;
   offerId: string;
@@ -1287,6 +1291,10 @@ export interface IncomingRequest {
   requestedByRole: TsteRole;
   createdAt: string;
   answeredAt: string | null;
+  purpose?: SupportPurpose | null;
+  neededBy?: string | null;
+  /** Set when the sender took the request back. It can no longer be answered. */
+  withdrawnAt?: string | null;
 }
 
 export interface RunSupportRequest {
@@ -1299,6 +1307,9 @@ export interface RunSupportRequest {
   acceptanceStatus: AcceptanceStatus;
   createdAt: string;
   answeredAt: string | null;
+  purpose?: SupportPurpose | null;
+  neededBy?: string | null;
+  withdrawnAt?: string | null;
 }
 
 export interface MyDecision {
@@ -1441,13 +1452,32 @@ export async function fetchMyActivity(
 
 export function sendSupportRequest(
   runId: string,
-  input: { offerId: string; roleId: string; hoursPerWeek: number },
+  input: {
+    offerId: string;
+    roleId: string;
+    hoursPerWeek: number;
+    purpose?: SupportPurpose | null;
+    neededBy?: string | null;
+  },
 ): Promise<RunSupportRequest> {
   return send(
     "POST",
     `/api/tste/scenarios/${encodeURIComponent(runId)}/support-requests`,
     input,
     "send support request",
+  );
+}
+
+/** The sender takes a request back. Only they may; to anyone else it does not exist (404). */
+export function withdrawSupportRequest(
+  runId: string,
+  requestId: string,
+): Promise<RunSupportRequest> {
+  return send(
+    "POST",
+    `/api/tste/scenarios/${encodeURIComponent(runId)}/support-requests/${encodeURIComponent(requestId)}/withdraw`,
+    {},
+    "withdraw support request",
   );
 }
 

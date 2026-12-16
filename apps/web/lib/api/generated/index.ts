@@ -426,6 +426,7 @@ export type {
   SlotStatus,
   StoredRun,
   SupportOffer,
+  SupportPurpose,
   SupportRequest,
   SupportRequestInput,
   SupportType,
@@ -449,5 +450,10 @@ export type {
   UpdateMyOfferApiV1TsteMeSupportOffersOfferIdPutResponse,
   UpdateMyOfferApiV1TsteMeSupportOffersOfferIdPutResponses,
   ValidationError,
+  WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostData,
+  WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostError,
+  WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostErrors,
+  WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostResponse,
+  WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostResponses,
   WorkContextAction,
 } from "./types.gen";

@@ -145,10 +145,22 @@ def build_offer(offer_id: str, person_id: str, data: OfferInput, *, revoked: boo
     )
 
 
+class SupportPurpose(StrEnum):
+    """What a request is for (UI-27). A fixed list: there is no free text, so a request never
+    becomes a channel for private consultation."""
+
+    REVIEW = "review"
+    DESIGN_ADVICE = "design_advice"
+    KICKOFF = "kickoff"
+    KNOWLEDGE_TRANSFER = "knowledge_transfer"
+
+
 class SupportRequestInput(TsteModel):
     offer_id: Identifier
     role_id: Identifier
     hours_per_week: float = Field(gt=0, le=20)
+    purpose: SupportPurpose | None = None
+    needed_by: date | None = None
 
 
 class AnswerResponse(StrEnum):
@@ -170,6 +182,11 @@ class StoredSupportRequest(TsteModel):
     requested_by_id: ActorId | None = None
     created_at: datetime
     answered_at: datetime | None = None
+    purpose: SupportPurpose | None = None
+    needed_by: date | None = None
+    # Set when the requester takes the request back. A withdrawn request is kept for the trail
+    # but no longer reaches the engine: it holds no hours and blocks no new request.
+    withdrawn_at: datetime | None = None
 
 
 def committed_hours(requests: tuple[SupportRequest, ...], offer_id: str) -> float:

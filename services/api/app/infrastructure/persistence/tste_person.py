@@ -43,7 +43,9 @@ class SqlAlchemyTstePersonStore:
             roles=tuple(RoleRequirement.model_validate_json(r.payload) for r in cards),
             preferences=tuple(SharedPreference.model_validate_json(r.payload) for r in prefs),
             offers=tuple(SupportOffer.model_validate_json(r.payload) for r in offers),
-            requests=tuple(s.request for s in self.list_requests(dataset_id)),
+            requests=tuple(
+                s.request for s in self.list_requests(dataset_id) if s.withdrawn_at is None
+            ),
         )
 
     def save_preference(self, dataset_id: str, preference: SharedPreference) -> None:
