@@ -1,5 +1,6 @@
 import { cleanup, screen } from "@testing-library/react";
 
+import { AnalyticsView } from "../features/dfi/analytics-view";
 import { DfiWorkspace } from "../features/dfi/dfi-workspace";
 import type { AnalyticsCell, AnalyticsReport } from "../lib/api/dfi";
 import { mockFetch, renderWithClient } from "./tste-helpers";
@@ -17,7 +18,9 @@ function cell(c: Partial<AnalyticsCell> = {}): AnalyticsCell {
     medianHoursToRecord: 2.5,
     open: 1,
     overdue: 0,
+    attention: ["escalated"],
     recorded: 2,
+    returned: 0,
     submitted: 4,
     suppressed: false,
     withdrawn: 1,
@@ -31,6 +34,8 @@ function report(r: Partial<AnalyticsReport> = {}): AnalyticsReport {
     minCell: null,
     notice:
       "少数セルの閾値が未決定です（DR-29）。この表示は合成データ専用で、実データには使えません。",
+    periodEnd: "2026-12-10",
+    periodStart: "2026-12-01",
     thresholdDecided: false,
     ...r,
   };
@@ -61,7 +66,7 @@ describe("process analysis", () => {
   it("shows the table and the notice that the threshold is undecided", async () => {
     await asRole("pl");
     mockFetch(routes(true));
-    renderWithClient(<DfiWorkspace />);
+    renderWithClient(<AnalyticsView />);
     const table = await screen.findByRole("table", {
       name: "判断の種類ごとの集計",
     });
@@ -73,7 +78,7 @@ describe("process analysis", () => {
   it("says nothing about people and publishes no overall total", async () => {
     await asRole("sponsor");
     mockFetch(routes(true));
-    renderWithClient(<DfiWorkspace />);
+    renderWithClient(<AnalyticsView />);
     const table = await screen.findByRole("table", {
       name: "判断の種類ごとの集計",
     });
@@ -88,11 +93,13 @@ describe("process analysis", () => {
   it("shows a suppressed cell as such, with no numbers", async () => {
     await asRole("pl");
     const hidden = cell({
+      attention: null,
       escalated: null,
       medianHoursToRecord: null,
       open: null,
       overdue: null,
       recorded: null,
+      returned: null,
       submitted: null,
       suppressed: true,
       withdrawn: null,
@@ -108,7 +115,7 @@ describe("process analysis", () => {
         }),
       ),
     );
-    renderWithClient(<DfiWorkspace />);
+    renderWithClient(<AnalyticsView />);
     const table = await screen.findByRole("table", {
       name: "判断の種類ごとの集計",
     });
@@ -122,7 +129,7 @@ describe("process analysis", () => {
     mockFetch(
       routes(true, report({ cells: [cell({ escalated: null, overdue: 0 })] })),
     );
-    renderWithClient(<DfiWorkspace />);
+    renderWithClient(<AnalyticsView />);
     const table = await screen.findByRole("table", {
       name: "判断の種類ごとの集計",
     });
@@ -134,25 +141,81 @@ describe("process analysis", () => {
     expect(cells[6]).toBe("非表示");
   });
 
-  it("is not on the page without its own flag", async () => {
+  it("adds the requests sent back, the period and where to look, from shown numbers", async () => {
     await asRole("pl");
-    const fetchMock = mockFetch(routes(false));
+    mockFetch(
+      routes(
+        true,
+        report({
+          cells: [cell({ attention: ["overdue", "returned"], returned: 3 })],
+        }),
+      ),
+    );
+    renderWithClient(<AnalyticsView />);
+    const table = await screen.findByRole("table", {
+      name: "判断の種類ごとの集計",
+    });
+    const heads = [...table.querySelectorAll("th")].map((th) => th.textContent);
+    expect(heads).toContain("差戻し（追加情報の依頼）");
+    expect(heads).toContain("見直す場所");
+    const cells = [...table.querySelectorAll("tbody td")].map(
+      (td) => td.textContent,
+    );
+    expect(cells[7]).toBe("3");
+    expect(cells[9]).toBe(
+      "期限を過ぎた依頼がある／追加の情報を求められた（依頼時の情報が足りない）",
+    );
+    expect(screen.getByTestId("dfi-analytics-period")).toHaveTextContent(
+      "2026-12-01 〜 2026-12-10",
+    );
+  });
+
+  it("says there is no period yet when nothing is counted", async () => {
+    await asRole("pl");
+    mockFetch(
+      routes(true, report({ cells: [], periodEnd: null, periodStart: null })),
+    );
+    renderWithClient(<AnalyticsView />);
+    expect(
+      await screen.findByText("対象期間: 集計できる依頼がまだありません"),
+    ).toBeVisible();
+  });
+
+  it("is a page of its own, linked from the workspace for a PL", async () => {
+    await asRole("pl");
+    const fetchMock = mockFetch(routes(true));
     renderWithClient(<DfiWorkspace />);
-    await screen.findByRole("button", { name: "下書きとして作る" });
+    const link = await screen.findByTestId("dfi-analytics-link");
+    expect(link.querySelector("a")?.getAttribute("href")).toBe(
+      "/dfi/analytics",
+    );
     expect(screen.queryByText("判断の種類ごとの集計")).toBeNull();
     expect(
       fetchMock.mock.calls.some(([url]) => String(url).includes("/analytics")),
     ).toBe(false);
   });
 
-  it.each(["member", "peer_reviewer"])(
+  it("is not on the page without its own flag", async () => {
+    await asRole("pl");
+    const fetchMock = mockFetch(routes(false));
+    renderWithClient(<AnalyticsView />);
+    expect(await screen.findByText(/まだ有効になっていません/)).toBeVisible();
+    expect(
+      fetchMock.mock.calls.some(([url]) => String(url).includes("/analytics")),
+    ).toBe(false);
+  });
+
+  it.each(["member", "peer_reviewer", "admin"])(
     "is not asked for by a %s",
     async (role) => {
       await asRole(role);
       const fetchMock = mockFetch(routes(true));
-      renderWithClient(<DfiWorkspace />);
-      await screen.findByRole("button", { name: "下書きとして作る" });
-      expect(screen.queryByText("判断の種類ごとの集計")).toBeNull();
+      renderWithClient(<AnalyticsView />);
+      expect(
+        await screen.findByText(
+          "この集計を見られるのは、PL とスポンサーのロールです。",
+        ),
+      ).toBeVisible();
       expect(
         fetchMock.mock.calls.some(([url]) =>
           String(url).includes("/analytics"),
@@ -161,11 +224,16 @@ describe("process analysis", () => {
     },
   );
 
-  it("is not on an administrator's page", async () => {
-    await asRole("admin");
-    mockFetch({ ...routes(true), "/api/dfi/audit": { events: [] } });
-    renderWithClient(<DfiWorkspace />);
-    await screen.findByText("アクセスの記録（監査）");
-    expect(screen.queryByText("判断の種類ごとの集計")).toBeNull();
-  });
+  it.each(["member", "admin"])(
+    "has no link on the workspace of a %s",
+    async (role) => {
+      await asRole(role);
+      mockFetch({ ...routes(true), "/api/dfi/audit": { events: [] } });
+      renderWithClient(<DfiWorkspace />);
+      await screen.findByText(
+        role === "admin" ? "アクセスの記録（監査）" : "下書きとして作る",
+      );
+      expect(screen.queryByTestId("dfi-analytics-link")).toBeNull();
+    },
+  );
 });

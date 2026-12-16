@@ -56,6 +56,22 @@ describe("navGroups — which links exist", () => {
     expect(currentItem(both, "/growth/journal")).toBe("learningJournal");
   });
 
+  it("lists the decision flow analysis only when its own switch is on", () => {
+    expect(hrefs({ ...OFF, dfi: true })).not.toContain("/dfi/analytics");
+    expect(hrefs({ ...OFF, dfi: true, dfiAnalytics: true })).toContain(
+      "/dfi/analytics",
+    );
+    expect(hrefs({ ...OFF, dfiAnalytics: true })).not.toContain(
+      "/dfi/analytics",
+    );
+    expect(
+      currentItem(
+        navGroups({ ...OFF, dfi: true, dfiAnalytics: true }),
+        "/dfi/analytics",
+      ),
+    ).toBe("dfiAnalytics");
+  });
+
   it("links the read-only audit screen under the settings group", () => {
     expect(hrefs(OFF)).toContain("/governance");
     expect(currentItem(navGroups(OFF), "/governance")).toBe("governance");

@@ -69,6 +69,7 @@ function getInitials(name: string): string {
 const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
   connect: "connect",
   decisionFlow: "decisionFlow",
+  dfiAnalytics: "dfiAnalytics",
   dfiContinuity: "dfiContinuity",
   dfiPolicies: "dfiPolicies",
   governance: "governance",
@@ -139,6 +140,7 @@ export function AppRail() {
 
   const groups = navGroups({
     dfi: dfiFeatures?.dfi === true,
+    dfiAnalytics: dfiFeatures?.analytics === true,
     growth: growthFeatures?.growth === true,
     journal: journalFeatures?.journal === true,
     tci: tciFeatures?.tci === true,

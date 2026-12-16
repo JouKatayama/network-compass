@@ -272,3 +272,67 @@ def test_the_median_needs_enough_outcomes_that_have_a_time() -> None:
     }
     c = cell(summarize(rows, events, now=NOW, min_cell=5))
     assert c.recorded == 5 and c.median_hours_to_record is None
+
+
+# ---- sent back, period and where to look (UI-23) ----
+
+
+def test_returned_counts_requests_that_were_ever_asked_for_more_information() -> None:
+    rows = (request(1, S.PENDING_REVIEW), request(2, S.PENDING_REVIEW), request(3, S.WITHDRAWN))
+    events = {
+        rows[0].request_id: (event(E.SUBMIT, 0), event(E.REQUEST_INFORMATION, 5)),
+        rows[1].request_id: (event(E.SUBMIT, 0),),
+        rows[2].request_id: (
+            event(E.SUBMIT, 0),
+            event(E.REQUEST_INFORMATION, 5),
+            event(E.REQUEST_INFORMATION, 9),
+        ),
+    }
+    assert cell(summarize(rows, events, now=NOW, min_cell=None)).returned == 2
+
+
+def test_the_period_runs_from_the_first_to_the_last_day_a_counted_request_was_submitted() -> None:
+    rows = (request(1, S.PENDING_REVIEW), request(2, S.AGREED_ON_RECORD), request(3, S.DRAFT))
+    day = 24 * 60
+    events = {
+        rows[0].request_id: (event(E.SUBMIT, 3 * day), event(E.RESUBMIT, 9 * day)),
+        rows[1].request_id: (event(E.SUBMIT, 1 * day),),
+        rows[2].request_id: (event(E.SUBMIT, 20 * day),),  # a draft is not counted
+    }
+    report = summarize(rows, events, now=NOW, min_cell=None)
+    assert report.period_start == (NOW + timedelta(days=1)).date()
+    assert report.period_end == (NOW + timedelta(days=3)).date()
+    empty = summarize((), {}, now=NOW, min_cell=None)
+    assert (empty.period_start, empty.period_end) == (None, None)
+
+
+def test_where_to_look_comes_only_from_numbers_that_are_shown() -> None:
+    rows = (
+        request(1, S.PENDING_REVIEW, due=NOW - timedelta(hours=1)),
+        request(2, S.PENDING_REVIEW),
+        *(request(n, S.AGREED_ON_RECORD) for n in range(3, 7)),
+    )
+    events = {rows[0].request_id: (event(E.SUBMIT, 0), event(E.REQUEST_INFORMATION, 5))}
+    shown = cell(summarize(rows, events, now=NOW, min_cell=None))
+    assert shown.attention == ("overdue", "returned")
+    # with a threshold of 2 the single overdue and the single returned request are hidden,
+    # so they must not come back as hints either
+    hidden = cell(summarize(rows, events, now=NOW, min_cell=2))
+    assert hidden.suppressed is False and hidden.open == 2
+    assert (hidden.overdue, hidden.returned) == (None, None)
+    assert hidden.attention == ()
+
+
+def test_escalation_is_a_place_to_look_too() -> None:
+    rows = (request(1, S.ESCALATION_REQUESTED),)
+    events = {rows[0].request_id: (event(E.SUBMIT, 0), event(E.ESCALATE, 5))}
+    assert cell(summarize(rows, events, now=NOW, min_cell=None)).attention == ("escalated",)
+
+
+def test_a_request_counts_on_the_day_it_was_first_submitted() -> None:
+    rows = (request(1, S.PENDING_REVIEW),)
+    day = 24 * 60
+    events = {rows[0].request_id: (event(E.SUBMIT, 6 * day), event(E.SUBMIT, 2 * day))}
+    report = summarize(rows, events, now=NOW, min_cell=None)
+    first = (NOW + timedelta(days=2)).date()
+    assert (report.period_start, report.period_end) == (first, first)

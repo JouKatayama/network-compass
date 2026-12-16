@@ -7,7 +7,6 @@ import {
   DFI_ROLE_LABEL,
   dfiErrorText,
   fetchDfiAudit,
-  fetchAnalytics,
   fetchDfiFeatures,
   fetchRequests,
   fetchTasks,
@@ -141,82 +140,6 @@ function TaskPanel({ onSelect }: { onSelect: (id: string) => void }) {
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
-function AnalyticsPanel() {
-  const report = useQuery({
-    queryFn: ({ signal }) => fetchAnalytics(signal),
-    queryKey: ["dfi-analytics"],
-    staleTime: 0,
-  });
-  const shown = (n: number | null) => (n === null ? "非表示" : String(n));
-  return (
-    <section aria-labelledby="dfi-analytics" className="tste-card">
-      <h2 id="dfi-analytics">判断の種類ごとの集計</h2>
-      <p className="tste-muted tste-note">
-        判断の種類ごとの集計だけです。人・役割・審査者ごとの数字は作りません。少数のセルは、人が特定されないよう非表示にします。全体の合計は、非表示のセルを逆算できてしまうため出しません。
-      </p>
-      {report.data?.notice ? (
-        <p className="tste-warning" role="note">
-          {report.data.notice}
-        </p>
-      ) : null}
-      {report.isError ? (
-        <p className="tste-error" role="alert">
-          {dfiErrorText(report.error, "読み込みに失敗しました。")}
-        </p>
-      ) : null}
-      {report.data?.cells.length === 0 ? (
-        <p className="tste-muted">集計できる依頼がまだありません。</p>
-      ) : null}
-      {report.data?.cells.length ? (
-        <div className="tste-table-wrap">
-          <table className="tste-table">
-            <caption className="sr-only">判断の種類ごとの集計</caption>
-            <thead>
-              <tr>
-                <th scope="col">判断の種類</th>
-                <th scope="col">提出</th>
-                <th scope="col">審査中</th>
-                <th scope="col">記録済み</th>
-                <th scope="col">取下げ</th>
-                <th scope="col">期限超過</th>
-                <th scope="col">エスカレーション</th>
-                <th scope="col">記録までの時間の中央値（時間）</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.data.cells.map((c) =>
-                c.suppressed ? (
-                  <tr key={c.decisionType}>
-                    <td>{decisionTypeLabel(c.decisionType)}</td>
-                    <td colSpan={7}>
-                      件数が少ないため、人が特定されないよう非表示にしています。
-                    </td>
-                  </tr>
-                ) : (
-                  <tr key={c.decisionType}>
-                    <td>{decisionTypeLabel(c.decisionType)}</td>
-                    <td>{shown(c.submitted)}</td>
-                    <td>{shown(c.open)}</td>
-                    <td>{shown(c.recorded)}</td>
-                    <td>{shown(c.withdrawn)}</td>
-                    <td>{shown(c.overdue)}</td>
-                    <td>{shown(c.escalated)}</td>
-                    <td>
-                      {c.medianHoursToRecord === null
-                        ? "—"
-                        : c.medianHoursToRecord}
-                    </td>
-                  </tr>
-                ),
-              )}
             </tbody>
           </table>
         </div>
@@ -395,7 +318,11 @@ export function DfiWorkspace() {
                 </div>
                 {enabled.data.analytics &&
                 (role === "pl" || role === "sponsor") ? (
-                  <AnalyticsPanel />
+                  <p className="tste-card" data-testid="dfi-analytics-link">
+                    判断の種類ごとの滞留・期限超過・差戻しの集計は{" "}
+                    <a href="/dfi/analytics">判断の流れの集計</a>{" "}
+                    にあります（人ごとの数字はありません）。
+                  </p>
                 ) : null}
               </>
             )}

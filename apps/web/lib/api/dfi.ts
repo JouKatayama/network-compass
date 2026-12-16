@@ -336,14 +336,20 @@ export interface AnalyticsCell {
   withdrawn: number | null;
   overdue: number | null;
   escalated: number | null;
+  returned: number | null;
   medianHoursToRecord: number | null;
+  attention: Attention[] | null;
 }
+
+export type Attention = "overdue" | "returned" | "escalated";
 
 export interface AnalyticsReport {
   minCell: number | null;
   thresholdDecided: boolean;
   notice: string | null;
   cells: AnalyticsCell[];
+  periodStart: string | null;
+  periodEnd: string | null;
 }
 
 export async function fetchAnalytics(

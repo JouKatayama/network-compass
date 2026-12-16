@@ -13,6 +13,10 @@ export const nav = {
   } satisfies T,
   teamContext: { ja: "チーム・案件", en: "Team Context" } satisfies T,
   decisionFlow: { ja: "判断・業務継続", en: "Decision Flow" } satisfies T,
+  dfiAnalytics: {
+    ja: "判断の流れの集計",
+    en: "Decision flow analysis",
+  } satisfies T,
   dfiContinuity: {
     ja: "判断待ちの間の業務",
     en: "Work while waiting",

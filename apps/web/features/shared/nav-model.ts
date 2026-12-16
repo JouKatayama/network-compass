@@ -9,6 +9,7 @@ export type NavItemId =
   | "teamContext"
   | "decisionFlow"
   | "dfiPolicies"
+  | "dfiAnalytics"
   | "dfiContinuity"
   | "myNetwork"
   | "networkHealth"
@@ -39,6 +40,7 @@ export interface NavGroup {
 export interface NavFeatures {
   tci: boolean;
   dfi: boolean;
+  dfiAnalytics?: boolean;
   journal?: boolean;
   growth?: boolean;
 }
@@ -50,19 +52,30 @@ const TEAM_CONTEXT: NavItem = {
   id: "teamContext",
   prefix: "/tci",
 };
-const DECISION_FLOW: NavItem = {
-  children: [
-    { href: "/dfi/policies", id: "dfiPolicies", prefix: "/dfi/policies" },
-    {
-      href: "/dfi/continuity",
-      id: "dfiContinuity",
-      prefix: "/dfi/continuity",
-    },
-  ],
-  href: "/dfi",
-  id: "decisionFlow",
-  prefix: "/dfi",
-};
+function decisionFlow(analytics: boolean): NavItem {
+  return {
+    children: [
+      { href: "/dfi/policies", id: "dfiPolicies", prefix: "/dfi/policies" },
+      {
+        href: "/dfi/continuity",
+        id: "dfiContinuity",
+        prefix: "/dfi/continuity",
+      },
+      ...(analytics
+        ? [
+            {
+              href: "/dfi/analytics",
+              id: "dfiAnalytics" as const,
+              prefix: "/dfi/analytics",
+            },
+          ]
+        : []),
+    ],
+    href: "/dfi",
+    id: "decisionFlow",
+    prefix: "/dfi",
+  };
+}
 
 const MY_NETWORK: NavItem = {
   children: [
@@ -129,7 +142,7 @@ export function navGroups(features: NavFeatures): NavGroup[] {
       items: [
         HOME,
         ...(features.tci ? [TEAM_CONTEXT] : []),
-        ...(features.dfi ? [DECISION_FLOW] : []),
+        ...(features.dfi ? [decisionFlow(features.dfiAnalytics === true)] : []),
       ],
     },
     { id: "discover", items: [MY_NETWORK, DISCOVERY] },
