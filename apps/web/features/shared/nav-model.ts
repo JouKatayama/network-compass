@@ -8,6 +8,7 @@ export type NavItemId =
   | "home"
   | "teamContext"
   | "communication"
+  | "aiReview"
   | "tciAssets"
   | "decisionFlow"
   | "dfiPolicies"
@@ -123,6 +124,13 @@ const LEARNING_JOURNAL: NavItem = {
   prefix: "/growth/journal",
 };
 
+/** UI-18: always available. It reads fixed synthetic samples, saves nothing and asks no server. */
+const AI_REVIEW: NavItem = {
+  href: "/growth/review",
+  id: "aiReview",
+  prefix: "/growth/review",
+};
+
 /** UI-24: always available. It saves nothing and asks no server. */
 const COMMUNICATION: NavItem = {
   href: "/collaboration/communication",
@@ -166,6 +174,7 @@ export function navGroups(features: NavFeatures): NavGroup[] {
         TEAM_DESIGN,
         ...(features.growth ? [GROWTH_STUDIO] : []),
         ...(features.journal ? [LEARNING_JOURNAL] : []),
+        AI_REVIEW,
       ],
     },
     { id: "preferences", items: [GOVERNANCE, SETTINGS] },

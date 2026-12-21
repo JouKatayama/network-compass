@@ -67,6 +67,7 @@ function getInitials(name: string): string {
 }
 
 const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
+  aiReview: "aiReview",
   communication: "communication",
   connect: "connect",
   decisionFlow: "decisionFlow",

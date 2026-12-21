@@ -135,6 +135,16 @@ const ICONS: Record<NavItemId, ReactNode> = {
       <circle cx="8" cy="17" r="1.8" />
     </>
   ),
+  aiReview: (
+    <>
+      <circle cx="11" cy="11" r="6" />
+      <path
+        d="m20 20-4.5-4.5M8.5 11l2 2 3.5-3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
   communication: (
     <>
       <path d="M4 5h16v10H9l-5 4Z" strokeLinejoin="round" />

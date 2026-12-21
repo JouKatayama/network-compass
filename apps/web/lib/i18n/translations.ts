@@ -29,6 +29,7 @@ export const nav = {
   } satisfies T,
   connect: { ja: "関係を深める", en: "Connect" } satisfies T,
   communication: { ja: "伝え方の下書き", en: "Message draft" } satisfies T,
+  aiReview: { ja: "AI の出力の見直し", en: "AI output review" } satisfies T,
   scout: { ja: "スカウト", en: "Scout" } satisfies T,
   networkHealth: { ja: "ネットワーク状態", en: "Network Health" } satisfies T,
   settings: { ja: "公開・設定", en: "Privacy & Settings" } satisfies T,

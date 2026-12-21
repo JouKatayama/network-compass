@@ -99,6 +99,14 @@ describe("navGroups — which links exist", () => {
     );
   });
 
+  it("always links the AI output review, and marks it rather than Growth Studio", () => {
+    expect(hrefs(OFF)).toContain("/growth/review");
+    expect(currentItem(navGroups(OFF), "/growth/review")).toBe("aiReview");
+    const on = navGroups({ ...OFF, growth: true });
+    expect(currentItem(on, "/growth/review")).toBe("aiReview");
+    expect(currentItem(on, "/growth")).toBe("growthStudio");
+  });
+
   it("links the asset library under Team Context, and only when Team Context is on", () => {
     expect(hrefs(OFF)).not.toContain("/tci/assets");
     expect(hrefs({ dfi: true, tci: false })).not.toContain("/tci/assets");
