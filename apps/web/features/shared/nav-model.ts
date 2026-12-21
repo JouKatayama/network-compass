@@ -7,6 +7,7 @@ export type NavGroupId =
 export type NavItemId =
   | "home"
   | "teamContext"
+  | "communication"
   | "tciAssets"
   | "decisionFlow"
   | "dfiPolicies"
@@ -121,6 +122,13 @@ const LEARNING_JOURNAL: NavItem = {
   prefix: "/growth/journal",
 };
 
+/** UI-24: always available. It saves nothing and asks no server. */
+const COMMUNICATION: NavItem = {
+  href: "/collaboration/communication",
+  id: "communication",
+  prefix: "/collaboration/communication",
+};
+
 const GOVERNANCE: NavItem = {
   href: "/governance",
   id: "governance",
@@ -145,6 +153,7 @@ export function navGroups(features: NavFeatures): NavGroup[] {
         HOME,
         ...(features.tci ? [TEAM_CONTEXT] : []),
         ...(features.dfi ? [decisionFlow(features.dfiAnalytics === true)] : []),
+        COMMUNICATION,
       ],
     },
     { id: "discover", items: [MY_NETWORK, DISCOVERY] },

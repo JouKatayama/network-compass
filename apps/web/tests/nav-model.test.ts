@@ -87,6 +87,13 @@ describe("navGroups — which links exist", () => {
     expect(hrefs(ON)).toEqual(expect.arrayContaining(["/tci", "/dfi"]));
   });
 
+  it("always links the communication draft, which saves nothing", () => {
+    expect(hrefs(OFF)).toContain("/collaboration/communication");
+    expect(currentItem(navGroups(OFF), "/collaboration/communication")).toBe(
+      "communication",
+    );
+  });
+
   it("links the asset library under Team Context, and only when Team Context is on", () => {
     expect(hrefs(OFF)).not.toContain("/tci/assets");
     expect(hrefs({ dfi: true, tci: false })).not.toContain("/tci/assets");
