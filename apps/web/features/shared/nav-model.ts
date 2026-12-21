@@ -10,6 +10,7 @@ export type NavItemId =
   | "communication"
   | "aiReview"
   | "workDesign"
+  | "ruleEvolution"
   | "tciAssets"
   | "decisionFlow"
   | "dfiPolicies"
@@ -140,6 +141,13 @@ const AI_REVIEW: NavItem = {
   prefix: "/growth/review",
 };
 
+/** UI-28: always available. Synthetic rules; the draft changes nothing and is saved nowhere. */
+const RULE_EVOLUTION: NavItem = {
+  href: "/team-improvement/rules",
+  id: "ruleEvolution",
+  prefix: "/team-improvement/rules",
+};
+
 /** UI-24: always available. It saves nothing and asks no server. */
 const COMMUNICATION: NavItem = {
   href: "/collaboration/communication",
@@ -174,6 +182,7 @@ export function navGroups(features: NavFeatures): NavGroup[] {
         ...(features.tci ? [TEAM_CONTEXT] : []),
         ...(features.dfi ? [decisionFlow(features.dfiAnalytics === true)] : []),
         COMMUNICATION,
+        RULE_EVOLUTION,
       ],
     },
     { id: "discover", items: [MY_NETWORK, DISCOVERY] },

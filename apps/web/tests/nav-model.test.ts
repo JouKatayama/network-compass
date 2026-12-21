@@ -99,6 +99,17 @@ describe("navGroups — which links exist", () => {
     );
   });
 
+  it("always links the rule review in the workspace group", () => {
+    const groups = navGroups(OFF);
+    const workspace = groups.find((g) => g.id === "workspace")!;
+    expect(workspace.items.map((i) => i.href)).toContain(
+      "/team-improvement/rules",
+    );
+    expect(currentItem(groups, "/team-improvement/rules")).toBe(
+      "ruleEvolution",
+    );
+  });
+
   it("always links the work design under Team Design", () => {
     const groups = navGroups(OFF);
     const team = groups
