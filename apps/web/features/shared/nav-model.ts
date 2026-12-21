@@ -9,6 +9,7 @@ export type NavItemId =
   | "teamContext"
   | "communication"
   | "aiReview"
+  | "workDesign"
   | "tciAssets"
   | "decisionFlow"
   | "dfiPolicies"
@@ -107,6 +108,14 @@ const DISCOVERY: NavItem = {
 };
 
 const TEAM_DESIGN: NavItem = {
+  // UI-32: always available. A synthetic sample, saved nowhere.
+  children: [
+    {
+      href: "/team-design/work",
+      id: "workDesign",
+      prefix: "/team-design/work",
+    },
+  ],
   href: "/tste/scenarios",
   id: "teamDesign",
   prefix: "/tste",

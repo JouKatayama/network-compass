@@ -99,6 +99,15 @@ describe("navGroups — which links exist", () => {
     );
   });
 
+  it("always links the work design under Team Design", () => {
+    const groups = navGroups(OFF);
+    const team = groups
+      .flatMap((g) => g.items)
+      .find((i) => i.id === "teamDesign");
+    expect(team?.children?.map((c) => c.href)).toEqual(["/team-design/work"]);
+    expect(currentItem(groups, "/team-design/work")).toBe("workDesign");
+  });
+
   it("always links the AI output review, and marks it rather than Growth Studio", () => {
     expect(hrefs(OFF)).toContain("/growth/review");
     expect(currentItem(navGroups(OFF), "/growth/review")).toBe("aiReview");
