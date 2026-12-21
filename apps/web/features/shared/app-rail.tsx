@@ -74,6 +74,7 @@ const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
   dfiContinuity: "dfiContinuity",
   dfiPolicies: "dfiPolicies",
   governance: "governance",
+  administration: "administration",
   discovery: "discovery",
   home: "home",
   growthStudio: "growthStudio",

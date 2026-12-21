@@ -24,6 +24,7 @@ export type NavItemId =
   | "growthStudio"
   | "settings"
   | "governance"
+  | "administration"
   | "privacy";
 
 export interface NavItem {
@@ -129,7 +130,9 @@ const COMMUNICATION: NavItem = {
   prefix: "/collaboration/communication",
 };
 
+/** UI-36: the settings of this deployment, read only, beside the audit (UI-35). */
 const GOVERNANCE: NavItem = {
+  children: [{ href: "/admin", id: "administration", prefix: "/admin" }],
   href: "/governance",
   id: "governance",
   prefix: "/governance",

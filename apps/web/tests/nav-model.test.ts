@@ -77,6 +77,11 @@ describe("navGroups — which links exist", () => {
     expect(currentItem(navGroups(OFF), "/governance")).toBe("governance");
   });
 
+  it("links the read-only administration screen beside the audit", () => {
+    expect(hrefs(OFF)).toContain("/admin");
+    expect(currentItem(navGroups(OFF), "/admin")).toBe("administration");
+  });
+
   it("has no link for Team Context or Decision Flow unless each is on", () => {
     expect(hrefs(OFF)).not.toContain("/tci");
     expect(hrefs(OFF)).not.toContain("/dfi");
@@ -112,7 +117,6 @@ describe("navGroups — which links exist", () => {
       "/collaboration",
       "/team-improvement",
       "/insights",
-      "/admin",
       "/career-partner",
     ]) {
       expect(all).not.toContain(dead);

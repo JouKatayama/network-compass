@@ -127,6 +127,14 @@ const ICONS: Record<NavItemId, ReactNode> = {
       <path d="M9 8h6M9 12h6M9 16h3" strokeLinecap="round" />
     </>
   ),
+  administration: (
+    <>
+      <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+      <circle cx="9" cy="7" r="1.8" />
+      <circle cx="15" cy="12" r="1.8" />
+      <circle cx="8" cy="17" r="1.8" />
+    </>
+  ),
   communication: (
     <>
       <path d="M4 5h16v10H9l-5 4Z" strokeLinejoin="round" />
