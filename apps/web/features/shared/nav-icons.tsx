@@ -135,6 +135,13 @@ const ICONS: Record<NavItemId, ReactNode> = {
       <circle cx="8" cy="17" r="1.8" />
     </>
   ),
+  leadership: (
+    <>
+      <circle cx="12" cy="7" r="3" />
+      <path d="M6 20c0-3.5 2.7-6 6-6s6 2.5 6 6" strokeLinecap="round" />
+      <path d="M12 14v3" strokeLinecap="round" />
+    </>
+  ),
   ruleEvolution: (
     <>
       <path d="M6 4h9l3 3v13H6Z" strokeLinejoin="round" />

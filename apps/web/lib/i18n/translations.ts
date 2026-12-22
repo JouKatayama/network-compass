@@ -32,6 +32,7 @@ export const nav = {
   aiReview: { ja: "AI の出力の見直し", en: "AI output review" } satisfies T,
   workDesign: { ja: "仕事の分け方", en: "Work design" } satisfies T,
   ruleEvolution: { ja: "ルールの見直し", en: "Rule review" } satisfies T,
+  leadership: { ja: "リーダーの準備", en: "Lead preparation" } satisfies T,
   scout: { ja: "スカウト", en: "Scout" } satisfies T,
   networkHealth: { ja: "ネットワーク状態", en: "Network Health" } satisfies T,
   settings: { ja: "公開・設定", en: "Privacy & Settings" } satisfies T,

@@ -99,6 +99,15 @@ describe("navGroups — which links exist", () => {
     );
   });
 
+  it("always links the lead preparation in the workspace group", () => {
+    const groups = navGroups(OFF);
+    const workspace = groups.find((g) => g.id === "workspace")!;
+    expect(workspace.items.map((i) => i.href)).toContain(
+      "/collaboration/leadership",
+    );
+    expect(currentItem(groups, "/collaboration/leadership")).toBe("leadership");
+  });
+
   it("always links the rule review in the workspace group", () => {
     const groups = navGroups(OFF);
     const workspace = groups.find((g) => g.id === "workspace")!;

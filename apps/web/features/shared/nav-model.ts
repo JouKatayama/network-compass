@@ -11,6 +11,7 @@ export type NavItemId =
   | "aiReview"
   | "workDesign"
   | "ruleEvolution"
+  | "leadership"
   | "tciAssets"
   | "decisionFlow"
   | "dfiPolicies"
@@ -148,6 +149,13 @@ const RULE_EVOLUTION: NavItem = {
   prefix: "/team-improvement/rules",
 };
 
+/** UI-19: always available. The lead's own preparation; nothing about a member is read or kept. */
+const LEADERSHIP: NavItem = {
+  href: "/collaboration/leadership",
+  id: "leadership",
+  prefix: "/collaboration/leadership",
+};
+
 /** UI-24: always available. It saves nothing and asks no server. */
 const COMMUNICATION: NavItem = {
   href: "/collaboration/communication",
@@ -183,6 +191,7 @@ export function navGroups(features: NavFeatures): NavGroup[] {
         ...(features.dfi ? [decisionFlow(features.dfiAnalytics === true)] : []),
         COMMUNICATION,
         RULE_EVOLUTION,
+        LEADERSHIP,
       ],
     },
     { id: "discover", items: [MY_NETWORK, DISCOVERY] },

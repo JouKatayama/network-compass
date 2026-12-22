@@ -70,6 +70,7 @@ const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
   aiReview: "aiReview",
   workDesign: "workDesign",
   ruleEvolution: "ruleEvolution",
+  leadership: "leadership",
   communication: "communication",
   connect: "connect",
   decisionFlow: "decisionFlow",
