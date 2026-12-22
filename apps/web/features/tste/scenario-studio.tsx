@@ -154,7 +154,9 @@ export function ScenarioStudio() {
       (r) =>
         r.offerId === offerId &&
         r.roleId === roleId &&
-        r.acceptanceStatus !== "declined",
+        r.acceptanceStatus !== "declined" &&
+        // A withdrawn request blocks no new request (D-log, UI-27).
+        !r.withdrawnAt,
     );
   const drafts = (active?.supportPlan ?? []).filter(
     (r) =>

@@ -375,6 +375,25 @@ describe("ScenarioStudio", () => {
       expect(screen.getByRole("button", { name: "支援を依頼" })).toBeDisabled();
     });
 
+    it("offers to send again what was sent and then withdrawn", async () => {
+      await openWith([
+        {
+          acceptanceStatus: "pending",
+          createdAt: "2026-11-09T01:00:00Z",
+          expertPseudonym: "Aさん（架空）",
+          hoursPerWeek: 2,
+          offerId: "offer-a-ai-review",
+          requestId: "req-1",
+          roleId: "role-ai-design",
+          roleTitle: "AI設計",
+          withdrawnAt: "2026-11-10T01:00:00Z",
+        },
+      ]);
+      expect(
+        await screen.findByRole("button", { name: "支援を依頼（1件）" }),
+      ).toBeEnabled();
+    });
+
     it.each(["tno_hr", "admin", "member"])(
       "is unavailable to the %s role",
       async (name) => {
