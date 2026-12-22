@@ -37,4 +37,6 @@ Proposed (not yet approved):
 
 - ADR-022 Personal-only screens, one at a time (Growth Studio, Responsible Challenge Canvas, AI Output Review, Career Architecture; Re:Mind) — **Proposed (2026-12-15); P-1 (Growth Studio) implemented on the owner's instruction (2026-12-17); P-2 to P-4 not approved and not built; Claude is not the approver**
 
+- ADR-023 Team-shared records, one kind at a time (Team Agreement, team work issues, Re:Align follow-up, rule change proposals and trial outcomes) — **Proposed (2026-12-22); nothing built; recommended place is a new `app/teamwork/` context using only a narrow TCI membership port; Claude is not the approver**
+
 Any conflicting architectural change requires a new ADR proposal.
