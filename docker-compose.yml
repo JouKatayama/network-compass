@@ -34,9 +34,11 @@ services:
       # which keeps these features off.
       NETWORK_COMPASS_TCI:
       NETWORK_COMPASS_DFI:
+      NETWORK_COMPASS_DFI_ANALYTICS:
       NETWORK_COMPASS_JOURNAL:
       NETWORK_COMPASS_GROWTH:
       NETWORK_COMPASS_TSTE_V3_SCENARIOS:
+      NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH:
     healthcheck:
       test:
         [
@@ -64,9 +66,11 @@ services:
       # The web side reads the same switches to show or hide the screens (unset means off).
       NETWORK_COMPASS_TCI:
       NETWORK_COMPASS_DFI:
+      NETWORK_COMPASS_DFI_ANALYTICS:
       NETWORK_COMPASS_JOURNAL:
       NETWORK_COMPASS_GROWTH:
       NETWORK_COMPASS_TSTE_V3_SCENARIOS:
+      NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH:
     healthcheck:
       test:
         [
