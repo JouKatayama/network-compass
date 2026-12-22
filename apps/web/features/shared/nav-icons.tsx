@@ -135,6 +135,16 @@ const ICONS: Record<NavItemId, ReactNode> = {
       <circle cx="8" cy="17" r="1.8" />
     </>
   ),
+  collaboration: (
+    <>
+      <circle cx="8" cy="9" r="2.5" />
+      <circle cx="16" cy="9" r="2.5" />
+      <path
+        d="M3.5 19c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5M11.5 19c0-2.8 2-4.5 4.5-4.5s4.5 1.7 4.5 4.5"
+        strokeLinecap="round"
+      />
+    </>
+  ),
   leadership: (
     <>
       <circle cx="12" cy="7" r="3" />

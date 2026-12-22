@@ -33,6 +33,7 @@ export const nav = {
   workDesign: { ja: "仕事の分け方", en: "Work design" } satisfies T,
   ruleEvolution: { ja: "ルールの見直し", en: "Rule review" } satisfies T,
   leadership: { ja: "リーダーの準備", en: "Lead preparation" } satisfies T,
+  collaboration: { ja: "協働", en: "Collaboration" } satisfies T,
   scout: { ja: "スカウト", en: "Scout" } satisfies T,
   networkHealth: { ja: "ネットワーク状態", en: "Network Health" } satisfies T,
   settings: { ja: "公開・設定", en: "Privacy & Settings" } satisfies T,

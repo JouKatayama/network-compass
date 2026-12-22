@@ -71,6 +71,7 @@ const ITEM_LABEL: Record<NavItemId, keyof typeof nav> = {
   workDesign: "workDesign",
   ruleEvolution: "ruleEvolution",
   leadership: "leadership",
+  collaboration: "collaboration",
   communication: "communication",
   connect: "connect",
   decisionFlow: "decisionFlow",

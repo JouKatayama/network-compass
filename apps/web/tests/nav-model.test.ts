@@ -99,21 +99,18 @@ describe("navGroups — which links exist", () => {
     );
   });
 
-  it("always links the lead preparation in the workspace group", () => {
+  it("puts the drafting tools under Collaboration, which is always there", () => {
     const groups = navGroups(OFF);
     const workspace = groups.find((g) => g.id === "workspace")!;
-    expect(workspace.items.map((i) => i.href)).toContain(
+    const collab = workspace.items.find((i) => i.id === "collaboration")!;
+    expect(collab.href).toBe("/collaboration");
+    expect(collab.children?.map((c) => c.href)).toEqual([
+      "/collaboration/communication",
       "/collaboration/leadership",
-    );
-    expect(currentItem(groups, "/collaboration/leadership")).toBe("leadership");
-  });
-
-  it("always links the rule review in the workspace group", () => {
-    const groups = navGroups(OFF);
-    const workspace = groups.find((g) => g.id === "workspace")!;
-    expect(workspace.items.map((i) => i.href)).toContain(
       "/team-improvement/rules",
-    );
+    ]);
+    expect(currentItem(groups, "/collaboration")).toBe("collaboration");
+    expect(currentItem(groups, "/collaboration/leadership")).toBe("leadership");
     expect(currentItem(groups, "/team-improvement/rules")).toBe(
       "ruleEvolution",
     );
@@ -150,12 +147,7 @@ describe("navGroups — which links exist", () => {
 
   it("lists no area whose route does not exist yet (no dead links)", () => {
     const all = hrefs(ON);
-    for (const dead of [
-      "/collaboration",
-      "/team-improvement",
-      "/insights",
-      "/career-partner",
-    ]) {
+    for (const dead of ["/team-improvement", "/insights", "/career-partner"]) {
       expect(all).not.toContain(dead);
     }
   });

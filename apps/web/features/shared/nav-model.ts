@@ -12,6 +12,7 @@ export type NavItemId =
   | "workDesign"
   | "ruleEvolution"
   | "leadership"
+  | "collaboration"
   | "tciAssets"
   | "decisionFlow"
   | "dfiPolicies"
@@ -163,6 +164,14 @@ const COMMUNICATION: NavItem = {
   prefix: "/collaboration/communication",
 };
 
+/** UI-08: the ways of working together, with the drafting tools under it. Always available. */
+const COLLABORATION: NavItem = {
+  children: [COMMUNICATION, LEADERSHIP, RULE_EVOLUTION],
+  href: "/collaboration",
+  id: "collaboration",
+  prefix: "/collaboration",
+};
+
 /** UI-36: the settings of this deployment, read only, beside the audit (UI-35). */
 const GOVERNANCE: NavItem = {
   children: [{ href: "/admin", id: "administration", prefix: "/admin" }],
@@ -189,9 +198,7 @@ export function navGroups(features: NavFeatures): NavGroup[] {
         HOME,
         ...(features.tci ? [TEAM_CONTEXT] : []),
         ...(features.dfi ? [decisionFlow(features.dfiAnalytics === true)] : []),
-        COMMUNICATION,
-        RULE_EVOLUTION,
-        LEADERSHIP,
+        COLLABORATION,
       ],
     },
     { id: "discover", items: [MY_NETWORK, DISCOVERY] },

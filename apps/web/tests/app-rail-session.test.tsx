@@ -319,7 +319,6 @@ describe("the navigation itself", () => {
     await screen.findByRole("link", { name: "判断・業務継続" });
     for (const name of [
       /成長/,
-      /協働/,
       /サステナ/,
       /ガバナンス/,
       /管理/,
