@@ -1,12 +1,17 @@
 import json
 from pathlib import Path
 
-from app.commands.export_openapi import DEFAULT_OUTPUT, canonical_openapi_json
+from app.commands.export_openapi import (
+    DEFAULT_OUTPUT,
+    canonical_openapi_bytes,
+    canonical_openapi_json,
+)
 
 
 def test_openapi_artifact_is_current_and_scoped_to_nc016() -> None:
     rendered = canonical_openapi_json()
-    assert Path(DEFAULT_OUTPUT).read_text() == rendered
+    # UTF-8 with LF, byte for byte, so the check means the same on Windows and on CI.
+    assert Path(DEFAULT_OUTPUT).read_bytes() == canonical_openapi_bytes()
     document = json.loads(rendered)
 
     assert set(document["paths"]) == {

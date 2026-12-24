@@ -3514,7 +3514,7 @@
             "$ref": "#/components/schemas/ObjectiveMetrics"
           },
           "note": {
-            "default": "人員は変更しません。運営ルールの見直し案です。",
+            "default": "莠ｺ蜩｡縺ｯ螟画峩縺励∪縺帙ｓ縲る°蝟ｶ繝ｫ繝ｼ繝ｫ縺ｮ隕狗峩縺玲｡医〒縺吶�",
             "title": "Note",
             "type": "string"
           }
