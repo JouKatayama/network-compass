@@ -137,105 +137,305 @@ ACCENTURE_CAREER_LEVELS = ("Analyst", "Senior Analyst", "Consultant", "Manager",
 ACCENTURE_LOCATIONS = ("Tokyo", "Osaka", "Nagoya", "Fukuoka", "Remote Japan")
 
 ACCENTURE_PEOPLE_NAMES = (
-    "Tanaka Keiko",      # A001 - focal user (Technology / AI & Data) 日本人
+    "Tanaka Keiko",  # A001 - focal user (Technology / AI & Data) 日本人
     "Yamamoto Hiroshi",  # A002 - close (same team) 日本人
-    "Sato Yuki",         # A003 - close 日本人
-    "Nakamura Koji",     # A004 - close 日本人
-    "Watanabe Emi",      # A005 - close 日本人
-    "Ito Takeshi",       # A006 - close (project overlap) 日本人
-    "Suzuki Mana",       # A007 - active 日本人
-    "Kimura Daiki",      # A008 - active 日本人
-    "Kobayashi Risa",    # A009 - active 日本人
-    "Kato Shota",        # A010 - active (gateway for 2-hop) 日本人
-    "Fujita Yumi",       # A011 - active 日本人
-    "Hayashi Naoki",     # A012 - active 日本人
-    "Ogawa Misaki",      # A013 - weak (Strategy) 日本人
-    "Matsumoto Ren",     # A014 - weak 日本人
-    "Inoue Haruka",      # A015 - weak 日本人
-    "Yamada Ken",        # A016 - weak 日本人
-    "Aoki Satomi",       # A017 - weak 日本人
-    "Hashimoto Taro",    # A018 - dormant 日本人
-    "Nishimura Ai",      # A019 - reconnected 日本人
-    "Ishida Yuto",       # A020 - 2-hop via A010 日本人
-    "Wang Ying",         # A021 - 2-hop via A002 (Industry X) 中国人
-    "Takeuchi Ryo",      # A022 - 2-hop via A003 日本人
-    "Tamura Nana",       # A023 - 2-hop via A004 日本人
-    "Abe Ryusei",        # A024 - 2-hop via A005 日本人
-    "Chen Mei",          # A025 - 2-hop via A006 中国人
-    "Saito Shun",        # A026 - ring 日本人
-    "Zhang Min",         # A027 - ring 中国人
-    "Michael Torres",    # A028 - ring 欧米系
-    "Kikuchi Yoko",      # A029 - ring 日本人
-    "Arjun Sharma",      # A030 - ring インド系
-    "Nagata Saki",       # A031 - ring (Corporate) 日本人
-    "Li Wei",            # A032 - ring 中国人
-    "Fukuda Mayu",       # A033 - ring 日本人
-    "David Kim",         # A034 - ring 韓国系アメリカ人
-    "Sarah Johnson",     # A035 - ring 欧米系
-    "Morita Sora",       # A036 - Graduate new joiner (30 days) 日本人
-    "Maeda Haruto",      # A037 - Experienced new joiner (45 days) 日本人
-    "Chiba Ayaka",       # A038 - Graduate new joiner (60 days) 日本人
-    "Endo Ryota",        # A039 - no network 日本人
-    "Yanagida Akari",    # A040 - missing avatar 日本人
+    "Sato Yuki",  # A003 - close 日本人
+    "Nakamura Koji",  # A004 - close 日本人
+    "Watanabe Emi",  # A005 - close 日本人
+    "Ito Takeshi",  # A006 - close (project overlap) 日本人
+    "Suzuki Mana",  # A007 - active 日本人
+    "Kimura Daiki",  # A008 - active 日本人
+    "Kobayashi Risa",  # A009 - active 日本人
+    "Kato Shota",  # A010 - active (gateway for 2-hop) 日本人
+    "Fujita Yumi",  # A011 - active 日本人
+    "Hayashi Naoki",  # A012 - active 日本人
+    "Ogawa Misaki",  # A013 - weak (Strategy) 日本人
+    "Matsumoto Ren",  # A014 - weak 日本人
+    "Inoue Haruka",  # A015 - weak 日本人
+    "Yamada Ken",  # A016 - weak 日本人
+    "Aoki Satomi",  # A017 - weak 日本人
+    "Hashimoto Taro",  # A018 - dormant 日本人
+    "Nishimura Ai",  # A019 - reconnected 日本人
+    "Ishida Yuto",  # A020 - 2-hop via A010 日本人
+    "Wang Ying",  # A021 - 2-hop via A002 (Industry X) 中国人
+    "Takeuchi Ryo",  # A022 - 2-hop via A003 日本人
+    "Tamura Nana",  # A023 - 2-hop via A004 日本人
+    "Abe Ryusei",  # A024 - 2-hop via A005 日本人
+    "Chen Mei",  # A025 - 2-hop via A006 中国人
+    "Saito Shun",  # A026 - ring 日本人
+    "Zhang Min",  # A027 - ring 中国人
+    "Michael Torres",  # A028 - ring 欧米系
+    "Kikuchi Yoko",  # A029 - ring 日本人
+    "Arjun Sharma",  # A030 - ring インド系
+    "Nagata Saki",  # A031 - ring (Corporate) 日本人
+    "Li Wei",  # A032 - ring 中国人
+    "Fukuda Mayu",  # A033 - ring 日本人
+    "David Kim",  # A034 - ring 韓国系アメリカ人
+    "Sarah Johnson",  # A035 - ring 欧米系
+    "Morita Sora",  # A036 - Graduate new joiner (30 days) 日本人
+    "Maeda Haruto",  # A037 - Experienced new joiner (45 days) 日本人
+    "Chiba Ayaka",  # A038 - Graduate new joiner (60 days) 日本人
+    "Endo Ryota",  # A039 - no network 日本人
+    "Yanagida Akari",  # A040 - missing avatar 日本人
 )
 
 
 DEMO_PEOPLE_NAMES = (
     # P001–P050
-    "Nakamura Takashi", "Yamamoto Keiko", "Sato Hiroshi", "Suzuki Yuki", "Watanabe Koji",
-    "Ito Misaki", "Kobayashi Daiki", "Kato Risa", "Yoshida Shota", "Yamada Haruka",
-    "Sasaki Naoki", "Yamaguchi Mana", "Saito Taro", "Matsumoto Ai", "Inoue Daisuke",
-    "Kimura Saki", "Hayashi Ryo", "Shimizu Emi", "Yamazaki Kenji", "Mori Yumi",
-    "Abe Tomohiro", "Ikeda Ayaka", "Hashimoto Yuto", "Yamashita Nana", "Ishikawa Akira",
-    "Nakajima Honoka", "Maeda Ryota", "Fujita Hina", "Ogawa Tatsuya", "Goto Shiori",
-    "Okamoto Kento", "Hasegawa Miho", "Murakami Shun", "Kondo Kaori", "Ishida Yuta",
-    "Uchida Nanami", "Nagata Shin", "Ueda Sakura", "Aoki Kazuki", "Nishimura Rin",
-    "Fujii Hayato", "Fukuda Mayu", "Ota Sota", "Miura Koharu", "Takeuchi Takuma",
-    "Nakagawa Sayaka", "Kaneko Keisuke", "Endo Hinata", "Sakamoto Masahiro", "Matsuda Nozomi",
+    "Nakamura Takashi",
+    "Yamamoto Keiko",
+    "Sato Hiroshi",
+    "Suzuki Yuki",
+    "Watanabe Koji",
+    "Ito Misaki",
+    "Kobayashi Daiki",
+    "Kato Risa",
+    "Yoshida Shota",
+    "Yamada Haruka",
+    "Sasaki Naoki",
+    "Yamaguchi Mana",
+    "Saito Taro",
+    "Matsumoto Ai",
+    "Inoue Daisuke",
+    "Kimura Saki",
+    "Hayashi Ryo",
+    "Shimizu Emi",
+    "Yamazaki Kenji",
+    "Mori Yumi",
+    "Abe Tomohiro",
+    "Ikeda Ayaka",
+    "Hashimoto Yuto",
+    "Yamashita Nana",
+    "Ishikawa Akira",
+    "Nakajima Honoka",
+    "Maeda Ryota",
+    "Fujita Hina",
+    "Ogawa Tatsuya",
+    "Goto Shiori",
+    "Okamoto Kento",
+    "Hasegawa Miho",
+    "Murakami Shun",
+    "Kondo Kaori",
+    "Ishida Yuta",
+    "Uchida Nanami",
+    "Nagata Shin",
+    "Ueda Sakura",
+    "Aoki Kazuki",
+    "Nishimura Rin",
+    "Fujii Hayato",
+    "Fukuda Mayu",
+    "Ota Sota",
+    "Miura Koharu",
+    "Takeuchi Takuma",
+    "Nakagawa Sayaka",
+    "Kaneko Keisuke",
+    "Endo Hinata",
+    "Sakamoto Masahiro",
+    "Matsuda Nozomi",
     # P051–P100
-    "Imai Satoshi", "Ogata Kana", "Tamura Hiroki", "Kitamura Mai", "Kawamoto Ryosuke",
-    "Hara Yuna", "Fujiwara Jumpei", "Morita Aya", "Kojima Makoto", "Chiba Rei",
-    "Mikami Jun", "Hirano Ami", "Fujimoto Ryusei", "Nito Moe", "Sekiguchi Takuya",
-    "Kubo Rio", "Otani Nobuhiro", "Sugiura Chika", "Wada Yuya", "Kishi Tomomi",
-    "Tsuchiya Akito", "Sakurai Naho", "Miyamoto Sosuke", "Ueno Asuka", "Yokoyama Genta",
-    "Harada Yuko", "Kinoshita Sho", "Nakano Aiko", "Mizuno Fumiya", "Taguchi Kotone",
-    "Baba Kaisei", "Otsuka Momoko", "Noda Yusei", "Sugimoto Seira", "Aoyama Haruki",
-    "Kikuchi Rika", "Ono Sota", "Miyazaki Wakana", "Oyama Kosei", "Inaba Miku",
-    "Kashiwagi Tomoki", "Murata Rena", "Seki Koki", "Nagasawa Yuria", "Terada Taisei",
-    "Kawashima Sena", "Kuroda Daito", "Fujishima Nanoka", "Tominaga Ryuki", "Shirota Kohana",
+    "Imai Satoshi",
+    "Ogata Kana",
+    "Tamura Hiroki",
+    "Kitamura Mai",
+    "Kawamoto Ryosuke",
+    "Hara Yuna",
+    "Fujiwara Jumpei",
+    "Morita Aya",
+    "Kojima Makoto",
+    "Chiba Rei",
+    "Mikami Jun",
+    "Hirano Ami",
+    "Fujimoto Ryusei",
+    "Nito Moe",
+    "Sekiguchi Takuya",
+    "Kubo Rio",
+    "Otani Nobuhiro",
+    "Sugiura Chika",
+    "Wada Yuya",
+    "Kishi Tomomi",
+    "Tsuchiya Akito",
+    "Sakurai Naho",
+    "Miyamoto Sosuke",
+    "Ueno Asuka",
+    "Yokoyama Genta",
+    "Harada Yuko",
+    "Kinoshita Sho",
+    "Nakano Aiko",
+    "Mizuno Fumiya",
+    "Taguchi Kotone",
+    "Baba Kaisei",
+    "Otsuka Momoko",
+    "Noda Yusei",
+    "Sugimoto Seira",
+    "Aoyama Haruki",
+    "Kikuchi Rika",
+    "Ono Sota",
+    "Miyazaki Wakana",
+    "Oyama Kosei",
+    "Inaba Miku",
+    "Kashiwagi Tomoki",
+    "Murata Rena",
+    "Seki Koki",
+    "Nagasawa Yuria",
+    "Terada Taisei",
+    "Kawashima Sena",
+    "Kuroda Daito",
+    "Fujishima Nanoka",
+    "Tominaga Ryuki",
+    "Shirota Kohana",
     # P101–P150
-    "Tsuda Akihiro", "Kurata Miyu", "Okada Issei", "Yoshimura Ayame", "Ando Hiroto",
-    "Hattori Kotomi", "Kumagai Tatsuya", "Iwata Sumire", "Naito Kengo", "Kubota Yua",
-    "Mitsui Shohei", "Takamatsu Nao", "Uehara Taiki", "Arima Mahiro", "Konishi Ryohei",
-    "Sakaguchi Yuna", "Maruyama Sho", "Fukumoto Haruna", "Nagano Yuki", "Takano Miku",
-    "Ohta Masaki", "Iida Rin", "Yokoi Junya", "Yamane Koharu", "Kikuta Shunsuke",
-    "Takeda Noa", "Okabe Masato", "Fujinami Satsuki", "Nishio Takeru", "Hoshino Yuna",
-    "Sawada Kosuke", "Takagi Chinatsu", "Hayakawa Riku", "Nojima Kirari", "Ushijima Kenta",
-    "Ichikawa Yurina", "Komuro Shuya", "Tsujimoto Hana", "Oguri Yoshito", "Minami Sarasa",
-    "Matsumura Hayato", "Kudo Miharu", "Terao Shinya", "Nakazawa Kaede", "Yano Itsuki",
-    "Suehiro Wakana", "Kawano Koki", "Tsukamoto Sena", "Hagiwara Ren", "Sakuma Arisa",
+    "Tsuda Akihiro",
+    "Kurata Miyu",
+    "Okada Issei",
+    "Yoshimura Ayame",
+    "Ando Hiroto",
+    "Hattori Kotomi",
+    "Kumagai Tatsuya",
+    "Iwata Sumire",
+    "Naito Kengo",
+    "Kubota Yua",
+    "Mitsui Shohei",
+    "Takamatsu Nao",
+    "Uehara Taiki",
+    "Arima Mahiro",
+    "Konishi Ryohei",
+    "Sakaguchi Yuna",
+    "Maruyama Sho",
+    "Fukumoto Haruna",
+    "Nagano Yuki",
+    "Takano Miku",
+    "Ohta Masaki",
+    "Iida Rin",
+    "Yokoi Junya",
+    "Yamane Koharu",
+    "Kikuta Shunsuke",
+    "Takeda Noa",
+    "Okabe Masato",
+    "Fujinami Satsuki",
+    "Nishio Takeru",
+    "Hoshino Yuna",
+    "Sawada Kosuke",
+    "Takagi Chinatsu",
+    "Hayakawa Riku",
+    "Nojima Kirari",
+    "Ushijima Kenta",
+    "Ichikawa Yurina",
+    "Komuro Shuya",
+    "Tsujimoto Hana",
+    "Oguri Yoshito",
+    "Minami Sarasa",
+    "Matsumura Hayato",
+    "Kudo Miharu",
+    "Terao Shinya",
+    "Nakazawa Kaede",
+    "Yano Itsuki",
+    "Suehiro Wakana",
+    "Kawano Koki",
+    "Tsukamoto Sena",
+    "Hagiwara Ren",
+    "Sakuma Arisa",
     # P151–P200
-    "Oishi Ryunosuke", "Takahata Kurumi", "Sugawara Sora", "Oshima Narumi", "Egawa Shota",
-    "Namba Hikaru", "Fujikawa Riko", "Goto Tatsuya", "Koyama Ayaka", "Naoe Tomoki",
-    "Yoshino Mei", "Makino Daisuke", "Toda Honoka", "Muto Sho", "Koike Erika",
-    "Arai Masaki", "Tsujii Shiori", "Fukase Ren", "Hirata Yuki", "Okano Kohei",
-    "Sanada Chihiro", "Kamata Yosuke", "Hagimoto Mana", "Tange Hiroki", "Enomoto Ria",
-    "Chono Keigo", "Watabe Saki", "Tamai Shu", "Utsumi Ayano", "Ikejiri Ryo",
-    "Okazaki Natsumi", "Kamo Tatsuya", "Sano Yuki", "Furuya Kana", "Ashida Kohei",
-    "Takahashi Yume", "Kikuchi Sosuke", "Hirose Maharu", "Yoshida Rentaro", "Uno Aika",
-    "Yamakawa Tsubasa", "Sakamoto Hikari", "Tanabe Masayuki", "Torii Rino", "Takemoto Daiki",
-    "Kashima Hana", "Ozawa Ryosei", "Kinugawa Natsuki", "Yanagawa Kouta", "Arishima Miyu",
+    "Oishi Ryunosuke",
+    "Takahata Kurumi",
+    "Sugawara Sora",
+    "Oshima Narumi",
+    "Egawa Shota",
+    "Namba Hikaru",
+    "Fujikawa Riko",
+    "Goto Tatsuya",
+    "Koyama Ayaka",
+    "Naoe Tomoki",
+    "Yoshino Mei",
+    "Makino Daisuke",
+    "Toda Honoka",
+    "Muto Sho",
+    "Koike Erika",
+    "Arai Masaki",
+    "Tsujii Shiori",
+    "Fukase Ren",
+    "Hirata Yuki",
+    "Okano Kohei",
+    "Sanada Chihiro",
+    "Kamata Yosuke",
+    "Hagimoto Mana",
+    "Tange Hiroki",
+    "Enomoto Ria",
+    "Chono Keigo",
+    "Watabe Saki",
+    "Tamai Shu",
+    "Utsumi Ayano",
+    "Ikejiri Ryo",
+    "Okazaki Natsumi",
+    "Kamo Tatsuya",
+    "Sano Yuki",
+    "Furuya Kana",
+    "Ashida Kohei",
+    "Takahashi Yume",
+    "Kikuchi Sosuke",
+    "Hirose Maharu",
+    "Yoshida Rentaro",
+    "Uno Aika",
+    "Yamakawa Tsubasa",
+    "Sakamoto Hikari",
+    "Tanabe Masayuki",
+    "Torii Rino",
+    "Takemoto Daiki",
+    "Kashima Hana",
+    "Ozawa Ryosei",
+    "Kinugawa Natsuki",
+    "Yanagawa Kouta",
+    "Arishima Miyu",
     # P201–P250
-    "Shibuya Yohei", "Saeki Yuika", "Narahara Shingo", "Wakabayashi Nene", "Izumi Kazuya",
-    "Kuriyama Rui", "Maekawa Haruto", "Yonekura Airi", "Okamura Daisuke", "Nishiyama Miwa",
-    "Yagi Sora", "Tokiwa Kenji", "Shida Haruna", "Nagashima Takahiro", "Tomita Mahiro",
-    "Yamashiro Rena", "Asai Yuma", "Tachikawa Nanako", "Fukuoka Seiya", "Shimada Yuri",
-    "Tobita Ryuki", "Yokogawa Sana", "Mochida Gaku", "Yoshioka Misato", "Hirayama Taiga",
-    "Ozeki Yuna", "Nohara Takato", "Morimoto Reika", "Kawashima Ikki", "Araki Hana",
-    "Suzue Koichi", "Yasuda Sakura", "Hino Shota", "Takenaka Yuri", "Oshiro Kento",
-    "Kotake Miori", "Masubuchi Ryusei", "Tsuchida Naho", "Ogi Hajime", "Kazama Riko",
-    "Goda Kenichi", "Taniguchi Akari", "Murase Issei", "Shoji Koharu", "Atsumi Yuki",
-    "Nakao Riku", "Taguchi Seira", "Sudo Haruki", "Ishimura Yuri", "Kinoshita Takeru",
+    "Shibuya Yohei",
+    "Saeki Yuika",
+    "Narahara Shingo",
+    "Wakabayashi Nene",
+    "Izumi Kazuya",
+    "Kuriyama Rui",
+    "Maekawa Haruto",
+    "Yonekura Airi",
+    "Okamura Daisuke",
+    "Nishiyama Miwa",
+    "Yagi Sora",
+    "Tokiwa Kenji",
+    "Shida Haruna",
+    "Nagashima Takahiro",
+    "Tomita Mahiro",
+    "Yamashiro Rena",
+    "Asai Yuma",
+    "Tachikawa Nanako",
+    "Fukuoka Seiya",
+    "Shimada Yuri",
+    "Tobita Ryuki",
+    "Yokogawa Sana",
+    "Mochida Gaku",
+    "Yoshioka Misato",
+    "Hirayama Taiga",
+    "Ozeki Yuna",
+    "Nohara Takato",
+    "Morimoto Reika",
+    "Kawashima Ikki",
+    "Araki Hana",
+    "Suzue Koichi",
+    "Yasuda Sakura",
+    "Hino Shota",
+    "Takenaka Yuri",
+    "Oshiro Kento",
+    "Kotake Miori",
+    "Masubuchi Ryusei",
+    "Tsuchida Naho",
+    "Ogi Hajime",
+    "Kazama Riko",
+    "Goda Kenichi",
+    "Taniguchi Akari",
+    "Murase Issei",
+    "Shoji Koharu",
+    "Atsumi Yuki",
+    "Nakao Riku",
+    "Taguchi Seira",
+    "Sudo Haruki",
+    "Ishimura Yuri",
+    "Kinoshita Takeru",
 )
 
 
@@ -588,10 +788,7 @@ class _DemoBuilder:
                 declared_at=max(
                     person.joined_at + timedelta(days=1), REFERENCE_TIME - timedelta(days=450)
                 ),
-                is_public=_stable_number(
-                    self.seed, f"skill-public:{person.id}:{skill.id}", 10
-                )
-                < 7,
+                is_public=_stable_number(self.seed, f"skill-public:{person.id}:{skill.id}", 10) < 7,
             )
         )
 
@@ -1307,8 +1504,25 @@ class _AccentureBuilder:
         self._ensure_community_membership(a001, self.communities[0])  # AI Center of Excellence
         self._ensure_community_membership(a001, self.communities[4])  # Tech Guild
 
-        for code in ("A001", "A003", "A005", "A007", "A009", "A011", "A013", "A015", "A017",
-                     "A019", "A021", "A023", "A027", "A029", "A031", "A033", "A035"):
+        for code in (
+            "A001",
+            "A003",
+            "A005",
+            "A007",
+            "A009",
+            "A011",
+            "A013",
+            "A015",
+            "A017",
+            "A019",
+            "A021",
+            "A023",
+            "A027",
+            "A029",
+            "A031",
+            "A033",
+            "A035",
+        ):
             self._ensure_community_membership(self.person_by_code[code], self.communities[1])
 
         for code in ("A036", "A037", "A038"):
@@ -1355,9 +1569,7 @@ class _AccentureBuilder:
 
     def _ensure_community_membership(self, person: Person, community: Community) -> None:
         key = (person.id, community.id)
-        if any(
-            (m.person_id, m.community_id) == key for m in self.community_memberships
-        ):
+        if any((m.person_id, m.community_id) == key for m in self.community_memberships):
             return
         self.community_memberships.append(
             CommunityMembership(
@@ -1371,9 +1583,7 @@ class _AccentureBuilder:
 
     def _ensure_person_activity(self, person: Person, activity: Activity) -> None:
         key = (person.id, activity.id)
-        if any(
-            (pa.person_id, pa.activity_id) == key for pa in self.person_activities
-        ):
+        if any((pa.person_id, pa.activity_id) == key for pa in self.person_activities):
             return
         visibility = (Visibility.PRIVATE, Visibility.NETWORK, Visibility.ORGANIZATION)[
             _stable_number(self.seed, f"visibility:{person.id}:{activity.id}", 3)
@@ -1391,9 +1601,7 @@ class _AccentureBuilder:
 
     def _ensure_person_skill(self, person: Person, skill: Skill) -> None:
         key = (person.id, skill.id)
-        if any(
-            (ps.person_id, ps.skill_id) == key for ps in self.person_skills
-        ):
+        if any((ps.person_id, ps.skill_id) == key for ps in self.person_skills):
             return
         self.person_skills.append(
             PersonSkill(
@@ -1402,10 +1610,7 @@ class _AccentureBuilder:
                 declared_at=max(
                     person.joined_at + timedelta(days=1), REFERENCE_TIME - timedelta(days=450)
                 ),
-                is_public=_stable_number(
-                    self.seed, f"skill-public:{person.id}:{skill.id}", 10
-                )
-                < 7,
+                is_public=_stable_number(self.seed, f"skill-public:{person.id}:{skill.id}", 10) < 7,
             )
         )
 
@@ -1490,6 +1695,7 @@ class _AccentureBuilder:
 
     def _build_interaction_facts(self) -> None:
         # CLOSE: A001 ↔ A002-A006 (6 hybrid events, all within 60 days)
+        days: tuple[int, ...]
         for target_code, days in (
             ("A002", (5, 15, 25, 35, 45, 55)),
             ("A003", (7, 17, 27, 37, 47, 57)),
@@ -1580,9 +1786,7 @@ class _AccentureBuilder:
             self._add_event(
                 code=f"HOP2-{gateway_code}-{target_code}",
                 participant_codes=(gateway_code, target_code),
-                days_ago=20 + _stable_number(
-                    self.seed, f"hop2:{gateway_code}:{target_code}", 30
-                ),
+                days_ago=20 + _stable_number(self.seed, f"hop2:{gateway_code}:{target_code}", 30),
                 channel=InteractionChannel.DIGITAL,
                 interaction_type=InteractionType.ONLINE_1ON1,
                 source=InteractionSource.SYSTEM,
@@ -1592,8 +1796,13 @@ class _AccentureBuilder:
 
         # Ring: Technology / AI & Data team interactions
         for first_code, second_code in (
-            ("A002", "A003"), ("A003", "A004"), ("A007", "A008"),
-            ("A008", "A009"), ("A009", "A010"), ("A010", "A011"), ("A011", "A012"),
+            ("A002", "A003"),
+            ("A003", "A004"),
+            ("A007", "A008"),
+            ("A008", "A009"),
+            ("A009", "A010"),
+            ("A010", "A011"),
+            ("A011", "A012"),
         ):
             self._add_event(
                 code=f"RING-TECH-{first_code}-{second_code}",
@@ -1608,8 +1817,12 @@ class _AccentureBuilder:
 
         # Ring: Strategy & Consulting team interactions
         for first_code, second_code in (
-            ("A013", "A014"), ("A014", "A015"), ("A015", "A016"),
-            ("A016", "A017"), ("A017", "A018"), ("A019", "A020"),
+            ("A013", "A014"),
+            ("A014", "A015"),
+            ("A015", "A016"),
+            ("A016", "A017"),
+            ("A017", "A018"),
+            ("A019", "A020"),
         ):
             self._add_event(
                 code=f"RING-STRAT-{first_code}-{second_code}",
@@ -1624,9 +1837,15 @@ class _AccentureBuilder:
 
         # Ring: Industry X / Operations team interactions
         for first_code, second_code in (
-            ("A021", "A022"), ("A022", "A023"), ("A023", "A024"),
-            ("A024", "A025"), ("A025", "A026"), ("A026", "A027"),
-            ("A027", "A028"), ("A028", "A029"), ("A029", "A030"),
+            ("A021", "A022"),
+            ("A022", "A023"),
+            ("A023", "A024"),
+            ("A024", "A025"),
+            ("A025", "A026"),
+            ("A026", "A027"),
+            ("A027", "A028"),
+            ("A028", "A029"),
+            ("A029", "A030"),
         ):
             self._add_event(
                 code=f"RING-IND-{first_code}-{second_code}",
@@ -1641,7 +1860,10 @@ class _AccentureBuilder:
 
         # Ring: Corporate Functions team interactions
         for first_code, second_code in (
-            ("A031", "A032"), ("A032", "A033"), ("A033", "A034"), ("A034", "A035"),
+            ("A031", "A032"),
+            ("A032", "A033"),
+            ("A033", "A034"),
+            ("A034", "A035"),
         ):
             self._add_event(
                 code=f"RING-CORP-{first_code}-{second_code}",
