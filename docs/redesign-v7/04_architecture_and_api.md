@@ -97,7 +97,6 @@ v7 より前からあり、今回は変えていない。直すかはオーナ�
 |---|---|---|
 | 起動時の表の作成 | API の起動時に `Base.metadata.create_all` と、`person_skills.is_public` を足す `ALTER TABLE` を流す（`main.py:54-69`、`:109-110`）。失敗は警告にして続ける | Alembic を通らずに表ができうる。正本は Alembic のまま。PostgreSQL の本番では止めるのが望ましい |
 | 中核の中継が本人を渡さない | 中核の経路の中継は、本人のヘッダーを API に渡さない（`lib/server/api-proxy.ts:7-23`）。API は `NETWORK_COMPASS_DEVELOPMENT_PERSONA` の人として答える | 開発・デモだけ。本番では中核は 401（`api/dependencies.py:35-40`）。中核の正式な本人確認は DR-06（D13）の後 |
-| 診断のページ | `app/api/debug-js/route.ts` が、本番でも静的な「JS診断ページ」を返す | データは返さない。本番の前に外すか、開発だけにするのが望ましい |
 | OpenAPI の成果物の範囲 | スイッチの要る文脈が入っていない（§3） | Web の型の生成（`api-types`）は中核と TSTE だけ |
 
-今回直したもの: OpenAPI の成果物が cp932・CRLF だった（a1348bd）。ジャーナルか成長だけを OIDC にすると、本人を確かめる部品が作られなかった（a00cf86。05 の §2）。
+今回直したもの: OpenAPI の成果物が cp932・CRLF だった（a1348bd）。静的な「JS診断ページ」（`/api/debug-js`）が本番でも返っていたので、本番では 404 にした（3a5fca6）。ジャーナルか成長だけを OIDC にすると、本人を確かめる部品が作られなかった（a00cf86。05 の §2）。
