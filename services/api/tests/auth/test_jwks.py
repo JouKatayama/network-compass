@@ -476,8 +476,10 @@ def test_nothing_is_built_unless_oidc_is_asked_for_and_a_key_set_is_named() -> N
 
 
 def test_a_context_that_alone_asks_for_oidc_gets_an_authenticator() -> None:
-    for only in ("tste_auth", "dfi_auth", "tci_auth"):
-        quiet = {"tste_auth": None, "dfi_auth": None, "tci_auth": None}
+    # Journal and Growth were missing here: set alone to oidc, they had no authenticator.
+    contexts = ("tste_auth", "dfi_auth", "tci_auth", "journal_auth", "growth_auth")
+    for only in contexts:
+        quiet: dict[str, Any] = dict.fromkeys(contexts)
         assert isinstance(
             build_authenticator(settings(**{**quiet, only: "oidc"})), OidcAuthenticator
         ), only
