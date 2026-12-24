@@ -179,6 +179,15 @@ E2E を実行するときは、スクラッチの SQLite に `alembic upgrade he
 | 試験が効いているか | 壊して確認: バックエンド 11 通り（全員の記録を読む、全員分を消す、持ち主を見ない、管理者が見られる、書き出しに権限が無い、監査に本文、上限なし、余計な項目を許す、保持の向きが逆、操作者なしで削除）、Web 8 通り。1 件の抜け（ID の形）を見つけて試験を足し、すべて落ちるようにした |
 | E2E（Chrome、使い捨ての DB） | `journal.spec.ts` **3 件**（書く・再読み込み・直す・書き出し・別のメンバーには見えない・2 段階の削除、すべて削除、スマホ幅とナビ）と `dfi-screens.spec.ts` 7 件が通る |
 
+## D52 全体の実測（2026-12-24）
+
+| 区分 | 結果 |
+|---|---|
+| Web | **1074 passed**、`tsc`・`eslint`・`next build` 問題なし |
+| バックエンド | **2988 passed、8 skipped**。`ruff check`・`ruff format --check`・`mypy`（**CI と同じ範囲**。これまでの節の「mypy」は `mypy app` だけ）・OpenAPI・`alembic check`（SQLite）すべて問題なし |
+| E2E | 全 12 ファイル **62 passed**（Chrome、新しい SQLite、スイッチすべて有効、本人 P001） |
+| 詳細 | [08_test_report.md](08_test_report.md) |
+
 ## D51 本番のビルドと、マイグレーションの戻し（2026-12-22）
 
 | 区分 | 結果 |

@@ -15,6 +15,7 @@ docker compose exec -T api python -m app.commands.demo_reset --family demo
 ```
 
 - Web は 3000、API は 8000。止めるのは `make stop`（`docker compose down`）。データも消すときは `docker compose down --volumes`。
+- API の本人（開発用）は `P001`（デモデータの中心の人）。コードの既定の `A001` は別の合成データの人なので、Compose では `P001` を既定にしている（2026-12-24）。ホストで直接動かすときは `NETWORK_COMPASS_DEVELOPMENT_PERSONA=P001` を付ける（付けないと、本人として見る画面が 401 になる）。
 - 機能のスイッチ（下の 3.）は、`docker-compose.yml` で API と Web の両方に渡している（7 つすべて。2026-12-22 までは、集計と根拠ネットワークの 2 つを渡していなかった）。既定は空（**すべて無効**）。有効にするときは、起動する前にシェルか `.env` で、同じ名前の環境変数を `1` にする。
 
 ### ホストで直接（Docker の無い PC）
@@ -40,6 +41,7 @@ NETWORK_COMPASS_ALLOWED_ORIGINS=http://127.0.0.1:3100 npx next dev --hostname 12
 | 症状 | 原因 | 戻し方 |
 |---|---|---|
 | つながりのデモ（人・交流・推薦）の数がずれた | 画面での操作（見送り・交流の記録など） | `demo_reset --family demo` で入れ直す。**入れ直すのは、つながりの元データと派生データだけ**（人・スキル・交流・関係・推薦への反応など） |
+| My Network・ホーム・記録の画面が 401、または「つながりを取り戻す」が出ない | 本人が `P001` でない。または、書き込む E2E（`capture-writes`）が P018 を「再びつながった」にした後 | 本人を `P001` にする。データベースを作り直す。E2E の全体では、書き込む試験は最後に流れる（`playwright.config.ts` のプロジェクト） |
 | 試験が送った依頼や、書いた記録が残っている | E2E の一部は書き込む（`dfi-screens`・`v7-flagged`・`v7-readonly`。提出した判断の依頼、取り消した支援の依頼が記録として残る）。**`demo_reset` は、DFI・チーム設計・TCI の 30 日計画・ジャーナル・成長のスタジオの記録を消さない** | データベースを作り直す。SQLite はファイルを消す。Docker は `docker compose down --volumes`。そのあと `alembic upgrade head` と `demo_reset` |
 | データベースの形が古い | マイグレーションを当てていない | `alembic upgrade head`。今の head は `20261205_0022` |
 | 開発サーバーで、ある API だけが 404（`{"error":{"code":"NOT_FOUND"}}`）になり、API には届いていない | `next dev` が古いルートの対応を持ったまま、汎用の中継（`app/api/*/[...path]`）に回している（2026-12-22 に 1 回起きた） | 開発サーバーを起動し直す。本番のビルドでは起きていない |
