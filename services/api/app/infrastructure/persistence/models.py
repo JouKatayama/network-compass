@@ -433,10 +433,11 @@ class RecommendationFeedbackRecord(Base):
         UniqueConstraint(
             "current_person_id",
             "client_request_id",
-            name="uq_recommendation_feedback_idempotency",
+            # The names the migration (20260812_0003) gave them; `alembic check` compares names.
+            name="uq_recommendation_feedback_events_current_person_id",
         ),
         Index(
-            "ix_recommendation_feedback_current_person",
+            "ix_recommendation_feedback_events_current_person_id",
             "current_person_id",
             "occurred_at",
         ),
