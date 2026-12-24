@@ -390,9 +390,9 @@
     },
     "nodes": [
       {
-        "avatarUrl": "https://avatars.example.invalid/p001.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Nakamura-Takashi",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P001",
+        "displayName": "Nakamura Takashi",
         "hop": 0,
         "isPotential": false,
         "personId": "81f756dc-7afd-56b9-80d7-378231cb4c0f",
@@ -400,9 +400,9 @@
         "shortRole": "Operations Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p002.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Yamamoto-Keiko",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P002",
+        "displayName": "Yamamoto Keiko",
         "hop": 1,
         "isPotential": false,
         "personId": "c3a03270-d526-5461-9786-ae9abd088142",
@@ -411,9 +411,9 @@
         "shortRole": "Corporate Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p009.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Yoshida-Shota",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P009",
+        "displayName": "Yoshida Shota",
         "hop": 1,
         "isPotential": false,
         "personId": "4546cfcd-dc20-55eb-b7ed-dc3848ced967",
@@ -422,9 +422,9 @@
         "shortRole": "Operations Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p005.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Watanabe-Koji",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P005",
+        "displayName": "Watanabe Koji",
         "hop": 1,
         "isPotential": false,
         "personId": "87f371f0-cf66-585e-9542-a25a388f341f",
@@ -433,9 +433,9 @@
         "shortRole": "Operations Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p003.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Sato-Hiroshi",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P003",
+        "displayName": "Sato Hiroshi",
         "hop": 1,
         "isPotential": false,
         "personId": "ca1646b9-a430-5ca7-95d1-172864d6233f",
@@ -444,9 +444,9 @@
         "shortRole": "Data Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p004.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Suzuki-Yuki",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P004",
+        "displayName": "Suzuki Yuki",
         "hop": 1,
         "isPotential": false,
         "personId": "7408123a-b0ef-5d52-8e35-564ac8ef4139",
@@ -455,9 +455,9 @@
         "shortRole": "Industry Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p006.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Ito-Misaki",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P006",
+        "displayName": "Ito Misaki",
         "hop": 1,
         "isPotential": false,
         "personId": "9e43230f-b969-5011-a337-e5d3841ff9d9",
@@ -466,9 +466,9 @@
         "shortRole": "Operations Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p007.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Kobayashi-Daiki",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P007",
+        "displayName": "Kobayashi Daiki",
         "hop": 1,
         "isPotential": false,
         "personId": "ca91651d-17aa-5d4f-84a2-0c498e63e5bb",
@@ -477,9 +477,9 @@
         "shortRole": "Corporate Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p008.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Kato-Risa",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P008",
+        "displayName": "Kato Risa",
         "hop": 1,
         "isPotential": false,
         "personId": "e9b642e9-2753-5078-9e8c-37e831c53a26",
@@ -488,9 +488,9 @@
         "shortRole": "Industry Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p102.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Kurata-Miyu",
         "clusterId": "organization:a85442c4-b647-555f-99f8-11f85d073590",
-        "displayName": "Synthetic Person P102",
+        "displayName": "Kurata Miyu",
         "hop": 1,
         "isPotential": false,
         "personId": "859704fb-39aa-59dc-8907-bcc2dae8eb5b",
@@ -499,9 +499,9 @@
         "shortRole": "People Advisor"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p022.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Ikeda-Ayaka",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P022",
+        "displayName": "Ikeda Ayaka",
         "hop": 1,
         "isPotential": false,
         "personId": "df81aebb-c5ce-5d09-9c31-e2d0bd6b7bad",
@@ -510,9 +510,9 @@
         "shortRole": "Operations Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p014.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Matsumoto-Ai",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P014",
+        "displayName": "Matsumoto Ai",
         "hop": 1,
         "isPotential": false,
         "personId": "41157e03-6714-5d32-b367-ef1c8a7f4d90",
@@ -521,9 +521,9 @@
         "shortRole": "Industry Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p010.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Yamada-Haruka",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P010",
+        "displayName": "Yamada Haruka",
         "hop": 1,
         "isPotential": false,
         "personId": "170f46d6-2693-5b9b-ba9f-0c8c2deee5fe",
@@ -532,9 +532,9 @@
         "shortRole": "Regional Coordinator"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p024.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Yamashita-Nana",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P024",
+        "displayName": "Yamashita Nana",
         "hop": 1,
         "isPotential": false,
         "personId": "6d5623e8-9cd8-5ade-8ce9-f3e79e26c7aa",
@@ -543,9 +543,9 @@
         "shortRole": "People Advisor"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p017.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Hayashi-Ryo",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P017",
+        "displayName": "Hayashi Ryo",
         "hop": 1,
         "isPotential": false,
         "personId": "7d4bfeb2-41de-5f63-a77d-cdc853fc3a47",
@@ -554,9 +554,9 @@
         "shortRole": "Industry Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p016.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Kimura-Saki",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P016",
+        "displayName": "Kimura Saki",
         "hop": 1,
         "isPotential": false,
         "personId": "036adc91-9be0-50bf-8416-c2c446380480",
@@ -565,9 +565,9 @@
         "shortRole": "Industry Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p019.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Yamazaki-Kenji",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P019",
+        "displayName": "Yamazaki Kenji",
         "hop": 1,
         "isPotential": false,
         "personId": "3d2f95ce-45c4-59be-a2fc-962236ba83f8",
@@ -576,9 +576,9 @@
         "shortRole": "Regional Coordinator"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p021.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Abe-Tomohiro",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P021",
+        "displayName": "Abe Tomohiro",
         "hop": 1,
         "isPotential": false,
         "personId": "48d5d038-f565-5a17-8976-7d550cabe549",
@@ -587,9 +587,9 @@
         "shortRole": "Data Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p025.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Ishikawa-Akira",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P025",
+        "displayName": "Ishikawa Akira",
         "hop": 1,
         "isPotential": false,
         "personId": "7038dcda-626d-5cfd-8af9-d708a224fec4",
@@ -598,9 +598,9 @@
         "shortRole": "Data Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p013.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Saito-Taro",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P013",
+        "displayName": "Saito Taro",
         "hop": 1,
         "isPotential": false,
         "personId": "913d103d-c0e5-5658-8a6a-5bd8902b5798",
@@ -609,9 +609,9 @@
         "shortRole": "Corporate Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p020.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Mori-Yumi",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P020",
+        "displayName": "Mori Yumi",
         "hop": 1,
         "isPotential": false,
         "personId": "96a4806a-0f1d-522b-888e-b043d86050ce",
@@ -620,9 +620,9 @@
         "shortRole": "Corporate Specialist"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p012.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Yamaguchi-Mana",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P012",
+        "displayName": "Yamaguchi Mana",
         "hop": 1,
         "isPotential": false,
         "personId": "a4feffee-d4b9-5317-83e7-6b74054c02ed",
@@ -631,9 +631,9 @@
         "shortRole": "Regional Coordinator"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p023.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Hashimoto-Yuto",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P023",
+        "displayName": "Hashimoto Yuto",
         "hop": 1,
         "isPotential": false,
         "personId": "a78009dc-006f-52aa-bf45-e1cc00b39c6c",
@@ -642,9 +642,9 @@
         "shortRole": "Operations Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p018.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Shimizu-Emi",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P018",
+        "displayName": "Shimizu Emi",
         "hop": 1,
         "isPotential": false,
         "personId": "f42f3352-e442-56e0-96b2-e36dfa908cf2",
@@ -653,9 +653,9 @@
         "shortRole": "Data Consultant"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p026.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Nakajima-Honoka",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P026",
+        "displayName": "Nakajima Honoka",
         "hop": 1,
         "isPotential": false,
         "personId": "ad428284-ce1b-5002-9949-df07433f7bb4",
@@ -664,9 +664,9 @@
         "shortRole": "Regional Coordinator"
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p067.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Otani-Nobuhiro",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P067",
+        "displayName": "Otani Nobuhiro",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -684,9 +684,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p083.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Noda-Yusei",
         "clusterId": "organization:a85442c4-b647-555f-99f8-11f85d073590",
-        "displayName": "Synthetic Person P083",
+        "displayName": "Noda Yusei",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -704,9 +704,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p047.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Kaneko-Keisuke",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P047",
+        "displayName": "Kaneko Keisuke",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -724,9 +724,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p043.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Ota-Sota",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P043",
+        "displayName": "Ota Sota",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -744,9 +744,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p044.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Miura-Koharu",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P044",
+        "displayName": "Miura Koharu",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -764,9 +764,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p085.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Aoyama-Haruki",
         "clusterId": "organization:a85442c4-b647-555f-99f8-11f85d073590",
-        "displayName": "Synthetic Person P085",
+        "displayName": "Aoyama Haruki",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -784,9 +784,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p080.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Taguchi-Kotone",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P080",
+        "displayName": "Taguchi Kotone",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -804,9 +804,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p084.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Sugimoto-Seira",
         "clusterId": "organization:a85442c4-b647-555f-99f8-11f85d073590",
-        "displayName": "Synthetic Person P084",
+        "displayName": "Sugimoto Seira",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -824,9 +824,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p041.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Fujii-Hayato",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P041",
+        "displayName": "Fujii Hayato",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -844,9 +844,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p042.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Fukuda-Mayu",
         "clusterId": "organization:da766a5d-df8a-5b5f-bd63-74a231c43db3",
-        "displayName": "Synthetic Person P042",
+        "displayName": "Fukuda Mayu",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -864,9 +864,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p086.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Kikuchi-Rika",
         "clusterId": "organization:a85442c4-b647-555f-99f8-11f85d073590",
-        "displayName": "Synthetic Person P086",
+        "displayName": "Kikuchi Rika",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
@@ -884,9 +884,9 @@
         ]
       },
       {
-        "avatarUrl": "https://avatars.example.invalid/p087.svg",
+        "avatarUrl": "https://api.dicebear.com/9.x/personas/svg?seed=Ono-Sota",
         "clusterId": "organization:a85442c4-b647-555f-99f8-11f85d073590",
-        "displayName": "Synthetic Person P087",
+        "displayName": "Ono Sota",
         "hop": 2,
         "isPotential": true,
         "mutualConnectionIds": [
