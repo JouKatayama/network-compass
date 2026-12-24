@@ -30,6 +30,9 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-network_compass}:${POSTGRES_PASSWORD:-network_compass_local}@db:5432/${POSTGRES_DB:-network_compass}
+      # The demo family (make demo-reset, and CI) has P001 as its focal person; the code's own
+      # default (A001) belongs to another synthetic family. Set it in the shell or .env to change.
+      NETWORK_COMPASS_DEVELOPMENT_PERSONA: ${NETWORK_COMPASS_DEVELOPMENT_PERSONA:-P001}
       # Passed through only when set in the shell or in .env; unset means the code's own default,
       # which keeps these features off.
       NETWORK_COMPASS_TCI:
