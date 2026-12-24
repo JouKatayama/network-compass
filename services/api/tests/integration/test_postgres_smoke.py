@@ -65,13 +65,10 @@ def _person(dataset: object, code: str) -> Person:
     from network_compass_synthetic.models import SyntheticDataset
 
     ds = cast(SyntheticDataset, dataset)
-    return cast(
-        Person,
-        next(
-            person
-            for person in ds.people
-            if ExternalIdentifier("synthetic", code) in person.external_identifiers
-        ),
+    return next(
+        person
+        for person in ds.people
+        if ExternalIdentifier("synthetic", code) in person.external_identifiers
     )
 
 
@@ -131,10 +128,9 @@ def test_pg_people_search_with_query(pg_api: _PgFixture) -> None:
 
 @pytest.mark.integration
 def test_pg_capture_interaction(pg_api: _PgFixture) -> None:
-    from network_compass_synthetic.models import SyntheticDataset
 
     dataset = generate_dataset("demo")
-    ds = cast(SyntheticDataset, dataset)
+    ds = dataset
     p018 = _person(ds, "P018")
     payload = {
         "clientRequestId": str(uuid4()),

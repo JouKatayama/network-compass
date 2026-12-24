@@ -1,6 +1,5 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import cast
 from uuid import UUID
 
 import pytest
@@ -50,13 +49,10 @@ def _facts(dataset: SyntheticDataset) -> CanonicalFactSet:
 
 
 def _person(dataset: SyntheticDataset, code: str) -> Person:
-    return cast(
-        Person,
-        next(
-            person
-            for person in dataset.people
-            if ExternalIdentifier("synthetic", code) in person.external_identifiers
-        ),
+    return next(
+        person
+        for person in dataset.people
+        if ExternalIdentifier("synthetic", code) in person.external_identifiers
     )
 
 

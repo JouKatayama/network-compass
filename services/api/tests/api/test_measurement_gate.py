@@ -18,7 +18,6 @@ from sqlalchemy.pool import StaticPool
 from app.application.effect_measurement import EffectMeasurement
 from app.application.persistence import DemoResetService
 from app.domain.effect_measurement import WINDOW_DAYS, Arm, Cohort, Window, pseudonym
-from app.domain.entities import Person
 from app.domain.enums import HireType
 from app.domain.facts import CanonicalFactSet
 from app.domain.value_objects import ExternalIdentifier
@@ -89,11 +88,9 @@ def _facts(dataset: SyntheticDataset) -> CanonicalFactSet:
 
 def _id(dataset: SyntheticDataset, code: str) -> UUID:
     person = next(
-        p
-        for p in dataset.people
-        if ExternalIdentifier("synthetic", code) in cast(Person, p).external_identifiers
+        p for p in dataset.people if ExternalIdentifier("synthetic", code) in p.external_identifiers
     )
-    return cast(UUID, person.id)
+    return person.id
 
 
 def _world(settings: ApiSettings) -> Iterator[World]:

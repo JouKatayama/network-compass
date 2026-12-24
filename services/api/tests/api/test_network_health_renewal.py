@@ -4,7 +4,6 @@ last recalculated (a recalculation moves that time, the meeting does not)."""
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import cast
 from uuid import UUID
 
 import pytest
@@ -16,7 +15,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.application.persistence import DemoResetService
-from app.domain.entities import Person
 from app.domain.enums import RelationshipState
 from app.domain.facts import CanonicalFactSet
 from app.domain.value_objects import ExternalIdentifier
@@ -99,14 +97,14 @@ def world() -> Iterator[World]:
     me = next(
         p.id
         for p in dataset.people
-        if ExternalIdentifier("synthetic", "P001") in cast(Person, p).external_identifiers
+        if ExternalIdentifier("synthetic", "P001") in p.external_identifiers
     )
     app = create_app(
         settings=ApiSettings(environment=ApiEnvironment.TEST, development_persona="P001"),
         session_factory=factory,
     )
     with TestClient(app) as client:
-        yield World(client, factory, cast(UUID, me))
+        yield World(client, factory, me)
     Base.metadata.drop_all(engine)
     engine.dispose()
 

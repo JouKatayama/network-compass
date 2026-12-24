@@ -84,7 +84,7 @@ def test_an_unmeasured_indicator_cannot_carry_a_number(field: str) -> None:
         Indicator(
             indicator_id=IndicatorId.FINANCIAL_BENEFIT,
             kind=IndicatorKind.NOT_MEASURED,
-            **{field: 1.0 if field != "sample_size" else 3},
+            **dict[str, Any]({field: 1.0 if field != "sample_size" else 3}),
         )
 
 

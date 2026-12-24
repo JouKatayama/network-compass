@@ -1,15 +1,16 @@
 """Process-level analysis: aggregate by kind of judgment, never by person, small cells hidden."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 
 from app.dfi.application.access import AccessDeniedError
-from app.dfi.domain.analytics import UNDECIDED_NOTICE, AnalyticsCell, summarize
+from app.dfi.domain.analytics import UNDECIDED_NOTICE, AnalyticsCell, AnalyticsReport, summarize
 from app.dfi.domain.enums import EventType as E
 from app.dfi.domain.enums import JudgmentStatus as S
 from app.dfi.domain.flow import JudgmentEvent
 from app.dfi.domain.governance import DfiRole
+from app.dfi.domain.request import JudgmentRequest
 from tests.dfi.fakes import World, new_judgment
 from tests.dfi.support import DUE, NOW, pending
 
@@ -17,7 +18,7 @@ R = DfiRole
 KIND = "verification_scope_change"
 
 
-def request(n: int, status: S, kind: str = KIND, due=DUE):
+def request(n: int, status: S, kind: str = KIND, due: datetime = DUE) -> JudgmentRequest:
     return pending(kind).model_copy(
         update={"request_id": f"req-{kind}-{n}", "status": status, "due_at": due}
     )
@@ -36,12 +37,13 @@ def event(kind: E, minutes: int, actor: str = "x") -> JudgmentEvent:
     )
 
 
-def cell(report, kind: str = KIND) -> AnalyticsCell:
+def cell(report: AnalyticsReport, kind: str = KIND) -> AnalyticsCell:
     return next(c for c in report.cells if c.decision_type == kind)
 
 
-def many(counts: dict[S, int], kind: str = KIND):
-    rows, n = [], 0
+def many(counts: dict[S, int], kind: str = KIND) -> tuple[JudgmentRequest, ...]:
+    rows: list[JudgmentRequest] = []
+    n = 0
     for status, count in counts.items():
         for _ in range(count):
             n += 1
@@ -64,6 +66,7 @@ def test_the_parts_add_up_to_the_whole() -> None:
     )
     c = cell(summarize(rows, {}, now=NOW, min_cell=None))
     assert (c.submitted, c.open, c.recorded, c.withdrawn) == (6, 3, 2, 1)
+    assert c.open is not None and c.recorded is not None and c.withdrawn is not None
     assert c.open + c.recorded + c.withdrawn == c.submitted
 
 

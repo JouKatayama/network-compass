@@ -8,6 +8,7 @@ for synthetic data.
 """
 
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import date
 from statistics import median
 from typing import Literal
@@ -102,7 +103,7 @@ def _shown(value: int, min_cell: int | None) -> bool:
 
 def summarize(
     requests: tuple[JudgmentRequest, ...],
-    events: dict[str, tuple[JudgmentEvent, ...]],
+    events: Mapping[str, tuple[JudgmentEvent, ...]],
     *,
     now: AwareDatetime,
     min_cell: int | None,

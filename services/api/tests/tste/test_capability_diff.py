@@ -101,9 +101,12 @@ def test_nothing_is_missed_and_nothing_is_invented(a: int, b: int) -> None:
         assert (role_id not in changed) is same, role_id
     for change in diff.roles:
         for skill in change.skills:
-            was = next(s for s in old[change.role_id].skills if s.skill_id == skill.skill_id)
-            now = next(s for s in new[change.role_id].skills if s.skill_id == skill.skill_id)
-            assert (skill.coverage_before, skill.coverage_after) == (was.coverage, now.coverage)
+            was_skill = next(s for s in old[change.role_id].skills if s.skill_id == skill.skill_id)
+            now_skill = next(s for s in new[change.role_id].skills if s.skill_id == skill.skill_id)
+            assert (skill.coverage_before, skill.coverage_after) == (
+                was_skill.coverage,
+                now_skill.coverage,
+            )
 
 
 @pytest.mark.parametrize(("a", "b"), PAIRS)

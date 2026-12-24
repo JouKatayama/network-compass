@@ -17,6 +17,7 @@ from app.auth.pseudonym import pseudonymize
 from app.infrastructure.database import Base
 from app.infrastructure.persistence.models import TsteAuditEventRecord, TsteIdentityLinkRecord
 from app.infrastructure.persistence.tste_decisions import SqlAlchemyTsteAuditStore
+from app.infrastructure.persistence.tste_identity import SqlAlchemyTsteIdentityLinkStore
 from app.main import create_app
 from app.settings import ApiSettings
 from app.tste.domain.governance import Action, TsteRole
@@ -176,7 +177,7 @@ def test_the_database_itself_refuses_a_second_login_even_if_planning_missed_it(
     base = ("--dataset", DS, "--commit", "--operator", OPERATOR)
     env.run("apply", "--file", env.file("subject,person_id\nemployee-1,p-c\n"), *base)
     # As in a race with another run: planning is shown an empty table, the write then collides.
-    monkeypatch.setattr(command.SqlAlchemyTsteIdentityLinkStore, "all_links", lambda self: {})
+    monkeypatch.setattr(SqlAlchemyTsteIdentityLinkStore, "all_links", lambda self: {})
     code, out = env.run(
         "apply",
         "--file",

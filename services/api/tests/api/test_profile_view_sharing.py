@@ -5,7 +5,7 @@ Agreeing is opt-in. Stopping erases every view the person made or received.
 
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any
 from uuid import UUID
 
 import pytest
@@ -17,7 +17,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.application.persistence import DemoResetService
-from app.domain.entities import Person
 from app.domain.facts import CanonicalFactSet
 from app.domain.value_objects import ExternalIdentifier
 from app.infrastructure.database import Base, create_session_factory
@@ -40,9 +39,9 @@ class World:
         person = next(
             p
             for p in self.dataset.people
-            if ExternalIdentifier("synthetic", code) in cast(Person, p).external_identifiers
+            if ExternalIdentifier("synthetic", code) in p.external_identifiers
         )
-        return cast(UUID, person.id)
+        return person.id
 
     def call(self, who: str, method: str, path: str, **kwargs: Any) -> Any:
         response = self.client.request(

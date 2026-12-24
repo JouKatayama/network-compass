@@ -5,6 +5,7 @@ import pytest
 from app.dfi.domain.enums import JudgmentStatus as S
 from app.dfi.domain.fixtures import SYNTHETIC_TASKS_V1
 from app.dfi.domain.governance import DfiRole
+from app.dfi.domain.request import JudgmentRequest
 from app.dfi.domain.work import BLOCKED, Continuation, Task, WorkKind, classify_task
 from tests.dfi.fakes import World, new_judgment
 from tests.dfi.support import draft, pending
@@ -21,7 +22,7 @@ def task(kind: WorkKind | None) -> Task:
 
 def request_for(
     task_ref: str | None, status: S = S.PENDING_REVIEW, project: str = "project-demo-a"
-):
+) -> JudgmentRequest:
     base = pending()
     return base.model_copy(update={"task_ref": task_ref, "status": status, "project_ref": project})
 
@@ -94,7 +95,9 @@ def states(
     return {v.task.task_id: v.continuation for v in world.service(role, who).tasks()}
 
 
-def ask_about(world: World, task_ref: str, role: DfiRole = R.MEMBER, who: str = "m-requester"):
+def ask_about(
+    world: World, task_ref: str, role: DfiRole = R.MEMBER, who: str = "m-requester"
+) -> str:
     svc = world.service(role, who)
     created = svc.create(new_judgment(task_ref=task_ref))
     svc.submit(created.request.request_id)
@@ -150,9 +153,10 @@ def test_waiting_changes_nothing_and_never_makes_a_task_safe() -> None:
 def test_the_request_id_is_shown_only_to_someone_who_may_see_that_request() -> None:
     world = World()
     request_id = ask_about(world, "task-02")
-    ids = lambda role, who: {  # noqa: E731
-        v.task.task_id: v.pending_request_id for v in world.service(role, who).tasks()
-    }
+
+    def ids(role: DfiRole, who: str) -> dict[str, str | None]:
+        return {v.task.task_id: v.pending_request_id for v in world.service(role, who).tasks()}
+
     assert ids(R.MEMBER, "m-requester")["task-02"] == request_id
     assert ids(R.PL, "m-pl")["task-02"] == request_id
     stranger = ids(R.MEMBER, "m-other")

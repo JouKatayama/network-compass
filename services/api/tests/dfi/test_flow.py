@@ -269,7 +269,8 @@ def test_escalating_asks_the_registered_next_owner_and_is_not_an_agreement() -> 
     moved = escalate(pending(), actor_ref="system", reason=ReasonCode.DUE_DATE_PASSED, now=LATER)
     assert moved.request.status is S.ESCALATION_REQUESTED
     assert moved.event.reason_code is ReasonCode.DUE_DATE_PASSED
-    assert S.ESCALATION_REQUESTED is not S.AGREED_ON_RECORD
+    # an escalation records no outcome
+    assert moved.request.status not in {S.AGREED_ON_RECORD, S.DECLINED_ON_RECORD}
 
 
 def test_escalating_for_a_deadline_needs_the_deadline_to_have_passed() -> None:

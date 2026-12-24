@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 import pytest
 
 from app.dfi.application.access import AccessDeniedError
@@ -13,7 +15,9 @@ from tests.dfi.support import DUE
 R = DfiRole
 
 
-def world_with_pending(decision_type: str = "verification_scope_change", **changes: object):
+def world_with_pending(
+    decision_type: str = "verification_scope_change", **changes: object
+) -> tuple[World, str]:
     world = World()
     maker = world.service(R.MEMBER, "m-requester")
     created = maker.create(new_judgment(decision_type, **changes))
@@ -102,11 +106,12 @@ def test_administrators_see_the_audit_trail_and_never_the_requests() -> None:
 def test_a_member_cannot_review() -> None:
     world, request_id = world_with_pending()
     member = world.service(R.MEMBER, "m-colleague")
-    for call in (
+    calls: tuple[Callable[[], object], ...] = (
         lambda: member.record_agreement(request_id, 1),
         lambda: member.record_decline(request_id, 1, "x"),
         lambda: member.request_information(request_id, "x"),
-    ):
+    )
+    for call in calls:
         with pytest.raises(AccessDeniedError):
             call()
 
@@ -249,11 +254,12 @@ def test_only_an_administrator_reads_the_trail() -> None:
 def test_an_administrator_is_refused_not_told_the_request_is_missing() -> None:
     world, request_id = world_with_pending()
     admin = world.service(R.ADMIN, "a-admin")
-    for call in (
+    calls: tuple[Callable[[], object], ...] = (
         lambda: admin.withdraw(request_id),
         lambda: admin.cancel(request_id),
         lambda: admin.submit(request_id),
-    ):
+    )
+    for call in calls:
         with pytest.raises(AccessDeniedError):
             call()
 
@@ -287,10 +293,9 @@ def test_a_reason_longer_than_the_limit_is_refused_by_the_flow_itself() -> None:
 
     request = pending()
     reviewer = Reviewer(reviewer_ref="m-pl", role="pl")
-    kwargs = dict(reviewer=reviewer, expected_revision=1, now=NOW)
-    record_decline(request, reason="あ" * 500, **kwargs)
+    record_decline(request, reviewer=reviewer, expected_revision=1, now=NOW, reason="あ" * 500)
     with pytest.raises(FlowError):
-        record_decline(request, reason="あ" * 501, **kwargs)
+        record_decline(request, reviewer=reviewer, expected_revision=1, now=NOW, reason="あ" * 501)
 
 
 def test_a_requester_cannot_review_their_own_request_even_in_the_owning_role() -> None:

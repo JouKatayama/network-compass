@@ -1,6 +1,7 @@
 """ADR-021 S-4b: the Learning Journal is the member's own, and nobody else's, in every direction."""
 
 import json
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,9 +19,7 @@ def client() -> TestClient:
     return next(make_client())
 
 
-def create(
-    client: TestClient, headers: dict[str, str] = ME, **changes: object
-) -> dict[str, object]:
+def create(client: TestClient, headers: dict[str, str] = ME, **changes: Any) -> dict[str, object]:
     done = client.post(f"{BASE}/me/entries", json=body(**changes), headers=headers)
     assert done.status_code == 201, done.text
     data: dict[str, object] = done.json()

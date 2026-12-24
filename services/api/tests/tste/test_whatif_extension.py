@@ -114,7 +114,8 @@ def test_stale_evidence_reads_as_unconfirmed_never_as_unable() -> None:
     before, after = status_after(impact, f"skill:role-ai-design:{AI_DESIGN}")
     assert before is ConstraintStatus.PASSED
     assert after is ConstraintStatus.PENDING_CONFIRMATION
-    assert after is not ConstraintStatus.FAILED
+    # pending is not a failure (HC-T4)
+    assert after not in {ConstraintStatus.FAILED}
     assert any("能力不足ではなく" in r for r in impact.reasons)
 
 
@@ -293,7 +294,7 @@ def test_api_refuses_keep_team_fixed_when_there_is_no_current_team(client: TestC
 
 def test_api_applies_the_new_events_and_explains_them(client: TestClient) -> None:
     base = run_for(client).json()
-    cases = [
+    cases: list[tuple[dict[str, Any], str]] = [
         ({"eventType": "reviewer_unavailable", "personId": "p-a"}, "レビュー"),
         (
             {"eventType": "skill_evidence_stale", "personId": "p-a", "skillIds": [AI_DESIGN]},

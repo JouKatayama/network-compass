@@ -291,7 +291,9 @@ def test_the_event_changes_the_scenario_and_is_explained(on_client: TestClient) 
         "ナレッジ移転テンプレート" in r and "確認できなくなった" in r
         for r in data["impact"]["reasons"]
     )
-    assert api_s6(data["after"])["scenarioId"] != api_s6(body)["scenarioId"]
+    after_s6, before_s6 = api_s6(data["after"]), api_s6(body)
+    assert after_s6 is not None and before_s6 is not None
+    assert after_s6["scenarioId"] != before_s6["scenarioId"]
     change = next(c for c in data["diff"]["purposes"] if c["purpose"] == "realign")
     assert change["status"] == "changed"
 

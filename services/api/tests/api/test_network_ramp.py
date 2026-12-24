@@ -1,6 +1,5 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import cast
 
 import pytest
 from fastapi.testclient import TestClient
@@ -47,13 +46,8 @@ def _facts(dataset: SyntheticDataset) -> CanonicalFactSet:
 
 
 def _person(dataset: SyntheticDataset, code: str) -> Person:
-    return cast(
-        Person,
-        next(
-            p
-            for p in dataset.people
-            if ExternalIdentifier("synthetic", code) in p.external_identifiers
-        ),
+    return next(
+        p for p in dataset.people if ExternalIdentifier("synthetic", code) in p.external_identifiers
     )
 
 

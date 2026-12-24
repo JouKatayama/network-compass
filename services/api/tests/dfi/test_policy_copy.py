@@ -2,7 +2,7 @@
 
 import io
 import json
-from collections.abc import Iterator
+from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 
@@ -66,7 +66,7 @@ def _write(tmp_path: Path, doc: dict[str, Any]) -> Path:
     return path
 
 
-def _client_with_file(path: Path) -> Iterator[TestClient]:
+def _client_with_file(path: Path) -> Generator[TestClient]:
     engine = create_engine(
         "sqlite+pysqlite:///:memory:",
         connect_args={"check_same_thread": False},

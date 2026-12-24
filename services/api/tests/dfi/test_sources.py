@@ -18,7 +18,9 @@ SPONSOR_NOTE = "src-demo-sponsor-note"
 TITLES = ("検証手順書", "リスク整理メモ", "スポンサー向け方針メモ")
 
 
-def pl_request(world: World, sources: tuple[str, ...], decision_type: str = "peer_design_review"):
+def pl_request(
+    world: World, sources: tuple[str, ...], decision_type: str = "peer_design_review"
+) -> str:
     """A PL asks a peer to review; the peer's own rights decide what the peer sees."""
     pl = world.service(R.PL, "m-pl")
     created = pl.create(
@@ -29,7 +31,7 @@ def pl_request(world: World, sources: tuple[str, ...], decision_type: str = "pee
 
 
 def dump(view: object) -> str:
-    return view.model_dump_json()  # type: ignore[attr-defined]
+    return str(view.model_dump_json())  # type: ignore[attr-defined]
 
 
 # ---- options ----

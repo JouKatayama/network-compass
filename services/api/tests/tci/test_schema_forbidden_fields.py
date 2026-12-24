@@ -3,6 +3,7 @@
 import enum
 import inspect
 import re
+from datetime import date
 from typing import Any
 
 import pytest
@@ -81,7 +82,7 @@ def test_a_model_refuses_a_field_it_does_not_know() -> None:
             project_id="p",
             title="t",
             version="1",
-            updated_at="2026-11-17",
+            updated_at=date(2026, 11, 17),
             **extra,
         )
     with pytest.raises(ValidationError):
