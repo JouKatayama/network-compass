@@ -99,6 +99,10 @@ const js = `
 `;
 
 export async function GET() {
+  // A diagnostic page for local development only. Production has no such page.
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
+  }
   return new NextResponse(js, {
     headers: { "Content-Type": "application/javascript; charset=utf-8" },
   });
