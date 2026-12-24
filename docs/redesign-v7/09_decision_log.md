@@ -403,6 +403,7 @@
 - **結果（手元）:** Web 1074、バックエンド 2988（8 skipped）、E2E 62 がすべて通る。ruff・mypy（CI と同じ範囲）・OpenAPI・`alembic check`（SQLite）・投影の比較も通る。
 - **まだのこと:** 直したものを GitHub に送っていないので、CI が緑になるかは未確認（送るのは頼まれたときだけ）。PostgreSQL・Linux・Docker では流していない。
 - **今後の記録:** バックエンドの型は、CI と同じ範囲（`mypy app tests ../../tools/...`）で流す。
+- **追記（同日、7 つ目）:** `packages/contracts/openapi.json` が cp932・CRLF でコミットされていた（main も同じ）。Linux の CI では `openapi-check` が読めずに落ちる。書き出しと比較を UTF-8・LF のバイトにし、作り直した（a1348bd。JSON の中身は同じ、生成される型も変わらない）。ほかの追跡中のテキストファイルは、すべて UTF-8 だった。
 
 ## 外部待ち（私は進められない）
 
