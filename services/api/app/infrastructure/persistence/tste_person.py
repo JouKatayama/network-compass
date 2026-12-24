@@ -17,6 +17,11 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+# Fields a support request gained in v7 (UI-27). Left out of the record while empty, so the code
+# from before v7 (tag pre-ui-redesign), whose models refuse unknown fields, can still read it.
+ADDED_IN_V7_REQUEST = ("purpose", "needed_by", "withdrawn_at")
+
+
 class SqlAlchemyTstePersonStore:
     """Person-declared inputs. Standalone tables: no foreign keys into relationship data."""
 
@@ -85,7 +90,9 @@ class SqlAlchemyTstePersonStore:
             )
             self._session.add(record)
         record.updated_at = _now()
-        record.payload = stored.model_dump_json()
+        record.payload = stored.model_dump_json(
+            exclude={name for name in ADDED_IN_V7_REQUEST if getattr(stored, name) is None}
+        )
         self._session.commit()
 
     def get_request(self, request_id: str) -> StoredSupportRequest | None:

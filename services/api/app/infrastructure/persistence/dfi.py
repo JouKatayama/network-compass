@@ -15,6 +15,10 @@ from app.infrastructure.persistence.models import (
     DfiTaskPlanRecord,
 )
 
+# Fields a judgment request gained in v7 (ADR-021 S-1). Left out of the record while empty, so the
+# code from before v7 (tag pre-ui-redesign), whose models refuse unknown fields, can still read it.
+ADDED_IN_V7_REQUEST = ("purpose", "impact_if_undecided")
+
 
 class SqlAlchemyDfiRequestStore:
     def __init__(self, session: Session) -> None:
@@ -31,7 +35,9 @@ class SqlAlchemyDfiRequestStore:
                 requester_ref=request.requester_ref,
                 status=request.status.value,
                 updated_at=datetime.now(UTC),
-                payload=request.model_dump_json(),
+                payload=request.model_dump_json(
+                    exclude={name for name in ADDED_IN_V7_REQUEST if getattr(request, name) is None}
+                ),
             )
         )
         self._session.commit()
