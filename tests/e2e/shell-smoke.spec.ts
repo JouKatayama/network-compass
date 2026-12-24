@@ -29,8 +29,11 @@ for (const screen of SCREENS) {
       name: "メインナビゲーション",
     });
     await expect(nav).toBeVisible();
-    for (const link of ["ホーム", "マイネットワーク", "設定"]) {
-      await expect(nav.getByRole("link", { name: link })).toBeVisible();
+    // Exact names: "環境と設定" (the deployment's settings, UI-36) also contains 設定.
+    for (const link of ["ホーム", "マイネットワーク", "公開・設定"]) {
+      await expect(
+        nav.getByRole("link", { exact: true, name: link }),
+      ).toBeVisible();
     }
     await expect(
       page.getByRole("heading", { level: 1, name: screen.heading }),
@@ -47,7 +50,7 @@ test("the links in the navigation reach the other screens", async ({
   const nav = page.getByRole("complementary", { name: "メインナビゲーション" });
   await nav.getByRole("link", { name: "マイネットワーク" }).click();
   await expect(page).toHaveURL(/\/network$/);
-  await nav.getByRole("link", { name: "設定" }).click();
+  await nav.getByRole("link", { exact: true, name: "公開・設定" }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await nav.getByRole("link", { name: "ホーム" }).click();
   await expect(page).toHaveURL(/\/$/);

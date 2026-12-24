@@ -15,6 +15,16 @@ export default defineConfig({
     baseURL: webBaseUrl,
     trace: "on-first-retry",
   },
+  // capture-writes.spec.ts turns dormant P018 into "reconnected", which removes the RECONNECT
+  // recommendation that the other screens expect, so it runs after all of them.
+  projects: [
+    { name: "screens", testIgnore: /capture-writes\.spec\.ts/ },
+    {
+      dependencies: ["screens"],
+      name: "writes",
+      testMatch: /capture-writes\.spec\.ts/,
+    },
+  ],
   webServer: useExternalServers
     ? undefined
     : [
