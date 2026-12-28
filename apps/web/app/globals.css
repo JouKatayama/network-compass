@@ -5875,6 +5875,38 @@ a:focus-visible {
   margin-left: 0;
   white-space: nowrap;
 }
+/* A wide table whose rows become one card each on a phone; every cell says its column itself. */
+@media (max-width: 640px) {
+  .tste-table--stack thead {
+    clip: rect(0 0 0 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+  .tste-table--stack tbody,
+  .tste-table--stack tr,
+  .tste-table--stack tbody th,
+  .tste-table--stack td {
+    display: block;
+    width: 100%;
+  }
+  .tste-table--stack tr {
+    border-bottom: 1px solid var(--border);
+    padding: 0.35rem 0;
+  }
+  .tste-table--stack tbody th,
+  .tste-table--stack td {
+    border-bottom: 0;
+    padding: 0.15rem 0;
+  }
+  .tste-table--stack td::before {
+    color: var(--muted);
+    content: attr(data-label) "：";
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+}
 .tste-skill-list .tste-muted {
   display: inline;
   white-space: normal;

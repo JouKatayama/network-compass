@@ -167,7 +167,7 @@ function CycleBody({ view }: { view: ReviewCycleView }) {
       <section aria-labelledby="tste-cycle-items" className="tste-card">
         <h3 id="tste-cycle-items">成果物ごとの時間</h3>
         <div className="tste-table-wrap">
-          <table className="tste-table">
+          <table className="tste-table tste-table--stack">
             <thead>
               <tr>
                 <th scope="col">成果物</th>
@@ -190,16 +190,18 @@ function CycleBody({ view }: { view: ReviewCycleView }) {
                       ? `（${REGISTRATION_LABEL[i.registration]}）`
                       : ""}
                   </th>
-                  <td>{inZone(i.due, view.zone)}</td>
-                  <td>
+                  <td data-label="当初の期限">{inZone(i.due, view.zone)}</td>
+                  <td data-label="再計画の期限">
                     {i.revisedDue ? inZone(i.revisedDue, view.zone) : "—"}
                   </td>
-                  <td>{minutes(i.needMin)}</td>
-                  <td>{minutes(i.usableMin)}</td>
-                  <td>{minutes(i.gapMin)}</td>
-                  <td>{minutes(i.gapIfConfirmedMin)}</td>
-                  <td>{READINESS_LABEL[i.readiness]}</td>
-                  <td>
+                  <td data-label="必要">{minutes(i.needMin)}</td>
+                  <td data-label="使える">{minutes(i.usableMin)}</td>
+                  <td data-label="不足">{minutes(i.gapMin)}</td>
+                  <td data-label="確認できた場合の不足">
+                    {minutes(i.gapIfConfirmedMin)}
+                  </td>
+                  <td data-label="状態">{READINESS_LABEL[i.readiness]}</td>
+                  <td data-label="理由">
                     {i.blockers.length === 0
                       ? "—"
                       : i.blockers.map((b) => REASON_LABEL[b]).join("・")}
