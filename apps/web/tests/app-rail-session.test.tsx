@@ -317,13 +317,7 @@ describe("the navigation itself", () => {
       name: "メインナビゲーション",
     });
     await screen.findByRole("link", { name: "判断・業務継続" });
-    for (const name of [
-      /成長/,
-      /サステナ/,
-      /ガバナンス/,
-      /管理/,
-      /キャリア/,
-    ]) {
+    for (const name of [/成長/, /サステナ/, /ガバナンス/, /管理/, /キャリア/]) {
       expect(within(nav).queryByRole("link", { name })).toBeNull();
     }
   });
