@@ -1,6 +1,6 @@
 # ADR-025: S4・S5 の候補を、S1〜S3 の絞り込みで失わないようにするか — ADR-013 の一部改訂（v10 M05）
 
-**Status:** **Proposed（未承認）** — ADR-013（Accepted）の「S4・S5 は S1〜S3 と同じ Pareto 前線から選ぶ」を改めるかどうかを決めるための資料。**Claude は承認者にならない。** 承認は、ADR-013 を承認した人（プロダクトオーナー・TSTE の責任者）が行い、その記録をこのリポジトリに残す。承認が出るまで、コードは変えない。
+**Status:** **Proposed（未承認）** — ADR-013（Accepted）の「S4・S5 は S1〜S3 と同じ Pareto 前線から選ぶ」を改めるかどうかを決めるための資料。**2026-12-28: ユーザー（オーナー）が推奨案 b で承認すると指示し、実装した。** この ADR 自体を Accepted にするのは ADR-013 を承認した人で、**Claude は承認者にならない。** S4・S5 は既定で無効の `NETWORK_COMPASS_TSTE_V3_SCENARIOS` の内側のまま。
 **Date:** 2026-12-28
 **Relates to:** ADR-012（決定論的な探索）、ADR-013（S4〜S6）、ADR-024（週のレビュー調整）、`docs/redesign-v10/00_g0_collation.md`（M05 の調査結果）、v10 提案 §4.4・AT-R09・AT-R10、要件 FR-TSTE-02.8・03.2、HC-T1・T4・T7
 **Would partially supersede:** ADR-013 の Decision §3 の S4・S5 の行と、Implementation notes の「S4・S5 は S1〜S3 と同じ Pareto 前線から選び」の文

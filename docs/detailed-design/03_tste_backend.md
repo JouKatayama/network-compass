@@ -366,9 +366,9 @@ identity link（`tste_identity_links` テーブル）：主キー actor_id（仮
 | 関数 | シグネチャ | 内容 |
 |---|---|---|
 | `opportunity_metrics` | `(assembled, as_of) -> OpportunityMetrics`（`extended.py:29-39`） | チーム外専門家の Offer 数と、BLOCKED でない適合資産数 |
-| `choose_backups` | `(team, options) -> tuple[Backup]`（`extended.py:42-63`） | Role ごとに副担当 1 名 |
+| `choose_backups` | `(team, options, roles=None) -> tuple[Backup]`（`extended.py`） | Role ごとに副担当 1 名。`roles` を渡すと、その案で既に担う時間に足しても稼働の上限に収まる人だけ（ADR-025、v10 AT-R09） |
 | `resilience_metrics` | `(team, backups, critical) -> ResilienceMetrics`（`extended.py:66-77`） | |
-| `pick_extended` | `(front, dataset, as_of, backup_options) -> ExtendedPicks`（`extended.py:98-163`） | S4・S5 の選定 |
+| `pick_extended` | `(pool, dataset, as_of, backup_options) -> ExtendedPicks`（`extended.py`） | S4・S5 の選定。`pool` は S1〜S3 の前線ではなく、必須条件を満たした候補すべて。S4・S5 向けの探索（`EXTENDED_VECTORS`、別の予算）で見つけた候補も含む。S1〜S3 の前線には入れない（ADR-025） |
 | `build_realign` | `(dataset, team, improvement, as_of, config, others) -> Scenario \| UnavailablePurpose`（`realign.py:219-301`） | S6 |
 | `improve_work_context` | `(dataset, team, as_of) -> OperatingImprovement`（`operating.py:14-132`） | 協働改善アクション |
 | `availability` | `(asset, as_of) -> AssetAvailability`（`assets.py:25-38`） | |
@@ -1387,7 +1387,7 @@ KPI（`kpi_service.py:50-71`, `kpi.py:125-207`）：
   - as_of
   - config（`time_limit_seconds` を除く）
   - `RULES_VERSION = "tste-rules-3"`
-  - `SEARCH_VERSION = "tste-search-1"`
+  - `SEARCH_VERSION = "tste-search-2"`（2026-12-28、ADR-025 で S4・S5 の探索を足した）
 - `RunMetadata` に snapshot_hash・規則版・探索版・seed・as_of・node_budget・探索節点数・候補数・exhausted・timed_out・elapsed_ms を保存する。`without_timing()` で elapsed_ms を除けば、同じ入力と seed から同じ内容になる（試験 `test_reproducible_for_same_snapshot_and_seed`）。
 - `StoredRun` は config（展開前）・applied_events・parent_run_id・`redact_for_snapshot(inputs)` を保存する。
 - `redact_for_snapshot`（`personal.py:82-107`）：
@@ -1687,7 +1687,7 @@ stateDiagram-v2
 | 名前 | 値 | 出典 |
 |---|---|---|
 | RULES_VERSION | `"tste-rules-3"` | `app/tste/domain/scenario.py:12` |
-| SEARCH_VERSION | `"tste-search-1"` | `scenario.py:13` |
+| SEARCH_VERSION | `"tste-search-2"` | `scenario.py:13` |
 | SearchConfig.node_budget | 40,000（≥100） | `scenario.py:63` |
 | SearchConfig.solutions_per_vector | 8（1〜64） | `scenario.py:64` |
 | SearchConfig.time_limit_seconds | 10.0（>0） | `scenario.py:65` |

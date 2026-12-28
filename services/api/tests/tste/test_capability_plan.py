@@ -20,6 +20,7 @@ from app.tste.domain.capability_plan import (
     ComplementPlan,
     plan_complements,
 )
+from app.tste.domain.dataset import TsteDataset
 from app.tste.domain.evaluation import SkillCoverageStatus
 from app.tste.domain.generate import generate_scenarios
 from app.tste.domain.scenario import Scenario
@@ -32,9 +33,11 @@ DEMO = build_five_person_demo()
 RUN = generate_scenarios(DEMO, AS_OF, current_team=DISTRIBUTED_TEAM, realign=True, extended=True)
 
 
-def graph_of(scenario: Scenario, run_id: str = "run-test") -> GraphProjection:
+def graph_of(
+    scenario: Scenario, run_id: str = "run-test", dataset: TsteDataset = DEMO
+) -> GraphProjection:
     return build_projection(
-        dataset=DEMO,
+        dataset=dataset,
         scenario=scenario,
         as_of=AS_OF,
         run_id=run_id,
@@ -45,6 +48,22 @@ def graph_of(scenario: Scenario, run_id: str = "run-test") -> GraphProjection:
 
 GRAPHS = [graph_of(s) for s in RUN.scenarios]
 PLANS = [plan_complements(g, GRAPHS) for g in GRAPHS]
+
+# In the demo, the only person with verified evidence for the customer role (p-a) already holds
+# 16 of their 20 hours in the S5 team, so they are no stand-in for its 10 hours (ADR-025, v10
+# AT-R09). This copy gives p-a the room, so a verified stand-in exists to test the plan with.
+ROOMY = DEMO.model_copy(
+    update={
+        "capacity": tuple(
+            c.model_copy(update={"available_hours_per_week": 30.0}) if c.person_id == "p-a" else c
+            for c in DEMO.capacity
+        )
+    }
+)
+ROOMY_RUN = generate_scenarios(
+    ROOMY, AS_OF, current_team=DISTRIBUTED_TEAM, realign=True, extended=True
+)
+ROOMY_GRAPHS = [graph_of(s, dataset=ROOMY) for s in ROOMY_RUN.scenarios]
 INDEXES = range(len(GRAPHS))
 REVIEW_VALUES = {k.value for k in REVIEW_KINDS}
 EXTRA_WORDS = {"score", "best", "recommend", "recommended", "priority", "match", "fit"}
@@ -143,13 +162,31 @@ def test_every_complement_elsewhere_is_held_by_that_other_scenario_and_not_here(
             assert key not in here
 
 
+def roomy_index(purpose: str) -> int:
+    return next(
+        i for i, s in enumerate(ROOMY_RUN.scenarios) if purpose in [p.value for p in s.purposes]
+    )
+
+
 def test_the_plan_finds_what_the_other_scenarios_hold_for_the_same_gap() -> None:
-    balanced = PLANS[purpose_index("balanced")]
+    plans = [plan_complements(g, ROOMY_GRAPHS) for g in ROOMY_GRAPHS]
+    balanced = plans[roomy_index("balanced")]
     customer = next(g for g in balanced.gaps if g.role_id == "role-customer")
     assert customer.here == ()
     kinds = {o.complement.kind for o in customer.elsewhere}
     assert {ComplementKind.ASSET, ComplementKind.BACKUP} <= kinds
-    assert {o.scenario_id for o in customer.elsewhere} <= {g.scenario_id for g in GRAPHS}
+    assert {o.scenario_id for o in customer.elsewhere} <= {g.scenario_id for g in ROOMY_GRAPHS}
+
+
+def test_a_stand_in_without_the_hours_is_not_offered_for_the_gap() -> None:
+    balanced = PLANS[purpose_index("balanced")]
+    customer = next(g for g in balanced.gaps if g.role_id == "role-customer")
+    assert ComplementKind.ASSET in {o.complement.kind for o in customer.elsewhere}
+    assert ComplementKind.BACKUP not in {o.complement.kind for o in customer.elsewhere}
+    resilience = RUN.scenarios[purpose_index("resilience")]
+    assert ("role-customer", "p-a") not in {
+        (b.role_id, b.person_id) for b in resilience.proposal.backups
+    }
 
 
 def test_a_gap_nobody_can_cover_is_counted_and_not_papered_over() -> None:
@@ -211,7 +248,7 @@ def test_support_nobody_accepted_is_never_shown_as_accepted() -> None:
 
 
 def test_a_stand_in_is_offered_only_on_verified_evidence_for_that_skill() -> None:
-    focal = GRAPHS[purpose_index("resilience")]
+    focal = ROOMY_GRAPHS[roomy_index("resilience")]
     with_stand_in = plan_complements(focal, [focal])
     offered = [c for g in with_stand_in.gaps for c in g.here if c.kind is ComplementKind.BACKUP]
     assert offered
@@ -288,7 +325,7 @@ def test_an_asset_covers_only_the_skill_it_fits() -> None:
 
 
 def test_a_stand_in_is_offered_only_for_a_skill_their_verified_evidence_is_about() -> None:
-    focal = GRAPHS[purpose_index("resilience")]
+    focal = ROOMY_GRAPHS[roomy_index("resilience")]
     role_id = next(v.role_id for v in focal.roles if v.backups)
     wider = with_extra_gap(focal, role_id)
     plan = plan_complements(wider, [wider])

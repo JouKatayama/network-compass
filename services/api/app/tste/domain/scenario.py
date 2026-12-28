@@ -10,7 +10,7 @@ from app.tste.domain.proposal import Assignment, TeamProposal
 from app.tste.domain.reason_codes import ReasonCode
 
 RULES_VERSION = "tste-rules-3"
-SEARCH_VERSION = "tste-search-1"
+SEARCH_VERSION = "tste-search-2"
 
 
 class ScenarioPurpose(StrEnum):

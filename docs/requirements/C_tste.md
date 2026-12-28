@@ -235,7 +235,7 @@ API ベースパスは `/api/v1/tste`（`app/api/router.py:32`）。JSON は cam
 
 ## 9. 再現性・スナップショット（HC-T7）
 
-- **TSTE-150** [データ] 実行メタデータ: snapshot_hash, rules_version=`tste-rules-3`, search_version=`tste-search-1`, seed, as_of, node_budget, nodes_examined, candidate_teams_examined, exhausted, timed_out, elapsed_ms。 根拠: `app/tste/domain/scenario.py:12-13,201-212`
+- **TSTE-150** [データ] 実行メタデータ: snapshot_hash, rules_version=`tste-rules-3`, search_version=`tste-search-2`, seed, as_of, node_budget, nodes_examined, candidate_teams_examined, exhausted, timed_out, elapsed_ms。 根拠: `app/tste/domain/scenario.py:12-13,201-212`
 - **TSTE-151** [非機能] `snapshot_hash` = SHA-256（データセット・as_of・設定（`time_limit_seconds` を除く）・rules_version・search_version を、キーソート・ASCII非エスケープ・最小区切りの JSON に正規化したもの）。時間制限はハッシュに含めない。 根拠: `app/tste/domain/snapshot.py:9-23`
 - **TSTE-152** [非機能] 同一スナップショット＋seed なら elapsed_ms を除いて同一内容を再現できなければならない（NFR-08）。 根拠: `app/tste/domain/scenario.py:237-241`, `tests/tste/test_api.py:93`
 - **TSTE-153** [データ] 保存 Run（StoredRun）は run_id（`run-{uuid4hex}`）, dataset_id, created_at, project, people（person_id・仮名・current_role のみ）, roles（role_id/project_id/title/capacity/is_critical）, offers（当該 Run で使用された Offer のみ）, assets（blocked でないもの）, run, parent_run_id, applied_events, config, person_inputs（redact 済み）を持ち、JSON として永続化する。 根拠: `app/tste/application/views.py:72-85`, `app/tste/application/scenario_service.py:138-200`, `app/infrastructure/persistence/tste_runs.py:14-24`

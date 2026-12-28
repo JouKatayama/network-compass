@@ -44,6 +44,15 @@ VECTORS = (
     WeightVector("growth", pending=1, stretch=-3, load=1, location=1, multirole=1),
 )
 
+# Extra directions for S4 and S5 only (ADR-025). They run after, and apart from, the three above,
+# with their own node budget, so the S1-S3 candidates and choices never change.
+# S4 leans towards supported Stretch (support from outside the team); S5 towards spreading roles
+# over more people, which leaves stand-ins with room to take over.
+EXTENDED_VECTORS = (
+    WeightVector("opportunity", pending=0, stretch=-4, load=1, location=1, multirole=1),
+    WeightVector("resilience", pending=1, stretch=2, load=2, location=1, multirole=4),
+)
+
 
 @dataclass(frozen=True)
 class SearchProblem:
@@ -154,6 +163,9 @@ def person_locations(dataset: TsteDataset) -> dict[str, str]:
 
 
 class BoundedDfsSearch:
+    def __init__(self, vectors: tuple[WeightVector, ...] = VECTORS) -> None:
+        self.vectors = vectors
+
     def search(
         self,
         problem: SearchProblem,
@@ -166,14 +178,14 @@ class BoundedDfsSearch:
             key=lambda r: (not r.is_critical, len(problem.options[r.role_id]), r.role_id),
         )
         deadline = clock() + config.time_limit_seconds
-        per_vector = max(1, config.node_budget // len(VECTORS))
+        per_vector = max(1, config.node_budget // len(self.vectors))
         teams: list[tuple[Option, ...]] = []
         total_nodes = 0
         exhausted = True
         timed_out = False
 
         policy = config.policy
-        for base_vector in VECTORS:
+        for base_vector in self.vectors:
             vector = replace(
                 base_vector,
                 pending=base_vector.pending * policy.pending_weight,

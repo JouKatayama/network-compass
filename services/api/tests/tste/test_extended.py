@@ -328,3 +328,79 @@ def test_the_diff_reports_the_new_scenarios(on_client: TestClient) -> None:
     purposes = {c["purpose"] for c in result.json()["diff"]["purposes"]}
     assert {"opportunity", "resilience"} <= purposes
     assert json.dumps(result.json())
+
+
+# ---- ADR-025: S4 and S5 are not limited to the S1-S3 front ----
+
+
+def test_s4_may_come_from_outside_the_first_three_front_and_says_so() -> None:
+    before = {frozenset(people(s)) for s in run_with(extended=False).scenarios if s.purposes}
+    run = run_with(extended=True)
+    s4 = find(run, S4)
+    assert s4.opportunity is not None
+    note = [t for t in s4.explanation.tradeoffs if "S1〜S3 を比べた候補の外" in t]
+    assert note
+    assert frozenset(people(s4)) not in before
+    for purpose in (ScenarioPurpose.DELIVERY, ScenarioPurpose.BALANCED):
+        assert not [t for t in find(run, purpose).explanation.tradeoffs if "S1〜S3" in t]
+
+
+def test_s4_counts_at_least_as_much_outside_help_as_any_front_candidate() -> None:
+    run = run_with(extended=True)
+    s4 = find(run, S4)
+    assert s4.opportunity is not None
+    chosen = s4.opportunity.external_support_count + s4.opportunity.asset_reuse_count
+    old = pick_extended(
+        [
+            (
+                tuple(sorted((a.role_id, a.person_id) for a in s.proposal.assignments)),
+                (assemble(DEMO, s.proposal, AS_OF), s.metrics),
+            )
+            for s in run_with(extended=False).scenarios
+        ],
+        DEMO,
+        AS_OF,
+        {},
+    )
+    for metrics in old.opportunity.values():
+        assert chosen >= metrics.external_support_count + metrics.asset_reuse_count
+
+
+def test_the_wider_search_is_counted_in_the_run_metadata() -> None:
+    off = generate_scenarios(DEMO, AS_OF)
+    on = generate_scenarios(DEMO, AS_OF, extended=True)
+    assert on.metadata.nodes_examined > off.metadata.nodes_examined
+    assert on.metadata.candidate_teams_examined >= off.metadata.candidate_teams_examined
+    assert on.metadata.search_version == "tste-search-2"
+
+
+def test_the_same_inputs_give_the_same_s4_and_s5() -> None:
+    first, second = run_with(extended=True), run_with(extended=True)
+    assert first.model_dump(exclude={"metadata"}) == second.model_dump(exclude={"metadata"})
+
+
+def test_a_stand_in_needs_the_hours_on_top_of_what_they_already_do() -> None:
+    """v10 AT-R09: two people at 40h each, each the other's possible stand-in. Neither can take
+    over the other's 40h, so no stand-in is named and no cover is claimed."""
+    base = {r.role_id: r for r in DEMO.roles}
+    roles = {
+        rid: base[rid].model_copy(update={"capacity_hours_per_week": 40.0})
+        for rid in ("role-customer", "role-qa")
+    }
+    team = TeamProposal(
+        assignments=(
+            Assignment(role_id="role-customer", person_id="p-x"),
+            Assignment(role_id="role-qa", person_id="p-y"),
+        )
+    )
+    options = {
+        "role-customer": [Option("role-customer", "p-y", False, 0, 40.0)],
+        "role-qa": [Option("role-qa", "p-x", False, 0, 40.0)],
+    }
+    assert len(choose_backups(team, options)) == 2  # a name on paper, without the hours check
+    assert choose_backups(team, options, roles) == ()
+    roomy = {
+        "role-customer": [Option("role-customer", "p-y", False, 0, 80.0)],
+        "role-qa": [Option("role-qa", "p-x", False, 0, 80.0)],
+    }
+    assert len(choose_backups(team, roomy, roles)) == 2

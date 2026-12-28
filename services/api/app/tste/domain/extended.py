@@ -1,16 +1,18 @@
-"""S4 Opportunity and S5 Resilience: what each looks for, and how it is measured (ADR-013).
+"""S4 Opportunity and S5 Resilience: what each looks for, and how it is measured (ADR-013, 025).
 
 Neither ranks people. S4 counts support from outside the team and reusable assets; S5 counts
 which roles have a stand-in who could take over if the main person is away.
 """
 
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 
 from app.tste.domain.assemble import Assembled
 from app.tste.domain.assets import AssetAvailability, fits_for_open_skills
 from app.tste.domain.dataset import TsteDataset
+from app.tste.domain.models import RoleRequirement
 from app.tste.domain.proposal import Backup, TeamProposal
 from app.tste.domain.reason_codes import REASON_CATALOG, ReasonCode
 from app.tste.domain.scenario import (
@@ -39,18 +41,41 @@ def opportunity_metrics(assembled: Assembled, as_of: date) -> OpportunityMetrics
     return OpportunityMetrics(external_support_count=len(outside), asset_reuse_count=len(assets))
 
 
-def choose_backups(team: TeamProposal, options: dict[str, list[Option]]) -> tuple[Backup, ...]:
+def choose_backups(
+    team: TeamProposal,
+    options: dict[str, list[Option]],
+    roles: Mapping[str, RoleRequirement] | None = None,
+) -> tuple[Backup, ...]:
     """A stand-in per role, taken from people who already meet that role's necessary conditions.
 
-    A person is never the stand-in for a role they already hold. People with fewer open
-    (unconfirmed) skills come first, then people who carry the fewest duties so far, so that one
-    absence does not remove several cover-ups at once.
+    A person is never the stand-in for a role they already hold. With ``roles`` given, a person
+    is a stand-in only if they could take the role on top of what they already do in this team
+    in the same period: a name on paper without the hours is no stand-in (ADR-025, v10 AT-R09).
+    People with fewer open (unconfirmed) skills come first, then people who carry the fewest
+    duties so far, so that one absence does not remove several cover-ups at once.
     """
     duties = Counter(a.person_id for a in team.assignments)
+    held: dict[str, list[str]] = {}
+    for a in team.assignments:
+        held.setdefault(a.person_id, []).append(a.role_id)
+
+    def has_room(option: Option) -> bool:
+        if roles is None or option.role_id not in roles:
+            return True
+        role = roles[option.role_id]
+        already = sum(
+            roles[other].capacity_hours_per_week
+            for other in held.get(option.person_id, [])
+            if other in roles and roles[other].period.overlaps(role.period)
+        )
+        return already + role.capacity_hours_per_week <= option.available_hours
+
     backups: list[Backup] = []
     for assignment in sorted(team.assignments, key=lambda a: a.role_id):
         candidates = [
-            o for o in options.get(assignment.role_id, []) if o.person_id != assignment.person_id
+            o
+            for o in options.get(assignment.role_id, [])
+            if o.person_id != assignment.person_id and has_room(o)
         ]
         if not candidates:
             continue
@@ -96,19 +121,25 @@ def _missing(purpose: ScenarioPurpose, code: ReasonCode, detail: str) -> Unavail
 
 
 def pick_extended(
-    front: list[Candidate],
+    pool: list[Candidate],
     dataset: TsteDataset,
     as_of: date,
     backup_options: dict[str, list[Option]],
 ) -> ExtendedPicks:
-    """Choose the S4 and S5 teams from the non-dominated candidates. Deterministic: ties by key."""
+    """Choose the S4 and S5 teams. Deterministic: ties by key.
+
+    ``pool`` is every candidate that passed the necessary conditions, not only the S1-S3 Pareto
+    front (ADR-025): the front is drawn on eight indicators that leave out outside support and
+    stand-ins, so the best S4 or S5 team could otherwise be dropped before it is looked at.
+    """
     picks = ExtendedPicks()
     critical = frozenset(r.role_id for r in dataset.roles if r.is_critical)
+    roles = {r.role_id: r for r in dataset.roles}
 
-    opportunity = {key: opportunity_metrics(item[0], as_of) for key, item in front}
+    opportunity = {key: opportunity_metrics(item[0], as_of) for key, item in pool}
     open_ones = [
         (key, item)
-        for key, item in front
+        for key, item in pool
         if opportunity[key].external_support_count + opportunity[key].asset_reuse_count > 0
     ]
     if open_ones:
@@ -132,11 +163,11 @@ def pick_extended(
             )
         )
 
-    backups = {key: choose_backups(item[0].proposal, backup_options) for key, item in front}
+    backups = {key: choose_backups(item[0].proposal, backup_options, roles) for key, item in pool}
     resilience = {
-        key: resilience_metrics(item[0].proposal, backups[key], critical) for key, item in front
+        key: resilience_metrics(item[0].proposal, backups[key], critical) for key, item in pool
     }
-    covered = [(key, item) for key, item in front if resilience[key].backup_coverage > 0]
+    covered = [(key, item) for key, item in pool if resilience[key].backup_coverage > 0]
     if covered:
         key, _ = min(
             covered,
