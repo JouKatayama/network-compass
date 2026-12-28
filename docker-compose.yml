@@ -66,6 +66,9 @@ services:
         condition: service_healthy
     environment:
       NETWORK_COMPASS_API_INTERNAL_URL: http://api:8000
+      # Where a browser may send writes from. A production build sees its own address as localhost,
+      # so a page opened at 127.0.0.1 (as the E2E in CI does) would have every write refused.
+      NETWORK_COMPASS_ALLOWED_ORIGINS: ${NETWORK_COMPASS_ALLOWED_ORIGINS:-http://127.0.0.1:3000,http://localhost:3000}
       # The web side reads the same switches to show or hide the screens (unset means off).
       NETWORK_COMPASS_TCI:
       NETWORK_COMPASS_DFI:

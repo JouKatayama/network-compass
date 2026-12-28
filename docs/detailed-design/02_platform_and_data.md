@@ -541,7 +541,7 @@ Web（BFF）側:
 - `GET` / `HEAD` / `OPTIONS` は確認しない。
 - それ以外は、`Origin` ヘッダーが「要求 URL のオリジン」または `NETWORK_COMPASS_ALLOWED_ORIGINS` のどれかと**完全一致**しなければ 403 `ORIGIN_NOT_ALLOWED`。`Origin` がない場合も拒否。
 - 使う場所: `proxyWrite`（本体の書き込み、`api-proxy.ts:49-62`）、5 つの文脈プロキシ（`tste-proxy.ts:19-20` など）、`/api/session/logout`。
-- Compose の web は本番ビルドで自分を `localhost` と見るため、`NETWORK_COMPASS_ALLOWED_ORIGINS` の既定に `http://127.0.0.1:3000,http://localhost:3000` を入れている（`docker-compose.yml:69-71`、作業ツリーの未コミット変更）。
+- Compose の web は本番ビルドで自分を `localhost` と見るため、`NETWORK_COMPASS_ALLOWED_ORIGINS` の既定に `http://127.0.0.1:3000,http://localhost:3000` を入れている（`docker-compose.yml:69-71`、2026-12-28 にコミット）。
 
 ### 5.3 本人の転送 `identityHeaders(request, context)`（`identity-forward.ts:62-83`）
 
