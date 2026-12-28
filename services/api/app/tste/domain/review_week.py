@@ -86,6 +86,8 @@ class Part(TsteModel):
     independent: bool = False
     # Done by one resource from start to end, never split between people.
     single_assignee: bool = False
+    # Done by one resource in one unbroken block, or not at all (implies a single assignee).
+    continuous: bool = False
 
 
 class Item(TsteModel):
@@ -125,6 +127,9 @@ class ScopeSnapshot(TsteModel):
     version: int = Field(default=1, ge=1)
     # The most minutes a resource may give within the cycle (a weekly cap), whatever it offers.
     resource_limits: dict[str, int] = Field(default_factory=dict)
+    # The most minutes a resource may give on any one calendar day (a peak cap). The day is read
+    # in the time zone of the resource's slots.
+    daily_limits: dict[str, int] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _ids_are_unique_and_requirements_known(self) -> ScopeSnapshot:
@@ -140,7 +145,7 @@ class ScopeSnapshot(TsteModel):
                 missing = set(part.requires) - known
                 if missing:
                     raise ValueError(f"{part.part_id} requires unknown parts {sorted(missing)}")
-        if any(v < 0 for v in self.resource_limits.values()):
+        if any(v < 0 for v in (*self.resource_limits.values(), *self.daily_limits.values())):
             raise ValueError("a resource limit cannot be negative")
         cycle = _find_cycle({p.part_id: p.requires for i in self.items for p in i.parts})
         if cycle:
@@ -192,13 +197,22 @@ class ItemResult(TsteModel):
     parts: tuple[PartResult, ...]
 
 
+class StopReason(StrEnum):
+    """Why a search with a shortage left does not claim that no plan exists."""
+
+    CHOICE_BUDGET = "choice_budget"  # not every choice was tried
+    HANDOFF_GRANULARITY = "handoff_granularity"  # handoffs were tried only at slot boundaries
+
+
 class WeekResult(TsteModel):
     cycle_id: str
     scope_version: int
     search: SearchStatus
+    stopped_because: StopReason | None = None
     origin: Origin
     total_shortage: int
-    # How many choices of who does each single-assignee part were tried, out of how many.
+    # How many choices (who does a single-assignee part, where a continuous block goes, when a
+    # required part hands over) were tried, out of how many.
     choices_tried: int
     choices_total: int
     items: tuple[ItemResult, ...]
@@ -220,9 +234,9 @@ def _part_limits(scope: ScopeSnapshot) -> dict[str, datetime]:
     return limits
 
 
-def _earliest(scope: ScopeSnapshot, limits: dict[str, datetime]) -> dict[str, datetime | None]:
-    # Conservative ordering: a part that requires others may start only once every part it
-    # requires has reached its limit, so a plan never relies on work finishing early.
+def _earliest(scope: ScopeSnapshot, limits: Mapping[str, datetime]) -> dict[str, datetime | None]:
+    # A part that requires others may start only once every part it requires is finished, that
+    # is, once each has reached its limit (or the earlier handover time being tried).
     parts = {p.part_id: p for i in scope.items for p in i.parts}
     return {pid: max((limits[r] for r in p.requires), default=None) for pid, p in parts.items()}
 
@@ -232,6 +246,11 @@ class _Flow:
 
     def __init__(self) -> None:
         self.cap: dict[str, dict[str, int]] = {}
+        self.days: set[str] = set()
+
+    def ensure(self, *nodes: str) -> None:
+        for n in nodes:
+            self.cap.setdefault(n, {})
 
     def add(self, a: str, b: str, c: int) -> None:
         self.cap.setdefault(a, {})
@@ -269,7 +288,19 @@ def _starts_after(start: datetime, earliest: datetime | None) -> bool:
     return earliest is None or start >= earliest
 
 
+def _end(slot: Slot) -> datetime:
+    return slot.start + timedelta(minutes=slot.minutes)
+
+
 DEFAULT_CHOICE_BUDGET = 256
+
+Window = tuple[str, datetime]  # (resource, start) of a continuous part's block
+
+
+class _Choice(TsteModel):
+    pinned: dict[str, str | None] = Field(default_factory=dict)
+    windows: dict[str, Window | None] = Field(default_factory=dict)
+    handoff: dict[str, datetime] = Field(default_factory=dict)
 
 
 class _Best(TsteModel):
@@ -278,32 +309,82 @@ class _Best(TsteModel):
     total: int
 
 
+def _options(
+    scope: ScopeSnapshot, slots: tuple[Slot, ...], in_scope: tuple[Item, ...]
+) -> list[tuple[str, str, list[object]]]:
+    """Every free choice, in a fixed order: (kind, part id, options)."""
+    parts = [p for i in in_scope for p in i.parts]
+    present = {p.part_id for p in parts}
+    limits = _part_limits(scope)
+    edges = sorted({s.start for s in slots} | {_end(s) for s in slots})
+    out: list[tuple[str, str, list[object]]] = []
+    for p in sorted(parts, key=lambda p: p.part_id):
+        resources = sorted({s.resource for s in slots if p.part_id in s.parts})
+        if p.continuous:
+            length = timedelta(minutes=p.minutes)
+            # A best block can always be slid until one of its ends meets a slot edge.
+            starts = {
+                (r, at)
+                for r in resources
+                for e in edges
+                for at in (e, e - length)
+                if _covered(slots, r, at, at + length)
+            }
+            out.append(("window", p.part_id, [None, *sorted(starts)]))
+        elif p.single_assignee:
+            out.append(("pin", p.part_id, [*resources] or [None]))
+    required = sorted({r for p in parts for r in p.requires if r in present})
+    for r in required:
+        # Latest first, so on a tie the plan that relies least on finishing early wins.
+        times = sorted({e for e in edges if e < limits[r]} | {limits[r]}, reverse=True)
+        out.append(("handoff", r, [*times]))
+    return out
+
+
+def _covered(slots: tuple[Slot, ...], resource: str, a: datetime, b: datetime) -> bool:
+    """Whether the resource offers every minute from a to b (across adjoining slots)."""
+    at = a
+    mine = sorted((s for s in slots if s.resource == resource), key=lambda s: s.start)
+    for s in mine:
+        if s.start <= at < _end(s):
+            at = _end(s)
+        if at >= b:
+            return True
+    return at >= b
+
+
 def _best(
     scope: ScopeSnapshot,
     slots: tuple[Slot, ...],
     in_scope: tuple[Item, ...],
     budget: int,
 ) -> _Best:
-    """The best allocation over every choice of resource for single-assignee parts.
+    """The best allocation over every free choice, each solved exactly.
 
-    Each choice is solved exactly; the choices are tried in a fixed order and the first best one
-    wins, so the answer is deterministic. Past ``budget`` choices the search stops and says so.
+    Choices are tried in a fixed order and the first best one wins, so the answer is
+    deterministic. Past ``budget`` choices the search stops and says so.
     """
-    singles = sorted(p.part_id for i in in_scope for p in i.parts if p.single_assignee)
-    options: list[list[str | None]] = [
-        [*sorted({s.resource for s in slots if pid in s.parts})] or [None] for pid in singles
-    ]
+    options = _options(scope, slots, in_scope)
     total = 1
-    for o in options:
+    for _, _, o in options:
         total *= len(o)
     best: dict[str, int] | None = None
     tried = 0
-    for choice in itertools.islice(itertools.product(*options), budget):
+    for combo in itertools.islice(itertools.product(*(o for _, _, o in options)), budget):
         tried += 1
-        got = _allocate(scope, slots, in_scope, dict(zip(singles, choice, strict=True)))
-        if best is None or sum(got.values()) > sum(best.values()):
+        choice = _Choice()
+        for (kind, pid, _), value in zip(options, combo, strict=True):
+            if kind == "pin":
+                choice.pinned[pid] = value  # type: ignore[assignment]
+            elif kind == "window":
+                choice.windows[pid] = value  # type: ignore[assignment]
+            else:
+                choice.handoff[pid] = value  # type: ignore[assignment]
+        got = _allocate(scope, slots, in_scope, choice)
+        if got is not None and (best is None or sum(got.values()) > sum(best.values())):
             best = got
-    assert best is not None  # product of non-empty options always yields one choice
+    if best is None:  # only if the budget ran out before any usable choice
+        best = {p.part_id: 0 for i in in_scope for p in i.parts}
     return _Best(got=best, tried=tried, total=total)
 
 
@@ -311,14 +392,14 @@ def _allocate(
     scope: ScopeSnapshot,
     slots: tuple[Slot, ...],
     in_scope: tuple[Item, ...],
-    pinned: Mapping[str, str | None] | None = None,
-) -> dict[str, int]:
-    """Minutes each part gets from ``slots``; the total is the largest any plan can reach.
-
-    ``pinned`` names the one resource a single-assignee part may use (None: no resource).
-    """
-    pinned = pinned or {}
+    choice: _Choice | None = None,
+) -> dict[str, int] | None:
+    """Minutes each part gets from ``slots`` under one choice; the total is the largest that
+    choice allows. None when the choice cannot hold (a continuous block not fully given)."""
+    choice = choice or _Choice()
     limits = _part_limits(scope)
+    for r, at in choice.handoff.items():
+        limits[r] = min(limits[r], at)
     earliest = _earliest(scope, limits)
     parts = [p for i in in_scope for p in i.parts]
     wanted = {p.part_id for p in parts}
@@ -329,31 +410,52 @@ def _allocate(
         for p in parts
         if p.independent
     }
-    # Cut each resource's time at every slot edge and every part limit/earliest start, so each
-    # piece is either wholly usable by a part or not at all.
+    windows = {
+        pid: (w[0], w[1], w[1] + timedelta(minutes=by_id[pid].minutes))
+        for pid, w in choice.windows.items()
+        if w is not None
+    }
+    # Cut each resource's time at every slot edge, part limit, earliest start, block edge and,
+    # where a daily cap applies, midnight, so each piece is wholly usable by a part or not at all.
     cuts: dict[str, set[datetime]] = {}
     for s in slots:
-        cuts.setdefault(s.resource, set()).update({s.start, s.start + timedelta(minutes=s.minutes)})
+        cuts.setdefault(s.resource, set()).update({s.start, _end(s)})
     marks = {*limits.values(), *(e for e in earliest.values() if e is not None)}
+    for _, a, b in windows.values():
+        marks |= {a, b}
     flow = _Flow()
-    for p in parts:
-        flow.add("src", f"p:{p.part_id}", p.minutes)
     for resource in sorted(cuts):
         mine = [s for s in slots if s.resource == resource]
         lo, hi = min(cuts[resource]), max(cuts[resource])
-        points = sorted(cuts[resource] | {m for m in marks if lo < m < hi})
+        own = set(cuts[resource]) | {m for m in marks if lo < m < hi}
+        if resource in scope.daily_limits:
+            zone = mine[0].start.tzinfo
+            day = lo.astimezone(zone).replace(hour=0, minute=0, second=0, microsecond=0)
+            while day < hi:
+                day += timedelta(days=1)
+                if lo < day < hi:
+                    own.add(day)
+        points = sorted(own)
+        tail = "sink"
+        if resource in scope.resource_limits:
+            tail = f"cap:{resource}"
         for a, b in zip(points, points[1:], strict=False):
             length = _minutes(a, b)
             if length == 0:
                 continue
-            covering = [s for s in mine if s.start <= a and _minutes(s.start, b) <= s.minutes]
+            covering = [s for s in mine if s.start <= a and b <= _end(s)]
             if not covering:
                 continue
             node = f"r:{resource}:{a.isoformat()}"
-            if resource in scope.resource_limits:
-                flow.add(node, f"cap:{resource}", length)
+            if resource in scope.daily_limits:
+                local_day = a.astimezone(mine[0].start.tzinfo).date().isoformat()
+                day_node = f"d:{resource}:{local_day}"
+                flow.add(node, day_node, length)
+                if day_node not in flow.days:
+                    flow.days.add(day_node)
+                    flow.add(day_node, tail, scope.daily_limits[resource])
             else:
-                flow.add(node, "sink", length)
+                flow.add(node, tail, length)
             users = sorted(
                 {
                     pid
@@ -363,7 +465,16 @@ def _allocate(
                     and b <= limits[pid]
                     and _starts_after(a, earliest[pid])
                     and resource not in barred.get(pid, set())
-                    and (pid not in pinned or pinned[pid] == resource)
+                    and (pid not in choice.pinned or choice.pinned[pid] == resource)
+                    and (
+                        not by_id[pid].continuous
+                        or (
+                            pid in windows
+                            and windows[pid][0] == resource
+                            and windows[pid][1] <= a
+                            and b <= windows[pid][2]
+                        )
+                    )
                 }
             )
             for pid in users:
@@ -371,6 +482,23 @@ def _allocate(
     for resource, limit in sorted(scope.resource_limits.items()):
         if f"cap:{resource}" in flow.cap:
             flow.add(f"cap:{resource}", "sink", limit)
+    # Parts that must be whole come first: a placed continuous block, and a required part handed
+    # over before its own limit (its dependents start early only if it is really done by then).
+    # Flow out of the source never shrinks once given, so they stay whole while the rest is
+    # filled as fully as possible.
+    original = _part_limits(scope)
+    must = {pid for pid in windows} | {
+        r for r, at in choice.handoff.items() if r in wanted and at < original[r]
+    }
+    flow.ensure("src", "sink")
+    for pid in sorted(must):
+        flow.add("src", f"p:{pid}", by_id[pid].minutes)
+    flow.run("src", "sink")
+    if any(flow.cap["src"].get(f"p:{pid}", 0) != 0 for pid in must):
+        return None
+    for p in sorted(parts, key=lambda p: p.part_id):
+        if p.part_id not in must:
+            flow.add("src", f"p:{p.part_id}", p.minutes)
     flow.run("src", "sink")
     return {pid: by_id[pid].minutes - flow.cap["src"].get(f"p:{pid}", 0) for pid in wanted}
 
@@ -446,17 +574,28 @@ def assess_week(
             )
         )
     total = sum(i.shortage for i in items)
+    present = {p.part_id for i in in_scope for p in i.parts}
+    dependent_short = any(
+        p.minutes > got[p.part_id] and set(p.requires) & present for i in in_scope for p in i.parts
+    )
+    stopped: StopReason | None = None
+    if total and search.tried < search.total:
+        stopped = StopReason.CHOICE_BUDGET
+    elif total and dependent_short:
+        # Handovers were tried only at slot edges; one in the middle of a slot might do better.
+        stopped = StopReason.HANDOFF_GRANULARITY
     status = (
         SearchStatus.FOUND
         if total == 0
-        else SearchStatus.INFEASIBLE_PROVEN
-        if search.tried == search.total
         else SearchStatus.INCOMPLETE
+        if stopped
+        else SearchStatus.INFEASIBLE_PROVEN
     )
     return WeekResult(
         cycle_id=scope.cycle_id,
         scope_version=scope.version,
         search=status,
+        stopped_because=stopped,
         origin=(
             Origin.HYPOTHETICAL
             if any(s.origin is Origin.HYPOTHETICAL for s in slots)

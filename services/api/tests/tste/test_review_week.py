@@ -20,6 +20,7 @@ from app.tste.domain.review_week import (
     ScopeSnapshot,
     SearchStatus,
     Slot,
+    StopReason,
     WeekReason,
     assess_week,
     revise_due,
@@ -309,12 +310,130 @@ def test_a_search_cut_short_says_so_instead_of_claiming_infeasible() -> None:
     assert (full.choices_tried, full.choices_total) == (8, 8)
 
 
+def _expert(slot_id: str, start: str, minutes: int, parts: tuple[str, ...]) -> Slot:
+    return Slot(slot_id=slot_id, resource="expert-1", start=dt(start), minutes=minutes, parts=parts)
+
+
+def _one(part: Part, **scope: object) -> ScopeSnapshot:
+    item = Item(item_id="C", due=dt("2027-01-22T17:00:00+09:00"), parts=(part,))
+    return ScopeSnapshot(
+        cycle_id="C",
+        as_of=SCOPE.as_of,
+        decision_by=SCOPE.decision_by,
+        items=(item,),
+        **scope,  # type: ignore[arg-type]
+    )
+
+
+def test_a_continuous_part_gets_one_unbroken_block_or_nothing() -> None:
+    review = Part(part_id="c", role="review", minutes=240, continuous=True)
+    adjoining = (
+        _expert("a", "2027-01-20T09:00:00+09:00", 120, ("c",)),
+        _expert("b", "2027-01-20T11:00:00+09:00", 120, ("c",)),
+    )
+    assert assess_week(_one(review), adjoining).total_shortage == 0
+    apart = (
+        _expert("a", "2027-01-20T09:00:00+09:00", 120, ("c",)),
+        _expert("b", "2027-01-20T14:00:00+09:00", 120, ("c",)),
+    )
+    broken = assess_week(_one(review), apart)
+    assert part(broken, "c").allocated == 0
+    assert broken.search is SearchStatus.INFEASIBLE_PROVEN
+    split = review.model_copy(update={"continuous": False})
+    assert assess_week(_one(split), apart).total_shortage == 0
+
+
+def test_a_resource_never_gives_more_than_its_daily_peak() -> None:
+    capped = SCOPE.model_copy(update={"daily_limits": {"shared-01": 120}})
+    result = assess_week(capped, (WED, THU, local(True)))
+    assert part(result, "A-R").allocated == 120
+    assert part(result, "B-R").allocated == 120
+
+
+def test_one_resource_never_does_two_parts_at_the_same_time() -> None:
+    both = (_expert("w", "2027-01-20T09:00:00+09:00", 240, ("x", "y")),)
+    items = (
+        Item(
+            item_id="X",
+            due=A.due,
+            parts=(Part(part_id="x", role="review", minutes=240),),
+        ),
+        Item(
+            item_id="Y",
+            due=A.due,
+            parts=(Part(part_id="y", role="review", minutes=240),),
+        ),
+    )
+    scope = ScopeSnapshot(
+        cycle_id="XY", as_of=SCOPE.as_of, decision_by=SCOPE.decision_by, items=items
+    )
+    result = assess_week(scope, both)
+    assert part(result, "x").allocated + part(result, "y").allocated == 240
+
+
+def _early() -> tuple[ScopeSnapshot, tuple[Slot, ...]]:
+    item = Item(
+        item_id="E",
+        due=dt("2027-01-20T17:00:00+09:00"),
+        parts=(
+            Part(
+                part_id="prep",
+                role="prepare",
+                minutes=120,
+                latest=dt("2027-01-19T15:00:00+09:00"),
+            ),
+            Part(part_id="rev", role="review", minutes=240, requires=("prep",)),
+        ),
+    )
+    slots = (
+        Slot(
+            slot_id="p",
+            resource="local-01",
+            start=dt("2027-01-18T09:00:00+09:00"),
+            minutes=120,
+            parts=("prep",),
+        ),
+        Slot(
+            slot_id="r",
+            resource="expert-1",
+            start=dt("2027-01-18T13:00:00+09:00"),
+            minutes=240,
+            parts=("rev",),
+        ),
+    )
+    scope = ScopeSnapshot(
+        cycle_id="E", as_of=SCOPE.as_of, decision_by=SCOPE.decision_by, items=(item,)
+    )
+    return scope, slots
+
+
+def test_work_may_start_once_what_it_requires_is_really_done() -> None:
+    # Preparation can be done on Monday morning, so the Monday afternoon review may use it,
+    # though the preparation's own limit is Tuesday 15:00.
+    result = assess_week(*_early())
+    assert result.total_shortage == 0
+    assert result.search is SearchStatus.FOUND
+
+
+def test_an_early_handover_never_counts_when_the_required_work_is_not_done() -> None:
+    scope, slots = _early()
+    # The preparation slot is too short to finish it, so the review cannot start on Monday.
+    short = (slots[0].model_copy(update={"minutes": 60}), slots[1])
+    result = assess_week(scope, short)
+    assert part(result, "rev").allocated == 0
+    assert WeekReason.DEPENDENCY_OPEN in part(result, "rev").reasons
+    # Handovers are tried only at slot edges, so this does not claim that no plan exists.
+    assert result.search is SearchStatus.INCOMPLETE
+    assert result.stopped_because is StopReason.HANDOFF_GRANULARITY
+
+
 def _brute_force(scope: ScopeSnapshot, slots: tuple[Slot, ...]) -> int:
     """Most minutes any assignment of whole hours can cover (no requirements or independence),
-    honouring single assignees and resource limits."""
+    honouring single assignees, continuous blocks and resource and daily limits."""
     limits = {p.part_id: i.due for i in scope.items for p in i.parts}
     need = {p.part_id: p.minutes for i in scope.items for p in i.parts}
     single = {p.part_id for i in scope.items for p in i.parts if p.single_assignee}
+    continuous = {p.part_id for i in scope.items for p in i.parts if p.continuous}
     units: dict[tuple[str, datetime], set[str]] = {}
     for s in slots:
         for h in range(s.minutes // 60):
@@ -327,21 +446,34 @@ def _brute_force(scope: ScopeSnapshot, slots: tuple[Slot, ...]) -> int:
     for pick in itertools.product(*choices):
         got = {pid: 0 for pid in need}
         used: dict[str, int] = {}
-        who: dict[str, set[str]] = {}
-        for (resource, _), pid in zip(keys, pick, strict=True):
+        daily: dict[tuple[str, object], int] = {}
+        hours: dict[str, list[tuple[str, datetime]]] = {}
+        for key, pid in zip(keys, pick, strict=True):
             if pid is not None:
                 got[pid] += 60
-                used[resource] = used.get(resource, 0) + 60
-                who.setdefault(pid, set()).add(resource)
-        if any(len(who.get(pid, ())) > 1 for pid in single):
+                used[key[0]] = used.get(key[0], 0) + 60
+                day = (key[0], key[1].date())
+                daily[day] = daily.get(day, 0) + 60
+                hours.setdefault(pid, []).append(key)
+        if any(len({r for r, _ in hours.get(pid, [])}) > 1 for pid in single | continuous):
             continue
         if any(used.get(r, 0) > cap for r, cap in scope.resource_limits.items()):
+            continue
+        if any(v > scope.daily_limits.get(r, v) for (r, _), v in daily.items()):
+            continue
+        if any(got[pid] not in (0, need[pid]) for pid in continuous):
+            continue
+        if any(
+            hs and (max(h for _, h in hs) - min(h for _, h in hs)) != timedelta(hours=len(hs) - 1)
+            for pid in continuous
+            for hs in [hours.get(pid, [])]
+        ):
             continue
         best = max(best, sum(min(need[pid], got[pid]) for pid in need))
     return best
 
 
-@pytest.mark.parametrize("seed", range(60))
+@pytest.mark.parametrize("seed", range(80))
 def test_the_allocation_matches_an_exhaustive_search_on_small_weeks(seed: int) -> None:
     rng = random.Random(seed)
     monday = dt("2027-01-18T09:00:00+09:00")
@@ -355,6 +487,7 @@ def test_the_allocation_matches_an_exhaustive_search_on_small_weeks(seed: int) -
                     role="review",
                     minutes=60 * rng.randint(1, 3),
                     single_assignee=rng.random() < 0.3,
+                    continuous=rng.random() < 0.2,
                 )
                 for k in range(rng.randint(1, 2))
             ),
@@ -373,12 +506,14 @@ def test_the_allocation_matches_an_exhaustive_search_on_small_weeks(seed: int) -
         for n in range(rng.randint(1, 4))
     )
     caps = {"res-1": 60 * rng.randint(1, 3)} if rng.random() < 0.3 else {}
+    peaks = {"res-2": 60 * rng.randint(1, 2)} if rng.random() < 0.3 else {}
     scope = ScopeSnapshot(
         cycle_id=f"SYN-RANDOM-{seed}",
         as_of=monday,
         decision_by=monday,
         items=items,
         resource_limits=caps,
+        daily_limits=peaks,
     )
     result = assess_week(scope, slots)
     required = sum(p.minutes for i in items for p in i.parts)
