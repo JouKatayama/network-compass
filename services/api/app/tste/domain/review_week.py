@@ -23,7 +23,9 @@ deterministic. It decides nothing: it reports what the given time can and cannot
 
 from __future__ import annotations
 
+import itertools
 from collections import deque
+from collections.abc import Mapping
 from datetime import datetime, timedelta
 from enum import StrEnum
 
@@ -58,7 +60,7 @@ class SearchStatus(StrEnum):
     """M02: what the search did, kept apart from whether the work is covered."""
 
     NOT_RUN = "not_run"
-    INCOMPLETE = "incomplete"  # reserved for a search cut short; the exact flow never is
+    INCOMPLETE = "incomplete"  # the search stopped at its budget before trying every choice
     FOUND = "found"
     INFEASIBLE_PROVEN = "infeasible_proven"
 
@@ -82,6 +84,8 @@ class Part(TsteModel):
     requires: tuple[str, ...] = ()
     # Done by someone other than whoever does the parts it requires (an independent review).
     independent: bool = False
+    # Done by one resource from start to end, never split between people.
+    single_assignee: bool = False
 
 
 class Item(TsteModel):
@@ -119,6 +123,8 @@ class ScopeSnapshot(TsteModel):
     decision_by: AwareDatetime
     items: tuple[Item, ...] = Field(min_length=1)
     version: int = Field(default=1, ge=1)
+    # The most minutes a resource may give within the cycle (a weekly cap), whatever it offers.
+    resource_limits: dict[str, int] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _ids_are_unique_and_requirements_known(self) -> ScopeSnapshot:
@@ -134,7 +140,35 @@ class ScopeSnapshot(TsteModel):
                 missing = set(part.requires) - known
                 if missing:
                     raise ValueError(f"{part.part_id} requires unknown parts {sorted(missing)}")
+        if any(v < 0 for v in self.resource_limits.values()):
+            raise ValueError("a resource limit cannot be negative")
+        cycle = _find_cycle({p.part_id: p.requires for i in self.items for p in i.parts})
+        if cycle:
+            raise ValueError(f"parts require each other in a circle: {' -> '.join(cycle)}")
         return self
+
+
+def _find_cycle(requires: Mapping[str, tuple[str, ...]]) -> list[str]:
+    """A circle of requirements, if any, found in a fixed order so the message is stable."""
+    state: dict[str, int] = {}  # 1 = on the current path, 2 = done
+    path: list[str] = []
+
+    def visit(node: str) -> list[str]:
+        state[node] = 1
+        path.append(node)
+        for nxt in sorted(requires.get(node, ())):
+            if state.get(nxt) == 1:
+                return [*path[path.index(nxt) :], nxt]
+            if nxt not in state and (found := visit(nxt)):
+                return found
+        path.pop()
+        state[node] = 2
+        return []
+
+    for node in sorted(requires):
+        if node not in state and (found := visit(node)):
+            return found
+    return []
 
 
 def revise_due(item: Item, revised: datetime) -> Item:
@@ -164,6 +198,9 @@ class WeekResult(TsteModel):
     search: SearchStatus
     origin: Origin
     total_shortage: int
+    # How many choices of who does each single-assignee part were tried, out of how many.
+    choices_tried: int
+    choices_total: int
     items: tuple[ItemResult, ...]
     # Items outside the fixed scope stay listed so they are not silently dropped (M02).
     not_in_scope: tuple[str, ...]
@@ -232,10 +269,55 @@ def _starts_after(start: datetime, earliest: datetime | None) -> bool:
     return earliest is None or start >= earliest
 
 
+DEFAULT_CHOICE_BUDGET = 256
+
+
+class _Best(TsteModel):
+    got: dict[str, int]
+    tried: int
+    total: int
+
+
+def _best(
+    scope: ScopeSnapshot,
+    slots: tuple[Slot, ...],
+    in_scope: tuple[Item, ...],
+    budget: int,
+) -> _Best:
+    """The best allocation over every choice of resource for single-assignee parts.
+
+    Each choice is solved exactly; the choices are tried in a fixed order and the first best one
+    wins, so the answer is deterministic. Past ``budget`` choices the search stops and says so.
+    """
+    singles = sorted(p.part_id for i in in_scope for p in i.parts if p.single_assignee)
+    options: list[list[str | None]] = [
+        [*sorted({s.resource for s in slots if pid in s.parts})] or [None] for pid in singles
+    ]
+    total = 1
+    for o in options:
+        total *= len(o)
+    best: dict[str, int] | None = None
+    tried = 0
+    for choice in itertools.islice(itertools.product(*options), budget):
+        tried += 1
+        got = _allocate(scope, slots, in_scope, dict(zip(singles, choice, strict=True)))
+        if best is None or sum(got.values()) > sum(best.values()):
+            best = got
+    assert best is not None  # product of non-empty options always yields one choice
+    return _Best(got=best, tried=tried, total=total)
+
+
 def _allocate(
-    scope: ScopeSnapshot, slots: tuple[Slot, ...], in_scope: tuple[Item, ...]
+    scope: ScopeSnapshot,
+    slots: tuple[Slot, ...],
+    in_scope: tuple[Item, ...],
+    pinned: Mapping[str, str | None] | None = None,
 ) -> dict[str, int]:
-    """Minutes each part gets from ``slots``; the total is the largest any plan can reach."""
+    """Minutes each part gets from ``slots``; the total is the largest any plan can reach.
+
+    ``pinned`` names the one resource a single-assignee part may use (None: no resource).
+    """
+    pinned = pinned or {}
     limits = _part_limits(scope)
     earliest = _earliest(scope, limits)
     parts = [p for i in in_scope for p in i.parts]
@@ -268,7 +350,10 @@ def _allocate(
             if not covering:
                 continue
             node = f"r:{resource}:{a.isoformat()}"
-            flow.add(node, "sink", length)
+            if resource in scope.resource_limits:
+                flow.add(node, f"cap:{resource}", length)
+            else:
+                flow.add(node, "sink", length)
             users = sorted(
                 {
                     pid
@@ -278,27 +363,41 @@ def _allocate(
                     and b <= limits[pid]
                     and _starts_after(a, earliest[pid])
                     and resource not in barred.get(pid, set())
+                    and (pid not in pinned or pinned[pid] == resource)
                 }
             )
             for pid in users:
                 flow.add(f"p:{pid}", node, length)
+    for resource, limit in sorted(scope.resource_limits.items()):
+        if f"cap:{resource}" in flow.cap:
+            flow.add(f"cap:{resource}", "sink", limit)
     flow.run("src", "sink")
     return {pid: by_id[pid].minutes - flow.cap["src"].get(f"p:{pid}", 0) for pid in wanted}
 
 
-def assess_week(scope: ScopeSnapshot, slots: tuple[Slot, ...]) -> WeekResult:
+def assess_week(
+    scope: ScopeSnapshot,
+    slots: tuple[Slot, ...],
+    *,
+    choice_budget: int = DEFAULT_CHOICE_BUDGET,
+) -> WeekResult:
     """What the given slots can cover for the fixed scope, and why the rest is not covered."""
+    if choice_budget < 1:
+        raise ValueError("choice_budget must be at least 1")
     in_scope = tuple(
         i
         for i in sorted(scope.items, key=lambda i: i.item_id)
         if i.registration in (Registration.IN_SCOPE, Registration.LATE_ADD)
     )
     confirmed = tuple(s for s in slots if s.confirmed)
-    got = _allocate(scope, confirmed, in_scope)
-    got_all = _allocate(scope, slots, in_scope)
+    search = _best(scope, confirmed, in_scope, choice_budget)
+    got = search.got
+    got_all = _best(scope, slots, in_scope, choice_budget).got
     # A part with no confirmed time it could ever use, even with nothing else competing.
     alone = {
-        p.part_id: _allocate(scope, confirmed, (i.model_copy(update={"parts": (p,)}),))[p.part_id]
+        p.part_id: _best(
+            scope, confirmed, (i.model_copy(update={"parts": (p,)}),), choice_budget
+        ).got[p.part_id]
         for i in in_scope
         for p in i.parts
     }
@@ -347,16 +446,25 @@ def assess_week(scope: ScopeSnapshot, slots: tuple[Slot, ...]) -> WeekResult:
             )
         )
     total = sum(i.shortage for i in items)
+    status = (
+        SearchStatus.FOUND
+        if total == 0
+        else SearchStatus.INFEASIBLE_PROVEN
+        if search.tried == search.total
+        else SearchStatus.INCOMPLETE
+    )
     return WeekResult(
         cycle_id=scope.cycle_id,
         scope_version=scope.version,
-        search=SearchStatus.FOUND if total == 0 else SearchStatus.INFEASIBLE_PROVEN,
+        search=status,
         origin=(
             Origin.HYPOTHETICAL
             if any(s.origin is Origin.HYPOTHETICAL for s in slots)
             else Origin.OBSERVED
         ),
         total_shortage=total,
+        choices_tried=search.tried,
+        choices_total=search.total,
         items=tuple(items),
         not_in_scope=tuple(sorted(i.item_id for i in scope.items if i not in in_scope)),
     )

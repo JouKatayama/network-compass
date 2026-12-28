@@ -228,28 +228,120 @@ def test_naive_times_and_empty_slots_are_refused() -> None:
         Slot(slot_id="s", resource="r", start=WED.start, minutes=0, parts=("p",))
 
 
+def test_parts_that_require_each_other_in_a_circle_are_refused() -> None:
+    loop = Item(
+        item_id="L",
+        due=A.due,
+        parts=(
+            Part(part_id="x", role="r", minutes=60, requires=("y",)),
+            Part(part_id="y", role="r", minutes=60, requires=("x",)),
+        ),
+    )
+    with pytest.raises(ValidationError, match="x -> y -> x"):
+        ScopeSnapshot(cycle_id="x", as_of=SCOPE.as_of, decision_by=SCOPE.decision_by, items=(loop,))
+
+
+def _two_halves(single: bool) -> tuple[ScopeSnapshot, tuple[Slot, ...]]:
+    item = Item(
+        item_id="H",
+        due=A.due,
+        parts=(Part(part_id="h", role="review", minutes=240, single_assignee=single),),
+    )
+    halves = tuple(
+        Slot(
+            slot_id=f"h{n}",
+            resource=f"expert-{n}",
+            start=dt("2027-01-19T09:00:00+09:00"),
+            minutes=120,
+            parts=("h",),
+        )
+        for n in (1, 2)
+    )
+    scope = ScopeSnapshot(
+        cycle_id="H", as_of=SCOPE.as_of, decision_by=SCOPE.decision_by, items=(item,)
+    )
+    return scope, halves
+
+
+def test_a_single_assignee_part_is_never_split_between_people() -> None:
+    assert assess_week(*_two_halves(single=False)).total_shortage == 0
+    result = assess_week(*_two_halves(single=True))
+    assert result.total_shortage == 120
+    assert result.search is SearchStatus.INFEASIBLE_PROVEN
+    assert (result.choices_tried, result.choices_total) == (2, 2)
+
+
+def test_a_resource_never_gives_more_than_its_limit_in_the_cycle() -> None:
+    capped = SCOPE.model_copy(update={"resource_limits": {"shared-01": 240}})
+    result = assess_week(capped, (WED, THU, local(True)))
+    assert result.total_shortage == 240
+    assert part(result, "A-R").allocated + part(result, "B-R").allocated == 240
+
+
+def test_a_search_cut_short_says_so_instead_of_claiming_infeasible() -> None:
+    items = tuple(
+        Item(
+            item_id=f"I{n}",
+            due=A.due,
+            parts=(Part(part_id=f"p{n}", role="review", minutes=240, single_assignee=True),),
+        )
+        for n in range(3)
+    )
+    slots = tuple(
+        Slot(
+            slot_id=f"s{n}{r}",
+            resource=f"expert-{r}",
+            start=dt("2027-01-19T09:00:00+09:00"),
+            minutes=120,
+            parts=(f"p{n}",),
+        )
+        for n in range(3)
+        for r in (1, 2)
+    )
+    scope = ScopeSnapshot(
+        cycle_id="B", as_of=SCOPE.as_of, decision_by=SCOPE.decision_by, items=items
+    )
+    cut = assess_week(scope, slots, choice_budget=2)
+    assert cut.search is SearchStatus.INCOMPLETE
+    assert (cut.choices_tried, cut.choices_total) == (2, 8)
+    full = assess_week(scope, slots)
+    assert full.search is SearchStatus.INFEASIBLE_PROVEN
+    assert (full.choices_tried, full.choices_total) == (8, 8)
+
+
 def _brute_force(scope: ScopeSnapshot, slots: tuple[Slot, ...]) -> int:
-    """Most minutes any assignment of whole hours can cover (no requirements or independence)."""
+    """Most minutes any assignment of whole hours can cover (no requirements or independence),
+    honouring single assignees and resource limits."""
     limits = {p.part_id: i.due for i in scope.items for p in i.parts}
     need = {p.part_id: p.minutes for i in scope.items for p in i.parts}
+    single = {p.part_id for i in scope.items for p in i.parts if p.single_assignee}
     units: dict[tuple[str, datetime], set[str]] = {}
     for s in slots:
         for h in range(s.minutes // 60):
             start = s.start + timedelta(hours=h)
             ok = {pid for pid in s.parts if start + timedelta(hours=1) <= limits[pid]}
             units.setdefault((s.resource, start), set()).update(ok)
-    choices = [[None, *sorted(v)] for _, v in sorted(units.items())]
+    keys = sorted(units)
+    choices = [[None, *sorted(units[k])] for k in keys]
     best = 0
     for pick in itertools.product(*choices):
         got = {pid: 0 for pid in need}
-        for pid in pick:
+        used: dict[str, int] = {}
+        who: dict[str, set[str]] = {}
+        for (resource, _), pid in zip(keys, pick, strict=True):
             if pid is not None:
                 got[pid] += 60
+                used[resource] = used.get(resource, 0) + 60
+                who.setdefault(pid, set()).add(resource)
+        if any(len(who.get(pid, ())) > 1 for pid in single):
+            continue
+        if any(used.get(r, 0) > cap for r, cap in scope.resource_limits.items()):
+            continue
         best = max(best, sum(min(need[pid], got[pid]) for pid in need))
     return best
 
 
-@pytest.mark.parametrize("seed", range(40))
+@pytest.mark.parametrize("seed", range(60))
 def test_the_allocation_matches_an_exhaustive_search_on_small_weeks(seed: int) -> None:
     rng = random.Random(seed)
     monday = dt("2027-01-18T09:00:00+09:00")
@@ -258,7 +350,12 @@ def test_the_allocation_matches_an_exhaustive_search_on_small_weeks(seed: int) -
             item_id=f"I{n}",
             due=monday + timedelta(days=rng.randint(1, 4), hours=8),
             parts=tuple(
-                Part(part_id=f"I{n}P{k}", role="review", minutes=60 * rng.randint(1, 3))
+                Part(
+                    part_id=f"I{n}P{k}",
+                    role="review",
+                    minutes=60 * rng.randint(1, 3),
+                    single_assignee=rng.random() < 0.3,
+                )
                 for k in range(rng.randint(1, 2))
             ),
         )
@@ -275,8 +372,13 @@ def test_the_allocation_matches_an_exhaustive_search_on_small_weeks(seed: int) -
         )
         for n in range(rng.randint(1, 4))
     )
+    caps = {"res-1": 60 * rng.randint(1, 3)} if rng.random() < 0.3 else {}
     scope = ScopeSnapshot(
-        cycle_id=f"SYN-RANDOM-{seed}", as_of=monday, decision_by=monday, items=items
+        cycle_id=f"SYN-RANDOM-{seed}",
+        as_of=monday,
+        decision_by=monday,
+        items=items,
+        resource_limits=caps,
     )
     result = assess_week(scope, slots)
     required = sum(p.minutes for i in items for p in i.parts)
