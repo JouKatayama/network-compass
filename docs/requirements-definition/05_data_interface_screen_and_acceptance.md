@@ -272,7 +272,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 要件 | DB の形の正本は Alembic（一本道、head `20261205_0022`）。モデルを変えたら同じ変更でマイグレーションを足し、下げも書く。データを消す上げ（0018）は下げで戻らないことを書く。条件に合わない上げ（0013）は止まり、黙って直さない。表・列だけでなく、**制約（CHECK・一意）も**モデルと一致させる。スキーマを作る経路を Alembic 以外に増やさない |
+| 要件 | DB の形の正本は Alembic（一本道、head `20261228_0023`）。モデルを変えたら同じ変更でマイグレーションを足し、下げも書く。データを消す上げ（0018）は下げで戻らないことを書く。条件に合わない上げ（0013）は止まり、黙って直さない。表・列だけでなく、**制約（CHECK・一意）も**モデルと一致させる。スキーマを作る経路を Alembic 以外に増やさない |
 | 優先度 | 必須 |
 | 充足状況 | 一部 |
 | 受入基準 | `alembic check`（PostgreSQL）で差分が無い。**CHECK 制約の値の一覧がモデルの列挙と一致することを試験で確かめている**（今は無い）。起動時の `create_all`・生の `ALTER` に頼る経路をどうするか決めている（N-10） |
@@ -285,10 +285,10 @@
 |---|---|
 | 要件 | API（`POST /interactions`）とモデルが受け付ける交流の種類は、マイグレーションで作った DB の CHECK 制約でも受け付ける |
 | 優先度 | 必須 |
-| 充足状況 | **未充足**（不具合） |
+| 充足状況 | **一部**（2026-12-28 にマイグレーション 0023 で CHECK を作り直した。SQLite で確認、PostgreSQL では未確認） |
 | 受入基準 | Alembic で作った PostgreSQL で `MENTORING_SESSION` の交流が 201 で保存される。CHECK の値の一覧の差を見る試験がある |
 | 根拠 | [基本設計 04 §6.4 #2](../basic-design/04_data.md)、[基本設計 README §4](../basic-design/README.md)。コード: `migrations/versions/20260809_0002_nc005_persistence.py` の `interaction_type`（11 種で `MENTORING_SESSION` が無い）、`app/domain/enums.py:53`、`app/application/interactions.py:31` |
-| 試験 | 無し（CI の比較は表と列しか見ないので見つからない）。実 DB では未確認で、コードを読んでの判断 |
+| 試験 | `tests/migrations/test_migrations_match_models.py`（マイグレーションで作った DB とモデルの CHECK 制約を比べる。0023 の上げ・下げ）。PostgreSQL では未確認 |
 
 注: 直すのは CHECK を作り直すマイグレーションで、承認は要らない不具合と基本設計で判断されています。この章では直していません。
 
@@ -925,7 +925,7 @@
 | N-13 | 本人専用の文脈の監査で、API が `actor_id`（仮名）を返す。画面と同じく API でも伏せるか | Privacy | DTR-08 | 判断待ち |
 | N-14 | 保存期間の削除と関係の全件の再計算を、いつ・誰が定期に流すか | 運用の責任者（DEC-10 の基盤の決定と一緒に） | MOR-04 | 未決 |
 
-注: 次のものは判断ではなく**直すべき不具合**と基本設計で判断されており、この一覧に入れていません。DTR-20（メンタリングの CHECK 制約）、IFR-08（TSTE の書き出しの中継。2026-12-28 に直した）、IFR-09（Origin の未コミットの修正）。
+注: 次のものは判断ではなく**直すべき不具合**と基本設計で判断されており、この一覧に入れていません。DTR-20（メンタリングの CHECK 制約。2026-12-28 に 0023 で直した）、IFR-08（TSTE の書き出しの中継。2026-12-28 に直した）、IFR-09（Origin の未コミットの修正）。
 
 ---
 
@@ -978,7 +978,7 @@
 | 基本設計 | NET-04（[02](../basic-design/02_functions_and_flows.md)）、SC-NET-01 の記録フォーム、`interaction_events`（[04 §2.1・§6.4 #2](../basic-design/04_data.md)）、`POST /interactions`（[05 §2.5・§3.1](../basic-design/05_interfaces.md)） |
 | 詳細設計 | [01 §5.9](../detailed-design/01_backend_core.md)、[02 §7](../detailed-design/02_platform_and_data.md)、[06 §2.4](../detailed-design/06_web_network_screens.md) |
 | コード | `app/application/interactions.py`、`app/domain/enums.py`（`MENTORING_SESSION`）、`migrations/versions/20260809_0002_nc005_persistence.py`（CHECK 制約） |
-| 試験・AT | `api/test_interaction_capture.py`（AT-018）。**CHECK とモデルの差を見る試験は無い**（DTR-20 は未充足） |
+| 試験・AT | `api/test_interaction_capture.py`（AT-018）。CHECK とモデルの差は `tests/migrations/test_migrations_match_models.py` が見る（2026-12-28 追加。DTR-20） |
 | 決定 | 不具合として直す（承認不要と基本設計で判断） |
 
 **例 3: L4 を委任でレビューさせない（Critical Gate CG-6）**

@@ -655,7 +655,7 @@ Enum の値（`app/domain/enums.py`）:
 | `hire_type`（16） | `GRADUATE`, `EXPERIENCED`, `OTHER` |
 | `visibility`（16） | `PRIVATE`, `NETWORK`, `ORGANIZATION` |
 | `interaction_channel`（16） | `DIGITAL`, `ANALOG` |
-| `interaction_type`（24） | `TEAMS_CHAT`, `EMAIL`, `ONLINE_1ON1`, `GROUP_MEETING`, `OFFICE_CHAT`, `COFFEE`, `LUNCH`, `DINNER`, `COMMUNITY`, `ACTIVITY`, `OTHER`, `MENTORING_SESSION`（※マイグレーション 0002 の CHECK には `MENTORING_SESSION` がない。12 章 #1） |
+| `interaction_type`（24） | `TEAMS_CHAT`, `EMAIL`, `ONLINE_1ON1`, `GROUP_MEETING`, `OFFICE_CHAT`, `COFFEE`, `LUNCH`, `DINNER`, `COMMUNITY`, `ACTIVITY`, `OTHER`, `MENTORING_SESSION`（※0002 の CHECK には無く、2026-12-28 の 0023 で足した。12 章 #1） |
 | `interaction_source`（24） | `SYSTEM`, `SELF_REPORTED`, `MUTUAL_CONFIRMED`, `INFERRED` |
 | `duration_bucket`（16） | `SHORT`, `MEDIUM`, `LONG` |
 | `relationship_state`（16） | `NEW`, `CLOSE`, `ACTIVE`, `WEAK`, `DORMANT`, `RECONNECTED` |
@@ -1468,7 +1468,7 @@ Compose の api は `NETWORK_COMPASS_ENVIRONMENT` を渡さないので `develop
 
 直してはいません。番号は返信の要約と対応します。
 
-1. **`interaction_type` の CHECK 制約の差**: モデルの Enum には `MENTORING_SESSION` があり（`app/domain/enums.py:53`）、API も受け付ける（`app/application/interactions.py:31`, `app/models/interactions.py:19`）が、マイグレーション 0002 の CHECK 制約の値一覧に `MENTORING_SESSION` がなく（`20260809_0002_nc005_persistence.py` の `interaction_type`）、後のマイグレーションでも直していない。マイグレーションで作った PostgreSQL では、この種類の交流の保存が CHECK 違反になり 500 `INTERNAL_ERROR` になると読める（`create_all` で作った DB では起きない）。モデル差の試験は表と列しか見ず（`test_migrations_match_models.py:29-44`）、`alembic check` も非ネイティブ Enum の CHECK は比べないとみられるため、CI では見つからない。実際の DB で確かめてはいない。
+1. **（2026-12-28 にマイグレーション 0023 と CHECK 制約の比較試験で解消）`interaction_type` の CHECK 制約の差**: モデルの Enum には `MENTORING_SESSION` があり（`app/domain/enums.py:53`）、API も受け付ける（`app/application/interactions.py:31`, `app/models/interactions.py:19`）が、マイグレーション 0002 の CHECK 制約の値一覧に `MENTORING_SESSION` がなく（`20260809_0002_nc005_persistence.py` の `interaction_type`）、後のマイグレーションでも直していない。マイグレーションで作った PostgreSQL では、この種類の交流の保存が CHECK 違反になり 500 `INTERNAL_ERROR` になると読める（`create_all` で作った DB では起きない）。モデル差の試験は表と列しか見ず（`test_migrations_match_models.py:29-44`）、`alembic check` も非ネイティブ Enum の CHECK は比べないとみられるため、CI では見つからない。実際の DB で確かめてはいない。
 2. **スキーマを作る経路が 3 つある**: Alembic（Docker の起動コマンド、`services/api/Dockerfile:25`）、lifespan の `create_all`、lifespan の生 `ALTER TABLE person_skills ADD COLUMN is_public ...`（`main.py:54-69,105-112`）。後の 2 つは本番でも毎回走り、失敗は警告ログだけで飲み込む。`dev.ps1` は `create_all` だけで Alembic を使わない。0017 の docstring は「モデルにはあったがマイグレーションがなかった」状態がこの経路の差で生まれたと書いている。
 3. **Network 本体には本番の本人確認の道がない**: `resolve_current_person_id` は本番で常に 401（`api/dependencies.py:35-40`）で、OIDC を使う分岐がない。さらに BFF の本体ルートは本人のヘッダーを何も転送しない（`proxyNetworkCompassApi` / `proxyWrite`）ので、画面は常に API 側の既定ペルソナ（コード既定 `A001`、Compose `P001`）として動く。
 4. **Web のログインは TSTE・DFI しか見ない**: `loginConfig()` は `TSTE_AUTH` か `DFI_AUTH` が `oidc` のときだけ有効（`oidc-login.ts:59-62`）。TCI・Journal・Growth だけを `oidc` にした場合、ログインの入口がなく `nc_session` を得られないので、それらの画面は常に 401 になると読める。

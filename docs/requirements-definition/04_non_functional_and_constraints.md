@@ -583,10 +583,10 @@
 
 ### NFR-AVL-08 メンタリングの交流を保存できる
 - 要件: 交流の種類 `MENTORING_SESSION` を、マイグレーションで作ったデータベースでも保存できる。
-- 優先度: Must ／ 充足状況: **未充足**（マイグレーション 0002 の `interaction_type` の制約に入っていない。`create_all` で作る開発の DB では通る。`alembic check` は CHECK 制約の差を見ない。実際の DB では未確認で、コードを読んでの判断）
+- 優先度: Must ／ 充足状況: **一部**（2026-12-28 にマイグレーション 0023 で `interaction_type` の制約に足した。SQLite で確認、PostgreSQL では未確認）
 - 受入基準: PostgreSQL で `alembic upgrade head` した DB にメンタリングを記録でき、制約の差を見る試験がある。
-- 根拠: `services/api/migrations/versions/20260809_0002_nc005_persistence.py:145-147`、`services/api/app/domain/enums.py`。基本設計 06 §4.6・§9 #22。
-- 試験: なし
+- 根拠: `services/api/migrations/versions/20261228_0023_mentoring_interaction_type.py`、`services/api/app/domain/enums.py`。基本設計 06 §4.6・§9 #22。
+- 試験: `tests/migrations/test_migrations_match_models.py`
 
 ### NFR-AVL-09 開発のデータベースでも参照整合を保つ
 - 要件: SQLite でも外部キーを有効にし、`ON DELETE CASCADE` を効かせる。
@@ -720,7 +720,7 @@
 ## 7. 移行・リリース（NFR-MIG）
 
 ### NFR-MIG-01 マイグレーションは一本道で、すべて戻せる
-- 要件: スキーマは Alembic で一本道に管理し（今の head は `20261205_0022`、22 本）、すべてに `downgrade` を持つ。`alembic upgrade head` は何回流してもよい。
+- 要件: スキーマは Alembic で一本道に管理し（今の head は `20261228_0023`、23 本）、すべてに `downgrade` を持つ。`alembic upgrade head` は何回流してもよい。
 - 優先度: Must ／ 充足状況: **充足**
 - 受入基準: 空の DB → head → 0018 → head が通る。`alembic check` で差分なし。
 - 根拠: `services/api/migrations/versions/`、基本設計 06 §8.2。
@@ -850,7 +850,7 @@
 
 ### NFR-TST-05 マイグレーションとモデルの一致
 - 要件: PostgreSQL で `alembic upgrade head` の後に `alembic check` が差分なし。CHECK 制約の差も拾う。
-- 優先度: Must ／ 充足状況: **一部**（`alembic check` は CHECK 制約の差を見ないので、AVL-08 を拾えない）
+- 優先度: Must ／ 充足状況: **一部**（`alembic check` は CHECK 制約の差を見ない。2026-12-28 に SQLite で CHECK 制約を比べる試験を足した。PostgreSQL での比較は無い）
 - 受入基準: CHECK 制約の差を見る試験がある。
 - 根拠: `.github/workflows/ci.yml:68,77-78`、基本設計 06 §4.6。
 - 試験: CI backend
@@ -1066,7 +1066,7 @@
 | CORS のメソッド・ヘッダーが API と合わない | SEC-17 | 一部 |
 | `/health` が DB を見ない | AVL-01 | 一部 |
 | 起動時の `create_all`・`ALTER TABLE` | MIG-03 | 未充足 |
-| `MENTORING_SESSION` が CHECK 制約に無い | AVL-08、TST-05 | 未充足、一部 |
+| `MENTORING_SESSION` が CHECK 制約に無い | AVL-08、TST-05 | 一部（2026-12-28 に 0023 で直した。PostgreSQL では未確認） |
 | OpenAPI にスイッチの要る文脈が無い | MNT-03 | 一部 |
 | CI が緑か未確認 | TST-10、ENV-03 | 未充足、一部 |
 | ログが構造化されていない | OPS-08 | 未充足 |

@@ -906,7 +906,7 @@ stateDiagram-v2
 
 | 件 | 影響 | 出典 |
 |---|---|---|
-| 「メンタリング」の接点が、マイグレーションで作った DB に保存できない | NET-04 | [02 §12](../detailed-design/02_platform_and_data.md) |
+| 「メンタリング」の接点が、マイグレーションで作った DB に保存できない（2026-12-28 に 0023 で解消） | NET-04 | [02 §12](../detailed-design/02_platform_and_data.md) |
 | ホームの「最近の動き」に DORMANT がほぼ出ない | NET-01 | [01 §12](../detailed-design/01_backend_core.md) |
 | `/network?focus=…` が読まれず、他画面からの「接点を記録」で人が選ばれない | NET-01・NET-11 | [06 §8](../detailed-design/06_web_network_screens.md) |
 | 関係を深める（NET-11）が他人どうしの関係の強さを使い、公開スキルの数で並べる | NET-11 | [01 §12](../detailed-design/01_backend_core.md) |

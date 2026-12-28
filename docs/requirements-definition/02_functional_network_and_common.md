@@ -165,11 +165,11 @@
 | FR-NET-04.4 | 本人を相手にした記録を受け付けないこと | Should | 充足 | 相手に本人を入れると 400 | DD01 §5.9 | `application/test_interaction_capture.py` |
 | FR-NET-04.5 | 同じ依頼 ID の再送は二重に保存せず（同じ内容なら 200 で再送扱い）、内容が違えば 409 `IDEMPOTENCY_CONFLICT` を返すこと | Should | 一部 | 同じ `clientRequestId` で文脈タグだけ変えた要求が 409 になる | DD01 §4.20・§12 #20、`api:app/application/interactions.py:222-244` | `api/test_interaction_capture.py`、`capture-writes.spec.ts` |
 | FR-NET-04.6 | 記録と、本人と各相手のペアの関係の再計算を 1 つのトランザクションで行うこと | Must | 充足 | 休眠の P018 とのコーヒーを記録すると P001–P018 が RECONNECTED になる | DD01 §5.9 | `capture-writes.spec.ts`、`application/test_interaction_capture.py` |
-| FR-NET-04.7 | 「メンタリング」の接点を、マイグレーションで作った DB（CI・本番想定）にも保存できること | Should | 未充足 | Alembic で作った PostgreSQL に `MENTORING_SESSION` を記録すると 201 になる | BD02 §2.1.3、DD02 §12 #1、`api:migrations/versions/20260809_0002_nc005_persistence.py:132-148` | なし |
+| FR-NET-04.7 | 「メンタリング」の接点を、マイグレーションで作った DB（CI・本番想定）にも保存できること | Should | 一部 | Alembic で作った PostgreSQL に `MENTORING_SESSION` を記録すると 201 になる | BD02 §2.1.3、DD02 §12 #1、`api:migrations/versions/20261228_0023_mentoring_interaction_type.py` | `tests/migrations/test_migrations_match_models.py`（SQLite） |
 
 注:
 - FR-NET-04.5: 再送の照合が `context_tag` と `business_context_ref` を比べないので、それだけが違う要求は 409 でなく 200（再送）になる。
-- FR-NET-04.7: API とモデルの Enum は `MENTORING_SESSION` を持つが、マイグレーション 0002 の CHECK 制約の値に無く、後でも直していない。保存は CHECK 違反で 500 になると読める（`create_all` の DB では起きない）。実際の DB では未確認。
+- FR-NET-04.7: API とモデルの Enum は `MENTORING_SESSION` を持つが、マイグレーション 0002 の CHECK 制約の値に無く、2026-12-28 にマイグレーション 0023 で足した。SQLite で確認、PostgreSQL では未確認。
 - 相手が複数のとき、相手どうしの関係は全件再計算まで古いまま（要件ではなく既知の動き。DD01 §12 #19）。
 
 ### NET-05 メンバーを探す

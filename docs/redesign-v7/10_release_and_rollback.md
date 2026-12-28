@@ -43,7 +43,7 @@ NETWORK_COMPASS_ALLOWED_ORIGINS=http://127.0.0.1:3100 npx next dev --hostname 12
 | つながりのデモ（人・交流・推薦）の数がずれた | 画面での操作（見送り・交流の記録など） | `demo_reset --family demo` で入れ直す。**入れ直すのは、つながりの元データと派生データだけ**（人・スキル・交流・関係・推薦への反応など） |
 | My Network・ホーム・記録の画面が 401、または「つながりを取り戻す」が出ない | 本人が `P001` でない。または、書き込む E2E（`capture-writes`）が P018 を「再びつながった」にした後 | 本人を `P001` にする。データベースを作り直す。E2E の全体では、書き込む試験は最後に流れる（`playwright.config.ts` のプロジェクト） |
 | 試験が送った依頼や、書いた記録が残っている | E2E の一部は書き込む（`dfi-screens`・`v7-flagged`・`v7-readonly`。提出した判断の依頼、取り消した支援の依頼が記録として残る）。**`demo_reset` は、DFI・チーム設計・TCI の 30 日計画・ジャーナル・成長のスタジオの記録を消さない** | データベースを作り直す。SQLite はファイルを消す。Docker は `docker compose down --volumes`。そのあと `alembic upgrade head` と `demo_reset` |
-| データベースの形が古い | マイグレーションを当てていない | `alembic upgrade head`。今の head は `20261205_0022` |
+| データベースの形が古い | マイグレーションを当てていない | `alembic upgrade head`。今の head は `20261228_0023` |
 | 開発サーバーで、ある API だけが 404（`{"error":{"code":"NOT_FOUND"}}`）になり、API には届いていない | `next dev` が古いルートの対応を持ったまま、汎用の中継（`app/api/*/[...path]`）に回している（2026-12-22 に 1 回起きた） | 開発サーバーを起動し直す。本番のビルドでは起きていない |
 | `tsc` が `.next/dev/types` の型で失敗する | 動いている開発サーバーが書いた型 | サーバーを止めて `apps/web/.next/dev/types` を消す。`next-env.d.ts` の変更は戻す |
 | 画面が「読み込みに失敗しました」 | API が止まっている、または中継先が違う | API の `/health` を見る。`NETWORK_COMPASS_API_INTERNAL_URL` を確かめる |

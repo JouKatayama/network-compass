@@ -474,7 +474,7 @@ flowchart LR
 ### 6.1 正本は Alembic
 
 - DB の形の正本は **Alembic のマイグレーション**（`services/api/migrations/versions/`）です。モデル（`app/infrastructure/persistence/models.py`）と食い違わないことを CI で確かめます（SQLite での表・列の比較と、PostgreSQL での `alembic check`）。
-- 版の系列は一本道（分岐なし）で、いまの head は `20261205_0022` です。
+- 版の系列は一本道（分岐なし）で、いまの head は `20261228_0023` です。
 - 接続先は `DATABASE_URL` が優先されます。
 - 1 本のマイグレーションは 1 つの機能のまとまりで、表を足すものがほとんどです。既存の表を変えるものは列の追加に限っています（0005・0006・0009・0017）。
 
@@ -510,7 +510,7 @@ flowchart LR
 | # | 穴 | 影響 | 状態 |
 |---|---|---|---|
 | 1 | **起動時にもスキーマを作る**: API は起動のたびに `create_all`（モデルにあってない表を作る）と、生の `ALTER TABLE person_skills ADD COLUMN is_public ...` を流し、失敗は警告ログだけで続けます。Docker の起動コマンドは先に `alembic upgrade head` も実行します。ローカルの `dev.ps1` は `create_all` だけで Alembic を使いません | スキーマを作る経路が 3 つあり、Alembic を通らない形の差が生まれうる（0017 はこの差の後追いだった） | 未対応 |
-| 2 | **`MENTORING_SESSION` が CHECK 制約にない**: 交流の種類の列は、値を並べた CHECK 制約です。0002 の一覧（`TEAMS_CHAT` 〜 `OTHER` の 11 種）に `MENTORING_SESSION` がなく、後の版でも足していません。一方モデルと API（`POST /interactions`）はこの種類を受け付けます（コードで確認: `20260809_0002_nc005_persistence.py` の `interaction_type`、`app/domain/enums.py:53`、`app/application/interactions.py:31`） | Alembic で作った PostgreSQL では、この種類の交流の保存が CHECK 違反で 500 になると読める（`create_all` で作った DB では起きない）。CI の比較は表と列しか見ないので見つからない。実 DB では未確認 | 未対応。CHECK を作り直すマイグレーションが要る |
+| 2 | **`MENTORING_SESSION` が CHECK 制約にない**: 交流の種類の列は、値を並べた CHECK 制約です。0002 の一覧（`TEAMS_CHAT` 〜 `OTHER` の 11 種）に `MENTORING_SESSION` がなく、後の版でも足していません。一方モデルと API（`POST /interactions`）はこの種類を受け付けます（コードで確認: `20260809_0002_nc005_persistence.py` の `interaction_type`、`app/domain/enums.py:53`、`app/application/interactions.py:31`） | Alembic で作った PostgreSQL では、この種類の交流の保存が CHECK 違反で 500 になると読める（`create_all` で作った DB では起きない）。CI の比較は表と列しか見ないので見つからない。実 DB では未確認 | 2026-12-28 にマイグレーション 0023 で CHECK を作り直した（SQLite で確認、PostgreSQL では未確認） |
 | 3 | **SQLite では外部キーが効かない**: `PRAGMA foreign_keys=ON` を設定していません | 開発 DB では `demo_reset` の後に、存在しない人を指す協働の成果・閲覧の行が残りうる | 未対応（開発用のみ） |
 | 4 | **ファイル名の日付と Create Date の違い**: 0020〜0022 はファイル名が 12/03〜05、Create Date が 12/15〜17 | 版の順序には影響しない（revision ID はファイル名側） | 記録のみ |
 
