@@ -6,7 +6,8 @@ this implementation. All names and resources are fictitious.
 
 import itertools
 import random
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from pydantic import ValidationError
@@ -427,6 +428,55 @@ def test_an_early_handover_never_counts_when_the_required_work_is_not_done() -> 
     assert result.stopped_because is StopReason.HANDOFF_GRANULARITY
 
 
+def test_times_are_kept_in_utc() -> None:
+    assert A.due.tzinfo is UTC
+    assert A.due == dt("2027-01-20T08:00:00+00:00")
+    assert revise_due(A, dt("2027-01-22T17:00:00+09:00")).revised_due.tzinfo is UTC  # type: ignore[union-attr]
+
+
+def test_a_daylight_saving_change_counts_real_minutes_not_wall_clock_ones() -> None:
+    # In New York the clocks go forward at 02:00 on 2027-03-14, so 23:00 to 05:00 is five hours.
+    ny = ZoneInfo("America/New_York")
+    night = Part(part_id="n", role="review", minutes=360)
+    item = Item(item_id="N", due=datetime(2027, 3, 14, 5, 0, tzinfo=ny), parts=(night,))
+    scope = ScopeSnapshot(
+        cycle_id="DST",
+        as_of=datetime(2027, 3, 13, 9, 0, tzinfo=ny),
+        decision_by=datetime(2027, 3, 13, 9, 0, tzinfo=ny),
+        items=(item,),
+        zone="America/New_York",
+    )
+    slot = Slot(
+        slot_id="s",
+        resource="r",
+        start=datetime(2027, 3, 13, 23, 0, tzinfo=ny),
+        minutes=360,
+        parts=("n",),
+    )
+    assert part(assess_week(scope, (slot,)), "n").allocated == 300
+
+
+def test_holiday_time_is_never_counted_and_the_calendar_version_is_kept() -> None:
+    holiday = SCOPE.model_copy(
+        update={"holidays": (date(2027, 1, 20),), "calendar_version": "SYN-JP-2027.1"}
+    )
+    result = assess_week(holiday, (WED, THU, local(True)))
+    assert part(result, "A-R").allocated == 0
+    assert part(result, "A-R").reasons == (WeekReason.NO_SLOT_BEFORE_DUE,)
+    assert result.calendar_version == "SYN-JP-2027.1"
+
+
+def test_an_unknown_time_zone_is_refused() -> None:
+    with pytest.raises(ValidationError, match="unknown time zone"):
+        ScopeSnapshot(
+            cycle_id="x",
+            as_of=SCOPE.as_of,
+            decision_by=SCOPE.decision_by,
+            items=(A,),
+            zone="Mars/Olympus",
+        )
+
+
 def _brute_force(scope: ScopeSnapshot, slots: tuple[Slot, ...]) -> int:
     """Most minutes any assignment of whole hours can cover (no requirements or independence),
     honouring single assignees, continuous blocks and resource and daily limits."""
@@ -452,7 +502,7 @@ def _brute_force(scope: ScopeSnapshot, slots: tuple[Slot, ...]) -> int:
             if pid is not None:
                 got[pid] += 60
                 used[key[0]] = used.get(key[0], 0) + 60
-                day = (key[0], key[1].date())
+                day = (key[0], key[1].astimezone(ZoneInfo(scope.zone)).date())
                 daily[day] = daily.get(day, 0) + 60
                 hours.setdefault(pid, []).append(key)
         if any(len({r for r, _ in hours.get(pid, [])}) > 1 for pid in single | continuous):

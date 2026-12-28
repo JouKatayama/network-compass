@@ -26,12 +26,23 @@ from __future__ import annotations
 import itertools
 from collections import deque
 from collections.abc import Mapping
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from enum import StrEnum
+from typing import Annotated
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AwareDatetime, Field, model_validator
+from pydantic import AfterValidator, AwareDatetime, Field, field_validator, model_validator
 
 from app.tste.domain.base import TsteModel
+
+
+def _to_utc(value: datetime) -> datetime:
+    return value.astimezone(UTC)
+
+
+# Every time is kept in UTC. Python subtracts two times that share a zone by their wall clocks,
+# which is an hour off across a daylight-saving change; in UTC the difference is the real one.
+Instant = Annotated[AwareDatetime, AfterValidator(_to_utc)]
 
 
 class Registration(StrEnum):
@@ -80,7 +91,7 @@ class Part(TsteModel):
     part_id: str = Field(min_length=1)
     role: str = Field(min_length=1)
     minutes: int = Field(gt=0)
-    latest: AwareDatetime | None = None  # its own limit, if earlier than the deliverable's due
+    latest: Instant | None = None  # its own limit, if earlier than the deliverable's due
     requires: tuple[str, ...] = ()
     # Done by someone other than whoever does the parts it requires (an independent review).
     independent: bool = False
@@ -94,8 +105,8 @@ class Item(TsteModel):
     """A deliverable. ``due`` is the original due date and never changes (M01)."""
 
     item_id: str = Field(min_length=1)
-    due: AwareDatetime
-    revised_due: AwareDatetime | None = None
+    due: Instant
+    revised_due: Instant | None = None
     registration: Registration = Registration.IN_SCOPE
     parts: tuple[Part, ...] = Field(min_length=1)
 
@@ -110,7 +121,7 @@ class Slot(TsteModel):
 
     slot_id: str = Field(min_length=1)
     resource: str = Field(min_length=1)
-    start: AwareDatetime
+    start: Instant
     minutes: int = Field(gt=0)
     parts: tuple[str, ...] = Field(min_length=1)
     confirmed: bool = True
@@ -121,15 +132,28 @@ class ScopeSnapshot(TsteModel):
     """M01: the cycle's scope, fixed at ``as_of``."""
 
     cycle_id: str = Field(min_length=1)
-    as_of: AwareDatetime
-    decision_by: AwareDatetime
+    as_of: Instant
+    decision_by: Instant
     items: tuple[Item, ...] = Field(min_length=1)
     version: int = Field(default=1, ge=1)
     # The most minutes a resource may give within the cycle (a weekly cap), whatever it offers.
     resource_limits: dict[str, int] = Field(default_factory=dict)
-    # The most minutes a resource may give on any one calendar day (a peak cap). The day is read
-    # in the time zone of the resource's slots.
+    # The most minutes a resource may give on any one calendar day (a peak cap).
     daily_limits: dict[str, int] = Field(default_factory=dict)
+    # The business calendar: days are read in this zone, holiday time is never counted, and the
+    # version says which calendar the result was computed with.
+    zone: str = "Asia/Tokyo"
+    holidays: tuple[date, ...] = ()
+    calendar_version: str = Field(default="none", min_length=1)
+
+    @field_validator("zone")
+    @classmethod
+    def _zone_is_known(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError(f"unknown time zone: {value}") from exc
+        return value
 
     @model_validator(mode="after")
     def _ids_are_unique_and_requirements_known(self) -> ScopeSnapshot:
@@ -178,7 +202,7 @@ def _find_cycle(requires: Mapping[str, tuple[str, ...]]) -> list[str]:
 
 def revise_due(item: Item, revised: datetime) -> Item:
     """Set a revised due date. The original stays, so success is still judged against it."""
-    return item.model_copy(update={"revised_due": revised})
+    return Item.model_validate({**item.model_dump(), "revised_due": revised})
 
 
 class PartResult(TsteModel):
@@ -209,6 +233,7 @@ class WeekResult(TsteModel):
     scope_version: int
     search: SearchStatus
     stopped_because: StopReason | None = None
+    calendar_version: str
     origin: Origin
     total_shortage: int
     # How many choices (who does a single-assignee part, where a continuous block goes, when a
@@ -341,6 +366,18 @@ def _options(
     return out
 
 
+def _midnights(lo: datetime, hi: datetime, zone: ZoneInfo) -> list[datetime]:
+    """Each local midnight from lo to hi, in UTC (a day is 23 or 25 hours across DST)."""
+    out: list[datetime] = []
+    day = lo.astimezone(zone).date()
+    while True:
+        day += timedelta(days=1)
+        at = datetime.combine(day, time(), tzinfo=zone).astimezone(UTC)
+        if at >= hi:
+            return out
+        out.append(at)
+
+
 def _covered(slots: tuple[Slot, ...], resource: str, a: datetime, b: datetime) -> bool:
     """Whether the resource offers every minute from a to b (across adjoining slots)."""
     at = a
@@ -397,6 +434,8 @@ def _allocate(
     """Minutes each part gets from ``slots`` under one choice; the total is the largest that
     choice allows. None when the choice cannot hold (a continuous block not fully given)."""
     choice = choice or _Choice()
+    zone = ZoneInfo(scope.zone)
+    holidays = set(scope.holidays)
     limits = _part_limits(scope)
     for r, at in choice.handoff.items():
         limits[r] = min(limits[r], at)
@@ -428,13 +467,8 @@ def _allocate(
         mine = [s for s in slots if s.resource == resource]
         lo, hi = min(cuts[resource]), max(cuts[resource])
         own = set(cuts[resource]) | {m for m in marks if lo < m < hi}
-        if resource in scope.daily_limits:
-            zone = mine[0].start.tzinfo
-            day = lo.astimezone(zone).replace(hour=0, minute=0, second=0, microsecond=0)
-            while day < hi:
-                day += timedelta(days=1)
-                if lo < day < hi:
-                    own.add(day)
+        if resource in scope.daily_limits or scope.holidays:
+            own |= {m for m in _midnights(lo, hi, zone) if lo < m < hi}
         points = sorted(own)
         tail = "sink"
         if resource in scope.resource_limits:
@@ -444,11 +478,11 @@ def _allocate(
             if length == 0:
                 continue
             covering = [s for s in mine if s.start <= a and b <= _end(s)]
-            if not covering:
+            if not covering or a.astimezone(zone).date() in holidays:
                 continue
             node = f"r:{resource}:{a.isoformat()}"
             if resource in scope.daily_limits:
-                local_day = a.astimezone(mine[0].start.tzinfo).date().isoformat()
+                local_day = a.astimezone(zone).date().isoformat()
                 day_node = f"d:{resource}:{local_day}"
                 flow.add(node, day_node, length)
                 if day_node not in flow.days:
@@ -596,6 +630,7 @@ def assess_week(
         scope_version=scope.version,
         search=status,
         stopped_because=stopped,
+        calendar_version=scope.calendar_version,
         origin=(
             Origin.HYPOTHETICAL
             if any(s.origin is Origin.HYPOTHETICAL for s in slots)
