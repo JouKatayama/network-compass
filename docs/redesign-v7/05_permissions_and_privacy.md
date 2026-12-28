@@ -13,7 +13,7 @@
 | **OIDC**（`oidc`） | 本番で使える唯一の方式（ADR-016） | Bearer の JWT だけを受ける（`auth/oidc.py:68-74`）。本人は、発行者と `sub` から作る HMAC の仮名（`auth/pseudonym.py:13-18`）。ロールは IdP のグループを `<文脈>_ROLE_MAP` で読み替えたもの。画面が送るロールは、**IdP が与えたロールの中から 1 つを選ぶ**ときだけ使う（`api/auth_gate.py:35-52`）。与えられていなければ 403 |
 | **中核のつながり** | 常に | 本番以外は、開発用の本人（`X-Network-Compass-Persona` か `NETWORK_COMPASS_DEVELOPMENT_PERSONA`、既定 `A001`）。本番では、すべて 401 `AUTHENTICATION_REQUIRED`（`api/dependencies.py:35-40`）。正式な本人確認は DR-06 の後（D13） |
 
-**本番では閉じる（fail closed）:** 本番で方式が指定されていない文脈は、すべて拒む（`auth/modes.py:6-10`）。本番で `demo` を指定すると、API が起動しない（`settings.py:147-148`）。本番で OIDC なのに署名を確かめる鍵の URL が無いと、起動しない（`main.py:82-97`）。Web の中継も、本番では `demo` の本人を渡さず 401 を返す（`lib/server/identity-forward.ts:112-117`）。
+**本番では閉じる（fail closed）:** 本番で方式が指定されていない文脈は、すべて拒む（`auth/modes.py:6-10`）。本番で `demo` を指定すると、API が起動しない（`settings.py:147-148`）。本番で OIDC なのに署名を確かめる鍵の URL が無いと、起動しない（`main.py:82-97`）。Web の中継も、本番では `demo` の本人を渡さず 401 を返す（`lib/server/identity-forward.ts`）。**例外:** TSTE の書き出しのルート（`app/api/tste/datasets/[datasetId]/export/route.ts`）だけは、401 を返さず、本人のヘッダー無しで API に送る（2026-12-28 に見つけた。直す予定）。
 
 **ブラウザの側:** セッションの Cookie は `HttpOnly; SameSite=Lax`、本番では `Secure`。ログインは認可コード＋PKCE、`state` を確かめる（`lib/server/oidc-login.ts`）。GET 以外は `Origin` を確かめる（04 の §4）。
 
