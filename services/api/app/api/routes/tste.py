@@ -14,6 +14,7 @@ from app.infrastructure.persistence.tste_decisions import (
 )
 from app.infrastructure.persistence.tste_identity import SqlAlchemyTsteIdentityLinkStore
 from app.infrastructure.persistence.tste_person import SqlAlchemyTstePersonStore
+from app.infrastructure.persistence.tste_review_cycles import SqlAlchemyTsteReviewCycleStore
 from app.infrastructure.persistence.tste_runs import SqlAlchemyTsteRunStore
 from app.settings import ApiSettings
 from app.tste.application.access import AccessDeniedError, AccessGate
@@ -28,6 +29,8 @@ from app.tste.application.decision_service import (
 from app.tste.application.kpi_service import KpiService
 from app.tste.application.personal_service import (
     PersonalService,
+    RetryKeyReusedError,
+    SlotsNotEnabledError,
     UnknownOfferError,
     UnknownPersonError,
     UnknownRequestError,
@@ -40,6 +43,7 @@ from app.tste.application.personal_views import (
     RunSupportRequest,
 )
 from app.tste.application.project_service import ProjectService, UnknownRoleError
+from app.tste.application.review_cycle_service import ReviewCycleService
 from app.tste.application.scenario_service import (
     EXPORT_FORMATS,
     ScenarioService,
@@ -67,6 +71,8 @@ from app.tste.domain.personal import (
     AnswerInput,
     OfferInput,
     PreferenceInput,
+    RevokeInput,
+    StaleWriteError,
     SupportRequestInput,
 )
 from app.tste.domain.role_cards import RoleCardInput
@@ -89,11 +95,28 @@ def get_project_service(
     return ProjectService(service, SqlAlchemyTstePersonStore(session))
 
 
-def get_personal_service(
+def get_review_cycle_service(
     session: DatabaseSession, service: Annotated[ScenarioService, Depends(get_service)]
+) -> ReviewCycleService:
+    return ReviewCycleService(
+        service, SqlAlchemyTsteReviewCycleStore(session), SqlAlchemyTstePersonStore(session)
+    )
+
+
+def get_personal_service(
+    request: Request,
+    session: DatabaseSession,
+    service: Annotated[ScenarioService, Depends(get_service)],
 ) -> PersonalService:
+    settings: ApiSettings = request.app.state.settings
     return PersonalService(
-        service, SqlAlchemyTstePersonStore(session), SqlAlchemyTsteDecisionStore(session)
+        service,
+        SqlAlchemyTstePersonStore(session),
+        SqlAlchemyTsteDecisionStore(session),
+        # Time slots on requests exist only with review cycles switched on (ADR-024 Q-1).
+        cycles=(
+            get_review_cycle_service(session, service) if settings.tste_review_cycles else None
+        ),
     )
 
 
@@ -520,7 +543,29 @@ def own_data_errors(error: Exception) -> ApiError:
         )
     if isinstance(error, UnknownRunError):
         return _run_not_found()
+    if isinstance(error, StaleWriteError):
+        return stale_write()
+    if isinstance(error, RetryKeyReusedError):
+        return ApiError(
+            status.HTTP_409_CONFLICT,
+            "TSTE_RETRY_KEY_REUSED",
+            "That retry key was already used for a different request.",
+        )
+    if isinstance(error, SlotsNotEnabledError):
+        return ApiError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "TSTE_REVIEW_CYCLES_OFF",
+            "Time slots for review cycles are not enabled.",
+        )
     return _invalid_request(ValueError(str(error)))
+
+
+def stale_write() -> ApiError:
+    return ApiError(
+        status.HTTP_409_CONFLICT,
+        "TSTE_STALE_REVISION",
+        "The record changed since it was read. Read it again and retry.",
+    )
 
 
 OWN_ERRORS = (
@@ -529,8 +574,21 @@ OWN_ERRORS = (
     UnknownOfferError,
     UnknownRequestError,
     UnknownRunError,
+    StaleWriteError,
+    RetryKeyReusedError,
+    SlotsNotEnabledError,
     ValueError,
 )
+
+RetryKey = Annotated[
+    str | None,
+    Header(
+        alias="Idempotency-Key",
+        description="Optional retry key. The same key and body return the first result.",
+        min_length=8,
+        max_length=80,
+    ),
+]
 
 
 @router.get("/me/profile", response_model=MyProfile)
@@ -617,7 +675,11 @@ def my_support_requests(
 
 @router.post("/me/support-requests/{request_id}/answer", response_model=IncomingRequest)
 def answer_support_request(
-    request_id: str, request: AnswerInput, personal: Personal, gate: Gate
+    request_id: str,
+    request: AnswerInput,
+    personal: Personal,
+    gate: Gate,
+    retry_key: RetryKey = None,
 ) -> IncomingRequest:
     allow(
         gate,
@@ -626,7 +688,29 @@ def answer_support_request(
         detail=f"answer:{request.response.value}",
     )
     try:
-        return personal.answer_request(request_id, me(gate), request.response)
+        return personal.answer_request(request_id, me(gate), request, retry_key=retry_key)
+    except OWN_ERRORS as error:
+        raise own_data_errors(error) from None
+
+
+@router.post("/me/support-requests/{request_id}/revoke", response_model=IncomingRequest)
+def revoke_support_request(
+    request_id: str,
+    personal: Personal,
+    gate: Gate,
+    request: Annotated[RevokeInput | None, Body()] = None,
+    retry_key: RetryKey = None,
+) -> IncomingRequest:
+    """The person takes back their own acceptance (ADR-024 Q-5). Only the person asked can do
+    this; to anyone else the request does not exist. The answer names no affected plan."""
+    allow(gate, Action.ANSWER_SUPPORT, target_id=request_id[:64], detail="revoke_acceptance")
+    try:
+        return personal.revoke_request(
+            request_id,
+            me(gate),
+            request.expected_revision if request else None,
+            retry_key=retry_key,
+        )
     except OWN_ERRORS as error:
         raise own_data_errors(error) from None
 
@@ -662,11 +746,15 @@ def run_support_requests(run_id: str, personal: Personal, gate: Gate) -> RunRequ
     status_code=status.HTTP_201_CREATED,
 )
 def send_support_request(
-    run_id: str, request: SupportRequestInput, personal: Personal, gate: Gate
+    run_id: str,
+    request: SupportRequestInput,
+    personal: Personal,
+    gate: Gate,
+    retry_key: RetryKey = None,
 ) -> RunSupportRequest:
     allow(gate, Action.REQUEST_SUPPORT, run_id=run_id, detail="send_request")
     try:
-        return personal.request_support(run_id, gate.actor, request)
+        return personal.request_support(run_id, gate.actor, request, retry_key=retry_key)
     except OWN_ERRORS as error:
         raise own_data_errors(error) from None
 

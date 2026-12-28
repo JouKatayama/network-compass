@@ -94,6 +94,41 @@ def test_0023_adds_mentoring_session_to_the_type_check_and_can_be_undone(
     )
 
 
+def test_0024_starts_old_requests_at_revision_1_and_keeps_stored_cycles(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    url = "sqlite:///" + (tmp_path / "cycles.db").as_posix()
+    config = config_for(url, monkeypatch)
+    command.upgrade(config, "20261228_0023")
+    engine = sa.create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            sa.text(
+                "INSERT INTO tste_support_requests (request_id, dataset_id, updated_at, payload)"
+                " VALUES ('R1', 'demo-five', '2027-01-18 00:00:00', '{}')"
+            )
+        )
+    command.upgrade(config, "head")
+    with engine.begin() as conn:
+        assert conn.execute(sa.text("SELECT revision FROM tste_support_requests")).scalar() == 1
+        conn.execute(
+            sa.text(
+                "INSERT INTO tste_review_cycles"
+                " (record_key, dataset_id, cycle_id, version, created_at, payload)"
+                " VALUES ('k', 'demo-five', 'C1', 1, '2027-01-18 00:00:00', '{}')"
+            )
+        )
+    # Going back would lose a stored cycle without a trace, so it is refused.
+    with pytest.raises(RuntimeError, match="tste_review_cycles has rows"):
+        command.downgrade(config, "20261228_0023")
+    with engine.begin() as conn:
+        conn.execute(sa.text("DELETE FROM tste_review_cycles"))
+    command.downgrade(config, "20261228_0023")
+    assert "tste_review_cycles" not in sa.inspect(engine).get_table_names()
+    columns = {c["name"] for c in sa.inspect(engine).get_columns("tste_support_requests")}
+    assert "revision" not in columns
+
+
 def test_0017_keeps_existing_skills_private_and_can_be_undone(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

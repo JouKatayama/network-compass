@@ -741,6 +741,7 @@
           "supportPlan": [
             {
               "requestId": "draft-role-ai-design-offer-a-ai-review",
+              "isDraft": true,
               "offerId": "offer-a-ai-review",
               "roleId": "role-ai-design",
               "hoursPerWeek": 2.0,

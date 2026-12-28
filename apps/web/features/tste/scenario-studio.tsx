@@ -165,7 +165,7 @@ export function ScenarioStudio() {
   const sentKnown = sent.isSuccess;
   const drafts = (sentKnown ? (active?.supportPlan ?? []) : []).filter(
     (r) =>
-      r.requestId.startsWith("draft-") &&
+      r.isDraft === true &&
       r.acceptanceStatus === "pending" &&
       !alreadySent(r.offerId, r.roleId),
   );

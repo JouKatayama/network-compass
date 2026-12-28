@@ -59,6 +59,7 @@ def assemble(dataset: TsteDataset, proposal: TeamProposal, as_of: date) -> Assem
             drafts.append(
                 SupportRequest(
                     request_id=f"draft-{role_id}-{offer.offer_id}",
+                    is_draft=True,
                     offer_id=offer.offer_id,
                     role_id=role_id,
                     hours_per_week=hours,

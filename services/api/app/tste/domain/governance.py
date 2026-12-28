@@ -37,6 +37,9 @@ class Action(StrEnum):
     VIEW_SUPPORT_REQUESTS = "view_support_requests"
     EDIT_ROLE_CARD = "edit_role_card"
     VIEW_KPI = "view_kpi"
+    # ADR-024: read a review cycle (PL, Staffing); make a new version of one (PL only).
+    VIEW_REVIEW_CYCLE = "view_review_cycle"
+    MANAGE_REVIEW_CYCLE = "manage_review_cycle"
     # Only the offline command that loads the links writes this; no role can do it through the API.
     MANAGE_IDENTITY_LINKS = "manage_identity_links"
 
@@ -55,6 +58,7 @@ _DECIDERS = frozenset(
         Action.VIEW_SUPPORT_REQUESTS,
         Action.EDIT_ROLE_CARD,
         Action.VIEW_KPI,
+        Action.VIEW_REVIEW_CYCLE,
     }
 )
 
@@ -62,7 +66,7 @@ _DECIDERS = frozenset(
 # admins or members; admins see the audit trail but not the people it is about.
 # T&O/HR may see the aggregate overview (VIEW_KPI): counts and ranges, no person or run detail.
 PERMISSIONS: dict[TsteRole, frozenset[Action]] = {
-    TsteRole.PL: _DECIDERS,
+    TsteRole.PL: _DECIDERS | {Action.MANAGE_REVIEW_CYCLE},
     TsteRole.STAFFING: _DECIDERS,
     TsteRole.MEMBER: frozenset(
         {

@@ -22,6 +22,7 @@ from app.api.routes.growth import router as growth_router
 from app.api.routes.journal import router as journal_router
 from app.api.routes.tci import router as tci_router
 from app.api.routes.tste_graph import router as capability_graph_router
+from app.api.routes.tste_review import router as review_cycle_router
 from app.application.people import InvalidSearchCursorError
 from app.auth.factory import build_authenticator
 from app.auth.identity import Authenticator
@@ -211,6 +212,8 @@ def create_app(
     application.include_router(api_router)
     if active_settings.tste_capability_graph:
         application.include_router(capability_graph_router, prefix="/api/v1")
+    if active_settings.tste_review_cycles:
+        application.include_router(review_cycle_router, prefix="/api/v1")
     if active_settings.dfi:
         # A bad file stops the start: the rules are never replaced by something else silently.
         application.state.dfi_policy_copy = policy_copy_for(active_settings.dfi_policy_file)

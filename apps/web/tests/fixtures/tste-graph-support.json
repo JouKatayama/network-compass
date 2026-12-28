@@ -586,6 +586,7 @@
       "support": [
         {
           "requestId": "draft-role-ai-design-offer-a-ai-review",
+          "isDraft": true,
           "offerId": "offer-a-ai-review",
           "expertLabel": "Aさん（架空）",
           "supportType": "review",

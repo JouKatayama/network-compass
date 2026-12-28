@@ -16,10 +16,12 @@ import {
   getTsteRole,
   revokeMyOffer,
   revokeMyPreference,
+  revokeMyRequest,
   saveMyPreference,
   subscribeTsteIdentity,
   tsteErrorText,
   type CollaborationNeed,
+  type IncomingRequest,
   type MyProfile,
   type SupportType,
   type TsteRole,
@@ -46,8 +48,24 @@ const NEEDS: { value: CollaborationNeed; label: string }[] = [
 const REQUEST_STATUS: Record<string, string> = {
   accepted: "承諾済み",
   declined: "辞退",
+  expired: "期限切れ",
   pending: "返事待ち",
+  revoked: "承諾を取り消しました",
+  withdrawn: "依頼者が取り消しました",
 };
+
+/** Where a request stands now. The API derives it; older answers fall back to the fields. */
+function requestState(r: IncomingRequest): string {
+  if (r.state) return r.state;
+  if (r.withdrawnAt) return "withdrawn";
+  return r.acceptanceStatus;
+}
+
+function slotText(r: IncomingRequest): string | null {
+  if (!r.slot) return null;
+  const confirmed = r.slotConfirmedAt ? "・時間の確保を確認済み" : "";
+  return `${formatDateTime(r.slot.start)}から${r.slot.minutes}分${confirmed}`;
+}
 
 function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
@@ -231,10 +249,12 @@ function OfferSection({
   const [type, setType] = useState<SupportType>("review");
   const [hours, setHours] = useState("2");
   const [expiry, setExpiry] = useState("");
+  const [reviewSlots, setReviewSlots] = useState(false);
 
   const create = useMutation({
     mutationFn: () =>
       createMyOffer(datasetId, {
+        allowReviewSlots: reviewSlots,
         expiresAt: expiry === "" ? null : expiry,
         maxHoursPerWeek: Number(hours),
         skillIds: skills,
@@ -266,6 +286,9 @@ function OfferSection({
               <span className="tste-muted">
                 {offer.skillIds.join("、")}・上限 週{offer.maxHoursPerWeek}
                 時間・依頼済み {committedHours}時間
+                {offer.disclosureScope.includes("review_coordination")
+                  ? "・レビュー調整の時間枠の依頼を受ける"
+                  : ""}
               </span>
               <StatusBadge
                 presentation={
@@ -339,6 +362,14 @@ function OfferSection({
             />
           </label>
         </div>
+        <label className="tste-check">
+          <input
+            checked={reviewSlots}
+            onChange={() => setReviewSlots(!reviewSlots)}
+            type="checkbox"
+          />
+          レビュー調整で、日時を決めた時間枠の依頼も受ける（任意。受けなくても不利になりません）
+        </label>
         {create.isError || revoke.isError ? (
           <p className="tste-error" role="alert">
             {tsteErrorText(
@@ -418,8 +449,26 @@ export function MyPage() {
   };
 
   const answer = useMutation({
-    mutationFn: (input: { id: string; response: "accept" | "decline" }) =>
-      answerMyRequest(input.id, input.response),
+    mutationFn: (input: {
+      id: string;
+      response: "accept" | "decline";
+      confirmSlot?: boolean;
+      revision?: number;
+    }) =>
+      answerMyRequest(input.id, input.response, {
+        confirmSlot: input.confirmSlot,
+        expectedRevision: input.revision,
+      }),
+    onSuccess: () => {
+      refreshAround();
+      void queryClient.invalidateQueries({ queryKey: ["tste-my-profile"] });
+    },
+  });
+  // ADR-024: the person takes back an acceptance. Sent with the revision that was shown, so a
+  // change made elsewhere in between is refused rather than overwritten.
+  const revokeRequest = useMutation({
+    mutationFn: (input: { id: string; revision?: number }) =>
+      revokeMyRequest(input.id, input.revision),
     onSuccess: () => {
       refreshAround();
       void queryClient.invalidateQueries({ queryKey: ["tste-my-profile"] });
@@ -519,6 +568,14 @@ export function MyPage() {
                   {tsteErrorText(answer.error, "回答を記録できませんでした。")}
                 </p>
               ) : null}
+              {revokeRequest.isError ? (
+                <p className="tste-error" role="alert">
+                  {tsteErrorText(
+                    revokeRequest.error,
+                    "承諾を取り消せませんでした。読み込み直してから、もう一度お試しください。",
+                  )}
+                </p>
+              ) : null}
               {requests.isPending ? (
                 <p className="tste-muted" role="status">
                   読み込み中…
@@ -535,13 +592,12 @@ export function MyPage() {
                       <span className="tste-muted">
                         週{r.hoursPerWeek}時間・{formatDateTime(r.createdAt)}
                         {requestDetail(r) ? `・${requestDetail(r)}` : ""}
+                        {slotText(r) ? `・${slotText(r)}` : ""}
                       </span>
                       <span className="tste-tag tste-tag--pending">
-                        {r.withdrawnAt
-                          ? "依頼者が取り消しました"
-                          : REQUEST_STATUS[r.acceptanceStatus]}
+                        {REQUEST_STATUS[requestState(r)]}
                       </span>
-                      {r.acceptanceStatus === "pending" && !r.withdrawnAt ? (
+                      {requestState(r) === "pending" ? (
                         <span className="tste-slot-actions">
                           <button
                             disabled={answer.isPending}
@@ -549,12 +605,29 @@ export function MyPage() {
                               answer.mutate({
                                 id: r.requestId,
                                 response: "accept",
+                                revision: r.revision,
                               })
                             }
                             type="button"
                           >
                             承諾する
                           </button>
+                          {r.slot ? (
+                            <button
+                              disabled={answer.isPending}
+                              onClick={() =>
+                                answer.mutate({
+                                  confirmSlot: true,
+                                  id: r.requestId,
+                                  response: "accept",
+                                  revision: r.revision,
+                                })
+                              }
+                              type="button"
+                            >
+                              承諾し、この時間が空いていることも確認する
+                            </button>
+                          ) : null}
                           <button
                             disabled={answer.isPending}
                             onClick={() =>
@@ -566,6 +639,22 @@ export function MyPage() {
                             type="button"
                           >
                             辞退する
+                          </button>
+                        </span>
+                      ) : null}
+                      {requestState(r) === "accepted" ? (
+                        <span className="tste-slot-actions">
+                          <button
+                            disabled={revokeRequest.isPending}
+                            onClick={() =>
+                              revokeRequest.mutate({
+                                id: r.requestId,
+                                revision: r.revision,
+                              })
+                            }
+                            type="button"
+                          >
+                            承諾を取り消す
                           </button>
                         </span>
                       ) : null}

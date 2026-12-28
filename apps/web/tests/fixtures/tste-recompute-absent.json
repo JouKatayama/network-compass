@@ -142,6 +142,7 @@
           "supportPlan": [
             {
               "requestId": "draft-role-ai-design-offer-b-mentor",
+              "isDraft": true,
               "offerId": "offer-b-mentor",
               "roleId": "role-ai-design",
               "hoursPerWeek": 2.0,

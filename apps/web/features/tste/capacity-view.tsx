@@ -16,6 +16,7 @@ import {
 import { AppRail } from "../shared/app-rail";
 import { purposesLabel } from "./labels";
 import { TsteNav, useCanUse } from "./tste-nav";
+import { useFeatures } from "./use-features";
 
 // UI-29: one scenario's weeks against the hours people are permitted to work. Totals per week
 // and hours per role only: no utilisation per person, no "overloaded" label, no absence or reason.
@@ -191,6 +192,7 @@ export function CapacityView() {
     queryKey: ["tste-capacity", runId, scenario?.scenarioId],
   });
   const error = run.error ?? plan.error;
+  const { reviewCycles } = useFeatures();
 
   return (
     <div className="app-shell">
@@ -215,6 +217,13 @@ export function CapacityView() {
             <p className="tste-muted tste-note" data-testid="tste-cap-scope">
               案ごとに、週の需要と、業務上許可された時間の合計を並べます。人ごとの稼働率・休暇・不在の理由は出しません。
             </p>
+            {reviewCycles ? (
+              <p className="tste-muted tste-note">
+                週の中で、成果物ごとのレビューが期限までに間に合うかは
+                <Link href="/tste/review-cycles">週のレビュー調整</Link>
+                で確かめられます。
+              </p>
+            ) : null}
 
             {runId === null ? (
               <section className="tste-card">

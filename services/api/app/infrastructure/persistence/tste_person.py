@@ -1,16 +1,23 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.infrastructure.persistence.models import (
+    TsteIdempotencyRecord,
     TsteRoleCardRecord,
     TsteSharedPreferenceRecord,
     TsteSupportOfferRecord,
     TsteSupportRequestRecord,
 )
 from app.tste.domain.models import RoleRequirement, SharedPreference, SupportOffer
-from app.tste.domain.personal import PersonInputs, StoredSupportRequest
+from app.tste.domain.personal import (
+    PersonInputs,
+    RetryReceipt,
+    StaleWriteError,
+    StoredSupportRequest,
+)
 
 
 def _now() -> datetime:
@@ -20,6 +27,15 @@ def _now() -> datetime:
 # Fields a support request gained in v7 (UI-27). Left out of the record while empty, so the code
 # from before v7 (tag pre-ui-redesign), whose models refuse unknown fields, can still read it.
 ADDED_IN_V7_REQUEST = ("purpose", "needed_by", "withdrawn_at")
+# The same for the fields ADR-024 added (v10). Left out while empty, for the same reason.
+ADDED_IN_V10_REQUEST = (
+    "revoked_at",
+    "slot",
+    "slot_confirmed_at",
+    "answer_by",
+    "valid_until",
+    "revision",
+)
 
 
 class SqlAlchemyTstePersonStore:
@@ -48,8 +64,10 @@ class SqlAlchemyTstePersonStore:
             roles=tuple(RoleRequirement.model_validate_json(r.payload) for r in cards),
             preferences=tuple(SharedPreference.model_validate_json(r.payload) for r in prefs),
             offers=tuple(SupportOffer.model_validate_json(r.payload) for r in offers),
+            # Withdrawn, revoked and expired requests hold no hours and reach no engine. Read
+            # again on every load, so a request that expired since it was saved is let go too.
             requests=tuple(
-                s.request for s in self.list_requests(dataset_id) if s.withdrawn_at is None
+                s.request for s in self.list_requests(dataset_id) if s.holds_hours(_now())
             ),
         )
 
@@ -82,18 +100,76 @@ class SqlAlchemyTstePersonStore:
         record.payload = offer.model_dump_json()
         self._session.commit()
 
-    def save_request(self, stored: StoredSupportRequest) -> None:
-        record = self._session.get(TsteSupportRequestRecord, stored.request.request_id)
-        if record is None:
-            record = TsteSupportRequestRecord(
-                request_id=stored.request.request_id, dataset_id=stored.dataset_id
-            )
-            self._session.add(record)
-        record.updated_at = _now()
-        record.payload = stored.model_dump_json(
-            exclude={name for name in ADDED_IN_V7_REQUEST if getattr(stored, name) is None}
+    def save_request(
+        self, stored: StoredSupportRequest, receipt: RetryReceipt | None = None
+    ) -> None:
+        """Save a request, refusing the write if the row changed since it was read.
+
+        ``stored.current_revision`` is the revision being written; the row must still hold the one
+        before it. The retry receipt, if any, is saved in the same commit, so the two are never
+        saved apart.
+        """
+        now = _now()
+        payload = stored.model_dump_json(
+            exclude={
+                name
+                for name in (*ADDED_IN_V7_REQUEST, *ADDED_IN_V10_REQUEST)
+                if getattr(stored, name) is None
+            }
         )
-        self._session.commit()
+        request_id = stored.request.request_id
+        if self._session.get(TsteSupportRequestRecord, request_id) is None:
+            if stored.current_revision != 1:
+                raise StaleWriteError(request_id)
+            self._session.add(
+                TsteSupportRequestRecord(
+                    request_id=request_id,
+                    dataset_id=stored.dataset_id,
+                    updated_at=now,
+                    payload=payload,
+                    revision=1,
+                )
+            )
+        else:
+            result = self._session.execute(
+                update(TsteSupportRequestRecord)
+                .where(
+                    TsteSupportRequestRecord.request_id == request_id,
+                    TsteSupportRequestRecord.revision == stored.current_revision - 1,
+                )
+                .values(payload=payload, revision=stored.current_revision, updated_at=now)
+                .execution_options(synchronize_session="fetch")
+            )
+            if getattr(result, "rowcount", 0) != 1:
+                self._session.rollback()
+                raise StaleWriteError(request_id)
+        if receipt is not None:
+            self._session.add(
+                TsteIdempotencyRecord(
+                    key_hash=receipt.key_hash,
+                    operation=receipt.operation,
+                    body_hash=receipt.body_hash,
+                    target_id=receipt.target_id,
+                    created_at=now,
+                )
+            )
+        try:
+            self._session.commit()
+        except IntegrityError:
+            # Two writes raced for the same new id or retry key: the other one won.
+            self._session.rollback()
+            raise StaleWriteError(request_id) from None
+
+    def find_receipt(self, key_hash: str) -> RetryReceipt | None:
+        record = self._session.get(TsteIdempotencyRecord, key_hash)
+        if record is None:
+            return None
+        return RetryReceipt(
+            key_hash=record.key_hash,
+            operation=record.operation,
+            body_hash=record.body_hash,
+            target_id=record.target_id,
+        )
 
     def get_request(self, request_id: str) -> StoredSupportRequest | None:
         record = self._session.get(TsteSupportRequestRecord, request_id)

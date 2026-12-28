@@ -217,6 +217,9 @@ class SupportRequest(TsteModel):
     role_id: Identifier
     hours_per_week: float = Field(gt=0, le=20)
     acceptance_status: AcceptanceStatus = AcceptanceStatus.PENDING
+    # A request the engine drafted for a plan and nobody has sent (ADR-024 Q-4). Screens read
+    # this, never the id's shape.
+    is_draft: bool = False
 
 
 class AssetRef(TsteModel):

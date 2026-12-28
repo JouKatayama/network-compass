@@ -1,6 +1,8 @@
+import hashlib
+import json
 from collections.abc import Callable
 from datetime import UTC, date, datetime
-from typing import Protocol
+from typing import Any, Protocol
 from uuid import uuid4
 
 from app.tste.application.personal_views import (
@@ -22,16 +24,21 @@ from app.tste.domain.decision import (
     build_view,
     member_slot,
 )
-from app.tste.domain.enums import AcceptanceStatus
+from app.tste.domain.enums import AcceptanceStatus, Purpose
 from app.tste.domain.governance import Actor
 from app.tste.domain.models import SharedPreference, SupportOffer, SupportRequest
 from app.tste.domain.personal import (
+    AnswerInput,
     AnswerResponse,
     OfferInput,
     PersonInputs,
     PreferenceInput,
+    RequestState,
+    RetryReceipt,
+    StaleWriteError,
     StoredSupportRequest,
     SupportRequestInput,
+    SupportSlot,
     build_offer,
     build_preference,
     committed_hours,
@@ -51,6 +58,20 @@ class UnknownRequestError(LookupError):
     pass
 
 
+class RetryKeyReusedError(Exception):
+    """The same retry key came back with a different request. Nothing is saved."""
+
+
+class SlotsNotEnabledError(Exception):
+    """A request asked for a review-cycle slot while review cycles are switched off."""
+
+
+class CycleParts(Protocol):
+    """The parts of a review cycle a support request may ask a slot for (ADR-024)."""
+
+    def open_parts(self, dataset_id: str, cycle_id: str) -> frozenset[str] | None: ...
+
+
 class PersonStore(Protocol):
     def load_inputs(self, dataset_id: str) -> PersonInputs: ...
 
@@ -58,7 +79,11 @@ class PersonStore(Protocol):
 
     def save_offer(self, dataset_id: str, offer: SupportOffer) -> None: ...
 
-    def save_request(self, stored: StoredSupportRequest) -> None: ...
+    def save_request(
+        self, stored: StoredSupportRequest, receipt: RetryReceipt | None = None
+    ) -> None: ...
+
+    def find_receipt(self, key_hash: str) -> RetryReceipt | None: ...
 
     def get_request(self, request_id: str) -> StoredSupportRequest | None: ...
 
@@ -86,12 +111,51 @@ class PersonalService:
         *,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         new_id: Callable[[], str] = lambda: uuid4().hex[:12],
+        cycles: CycleParts | None = None,
     ) -> None:
         self._scenarios = scenarios
         self._store = store
         self._decisions = decisions
         self._now = now
         self._new_id = new_id
+        # None while review cycles are switched off: then no request may ask for a slot.
+        self._cycles = cycles
+
+    # ---- retries and stale writes (ADR-024 Q-5) --------------------------------------------
+
+    def _retry(
+        self, actor: str, operation: str, key: str | None, body: dict[str, Any]
+    ) -> tuple[RetryReceipt | None, str | None]:
+        """A receipt to save with the write, or the id of the request an earlier try made.
+
+        The key counts only together with who sent it and what they did. The same key with a
+        different body is refused rather than read as a retry.
+        """
+        if key is None:
+            return None, None
+        key_hash = hashlib.sha256(f"{actor}\x1f{operation}\x1f{key}".encode()).hexdigest()
+        canonical = json.dumps(body, sort_keys=True, default=str, separators=(",", ":"))
+        body_hash = hashlib.sha256(canonical.encode()).hexdigest()
+        found = self._store.find_receipt(key_hash)
+        if found is not None:
+            if found.operation != operation or found.body_hash != body_hash:
+                raise RetryKeyReusedError(key)
+            return None, found.target_id
+        return (
+            RetryReceipt(
+                key_hash=key_hash, operation=operation, body_hash=body_hash, target_id="pending"
+            ),
+            None,
+        )
+
+    @staticmethod
+    def _check_revision(stored: StoredSupportRequest, expected: int | None) -> None:
+        if expected is not None and expected != stored.current_revision:
+            raise StaleWriteError(stored.request.request_id)
+
+    @staticmethod
+    def _next(stored: StoredSupportRequest, **changes: Any) -> StoredSupportRequest:
+        return stored.model_copy(update={**changes, "revision": stored.current_revision + 1})
 
     # ---- helpers ---------------------------------------------------------------------------
 
@@ -214,7 +278,19 @@ class PersonalService:
             purpose=stored.purpose,
             needed_by=stored.needed_by,
             withdrawn_at=stored.withdrawn_at,
+            **self._v10_fields(stored),
         )
+
+    def _v10_fields(self, stored: StoredSupportRequest) -> dict[str, Any]:
+        return {
+            "state": stored.state(self._now()),
+            "revision": stored.current_revision,
+            "revoked_at": stored.revoked_at,
+            "slot": stored.slot,
+            "slot_confirmed_at": stored.slot_confirmed_at,
+            "answer_by": stored.answer_by,
+            "valid_until": stored.valid_until,
+        }
 
     def incoming_requests(self, dataset_id: str, person_id: str) -> tuple[IncomingRequest, ...]:
         _, dataset = self._context(dataset_id, person_id)
@@ -225,9 +301,8 @@ class PersonalService:
             if s.request.offer_id in mine
         )
 
-    def answer_request(
-        self, request_id: str, person_id: str, response: AnswerResponse
-    ) -> IncomingRequest:
+    def _mine(self, request_id: str, person_id: str) -> tuple[StoredSupportRequest, date, Any]:
+        """A request made of this person. To anyone else it does not exist."""
         stored = self._store.get_request(request_id)
         if stored is None:
             raise UnknownRequestError(request_id)
@@ -237,35 +312,108 @@ class PersonalService:
         )
         if offer is None or offer.expert_person_id != person_id:
             raise UnknownRequestError(request_id)
-        if stored.withdrawn_at is not None:
+        return stored, as_of, (dataset, offer)
+
+    def answer_request(
+        self,
+        request_id: str,
+        person_id: str,
+        response: AnswerResponse | AnswerInput,
+        *,
+        retry_key: str | None = None,
+    ) -> IncomingRequest:
+        data = response if isinstance(response, AnswerInput) else AnswerInput(response=response)
+        receipt, done = self._retry(
+            person_id, "answer", retry_key, {"id": request_id, **data.model_dump(mode="json")}
+        )
+        if done is not None:
+            return self._incoming_for(done, person_id)
+        stored, as_of, (dataset, offer) = self._mine(request_id, person_id)
+        self._check_revision(stored, data.expected_revision)
+        state = stored.state(self._now())
+        if state is RequestState.WITHDRAWN:
             raise ValueError("the requester has withdrawn this request")
+        if state is RequestState.EXPIRED:
+            raise ValueError("the time to answer this request has passed")
         if stored.request.acceptance_status is not AcceptanceStatus.PENDING:
             raise ValueError("this request has already been answered")
-        accepting = response is AnswerResponse.ACCEPT
+        accepting = data.response is AnswerResponse.ACCEPT
         if accepting and not offer.is_usable(as_of):
             raise ValueError("this support offer is no longer available")
-        answered = stored.model_copy(
-            update={
-                "request": stored.request.model_copy(
-                    update={
-                        "acceptance_status": (
-                            AcceptanceStatus.ACCEPTED if accepting else AcceptanceStatus.DECLINED
-                        )
-                    }
-                ),
-                "answered_at": self._now(),
-            }
+        if data.confirm_slot and (not accepting or stored.slot is None):
+            raise ValueError("only an accepted request for a time slot can confirm the slot")
+        now = self._now()
+        answered = self._next(
+            stored,
+            request=stored.request.model_copy(
+                update={
+                    "acceptance_status": (
+                        AcceptanceStatus.ACCEPTED if accepting else AcceptanceStatus.DECLINED
+                    )
+                }
+            ),
+            answered_at=now,
+            slot_confirmed_at=now if data.confirm_slot else None,
         )
-        self._store.save_request(answered)
+        self._store.save_request(answered, self._stamp(receipt, request_id))
         return self._incoming(dataset, answered)
+
+    def revoke_request(
+        self,
+        request_id: str,
+        person_id: str,
+        expected_revision: int | None = None,
+        *,
+        retry_key: str | None = None,
+    ) -> IncomingRequest:
+        """The person takes back an acceptance (ADR-024 Q-5). Released once; the request stays
+        for the trail, and the answer and the sender's withdrawal stay what they were. Nothing
+        is said about which plans or projects it touches."""
+        receipt, done = self._retry(
+            person_id, "revoke", retry_key, {"id": request_id, "rev": expected_revision}
+        )
+        if done is not None:
+            return self._incoming_for(done, person_id)
+        stored, _, (dataset, _) = self._mine(request_id, person_id)
+        self._check_revision(stored, expected_revision)
+        state = stored.state(self._now())
+        if state is RequestState.REVOKED:
+            raise ValueError("this acceptance has already been taken back")
+        if state is not RequestState.ACCEPTED:
+            raise ValueError("only an accepted request that is still in effect can be taken back")
+        revoked = self._next(stored, revoked_at=self._now())
+        self._store.save_request(revoked, self._stamp(receipt, request_id))
+        return self._incoming(dataset, revoked)
+
+    def _incoming_for(self, request_id: str, person_id: str) -> IncomingRequest:
+        stored, _, (dataset, _) = self._mine(request_id, person_id)
+        return self._incoming(dataset, stored)
+
+    @staticmethod
+    def _stamp(receipt: RetryReceipt | None, request_id: str) -> RetryReceipt | None:
+        return None if receipt is None else receipt.model_copy(update={"target_id": request_id})
 
     # ---- requests sent by PL / Staffing ----------------------------------------------------
 
     def request_support(
-        self, run_id: str, actor: Actor, data: SupportRequestInput
+        self,
+        run_id: str,
+        actor: Actor,
+        data: SupportRequestInput,
+        *,
+        retry_key: str | None = None,
     ) -> RunSupportRequest:
+        sender = f"{actor.role.value}:{actor.actor_id or ''}"
+        receipt, done = self._retry(
+            sender, "request", retry_key, {"run": run_id, **data.model_dump(mode="json")}
+        )
         stored_run = self._scenarios.get_run(run_id)
         entry, dataset, _ = self._scenarios.current_dataset(stored_run.dataset_id)
+        if done is not None:
+            again = self._store.get_request(done)
+            if again is None or again.run_id != run_id:
+                raise UnknownRequestError(done)
+            return self._run_view(dataset, again)
         offer = next((o for o in dataset.support_offers if o.offer_id == data.offer_id), None)
         if offer is None or not offer.is_usable(entry.as_of):
             raise ValueError("this support offer is not available")
@@ -285,9 +433,15 @@ class PersonalService:
             raise ValueError("the expert's declared limit would be exceeded")
         if data.needed_by is not None and data.needed_by < entry.as_of:
             raise ValueError("the date it is needed by has already passed")
+        now = self._now()
+        if data.answer_by is not None and data.answer_by < now:
+            raise ValueError("the time to answer has already passed")
+        if data.slot is not None:
+            self._check_slot(stored_run.dataset_id, data.slot, offer.disclosure_scope)
+        request_id = f"req-{self._new_id()}"
         stored = StoredSupportRequest(
             request=SupportRequest(
-                request_id=f"req-{self._new_id()}",
+                request_id=request_id,
                 offer_id=data.offer_id,
                 role_id=data.role_id,
                 hours_per_week=data.hours_per_week,
@@ -297,12 +451,27 @@ class PersonalService:
             run_id=run_id,
             requested_by_role=actor.role,
             requested_by_id=actor.actor_id,
-            created_at=self._now(),
+            created_at=now,
             purpose=data.purpose,
             needed_by=data.needed_by,
+            slot=data.slot,
+            answer_by=data.answer_by,
+            valid_until=data.valid_until,
         )
-        self._store.save_request(stored)
+        self._store.save_request(stored, self._stamp(receipt, request_id))
         return self._run_view(dataset, stored)
+
+    def _check_slot(self, dataset_id: str, slot: SupportSlot, scope: tuple[Purpose, ...]) -> None:
+        if self._cycles is None:
+            raise SlotsNotEnabledError(slot.cycle_id)
+        # The person must have said their time may be given to review cycles (HC-T6).
+        if Purpose.REVIEW_COORDINATION not in scope:
+            raise ValueError("this expert has not allowed time slots for review cycles")
+        parts = self._cycles.open_parts(dataset_id, slot.cycle_id)
+        if parts is None:
+            raise ValueError(f"unknown review cycle: {slot.cycle_id}")
+        if slot.part_id not in parts:
+            raise ValueError(f"no open part {slot.part_id} in that review cycle")
 
     def withdraw_request(self, run_id: str, request_id: str, actor: Actor) -> RunSupportRequest:
         """The person who sent a request takes it back (UI-27). Kept for the trail; the hours it
@@ -322,7 +491,7 @@ class PersonalService:
             raise ValueError("a declined request cannot be withdrawn")
         stored_run = self._scenarios.get_run(run_id)
         _, dataset, _ = self._scenarios.current_dataset(stored_run.dataset_id)
-        withdrawn = stored.model_copy(update={"withdrawn_at": self._now()})
+        withdrawn = self._next(stored, withdrawn_at=self._now())
         self._store.save_request(withdrawn)
         return self._run_view(dataset, withdrawn)
 
@@ -343,6 +512,7 @@ class PersonalService:
             purpose=stored.purpose,
             needed_by=stored.needed_by,
             withdrawn_at=stored.withdrawn_at,
+            **self._v10_fields(stored),
         )
 
     def run_requests(self, run_id: str) -> tuple[RunSupportRequest, ...]:

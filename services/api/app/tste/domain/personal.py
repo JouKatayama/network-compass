@@ -4,10 +4,10 @@ Person-declared data is layered over the base dataset. Nothing here infers anyth
 engine only ever sees what a person chose to disclose, for the purposes they chose.
 """
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field, field_validator, model_validator
 
 from app.tste.domain.base import TsteModel
 from app.tste.domain.dataset import TsteDataset
@@ -131,6 +131,9 @@ class OfferInput(TsteModel):
     support_type: SupportType
     max_hours_per_week: float = Field(gt=0, le=20)
     expires_at: date | None = None
+    # Off unless the person turns it on: a request may then ask for a time slot in a review
+    # cycle (ADR-024 Q-6). Leaving it off is never held against anyone (HC-T6).
+    allow_review_slots: bool = False
 
 
 def build_offer(offer_id: str, person_id: str, data: OfferInput, *, revoked: bool) -> SupportOffer:
@@ -140,6 +143,11 @@ def build_offer(offer_id: str, person_id: str, data: OfferInput, *, revoked: boo
         skill_ids=tuple(dict.fromkeys(data.skill_ids)),
         support_type=data.support_type,
         max_hours_per_week=data.max_hours_per_week,
+        disclosure_scope=(
+            (Purpose.EXPERT_SUPPORT, Purpose.REVIEW_COORDINATION)
+            if data.allow_review_slots
+            else (Purpose.EXPERT_SUPPORT,)
+        ),
         expires_at=data.expires_at,
         revoked=revoked,
     )
@@ -155,12 +163,36 @@ class SupportPurpose(StrEnum):
     KNOWLEDGE_TRANSFER = "knowledge_transfer"
 
 
+class SupportSlot(TsteModel):
+    """The exact time a request asks for, in one part of a review cycle (ADR-024 Q-4)."""
+
+    cycle_id: Identifier
+    part_id: Identifier
+    start: AwareDatetime
+    minutes: int = Field(gt=0, le=24 * 60)
+
+    @field_validator("start")
+    @classmethod
+    def _in_utc(cls, value: datetime) -> datetime:
+        return value.astimezone(UTC)
+
+
 class SupportRequestInput(TsteModel):
     offer_id: Identifier
     role_id: Identifier
     hours_per_week: float = Field(gt=0, le=20)
     purpose: SupportPurpose | None = None
     needed_by: date | None = None
+    # ADR-024 Q-4, all optional so a request without them means what it always meant.
+    slot: SupportSlot | None = None
+    answer_by: AwareDatetime | None = None
+    valid_until: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def _times_in_order(self) -> "SupportRequestInput":
+        if self.answer_by and self.valid_until and self.valid_until < self.answer_by:
+            raise ValueError("valid_until must not be before answer_by")
+        return self
 
 
 class AnswerResponse(StrEnum):
@@ -170,6 +202,38 @@ class AnswerResponse(StrEnum):
 
 class AnswerInput(TsteModel):
     response: AnswerResponse
+    # With an accept on a request for a time slot: the person also confirms that the time is
+    # really free now. Accepting alone never makes the slot count (ADR-024 Q-4).
+    confirm_slot: bool = False
+    expected_revision: int | None = Field(default=None, ge=1)
+
+
+class RevokeInput(TsteModel):
+    expected_revision: int | None = Field(default=None, ge=1)
+
+
+class StaleWriteError(Exception):
+    """The record changed after it was read; the write is refused and nothing is saved."""
+
+
+class RetryReceipt(TsteModel):
+    """What a write done under a retry key leaves behind (ADR-024 Q-5): hashes and ids only."""
+
+    key_hash: str = Field(min_length=64, max_length=64)
+    operation: str = Field(min_length=1, max_length=40)
+    body_hash: str = Field(min_length=64, max_length=64)
+    target_id: Identifier
+
+
+class RequestState(StrEnum):
+    """Where a request stands now. Derived when read, never stored (ADR-024 Q-5)."""
+
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    WITHDRAWN = "withdrawn"  # the sender took it back
+    REVOKED = "revoked"  # the person took back their acceptance
+    EXPIRED = "expired"  # unanswered by answer_by, or past valid_until
 
 
 class StoredSupportRequest(TsteModel):
@@ -187,6 +251,49 @@ class StoredSupportRequest(TsteModel):
     # Set when the requester takes the request back. A withdrawn request is kept for the trail
     # but no longer reaches the engine: it holds no hours and blocks no new request.
     withdrawn_at: datetime | None = None
+    # ADR-024. All optional and left out of the record while empty, like the v7 fields.
+    # Set when the person takes back an acceptance: released once, kept for the trail.
+    revoked_at: datetime | None = None
+    slot: SupportSlot | None = None
+    # When the person confirmed that the slot's time is really free (apart from accepting).
+    slot_confirmed_at: datetime | None = None
+    answer_by: datetime | None = None
+    valid_until: datetime | None = None
+    # Counts every change, so a write based on an older read is refused. Empty means 1.
+    revision: int | None = Field(default=None, ge=1)
+
+    @property
+    def current_revision(self) -> int:
+        return self.revision or 1
+
+    def state(self, now: datetime) -> RequestState:
+        if self.withdrawn_at is not None:
+            return RequestState.WITHDRAWN
+        if self.revoked_at is not None:
+            return RequestState.REVOKED
+        status = self.request.acceptance_status
+        if status is AcceptanceStatus.DECLINED:
+            return RequestState.DECLINED
+        if status is AcceptanceStatus.PENDING:
+            if self.answer_by is not None and now > self.answer_by:
+                return RequestState.EXPIRED
+            return RequestState.PENDING
+        if self.valid_until is not None and now > self.valid_until:
+            return RequestState.EXPIRED
+        return RequestState.ACCEPTED
+
+    def holds_hours(self, now: datetime) -> bool:
+        """Whether it still takes hours from the expert's declared limit."""
+        return self.state(now) in (RequestState.PENDING, RequestState.ACCEPTED)
+
+    def slot_counts(self, now: datetime) -> bool:
+        """Whether its slot is time the cycle may count: accepted, confirmed, not taken back,
+        not expired. Anything less is at most "would cover it if confirmed"."""
+        return (
+            self.slot is not None
+            and self.state(now) is RequestState.ACCEPTED
+            and self.slot_confirmed_at is not None
+        )
 
 
 def committed_hours(requests: tuple[SupportRequest, ...], offer_id: str) -> float:

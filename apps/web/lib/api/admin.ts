@@ -12,7 +12,8 @@ export type FeatureId =
   | "journal"
   | "growth"
   | "capabilityGraph"
-  | "tsteExtended";
+  | "tsteExtended"
+  | "tsteReviewCycles";
 
 export interface FeatureInfo {
   id: FeatureId;
@@ -72,6 +73,13 @@ export const FEATURES: readonly FeatureInfo[] = [
     id: "tsteExtended",
     key: "v3Scenarios",
     label: "チーム設計の S4〜S6（Opportunity・Resilience・Re:Align）",
+    url: "/api/tste/features",
+  },
+  {
+    env: "NETWORK_COMPASS_TSTE_REVIEW_CYCLES",
+    id: "tsteReviewCycles",
+    key: "reviewCycles",
+    label: "チーム設計の週のレビュー調整",
     url: "/api/tste/features",
   },
 ];

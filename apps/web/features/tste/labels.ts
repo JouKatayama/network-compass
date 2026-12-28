@@ -222,6 +222,8 @@ export const ACTION_LABEL: Record<string, string> = {
   view_project: "案件・Role の閲覧",
   view_run: "シナリオ結果の閲覧",
   view_support_requests: "支援依頼の閲覧",
+  view_review_cycle: "レビュー調整の閲覧",
+  manage_review_cycle: "レビュー調整の版の作成",
 };
 
 /** What a person did, in words. The audit detail is a structured code, never free text. */

@@ -50,6 +50,7 @@ describe("fetchFeatureStates", () => {
       journal: true,
       tci: false,
       tsteExtended: true,
+      tsteReviewCycles: false,
     });
     const urls = fetchMock.mock.calls.map(([u]) => String(u));
     expect(urls.filter((u) => u === "/api/tste/features")).toHaveLength(1);
@@ -81,14 +82,23 @@ describe("the TSTE features route", () => {
     vi.stubEnv("NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH", "");
     expect(await tsteFeatures().json()).toEqual({
       capabilityGraph: false,
+      reviewCycles: false,
       v3Scenarios: true,
     });
     vi.stubEnv("NETWORK_COMPASS_TSTE_V3_SCENARIOS", "0");
     vi.stubEnv("NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH", " TRUE ");
     expect(await tsteFeatures().json()).toEqual({
       capabilityGraph: true,
+      reviewCycles: false,
       v3Scenarios: false,
     });
+  });
+
+  it("reports the week's review coordination from its own switch (ADR-024)", async () => {
+    vi.stubEnv("NETWORK_COMPASS_TSTE_REVIEW_CYCLES", "on");
+    expect(await tsteFeatures().json()).toMatchObject({ reviewCycles: true });
+    vi.stubEnv("NETWORK_COMPASS_TSTE_REVIEW_CYCLES", "");
+    expect(await tsteFeatures().json()).toMatchObject({ reviewCycles: false });
   });
 });
 

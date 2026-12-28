@@ -29,6 +29,9 @@ class Purpose(StrEnum):
     ROLE_MATCHING = "role_matching"
     GROWTH_SUPPORT = "growth_support"
     EXPERT_SUPPORT = "expert_support"
+    # Giving a time slot for a review cycle (ADR-024 Q-6). Separate from scenario comparison, so
+    # a permission given for one is never read as a permission for the other.
+    REVIEW_COORDINATION = "review_coordination"
 
 
 class AssetKind(StrEnum):

@@ -15,5 +15,7 @@ export function GET() {
   return NextResponse.json({
     capabilityGraph: on("NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH"),
     v3Scenarios: on("NETWORK_COMPASS_TSTE_V3_SCENARIOS"),
+    // ADR-024: the review-cycle screen. The API has its own switch of the same name.
+    reviewCycles: on("NETWORK_COMPASS_TSTE_REVIEW_CYCLES"),
   });
 }

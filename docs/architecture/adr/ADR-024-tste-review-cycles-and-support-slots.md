@@ -1,6 +1,6 @@
 # ADR-024: 週のレビュー調整（review cycle）を保存・公開するかと、支援を時間枠に結び本人が承諾を撤回できるようにするか — v10 M01〜M03・M06〜M08
 
-**Status:** **Proposed（未承認）** — 承認のための資料。**Claude は承認者にならない。** 承認は、決める人（Product Owner・TSTE の責任者・Privacy。同意の目的は Privacy とデータ所有者）が**問いごと**に行い、その記録をこのリポジトリに残す。承認が出るまで、**保存・API・画面・機能スイッチは作らない**。純粋関数と合成の固定例による試験だけを続ける。
+**Status:** **Proposed（未承認）** — 承認のための資料。**2026-12-28: ユーザー（オーナー）が推奨案（Q-1b・Q-2b・Q-3b・Q-4b〈`isDraft` を含む〉・Q-5b・Q-6b・Q-8a）で承認すると指示し、実装を始めた。** Q-7 は表の上で a に推奨の印があるため、今の実装（a）のまま進める。ただし本文は「業務の判断に任せる」としているので、**業務の確認を待つ**（変える場合は試験の期待値を直す）。この ADR 自体を Accepted にするのは決める人で、**Claude は承認者にならない。** 本番の本人の撤回は ADR-016 の完了まで閉じたまま。保存期間が決まるまで実データは入れない。
 **Date:** 2026-12-28
 **Relates to:** ADR-011（TSTE の隔離）、ADR-012（決定論的な探索）、ADR-013（S4〜S6）、ADR-016（本人確認）、ADR-025（S4・S5 の候補。M05）、`docs/redesign-v10/00_g0_collation.md`、`docs/re-programing/Network_Compass_TSTE_v10_ClaudeCode.md`（v10 提案。§4.1〜4.3・§5・§6.2〜6.4・付録 C）、HC-T1〜T7、HC-R3
 
@@ -145,9 +145,33 @@ Q-1b、Q-2b、Q-3b、Q-4b（`isDraft` を含む）、Q-5b、Q-6b、Q-8a を推�
 
 ## Consequences
 
-- 承認されれば、TSTE の保存に表 3 本と列の追加が入り、API が 3 本（読取・作成・撤回）増える。いずれも機能スイッチの内側で、既定は無効である。
+- 承認されれば、TSTE の保存に表と列の追加が入り（実装では表 2 本と列 1 本。下の「実装の記録」）、API が 3 本（読取・作成・撤回）増える。いずれも機能スイッチの内側で、既定は無効である。
 - 承認されなければ、`review_week.py` は試験の中だけで使う純粋関数として残る。今の画面・API の振る舞いは変わらない。
 - 本人の撤回は、本人確認（ADR-016）の完了まで、本番では閉じたままになる。
+
+## 実装の記録（2026-12-28、推奨案で）
+
+作ったもの。すべて合成データで確かめた。
+
+| 問い | 実装 | 場所 |
+|---|---|---|
+| Q-1b | 機能スイッチ `NETWORK_COMPASS_TSTE_REVIEW_CYCLES`（既定は無効）。API はスイッチが無効ならルートを登録しない。Web の中継（BFF）も同じ名前の環境変数が無効なら 404 を返し、API に送らない。画面は無効と出すだけで、API を呼ばない | `app/settings.py`、`app/main.py`、`apps/web/app/api/tste/[...path]/route.ts`、`/api/tste/features` |
+| Q-2b | 版ごとに 1 行を追記する表 `tste_review_cycles`（データセット・cycle_id・版で一意）。成果物と部分は、その行の中身（JSON）に持つ。前の版の成果物を消せない（延期・取消にする）、当初期限を変えられない、後から足す成果物は `late_add` にする、前の版の番号を `expectedRevision` で示す | `app/tste/domain/review_cycle.py`、マイグレーション `20261228_0024` |
+| Q-3b | `GET /api/v1/tste/datasets/{dataset_id}/review-cycles/{cycle_id}`（`?revision=` で過去の版）、`POST /api/v1/tste/datasets/{dataset_id}/review-cycles`。読むのは PL・Staffing、作るのは PL だけ。無い ID と別のデータセットの ID は同じ 404 | `app/api/routes/tste_review.py` |
+| Q-4b | 支援依頼に、時間枠（cycle・部分・開始・分数）、回答期限、有効期限、時間枠の確認日時を足した（どれも空を許し、空なら記録に書かない）。承諾だけでは数えず、承諾し、時間が空いていることを本人が確かめた枠だけを数える。同じ人の申し出は 1 つの資源として数え、時間を二重に数えない。エンジンの下書きは `isDraft` で示し、画面は ID の形を見ない | `app/tste/domain/personal.py`、`review_cycle.support_slots` |
+| Q-5b | `POST /api/v1/tste/me/support-requests/{request_id}/revoke`。依頼・回答・撤回に、版の確認（`expectedRevision`。違えば 409）と再送のキー（`Idempotency-Key`。同じキーと同じ中身なら最初の結果、違う中身なら 409）。保存は、行の版を比べてから書く（比べて違えば書かずに 409）。再送のキーは、依頼の保存と同じコミットで残す。期限切れは保存せず、読むたびに導出する | `app/infrastructure/persistence/tste_person.py`、表 `tste_idempotency_keys` |
+| Q-6b | 同意の目的 `review_coordination`。申し出の登録で本人が選んだときだけ付く（既定は付かない）。付いていない申し出には、時間枠の依頼を送れない | `app/tste/domain/enums.py`、`/tste/me` |
+| Q-8a | S1〜S6 とはつないでいない | — |
+
+画面: `/tste/review-cycles`（成果物ごとの必要・使える・不足の分数、状態、理由、探索の状態と打切りの理由、版の履歴。人の名前・人ごとの合計は出さない）。`/tste/me` に、承諾の取り消し、時間枠の確認つきの承諾、時間枠の依頼を受けるかの選択を足した。
+
+推奨の文面と違うところ（承認の範囲の中で、実装の都合で決めたもの）:
+
+- Q-2b の「表 3 本」は、版ごとの 1 行に成果物・部分を JSON で持つ形にした。TSTE の他の保存（支援依頼・申し出）と同じ形で、版をまとめて追記・比較できるため。
+- 撤回の API は、レビュー調整のスイッチの外に置いた（既存の回答・取下げと同じく、本人確認の仕組みの中で閉じる）。時間枠のついた依頼だけが、スイッチの内側になる。
+- 依頼元の取下げ（withdraw）には、`expectedRevision` の受け取りをまだ足していない（保存の版の比較は効いている）。
+
+まだ確かめていないこと: PostgreSQL でのマイグレーション 0024、E2E（ブラウザでの通し）。
 
 ## Revisit when
 

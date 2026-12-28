@@ -1,8 +1,8 @@
 """The week's review coordination, as pure functions (v10 proposal M01-M03, stage 1).
 
-Nothing here is stored, exposed by the API or shown on a screen yet: it is the calculation a
-review-cycle feature would need, tested against the synthetic reference week SYN-2027-W03. Adding
-storage, endpoints or a switch for it needs approval first (docs/redesign-v10/00_g0_collation.md).
+The calculation behind review cycles (ADR-024), tested against the synthetic reference week
+SYN-2027-W03. Storing, serving and reading a cycle live in ``review_cycle.py`` and the
+application and API layers, behind NETWORK_COMPASS_TSTE_REVIEW_CYCLES.
 
 What it answers, for a fixed scope of deliverables and the review time on offer:
 

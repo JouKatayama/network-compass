@@ -27,6 +27,8 @@
           "view_support_requests",
           "edit_role_card",
           "view_kpi",
+          "view_review_cycle",
+          "manage_review_cycle",
           "manage_identity_links"
         ],
         "title": "Action",
@@ -119,6 +121,23 @@
       "AnswerInput": {
         "additionalProperties": false,
         "properties": {
+          "confirmSlot": {
+            "default": false,
+            "title": "Confirmslot",
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedrevision"
+          },
           "response": {
             "$ref": "#/components/schemas/AnswerResponse"
           }
@@ -2085,6 +2104,18 @@
           "acceptanceStatus": {
             "$ref": "#/components/schemas/AcceptanceStatus"
           },
+          "answerBy": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answerby"
+          },
           "answeredAt": {
             "anyOf": [
               {
@@ -2143,6 +2174,23 @@
           "requestedByRole": {
             "$ref": "#/components/schemas/TsteRole"
           },
+          "revision": {
+            "default": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revokedat"
+          },
           "roleId": {
             "title": "Roleid",
             "type": "string"
@@ -2150,6 +2198,44 @@
           "roleTitle": {
             "title": "Roletitle",
             "type": "string"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportSlot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slotConfirmedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slotconfirmedat"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RequestState",
+            "default": "pending"
+          },
+          "validUntil": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validuntil"
           },
           "withdrawnAt": {
             "anyOf": [
@@ -3445,6 +3531,11 @@
       "OfferRequest": {
         "additionalProperties": false,
         "properties": {
+          "allowReviewSlots": {
+            "default": false,
+            "title": "Allowreviewslots",
+            "type": "boolean"
+          },
           "datasetId": {
             "maxLength": 64,
             "minLength": 1,
@@ -4095,7 +4186,8 @@
           "scenario_comparison",
           "role_matching",
           "growth_support",
-          "expert_support"
+          "expert_support",
+          "review_coordination"
         ],
         "title": "Purpose",
         "type": "string"
@@ -4960,6 +5052,19 @@
         "title": "ReplanImpact",
         "type": "object"
       },
+      "RequestState": {
+        "description": "Where a request stands now. Derived when read, never stored (ADR-024 Q-5).",
+        "enum": [
+          "pending",
+          "accepted",
+          "declined",
+          "withdrawn",
+          "revoked",
+          "expired"
+        ],
+        "title": "RequestState",
+        "type": "string"
+      },
       "ResilienceMetrics": {
         "additionalProperties": false,
         "description": "S5: how much of the team can be covered if one person is away.",
@@ -4983,6 +5088,25 @@
           "maxRolesPerPerson"
         ],
         "title": "ResilienceMetrics",
+        "type": "object"
+      },
+      "RevokeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedrevision"
+          }
+        },
+        "title": "RevokeInput",
         "type": "object"
       },
       "RoleCardInput": {
@@ -5427,6 +5551,18 @@
           "acceptanceStatus": {
             "$ref": "#/components/schemas/AcceptanceStatus"
           },
+          "answerBy": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answerby"
+          },
           "answeredAt": {
             "anyOf": [
               {
@@ -5482,6 +5618,23 @@
             "title": "Requestid",
             "type": "string"
           },
+          "revision": {
+            "default": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revokedat"
+          },
           "roleId": {
             "title": "Roleid",
             "type": "string"
@@ -5489,6 +5642,44 @@
           "roleTitle": {
             "title": "Roletitle",
             "type": "string"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportSlot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slotConfirmedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slotconfirmedat"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RequestState",
+            "default": "pending"
+          },
+          "validUntil": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validuntil"
           },
           "withdrawnAt": {
             "anyOf": [
@@ -6248,6 +6439,11 @@
             "title": "Hoursperweek",
             "type": "number"
           },
+          "isDraft": {
+            "default": false,
+            "title": "Isdraft",
+            "type": "boolean"
+          },
           "offerId": {
             "maxLength": 64,
             "minLength": 1,
@@ -6279,6 +6475,18 @@
       "SupportRequestInput": {
         "additionalProperties": false,
         "properties": {
+          "answerBy": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answerby"
+          },
           "hoursPerWeek": {
             "exclusiveMinimum": 0.0,
             "maximum": 20.0,
@@ -6318,6 +6526,28 @@
             "minLength": 1,
             "title": "Roleid",
             "type": "string"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportSlot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validUntil": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validuntil"
           }
         },
         "required": [
@@ -6326,6 +6556,43 @@
           "hoursPerWeek"
         ],
         "title": "SupportRequestInput",
+        "type": "object"
+      },
+      "SupportSlot": {
+        "additionalProperties": false,
+        "description": "The exact time a request asks for, in one part of a review cycle (ADR-024 Q-4).",
+        "properties": {
+          "cycleId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Cycleid",
+            "type": "string"
+          },
+          "minutes": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1440.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "partId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Partid",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cycleId",
+          "partId",
+          "start",
+          "minutes"
+        ],
+        "title": "SupportSlot",
         "type": "object"
       },
       "SupportType": {
@@ -10269,6 +10536,26 @@
             }
           },
           {
+            "description": "Optional retry key. The same key and body return the first result.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional retry key. The same key and body return the first result.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
             "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
             "in": "header",
             "name": "X-TSTE-Role",
@@ -10340,6 +10627,124 @@
           }
         },
         "summary": "Answer Support Request",
+        "tags": [
+          "tste"
+        ]
+      }
+    },
+    "/api/v1/tste/me/support-requests/{request_id}/revoke": {
+      "post": {
+        "description": "The person takes back their own acceptance (ADR-024 Q-5). Only the person asked can do\nthis; to anyone else the request does not exist. The answer names no affected plan.",
+        "operationId": "revoke_support_request_api_v1_tste_me_support_requests__request_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional retry key. The same key and body return the first result.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional retry key. The same key and body return the first result.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
+            "in": "header",
+            "name": "X-TSTE-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
+              "title": "X-Tste-Role"
+            }
+          },
+          {
+            "description": "Optional pseudonymous actor id.",
+            "in": "header",
+            "name": "X-TSTE-Actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional pseudonymous actor id.",
+              "title": "X-Tste-Actor"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RevokeInput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomingRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Support Request",
         "tags": [
           "tste"
         ]
@@ -10954,6 +11359,26 @@
             "schema": {
               "title": "Run Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "Optional retry key. The same key and body return the first result.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional retry key. The same key and body return the first result.",
+              "title": "Idempotency-Key"
             }
           },
           {

@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 import { MyPage } from "../features/tste/my-page";
 import activity from "./fixtures/tste-me-activity-c.json";
@@ -262,6 +268,8 @@ describe("MyPage — support offers and requests", () => {
       expect(bodyOf(fetchMock, "/me/support-offers", "POST")).toBeDefined(),
     );
     expect(bodyOf(fetchMock, "/me/support-offers", "POST")).toEqual({
+      // Off unless the person turns it on (ADR-024).
+      allowReviewSlots: false,
       datasetId: "demo-five",
       expiresAt: null,
       maxHoursPerWeek: 1.5,
@@ -317,18 +325,95 @@ describe("MyPage — support offers and requests", () => {
     });
   });
 
-  it("hides the answer buttons once a request has been answered", async () => {
+  it("hides the answer buttons once a request has been answered, and offers to take an acceptance back", async () => {
     const answered = {
-      requests: [{ ...requestsA.requests[0]!, acceptanceStatus: "accepted" }],
+      requests: [
+        {
+          ...requestsA.requests[0]!,
+          acceptanceStatus: "accepted",
+          revision: 2,
+          state: "accepted",
+        },
+      ],
     };
-    await open(profileA as unknown as Profile, {
+    const fetchMock = await open(profileA as unknown as Profile, {
       "/api/tste/me/support-requests": answered,
     });
     const section = screen.getByRole("region", {
       name: "あなたへの支援の依頼",
     });
     expect(section).toHaveTextContent("承諾済み");
-    expect(within(section).queryByRole("button")).toBeNull();
+    expect(
+      within(section).queryByRole("button", { name: "承諾する" }),
+    ).toBeNull();
+    // ADR-024: the person may take back their own acceptance, sent with the revision shown.
+    fireEvent.click(
+      within(section).getByRole("button", { name: "承諾を取り消す" }),
+    );
+    await waitFor(() =>
+      expect(bodyOf(fetchMock, "/revoke", "POST")).toEqual({
+        expectedRevision: 2,
+      }),
+    );
+  });
+
+  it("shows a taken-back acceptance and an expired request without buttons", async () => {
+    for (const state of ["revoked", "expired", "declined"] as const) {
+      cleanup();
+      await open(profileA as unknown as Profile, {
+        "/api/tste/me/support-requests": {
+          requests: [{ ...requestsA.requests[0]!, state }],
+        },
+      });
+      const section = screen.getByRole("region", {
+        name: "あなたへの支援の依頼",
+      });
+      expect(section).toHaveTextContent(
+        {
+          declined: "辞退",
+          expired: "期限切れ",
+          revoked: "承諾を取り消しました",
+        }[state],
+      );
+      expect(within(section).queryByRole("button")).toBeNull();
+    }
+  });
+
+  it("lets the person confirm a slot's time separately when accepting", async () => {
+    const withSlot = {
+      requests: [
+        {
+          ...requestsA.requests[0]!,
+          revision: 1,
+          slot: {
+            cycleId: "SYN-2027-W03",
+            minutes: 120,
+            partId: "A-P",
+            start: "2027-01-19T04:00:00Z",
+          },
+          state: "pending",
+        },
+      ],
+    };
+    const fetchMock = await open(profileA as unknown as Profile, {
+      "/api/tste/me/support-requests": withSlot,
+    });
+    const section = screen.getByRole("region", {
+      name: "あなたへの支援の依頼",
+    });
+    expect(section).toHaveTextContent("120分");
+    fireEvent.click(
+      within(section).getByRole("button", {
+        name: "承諾し、この時間が空いていることも確認する",
+      }),
+    );
+    await waitFor(() =>
+      expect(bodyOf(fetchMock, "/answer", "POST")).toEqual({
+        confirmSlot: true,
+        expectedRevision: 1,
+        response: "accept",
+      }),
+    );
   });
 
   it("shows what a request is for and by when, and no buttons once the sender took it back", async () => {

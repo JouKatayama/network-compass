@@ -7,7 +7,7 @@ from app.tste.domain.decision import DecisionKind, DecisionStatus, SlotState
 from app.tste.domain.enums import AcceptanceStatus
 from app.tste.domain.governance import AuditEvent, TsteRole
 from app.tste.domain.models import SharedPreference, SupportOffer
-from app.tste.domain.personal import SupportPurpose
+from app.tste.domain.personal import RequestState, SupportPurpose, SupportSlot
 
 
 class MyOffer(TsteModel):
@@ -41,6 +41,14 @@ class IncomingRequest(TsteModel):
     purpose: SupportPurpose | None = None
     needed_by: date | None = None
     withdrawn_at: datetime | None = None
+    # ADR-024: where it stands now, the slot it asks for, and the revision to send back.
+    state: RequestState = RequestState.PENDING
+    revision: int = 1
+    revoked_at: datetime | None = None
+    slot: SupportSlot | None = None
+    slot_confirmed_at: datetime | None = None
+    answer_by: datetime | None = None
+    valid_until: datetime | None = None
 
 
 class RunSupportRequest(TsteModel):
@@ -58,6 +66,14 @@ class RunSupportRequest(TsteModel):
     purpose: SupportPurpose | None = None
     needed_by: date | None = None
     withdrawn_at: datetime | None = None
+    # ADR-024: where it stands now, the slot it asks for, and the revision to send back.
+    state: RequestState = RequestState.PENDING
+    revision: int = 1
+    revoked_at: datetime | None = None
+    slot: SupportSlot | None = None
+    slot_confirmed_at: datetime | None = None
+    answer_by: datetime | None = None
+    valid_until: datetime | None = None
 
 
 class MyRole(TsteModel):

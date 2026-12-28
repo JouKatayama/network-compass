@@ -39,7 +39,7 @@ Proposed (not yet approved):
 
 - ADR-023 Team-shared records, one kind at a time (Team Agreement, team work issues, Re:Align follow-up, rule change proposals and trial outcomes) — **Proposed (2026-12-22); nothing built; recommended place is a new `app/teamwork/` context using only a narrow TCI membership port; Claude is not the approver**
 
-- ADR-024 Week review coordination (review cycles), support tied to time slots, and the person's own revocation of an acceptance (v10 M01–M03, M06–M08) — **Proposed (2026-12-28); only the pure functions in `app/tste/domain/review_week.py` exist (no storage, API, screen or flag); the meaning of an independent review (Appendix C) is left to a business decision; Claude is not the approver**
-- ADR-025 Keep S4 and S5 candidates from being lost to the S1–S3 narrowing (v10 M05; would partially supersede ADR-013) — **Proposed (2026-12-28); code unchanged; Claude is not the approver**
+- ADR-024 Week review coordination (review cycles), support tied to time slots, and the person's own revocation of an acceptance (v10 M01–M03, M06–M08) — **Proposed (2026-12-28); the owner approved the recommended options on 2026-12-28 and they are implemented behind `NETWORK_COMPASS_TSTE_REVIEW_CYCLES` (off by default; the revoke endpoint is outside it); Q-7 (independent review) stays as built until the business confirms; Claude is not the approver**
+- ADR-025 Keep S4 and S5 candidates from being lost to the S1–S3 narrowing (v10 M05; would partially supersede ADR-013) — **Proposed (2026-12-28); the owner approved option b on 2026-12-28 and it is implemented (search version tste-search-2; S1–S3 unchanged); Claude is not the approver**
 
 Any conflicting architectural change requires a new ADR proposal.

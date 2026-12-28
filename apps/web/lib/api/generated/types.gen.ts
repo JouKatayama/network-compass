@@ -28,6 +28,8 @@ export type Action =
   | "view_support_requests"
   | "edit_role_card"
   | "view_kpi"
+  | "view_review_cycle"
+  | "manage_review_cycle"
   | "manage_identity_links";
 
 /**
@@ -84,6 +86,14 @@ export type AdjustmentCandidate = {
  * AnswerInput
  */
 export type AnswerInput = {
+  /**
+   * Confirmslot
+   */
+  confirmSlot?: boolean;
+  /**
+   * Expectedrevision
+   */
+  expectedRevision?: number | null;
   response: AnswerResponse;
 };
 
@@ -1149,6 +1159,10 @@ export type IncomingListResponse = {
 export type IncomingRequest = {
   acceptanceStatus: AcceptanceStatus;
   /**
+   * Answerby
+   */
+  answerBy?: string | null;
+  /**
    * Answeredat
    */
   answeredAt: string | null;
@@ -1179,6 +1193,14 @@ export type IncomingRequest = {
   requestId: string;
   requestedByRole: TsteRole;
   /**
+   * Revision
+   */
+  revision?: number;
+  /**
+   * Revokedat
+   */
+  revokedAt?: string | null;
+  /**
    * Roleid
    */
   roleId: string;
@@ -1186,6 +1208,16 @@ export type IncomingRequest = {
    * Roletitle
    */
   roleTitle: string;
+  slot?: SupportSlot | null;
+  /**
+   * Slotconfirmedat
+   */
+  slotConfirmedAt?: string | null;
+  state?: RequestState;
+  /**
+   * Validuntil
+   */
+  validUntil?: string | null;
   /**
    * Withdrawnat
    */
@@ -1947,6 +1979,10 @@ export type OfferLabel = {
  */
 export type OfferRequest = {
   /**
+   * Allowreviewslots
+   */
+  allowReviewSlots?: boolean;
+  /**
    * Datasetid
    */
   datasetId: string;
@@ -2292,7 +2328,11 @@ export type ProjectOverview = {
  * Purpose limitation (HC-T6): data is usable only for a declared purpose.
  */
 export type Purpose =
-  "scenario_comparison" | "role_matching" | "growth_support" | "expert_support";
+  | "scenario_comparison"
+  | "role_matching"
+  | "growth_support"
+  | "expert_support"
+  | "review_coordination";
 
 /**
  * PurposeChange
@@ -2683,6 +2723,14 @@ export type ReplanImpact = {
 };
 
 /**
+ * RequestState
+ *
+ * Where a request stands now. Derived when read, never stored (ADR-024 Q-5).
+ */
+export type RequestState =
+  "pending" | "accepted" | "declined" | "withdrawn" | "revoked" | "expired";
+
+/**
  * ResilienceMetrics
  *
  * S5: how much of the team can be covered if one person is away.
@@ -2700,6 +2748,16 @@ export type ResilienceMetrics = {
    * Singlepointsoffailure
    */
   singlePointsOfFailure: number;
+};
+
+/**
+ * RevokeInput
+ */
+export type RevokeInput = {
+  /**
+   * Expectedrevision
+   */
+  expectedRevision?: number | null;
 };
 
 /**
@@ -2983,6 +3041,10 @@ export type RunRequestsResponse = {
 export type RunSupportRequest = {
   acceptanceStatus: AcceptanceStatus;
   /**
+   * Answerby
+   */
+  answerBy?: string | null;
+  /**
    * Answeredat
    */
   answeredAt: string | null;
@@ -3012,6 +3074,14 @@ export type RunSupportRequest = {
    */
   requestId: string;
   /**
+   * Revision
+   */
+  revision?: number;
+  /**
+   * Revokedat
+   */
+  revokedAt?: string | null;
+  /**
    * Roleid
    */
   roleId: string;
@@ -3019,6 +3089,16 @@ export type RunSupportRequest = {
    * Roletitle
    */
   roleTitle: string;
+  slot?: SupportSlot | null;
+  /**
+   * Slotconfirmedat
+   */
+  slotConfirmedAt?: string | null;
+  state?: RequestState;
+  /**
+   * Validuntil
+   */
+  validUntil?: string | null;
   /**
    * Withdrawnat
    */
@@ -3404,6 +3484,10 @@ export type SupportRequest = {
    */
   hoursPerWeek: number;
   /**
+   * Isdraft
+   */
+  isDraft?: boolean;
+  /**
    * Offerid
    */
   offerId: string;
@@ -3422,6 +3506,10 @@ export type SupportRequest = {
  */
 export type SupportRequestInput = {
   /**
+   * Answerby
+   */
+  answerBy?: string | null;
+  /**
    * Hoursperweek
    */
   hoursPerWeek: number;
@@ -3438,6 +3526,35 @@ export type SupportRequestInput = {
    * Roleid
    */
   roleId: string;
+  slot?: SupportSlot | null;
+  /**
+   * Validuntil
+   */
+  validUntil?: string | null;
+};
+
+/**
+ * SupportSlot
+ *
+ * The exact time a request asks for, in one part of a review cycle (ADR-024 Q-4).
+ */
+export type SupportSlot = {
+  /**
+   * Cycleid
+   */
+  cycleId: string;
+  /**
+   * Minutes
+   */
+  minutes: number;
+  /**
+   * Partid
+   */
+  partId: string;
+  /**
+   * Start
+   */
+  start: string;
 };
 
 /**
@@ -5634,6 +5751,12 @@ export type AnswerSupportRequestApiV1TsteMeSupportRequestsRequestIdAnswerPostDat
     body: AnswerInput;
     headers?: {
       /**
+       * Idempotency-Key
+       *
+       * Optional retry key. The same key and body return the first result.
+       */
+      "Idempotency-Key"?: string | null;
+      /**
        * X-Tste-Role
        *
        * Demo role switch: pl, staffing, member, tno_hr or admin.
@@ -5677,6 +5800,64 @@ export type AnswerSupportRequestApiV1TsteMeSupportRequestsRequestIdAnswerPostRes
 
 export type AnswerSupportRequestApiV1TsteMeSupportRequestsRequestIdAnswerPostResponse =
   AnswerSupportRequestApiV1TsteMeSupportRequestsRequestIdAnswerPostResponses[keyof AnswerSupportRequestApiV1TsteMeSupportRequestsRequestIdAnswerPostResponses];
+
+export type RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostData =
+  {
+    /**
+     * Request
+     */
+    body?: RevokeInput | null;
+    headers?: {
+      /**
+       * Idempotency-Key
+       *
+       * Optional retry key. The same key and body return the first result.
+       */
+      "Idempotency-Key"?: string | null;
+      /**
+       * X-Tste-Role
+       *
+       * Demo role switch: pl, staffing, member, tno_hr or admin.
+       */
+      "X-TSTE-Role"?: string | null;
+      /**
+       * X-Tste-Actor
+       *
+       * Optional pseudonymous actor id.
+       */
+      "X-TSTE-Actor"?: string | null;
+    };
+    path: {
+      /**
+       * Request Id
+       */
+      request_id: string;
+    };
+    query?: never;
+    url: "/api/v1/tste/me/support-requests/{request_id}/revoke";
+  };
+
+export type RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostErrors =
+  {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+  };
+
+export type RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostError =
+  RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostErrors[keyof RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostErrors];
+
+export type RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostResponses =
+  {
+    /**
+     * Successful Response
+     */
+    200: IncomingRequest;
+  };
+
+export type RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostResponse =
+  RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostResponses[keyof RevokeSupportRequestApiV1TsteMeSupportRequestsRequestIdRevokePostResponses];
 
 export type GetScenarioRunApiV1TsteScenariosRunIdGetData = {
   body?: never;
@@ -6010,6 +6191,12 @@ export type RunSupportRequestsApiV1TsteScenariosRunIdSupportRequestsGetResponse 
 export type SendSupportRequestApiV1TsteScenariosRunIdSupportRequestsPostData = {
   body: SupportRequestInput;
   headers?: {
+    /**
+     * Idempotency-Key
+     *
+     * Optional retry key. The same key and body return the first result.
+     */
+    "Idempotency-Key"?: string | null;
     /**
      * X-Tste-Role
      *

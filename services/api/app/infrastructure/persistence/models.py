@@ -633,6 +633,42 @@ class TsteSupportRequestRecord(Base):
     dataset_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     payload: Mapped[str] = mapped_column(Text, nullable=False)
+    # Compared on every write, so a change based on an older read never wins (ADR-024 Q-5).
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+
+
+class TsteIdempotencyRecord(Base):
+    """A write that was done under a retry key (ADR-024 Q-5). Codes and hashes only.
+
+    The key is hashed with who sent it and what they did, so one caller's key never matches
+    another's. The body is kept only as a hash, to tell a true retry from a different request.
+    """
+
+    __tablename__ = "tste_idempotency_keys"
+
+    key_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    operation: Mapped[str] = mapped_column(String(40), nullable=False)
+    body_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    target_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+
+
+class TsteReviewCycleRecord(Base):
+    """One version of a review cycle's fixed scope (ADR-024 Q-2). Appended, never changed."""
+
+    __tablename__ = "tste_review_cycles"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "cycle_id", "version", name="uq_tste_review_cycles_version"),
+    )
+
+    record_key: Mapped[str] = mapped_column(String(160), primary_key=True)
+    dataset_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    cycle_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
 
 
 class DfiRequestRecord(Base):

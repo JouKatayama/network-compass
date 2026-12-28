@@ -114,6 +114,8 @@ export interface SupportRequest {
   roleId: string;
   hoursPerWeek: number;
   acceptanceStatus: AcceptanceStatus;
+  /** Drafted by the engine for a plan and never sent (ADR-024). Read this, not the id. */
+  isDraft?: boolean;
 }
 
 export interface ConstraintResult {
@@ -575,6 +577,9 @@ export function tsteErrorText(error: unknown, fallback: string): string {
       return "必須条件を満たさない構成のため、推薦として記録できません。";
     }
     if (error.status === 422) return "入力内容を確認してください。";
+    if (error.status === 409) {
+      return "ほかの操作で内容が変わりました。読み込み直してから、もう一度お試しください。";
+    }
     if (error.code === "TSTE_AUTH_NOT_CONFIGURED") {
       return "この環境では本人確認がまだ設定されていないため、チーム設計は使えません。";
     }
@@ -914,6 +919,8 @@ export interface ComplementPlan {
 
 export interface TsteFeatures {
   capabilityGraph: boolean;
+  /** ADR-024: review cycles. The API has its own switch of the same name. */
+  reviewCycles?: boolean;
 }
 
 export async function fetchTsteDatasets(
@@ -1003,12 +1010,113 @@ export async function fetchTsteFeatures(
 ): Promise<TsteFeatures> {
   try {
     const res = await get("/api/tste/features", signal);
-    if (!res.ok) return { capabilityGraph: false };
+    if (!res.ok) return { capabilityGraph: false, reviewCycles: false };
     const body = (await res.json()) as Partial<TsteFeatures>;
-    return { capabilityGraph: body.capabilityGraph === true };
+    return {
+      capabilityGraph: body.capabilityGraph === true,
+      reviewCycles: body.reviewCycles === true,
+    };
   } catch {
-    return { capabilityGraph: false };
+    return { capabilityGraph: false, reviewCycles: false };
   }
+}
+
+// ---- review cycles (ADR-024) ------------------------------------------------------------------
+
+export type CycleReadiness = "covered" | "unknown" | "short";
+export type CycleSearch =
+  "not_run" | "incomplete" | "found" | "infeasible_proven";
+export type CycleStop = "choice_budget" | "handoff_granularity";
+export type CycleReason =
+  | "NO_SLOT_BEFORE_DUE"
+  | "CAPACITY_CONFLICT"
+  | "PENDING_SUPPORT"
+  | "DEPENDENCY_OPEN";
+export type CycleRegistration =
+  "in_scope" | "late_add" | "deferred" | "cancelled";
+export type CycleAdjustment =
+  | "initial"
+  | "late_add"
+  | "deferred"
+  | "cancelled"
+  | "revised_due"
+  | "correction";
+
+/** One deliverable of a review cycle: minutes and reasons only, never a person. */
+export interface CycleItem {
+  itemId: string;
+  registration: CycleRegistration;
+  due: string;
+  revisedDue: string | null;
+  needMin: number;
+  usableMin: number;
+  gapMin: number;
+  gapIfConfirmedMin: number;
+  readiness: CycleReadiness;
+  blockers: CycleReason[];
+}
+
+export interface ReviewCycleView {
+  cycleId: string;
+  revision: number;
+  latestRevision: number;
+  asOf: string;
+  decisionBy: string;
+  zone: string;
+  calendarVersion: string;
+  environment: string;
+  sourceClass: "observed" | "hypothetical";
+  search: CycleSearch;
+  stoppedBecause: CycleStop | null;
+  choicesTried: number;
+  choicesTotal: number;
+  totals: {
+    registered: number;
+    covered: number;
+    unknown: number;
+    short: number;
+  };
+  items: CycleItem[];
+  notInScope: string[];
+  supportConfirmedMin: number;
+  supportUnconfirmedMin: number;
+  history: {
+    version: number;
+    adjustment: CycleAdjustment;
+    createdAt: string;
+  }[];
+}
+
+/** A cycle, or null when there is none by that id (the API does not say more than that). */
+export async function fetchReviewCycle(
+  datasetId: string,
+  cycleId: string,
+  revision?: number,
+  signal?: AbortSignal,
+): Promise<ReviewCycleView | null> {
+  const query = revision ? `?revision=${revision}` : "";
+  const res = await get(
+    `/api/tste/datasets/${encodeURIComponent(datasetId)}/review-cycles/${encodeURIComponent(cycleId)}${query}`,
+    signal,
+  );
+  if (res.status === 404) {
+    const failed = await failure(res, "fetch review cycle");
+    if (failed.code === "TSTE_REVIEW_CYCLE_NOT_FOUND") return null;
+    throw failed;
+  }
+  return readJson<ReviewCycleView>(res, "fetch review cycle");
+}
+
+export function createReviewCycle(
+  datasetId: string,
+  body: Record<string, unknown>,
+): Promise<ReviewCycleView> {
+  return send(
+    "POST",
+    `/api/tste/datasets/${encodeURIComponent(datasetId)}/review-cycles`,
+    body,
+    "create review cycle",
+  );
 }
 
 export async function runTsteScenarios(
@@ -1330,6 +1438,8 @@ export interface OfferForm {
   supportType: SupportType;
   maxHoursPerWeek: number;
   expiresAt: string | null;
+  /** Off unless the person turns it on: time may then be asked for in a review cycle. */
+  allowReviewSlots?: boolean;
 }
 
 /** What a support request is for (UI-27). A fixed list: there is no free text. */
@@ -1351,6 +1461,26 @@ export interface IncomingRequest {
   neededBy?: string | null;
   /** Set when the sender took the request back. It can no longer be answered. */
   withdrawnAt?: string | null;
+  /** ADR-024: where it stands now, derived by the API when read. */
+  state?: RequestState;
+  revision?: number;
+  revokedAt?: string | null;
+  slot?: SupportSlot | null;
+  slotConfirmedAt?: string | null;
+  answerBy?: string | null;
+  validUntil?: string | null;
+}
+
+/** Where a support request stands now (ADR-024). */
+export type RequestState =
+  "pending" | "accepted" | "declined" | "withdrawn" | "revoked" | "expired";
+
+/** The exact time a request asks for in one part of a review cycle (ADR-024). */
+export interface SupportSlot {
+  cycleId: string;
+  partId: string;
+  start: string;
+  minutes: number;
 }
 
 export interface RunSupportRequest {
@@ -1366,6 +1496,11 @@ export interface RunSupportRequest {
   purpose?: SupportPurpose | null;
   neededBy?: string | null;
   withdrawnAt?: string | null;
+  state?: RequestState;
+  revision?: number;
+  revokedAt?: string | null;
+  slot?: SupportSlot | null;
+  slotConfirmedAt?: string | null;
 }
 
 export interface MyDecision {
@@ -1473,12 +1608,32 @@ export async function fetchMyRequests(
 export function answerMyRequest(
   requestId: string,
   response: "accept" | "decline",
+  options: { confirmSlot?: boolean; expectedRevision?: number } = {},
 ): Promise<IncomingRequest> {
   return send(
     "POST",
     `/api/tste/me/support-requests/${encodeURIComponent(requestId)}/answer`,
-    { response },
+    {
+      response,
+      ...(options.confirmSlot ? { confirmSlot: true } : {}),
+      ...(options.expectedRevision
+        ? { expectedRevision: options.expectedRevision }
+        : {}),
+    },
     "answer request",
+  );
+}
+
+/** The person takes back their own acceptance (ADR-024). Released once; kept for the trail. */
+export function revokeMyRequest(
+  requestId: string,
+  expectedRevision?: number,
+): Promise<IncomingRequest> {
+  return send(
+    "POST",
+    `/api/tste/me/support-requests/${encodeURIComponent(requestId)}/revoke`,
+    expectedRevision ? { expectedRevision } : {},
+    "revoke acceptance",
   );
 }
 

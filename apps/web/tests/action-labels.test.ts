@@ -12,6 +12,7 @@ const ALL_ACTIONS: Record<Action, true> = {
   export_data: true,
   manage_identity_links: true,
   manage_own_inputs: true,
+  manage_review_cycle: true,
   record_decision: true,
   request_support: true,
   run_scenarios: true,
@@ -20,6 +21,7 @@ const ALL_ACTIONS: Record<Action, true> = {
   view_decisions: true,
   view_kpi: true,
   view_project: true,
+  view_review_cycle: true,
   view_run: true,
   view_support_requests: true,
 };

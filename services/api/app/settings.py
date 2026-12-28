@@ -90,6 +90,8 @@ class ApiSettings:
     tste_v3_scenarios: bool = False
     # ADR-015: the Capability Graph route exists only when this is on.
     tste_capability_graph: bool = False
+    # ADR-024: review cycles (routes, and time slots on support requests) only when this is on.
+    tste_review_cycles: bool = False
     # ADR-018: the DFI routes exist only when this is on.
     dfi: bool = False
     # ADR-018: the process analysis is a separate switch, off by default.
@@ -189,6 +191,10 @@ class ApiSettings:
             .lower()
             in ("1", "true", "yes", "on"),
             tste_capability_graph=os.environ.get("NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH", "")
+            .strip()
+            .lower()
+            in ("1", "true", "yes", "on"),
+            tste_review_cycles=os.environ.get("NETWORK_COMPASS_TSTE_REVIEW_CYCLES", "")
             .strip()
             .lower()
             in ("1", "true", "yes", "on"),
