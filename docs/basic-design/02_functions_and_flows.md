@@ -914,4 +914,4 @@ stateDiagram-v2
 | OIDC のメンバーが判断の確認をできない見込み（本人の枠の照合が仮名と人の ID で違う） | TSTE-09 | [03 §13](../detailed-design/03_tste_backend.md) |
 | KPI の承諾の割合に、承諾後に取り消した依頼が入る | TSTE-14 | [03 §13](../detailed-design/03_tste_backend.md) |
 | おすすめの参画直後の期間（31 日目まで）と 30 日計画の窓（30 日目まで）が 1 日ずれる | TCI-02・TCI-05 | [04 §2.12](../detailed-design/04_dfi_tci_journal_growth_backend.md) |
-| 本番モードの Web で、TSTE の書き出しだけが本人なしで中継される | TSTE-13 | [05 §11](../detailed-design/05_web_foundation.md) |
+| 本番モードの Web で、TSTE の書き出しだけが本人なしで中継される（2026-12-28 に解消） | TSTE-13 | [05 §11](../detailed-design/05_web_foundation.md) |

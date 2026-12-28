@@ -223,7 +223,7 @@ export function proxyXxx(request: Request, path: string, init?: RequestInit): Pr
 
 | ファイル | 関数 | 追加の関数 |
 |---|---|---|
-| `lib/server/tste-proxy.ts:14-27` | `proxyTste` | `tsteHeaders(request)`（`:10-12`）: `identityHeaders(request,"tste") ?? {}`。書き出しルートだけが使う |
+| `lib/server/tste-proxy.ts:10-23` | `proxyTste` | なし（書き出しルートだけが使っていた `tsteHeaders` は 2026-12-28 に削除） |
 | `lib/server/dfi-proxy.ts:14-27` | `proxyDfi` | `dfiHeaders(request)`（`:10-12`）: 同じ形。どこからも使われていない |
 | `lib/server/tci-proxy.ts:10-23` | `proxyTci` | なし |
 | `lib/server/journal-proxy.ts:10-23` | `proxyJournal` | なし |
@@ -449,7 +449,7 @@ ID のパスパラメータはどれも `encodeURIComponent` してから組み�
 このルートだけは `proxyNetworkCompassApi` を使わず、自前で `fetch` します（`app/api/tste/datasets/[datasetId]/export/route.ts:11-46`）。
 
 - `format` の既定は `"json"`。`json`、`roles_csv`、`evidence_csv` 以外は `400 {"error":{"code":"TSTE_EXPORT_FORMAT_INVALID"}}`（`:8`、`:16-22`）。
-- 本人ヘッダは `tsteHeaders(request)`（`identityHeaders ?? {}`）。demo かつ本番でも 401 にならず、ヘッダ無しで転送します。
+- 本人ヘッダは `identityHeaders(request, "tste")`。`null`（demo かつ本番）なら `refusedInProduction()`（401 `AUTH_NOT_CONFIGURED`）を返し、転送しません（`:20-21`、2026-12-28 に他の TSTE ルートと揃えた）。
 - 上流の `content-type` と `content-disposition` だけを引き継ぎ、本文は `text()` で読んで返します（ファイル名を保つため）。
 - `fetch` の例外は `502 {"error":{"code":"NETWORK_UNAVAILABLE"}}`（`message`・`requestId` は無し）。
 - GET なので Origin 確認は元から不要です。
@@ -1209,7 +1209,7 @@ E2E（リポジトリ直下の `tests/e2e/shell-smoke.spec.ts`、Playwright、13
 1. **TSTE の catch-all にメソッドの許可が無い**: `app/api/tste/[...path]/route.ts:8-15` はパスだけを見るので、例えば `PUT /api/tste/me/activity` や `POST /api/tste/me/profile` も FastAPI に転送されます。ほかの文脈の catch-all はメソッドとパスの組で判定しています。
 2. **TSTE の監査ルートだけ limit を検査しない**: `app/api/tste/audit/route.ts:6-9` は任意の文字列を `encodeURIComponent` して渡します。tci/journal/growth は `auditTarget`（1〜200）を使います。
 3. **DFI の監査に専用ルートが無い**: catch-all の `^audit$` で通り、クエリ文字列は無検査でそのまま転送されます（`app/api/dfi/[...path]/route.ts:24`、`:38`）。UI-35 の「limit だけを通す」方針と揃っていません。
-4. **書き出しルートは本番の demo でも拒否しない**: `tsteHeaders` は `identityHeaders ?? {}` なので、ほかの TSTE ルートが 401 `AUTH_NOT_CONFIGURED` を返す条件でも、ヘッダ無しで FastAPI に転送します（`lib/server/tste-proxy.ts:10-12`、`app/api/tste/datasets/[datasetId]/export/route.ts:29`）。最終判断は API 側ですが、BFF の振る舞いが揃っていません。
+4. **（2026-12-28 に解消）書き出しルートは本番の demo でも拒否しなかった**: `tsteHeaders` は `identityHeaders ?? {}` なので、ほかの TSTE ルートが 401 `AUTH_NOT_CONFIGURED` を返す条件でも、ヘッダ無しで FastAPI に転送します（`lib/server/tste-proxy.ts:10-12`、`app/api/tste/datasets/[datasetId]/export/route.ts:29`）。最終判断は API 側ですが、BFF の振る舞いが揃っていません。
 5. **ログインの有効化が TSTE と DFI だけを見る**: `loginConfig` は `tste` か `dfi` が oidc のときだけ設定を返します（`lib/server/oidc-login.ts:60-62`）。TCI・Journal・Growth だけを oidc にした環境ではログインボタンが出ず、セッションを作れません。
 6. **`dfiHeaders` が使われていない**: `lib/server/dfi-proxy.ts:10-12`。
 7. **使われていない BFF ルートと関数**: `/api/me`（`app/api/me/route.ts`）はクライアントから呼ばれません（`fetchMe` は `/api/people/me`）。`fetchLocations`・`/api/locations`、`recordCollaborationOutcome`・`/api/collaboration-outcomes` も画面から呼ばれていません（`/project` は転送のみになった）。

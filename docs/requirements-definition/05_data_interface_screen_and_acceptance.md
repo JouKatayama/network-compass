@@ -447,9 +447,9 @@
 | 要件 | ブラウザは同じオリジンの `/api/**`（59 本）だけを呼び、API を直接呼ばない。文脈の口は、明示した経路とメソッドだけを通し、それ以外は 404。入力（クエリ・ID の形・`limit`・書き出しの `format`）を BFF でも絞る。キャッシュしない。本番では開発用の診断の口を 404 にする |
 | 優先度 | 必須 |
 | 充足状況 | 一部 |
-| 受入基準 | 許可外の経路・メソッドが 404（AT-013）。**TSTE の書き出しの中継が、他の TSTE の経路と同じく本人を付けて送る**（今は本番の Web でも本人なしで送る。不具合）。TSTE の許可リスト・監査・書き出しの中継に試験がある |
+| 受入基準 | 許可外の経路・メソッドが 404（AT-013）。**TSTE の書き出しの中継が、他の TSTE の経路と同じく本人を付けて送る**（2026-12-28 に直した）。TSTE の許可リスト・監査・書き出しの中継に試験がある |
 | 根拠 | [基本設計 05 §1.2・§4](../basic-design/05_interfaces.md)、[基本設計 06 §9 #4](../basic-design/06_non_functional.md)、[詳細設計 05 §3](../detailed-design/05_web_foundation.md) |
-| 試験 | Web の単体試験（中継の一部）。TSTE の許可リストそのもの・`/api/tste/audit`・書き出しのルートは無し |
+| 試験 | Web の単体試験（中継の一部）。TSTE の許可リストそのもの・`/api/tste/audit` は無し（書き出しのルートは `apps/web/tests/tste-export-route.test.ts`） |
 
 #### IFR-09 書き込みは Origin を確かめる（CSRF）
 
@@ -739,7 +739,7 @@
 | SC-TSTE-02 | `/tste/replanning` | （UI-06） | 再計画（What-if） | — | 充足 | — |
 | SC-TSTE-03 | `/tste/capacity` | UI-29 | 稼働の見通し | — | 充足 | — |
 | SC-TSTE-04 | `/tste/decisions` | （UI-06） | 決裁（Decision Log） | — | 一部 | OIDC の member が自分の枠と照合できない見込み（[基本設計 05 §5.1 #4](../basic-design/05_interfaces.md)） |
-| SC-TSTE-05 | `/tste/projects` | （UI-06） | Project & Role Studio | — | 一部 | 書き出しの中継が本人なしで送る（IFR-08） |
+| SC-TSTE-05 | `/tste/projects` | （UI-06） | Project & Role Studio | — | 充足 | 書き出しの中継は 2026-12-28 に直した（IFR-08） |
 | SC-TSTE-06 | `/tste/overview` | （UI-06） | Executive Overview | — | 充足 | — |
 | SC-TSTE-07 | `/tste/me` | （UI-06）・UI-27 | 自分の希望 | — | 充足 | — |
 | SC-TSTE-08 | `/tste/audit` | （UI-35） | 監査ログ | — | 充足 | — |
@@ -925,7 +925,7 @@
 | N-13 | 本人専用の文脈の監査で、API が `actor_id`（仮名）を返す。画面と同じく API でも伏せるか | Privacy | DTR-08 | 判断待ち |
 | N-14 | 保存期間の削除と関係の全件の再計算を、いつ・誰が定期に流すか | 運用の責任者（DEC-10 の基盤の決定と一緒に） | MOR-04 | 未決 |
 
-注: 次のものは判断ではなく**直すべき不具合**と基本設計で判断されており、この一覧に入れていません。DTR-20（メンタリングの CHECK 制約）、IFR-08（TSTE の書き出しの中継）、IFR-09（Origin の未コミットの修正）。
+注: 次のものは判断ではなく**直すべき不具合**と基本設計で判断されており、この一覧に入れていません。DTR-20（メンタリングの CHECK 制約）、IFR-08（TSTE の書き出しの中継。2026-12-28 に直した）、IFR-09（Origin の未コミットの修正）。
 
 ---
 

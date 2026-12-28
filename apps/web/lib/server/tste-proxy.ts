@@ -7,10 +7,6 @@ import {
   refusedInProduction,
 } from "./identity-forward";
 
-export function tsteHeaders(request: Request): Record<string, string> {
-  return identityHeaders(request, "tste") ?? {};
-}
-
 export function proxyTste(
   request: Request,
   path: string,

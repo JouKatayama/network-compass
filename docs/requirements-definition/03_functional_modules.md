@@ -328,7 +328,7 @@ TSTE の不変条件（HC-T1〜T7）は、関係する機能の要件の中に�
 | FR-TSTE-13.2 | 書き出しに本人の希望（Will・Career・Stretch）を含めない（HC-T6） | Must | 充足 | JSON の preferences が空 | DD03 §6.13、`scenario_service.py:117-121` | `test_api.py::test_export_never_includes_person_preferences` |
 | FR-TSTE-13.3 | 資産は再利用が許可されたもの（USABLE）だけを書き出す | Must | 充足 | BLOCKED の資産が JSON に無い | DD03 §6.13 | `test_assets.py` |
 | FR-TSTE-13.4 | 人の ID を含む根拠の CSV を取れるのは PL・Staffing だけで、書き出しを形式つきで監査に残す（HC-T7） | Must | 充足 | tno_hr の書き出しが 403、監査に `format:evidence_csv` | DD03 §2.2 #5 | `test_decisions.py::test_runs_views_and_exports_are_audited` |
-| FR-TSTE-13.5 | 本番の Web では、書き出しも他の TSTE の経路と同じく本人の確認を通さずに中継しない | Must | 未充足 | 書き出しのルートだけが自前で中継し、demo かつ本番でも 401 にせず本人ヘッダーなしで API へ送る（API 側で 401 になる） | [基本設計 02 §5.3](../basic-design/02_functions_and_flows.md)、[DD05 §3.4](../detailed-design/05_web_foundation.md)、`app/api/tste/datasets/[datasetId]/export/route.ts:11-46` | なし |
+| FR-TSTE-13.5 | 本番の Web では、書き出しも他の TSTE の経路と同じく本人の確認を通さずに中継しない | Must | 充足 | 2026-12-28 に直した。本番で本人の方式が無ければ 401 `AUTH_NOT_CONFIGURED` を返し、API に送らない（`apps/web/tests/tste-export-route.test.ts`） | [基本設計 02 §5.3](../basic-design/02_functions_and_flows.md)、[DD05 §3.4](../detailed-design/05_web_foundation.md)、`app/api/tste/datasets/[datasetId]/export/route.ts:11-46` | なし |
 | FR-TSTE-13.6 | 書き出しの応答は形式に合う Content-Type とファイル名（`{dataset_id}.json` など）を付ける | Could | 充足 | Content-Disposition が付く | DD03 #5 | `test_api.py` |
 
 ### TSTE-14 Executive Overview（KPI）
@@ -865,6 +865,6 @@ TCI 全体の要件: 見えるのは自分が参加している案件だけ。�
 
 ### 5.1 読み方の注意
 
-- Must の要件で「未充足」「一部」のもの（FR-DFI-02.4 L1 が止まる、FR-TSTE-09.6 OIDC のメンバーの確認、FR-TSTE-13.5 本番の書き出しの中継、FR-TCI-02.1 参画直後の 1 日のずれ）は、実データや本番の前に直すか、要件を変える判断が要る。
+- Must の要件で「未充足」「一部」のもの（FR-DFI-02.4 L1 が止まる、FR-TSTE-09.6 OIDC のメンバーの確認、FR-TCI-02.1 参画直後の 1 日のずれ）は、実データや本番の前に直すか、要件を変える判断が要る。
 - 「承認待ち」は、承認者（Claude ではない）の判断を待つもの。承認が出ても、ここに書いた要件は承認の内容に合わせて見直す。
 - 不変条件（HC-T1〜T7、DFI の L4 と自動承認の禁止、本人専用の記録の管理者からの遮断）に関わる要件は、すべて「充足」。ただし FR-TSTE-02.18（禁止語の試験の対象範囲）が「一部」なので、試験で守られている範囲はその分狭い。
