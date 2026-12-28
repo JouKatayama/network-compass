@@ -473,9 +473,28 @@ class PersonalService:
         if slot.part_id not in parts:
             raise ValueError(f"no open part {slot.part_id} in that review cycle")
 
-    def withdraw_request(self, run_id: str, request_id: str, actor: Actor) -> RunSupportRequest:
+    def withdraw_request(
+        self,
+        run_id: str,
+        request_id: str,
+        actor: Actor,
+        expected_revision: int | None = None,
+        *,
+        retry_key: str | None = None,
+    ) -> RunSupportRequest:
         """The person who sent a request takes it back (UI-27). Kept for the trail; the hours it
-        held are released and a new request for the same role and expert may be sent."""
+        held are released and a new request for the same role and expert may be sent.
+
+        With a retry key, sending the same withdrawal again returns the first answer instead of
+        "already withdrawn"; with the revision read, a change made since is refused (ADR-024 Q-5).
+        """
+        sender = f"{actor.role.value}:{actor.actor_id or ''}"
+        receipt, done = self._retry(
+            sender,
+            "withdraw",
+            retry_key,
+            {"run": run_id, "id": request_id, "rev": expected_revision},
+        )
         stored = self._store.get_request(request_id)
         # The sender is the same actor in the same role. A verified identity always carries an id;
         # a demo PL without one is matched by role alone, which is all the demo claim proves.
@@ -485,14 +504,17 @@ class PersonalService:
             or (stored.requested_by_id, stored.requested_by_role) != (actor.actor_id, actor.role)
         ):
             raise UnknownRequestError(request_id)
+        stored_run = self._scenarios.get_run(run_id)
+        _, dataset, _ = self._scenarios.current_dataset(stored_run.dataset_id)
+        if done is not None:
+            return self._run_view(dataset, stored)
+        self._check_revision(stored, expected_revision)
         if stored.withdrawn_at is not None:
             raise ValueError("this request has already been withdrawn")
         if stored.request.acceptance_status is AcceptanceStatus.DECLINED:
             raise ValueError("a declined request cannot be withdrawn")
-        stored_run = self._scenarios.get_run(run_id)
-        _, dataset, _ = self._scenarios.current_dataset(stored_run.dataset_id)
         withdrawn = self._next(stored, withdrawn_at=self._now())
-        self._store.save_request(withdrawn)
+        self._store.save_request(withdrawn, self._stamp(receipt, request_id))
         return self._run_view(dataset, withdrawn)
 
     def _run_view(self, dataset: TsteDataset, stored: StoredSupportRequest) -> RunSupportRequest:

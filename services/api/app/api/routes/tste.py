@@ -74,6 +74,7 @@ from app.tste.domain.personal import (
     RevokeInput,
     StaleWriteError,
     SupportRequestInput,
+    WithdrawInput,
 )
 from app.tste.domain.role_cards import RoleCardInput
 
@@ -764,7 +765,12 @@ def send_support_request(
     response_model=RunSupportRequest,
 )
 def withdraw_support_request(
-    run_id: str, request_id: str, personal: Personal, gate: Gate
+    run_id: str,
+    request_id: str,
+    personal: Personal,
+    gate: Gate,
+    request: Annotated[WithdrawInput | None, Body()] = None,
+    retry_key: RetryKey = None,
 ) -> RunSupportRequest:
     """Only the person who sent the request may take it back; to anyone else it does not exist."""
     allow(
@@ -775,6 +781,12 @@ def withdraw_support_request(
         detail="withdraw_request",
     )
     try:
-        return personal.withdraw_request(run_id, request_id, gate.actor)
+        return personal.withdraw_request(
+            run_id,
+            request_id,
+            gate.actor,
+            request.expected_revision if request else None,
+            retry_key=retry_key,
+        )
     except OWN_ERRORS as error:
         raise own_data_errors(error) from None

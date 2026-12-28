@@ -1683,11 +1683,13 @@ export function sendSupportRequest(
 export function withdrawSupportRequest(
   runId: string,
   requestId: string,
+  expectedRevision?: number,
 ): Promise<RunSupportRequest> {
   return send(
     "POST",
     `/api/tste/scenarios/${encodeURIComponent(runId)}/support-requests/${encodeURIComponent(requestId)}/withdraw`,
-    {},
+    // With the revision read, an answer that arrived since is not overwritten (409).
+    expectedRevision ? { expectedRevision } : {},
     "withdraw support request",
   );
 }

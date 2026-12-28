@@ -3759,6 +3759,19 @@ export type WeekLoad = {
 };
 
 /**
+ * WithdrawInput
+ *
+ * The sender takes a request back. With the revision they read, a change made since is
+ * refused (409) rather than silently overwritten (ADR-024 Q-5).
+ */
+export type WithdrawInput = {
+  /**
+   * Expectedrevision
+   */
+  expectedRevision?: number | null;
+};
+
+/**
  * WorkContextAction
  */
 export type WorkContextAction = {
@@ -6244,8 +6257,17 @@ export type SendSupportRequestApiV1TsteScenariosRunIdSupportRequestsPostResponse
 
 export type WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostData =
   {
-    body?: never;
+    /**
+     * Request
+     */
+    body?: WithdrawInput | null;
     headers?: {
+      /**
+       * Idempotency-Key
+       *
+       * Optional retry key. The same key and body return the first result.
+       */
+      "Idempotency-Key"?: string | null;
       /**
        * X-Tste-Role
        *

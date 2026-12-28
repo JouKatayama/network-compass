@@ -595,6 +595,42 @@ def test_a_retried_answer_returns_the_first_result(on: TestClient) -> None:
     assert first.json() == again.json()
 
 
+def withdraw(c: TestClient, run: str, request_id: str, key: str | None = None, **body: Any) -> Any:
+    headers = role("pl")
+    if key:
+        headers["Idempotency-Key"] = key
+    return c.post(
+        f"{BASE}/scenarios/{run}/support-requests/{request_id}/withdraw",
+        json=body or None,
+        headers=headers,
+    )
+
+
+def test_a_withdrawal_after_the_expert_answered_is_refused_as_stale(off: TestClient) -> None:
+    # Outside the switch too: withdrawing is an existing action (UI-27).
+    run = run_id(off)
+    request_id = ask(off, run).json()["requestId"]
+    answer(off, request_id)  # the expert answers after the sender read revision 1
+    stale = withdraw(off, run, request_id, expectedRevision=1)
+    assert (stale.status_code, stale.json()["error"]["code"]) == (409, "TSTE_STALE_REVISION")
+    done = withdraw(off, run, request_id, expectedRevision=2)
+    assert done.status_code == 200, done.text
+    assert (done.json()["state"], done.json()["revision"]) == ("withdrawn", 3)
+
+
+def test_a_retried_withdrawal_returns_the_first_result(off: TestClient) -> None:
+    run = run_id(off)
+    request_id = ask(off, run).json()["requestId"]
+    first = withdraw(off, run, request_id, key="withdraw-key-0001")
+    again = withdraw(off, run, request_id, key="withdraw-key-0001")
+    assert (first.status_code, again.status_code) == (200, 200)
+    assert first.json() == again.json()
+    # Without the key, a second withdrawal is still refused rather than done twice.
+    assert withdraw(off, run, request_id).status_code == 422
+    other = withdraw(off, run, request_id, key="withdraw-key-0001", expectedRevision=1)
+    assert (other.status_code, other.json()["error"]["code"]) == (409, "TSTE_RETRY_KEY_REUSED")
+
+
 def test_an_answer_after_its_time_is_refused(on: TestClient) -> None:
     past = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
     assert ask(on, run_id(on), answerBy=past).status_code == 422

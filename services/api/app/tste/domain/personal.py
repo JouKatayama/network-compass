@@ -212,6 +212,13 @@ class RevokeInput(TsteModel):
     expected_revision: int | None = Field(default=None, ge=1)
 
 
+class WithdrawInput(TsteModel):
+    """The sender takes a request back. With the revision they read, a change made since is
+    refused (409) rather than silently overwritten (ADR-024 Q-5)."""
+
+    expected_revision: int | None = Field(default=None, ge=1)
+
+
 class StaleWriteError(Exception):
     """The record changed after it was read; the write is refused and nothing is saved."""
 

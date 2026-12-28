@@ -467,6 +467,7 @@ export type {
   UpdateMyOfferApiV1TsteMeSupportOffersOfferIdPutResponses,
   ValidationError,
   WeekLoad,
+  WithdrawInput,
   WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostData,
   WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostError,
   WithdrawSupportRequestApiV1TsteScenariosRunIdSupportRequestsRequestIdWithdrawPostErrors,

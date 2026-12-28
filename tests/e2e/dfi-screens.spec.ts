@@ -256,13 +256,14 @@ test("the inbox and the Brief sit side by side on a wide screen and stack below 
 test("a request filed with a purpose and an impact shows both in its Brief, also after a reload", async ({
   page,
 }) => {
-  const purpose = `E2E 目的 ${Date.now()}`;
-  const impact = `E2E 影響 ${Date.now()}`;
+  // One stamp names this run's request, so a rerun on the same database opens its own.
+  const stamp = Date.now();
+  const question = `E2E: 目的と影響を書いた依頼 ${stamp}`;
+  const purpose = `E2E 目的 ${stamp}`;
+  const impact = `E2E 影響 ${stamp}`;
   await as(page, "member");
   await page.goto("/dfi", { waitUntil: "domcontentloaded" });
-  await page
-    .getByLabel("判断してほしいこと")
-    .fill("E2E: 目的と影響を書いた依頼");
+  await page.getByLabel("判断してほしいこと").fill(question);
   await page.getByLabel("目的", { exact: true }).fill(purpose);
   await page.getByLabel("判断しない場合の影響").fill(impact);
   await page.getByRole("button", { name: "下書きとして作る" }).click();
@@ -273,9 +274,6 @@ test("a request filed with a purpose and an impact shows both in its Brief, also
   await expect(brief.getByText("情報未確認")).toHaveCount(0);
   // It is still there after a reload and a fresh open of the request.
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page
-    .getByRole("button", { name: /E2E: 目的と影響を書いた依頼/ })
-    .first()
-    .click();
+  await page.getByRole("button", { name: new RegExp(question) }).click();
   await expect(page.locator(".dfi-bench-brief")).toContainText(purpose);
 });

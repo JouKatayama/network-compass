@@ -950,9 +950,10 @@ IndicatorId と種別（`kpi.py:48-64`）：
 - 副作用：`tste_support_requests` に PENDING で 1 行。
 
 #### #27 POST `/scenarios/{run_id}/support-requests/{request_id}/withdraw`（`:674-692`）
-- 権限 request_support。本文なし。応答 200 `RunSupportRequest`。
-- エラー：404 `TSTE_REQUEST_NOT_FOUND`（送信者以外・別 run）、422 `TSTE_INVALID_REQUEST`（取り下げ済み、辞退済み）。
-- 副作用：`withdrawn_at` を設定して upsert。
+- 権限 request_support。本文は任意の `WithdrawInput{expectedRevision?}`。ヘッダー `Idempotency-Key` は任意（ADR-024 Q-5）。応答 200 `RunSupportRequest`。
+- エラー：404 `TSTE_REQUEST_NOT_FOUND`（送信者以外・別 run）、409 `TSTE_STALE_REVISION`（読んだ後に回答などで版が進んだ）、409 `TSTE_RETRY_KEY_REUSED`（同じキーで別の内容）、422 `TSTE_INVALID_REQUEST`（取り下げ済み、辞退済み）。
+- 同じキーと同じ内容の再送は、最初の結果を返す（「取り下げ済み」にはしない）。
+- 副作用：`withdrawn_at` を設定し、版を 1 つ進めて保存（版の比較つき）。再送のキーの記録も同じコミットで残す。
 
 #### #28 GET `/capability-graph/diff?fromRunId&fromScenarioId&toRunId&toScenarioId`（`tste_graph.py:31-59`）
 - 4 つとも 1〜64 文字必須。権限 view_run（両 run）。応答 200 `ProjectionDiff`。

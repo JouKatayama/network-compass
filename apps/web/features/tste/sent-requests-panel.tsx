@@ -107,8 +107,8 @@ export function SentRequestsPanel({
 }) {
   const queryClient = useQueryClient();
   const withdraw = useMutation({
-    mutationFn: (requestId: string) =>
-      withdrawSupportRequest(runId ?? "", requestId),
+    mutationFn: (r: RunSupportRequest) =>
+      withdrawSupportRequest(runId ?? "", r.requestId, r.revision),
     onSettled: () =>
       void queryClient.invalidateQueries({
         queryKey: ["tste-run-requests", runId],
@@ -149,7 +149,7 @@ export function SentRequestsPanel({
               {canWithdraw ? (
                 <button
                   disabled={withdraw.isPending}
-                  onClick={() => withdraw.mutate(r.requestId)}
+                  onClick={() => withdraw.mutate(r)}
                   type="button"
                 >
                   取り消す

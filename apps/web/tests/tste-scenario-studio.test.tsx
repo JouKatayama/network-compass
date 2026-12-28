@@ -379,6 +379,7 @@ describe("ScenarioStudio", () => {
           neededBy: "2026-12-01",
           purpose: "review",
           requestId: "req-open",
+          revision: 2,
         },
         { ...base, acceptanceStatus: "declined", requestId: "req-declined" },
         {
@@ -405,6 +406,10 @@ describe("ScenarioStudio", () => {
           String(url).endsWith("/support-requests/req-open/withdraw"),
         );
         expect(call?.[1]?.method).toBe("POST");
+        // The revision read goes along, so an answer that arrived since is not overwritten.
+        expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+          expectedRevision: 2,
+        });
       });
     });
 

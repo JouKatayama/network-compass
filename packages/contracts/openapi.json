@@ -6952,6 +6952,26 @@
         "title": "WeekLoad",
         "type": "object"
       },
+      "WithdrawInput": {
+        "additionalProperties": false,
+        "description": "The sender takes a request back. With the revision they read, a change made since is\nrefused (409) rather than silently overwritten (ADR-024 Q-5).",
+        "properties": {
+          "expectedRevision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedrevision"
+          }
+        },
+        "title": "WithdrawInput",
+        "type": "object"
+      },
       "WorkContextAction": {
         "additionalProperties": false,
         "properties": {
@@ -11482,6 +11502,26 @@
             }
           },
           {
+            "description": "Optional retry key. The same key and body return the first result.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional retry key. The same key and body return the first result.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
             "description": "Demo role switch: pl, staffing, member, tno_hr or admin.",
             "in": "header",
             "name": "X-TSTE-Role",
@@ -11520,6 +11560,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/WithdrawInput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
