@@ -5,6 +5,7 @@ import {
   cloneRun,
   mockFetch,
   renderWithClient,
+  startExploring,
   studioRoutes,
 } from "./tste-helpers";
 
@@ -17,6 +18,7 @@ vi.mock("next/navigation", () => ({
 async function openStudio(run = cloneRun()) {
   const fetchMock = mockFetch(studioRoutes(run));
   const view = renderWithClient(<ScenarioStudio />);
+  await startExploring();
   await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
   return { ...view, fetchMock };
 }
@@ -25,11 +27,30 @@ async function openWithRun() {
   const run = cloneRun();
   mockFetch(studioRoutes(run));
   renderWithClient(<ScenarioStudio />);
+  await startExploring();
   await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
   return { run };
 }
 
 describe("ScenarioStudio", () => {
+  it("makes no run just by opening the page, only when asked", async () => {
+    const fetchMock = mockFetch(studioRoutes(cloneRun()));
+    renderWithClient(<ScenarioStudio />);
+    const start = await screen.findByRole("button", {
+      name: "シナリオを探索する",
+    });
+    const posts = () =>
+      fetchMock.mock.calls.filter(([, init]) => init?.method === "POST");
+    expect(posts()).toHaveLength(0);
+    expect(screen.queryAllByRole("tab")).toHaveLength(0);
+    fireEvent.click(start);
+    await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
+    expect(posts()).toHaveLength(1);
+    expect(
+      screen.queryByRole("button", { name: "シナリオを探索する" }),
+    ).toBeNull();
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
     window.sessionStorage.clear();
@@ -236,6 +257,7 @@ describe("ScenarioStudio", () => {
         ...requestRoutes(sentList),
       });
       renderWithClient(<ScenarioStudio />);
+      await startExploring();
       await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
       return fetchMock;
     }
@@ -264,6 +286,53 @@ describe("ScenarioStudio", () => {
       expect(
         await screen.findByText(/1件の支援依頼を送りました/),
       ).toBeInTheDocument();
+    });
+
+    it("sends nothing while the requests already sent cannot be read", async () => {
+      const fetchMock = mockFetch({
+        ...studioRoutes(cloneRun()),
+        "*/support-requests": (init?: RequestInit) =>
+          init?.method === "POST"
+            ? { requests: [] }
+            : new Response("{}", { status: 500 }),
+      });
+      renderWithClient(<ScenarioStudio />);
+      await startExploring();
+      await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
+      expect(
+        await screen.findByText(
+          /重複を避けるため、読み込めるまで依頼は送れません/,
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /^支援を依頼/ }),
+      ).toBeDisabled();
+      expect(
+        fetchMock.mock.calls.some(
+          ([url, init]) =>
+            String(url).endsWith("/support-requests") &&
+            init?.method === "POST",
+        ),
+      ).toBe(false);
+    });
+
+    it("sends the drafts once even when the button is clicked twice at once", async () => {
+      const fetchMock = await openWith();
+      const button = await screen.findByRole("button", {
+        name: "支援を依頼（1件）",
+      });
+      fireEvent.click(button);
+      fireEvent.click(button);
+      expect(
+        await screen.findByText(/1件の支援依頼を送りました/),
+      ).toBeInTheDocument();
+      expect(
+        fetchMock.mock.calls.filter(
+          ([url, init]) =>
+            String(url).endsWith("/support-requests") &&
+            init?.method === "POST",
+        ),
+      ).toHaveLength(1);
     });
 
     it("sends the chosen purpose and date with the requests, and offers no free text", async () => {
@@ -427,6 +496,7 @@ describe("ScenarioStudio", () => {
             : { requests: [] },
       });
       renderWithClient(<ScenarioStudio />);
+      await startExploring();
       fireEvent.click(
         await screen.findByRole("button", { name: "支援を依頼（1件）" }),
       );
@@ -513,6 +583,7 @@ describe("ScenarioStudio", () => {
     };
     mockFetch(studioRoutes(run));
     renderWithClient(<ScenarioStudio />);
+    await startExploring();
     expect(
       await screen.findByText("案を生成できませんでした"),
     ).toBeInTheDocument();

@@ -7,6 +7,7 @@ import {
   cloneRun,
   mockFetch,
   renderWithClient,
+  startExploring,
   studioRoutes,
 } from "./tste-helpers";
 
@@ -22,6 +23,7 @@ function realign(): StoredRun {
 async function open(run: StoredRun) {
   mockFetch(studioRoutes(run));
   renderWithClient(<ScenarioStudio />);
+  await startExploring();
   await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
 }
 

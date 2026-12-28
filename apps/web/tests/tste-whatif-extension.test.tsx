@@ -9,6 +9,7 @@ import {
   cloneRun,
   mockFetch,
   renderWithClient,
+  startExploring,
   studioRoutes,
 } from "./tste-helpers";
 
@@ -175,6 +176,7 @@ describe("keeping the team fixed", () => {
       "*/recompute": cloneRecompute("settings"),
     });
     renderWithClient(<ScenarioStudio />);
+    await startExploring();
     await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
     fireEvent.click(screen.getByRole("button", { name: "条件変更" }));
     const panel = screen.getByRole("region", { name: /条件の変更/ });

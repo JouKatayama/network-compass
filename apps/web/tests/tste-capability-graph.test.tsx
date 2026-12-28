@@ -12,6 +12,7 @@ import {
   cloneRun,
   mockFetch,
   renderWithClient,
+  startExploring,
   studioRoutes,
 } from "./tste-helpers";
 
@@ -365,6 +366,7 @@ describe("ScenarioStudio — the section follows the feature switch", () => {
       "/api/tste/features": { capabilityGraph: on },
     });
     renderWithClient(<ScenarioStudio />);
+    await startExploring();
     await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
     return fetchMock;
   }

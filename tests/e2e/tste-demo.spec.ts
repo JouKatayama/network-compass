@@ -1,10 +1,27 @@
-import { expect, test, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Page,
+} from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
 
 const SERVER_WAIT = { timeout: 30_000 };
 
-test.beforeEach(async ({ page }) => {
+// A production build forwards no demo identity (ADR-016), so until a verified identity exists, Team
+// Design answers 401 AUTH_NOT_CONFIGURED there (as in the Docker Compose of CI). Nothing to test then.
+async function skipWithoutTeamDesign(request: APIRequestContext) {
+  const res = await request.get("/api/tste/datasets");
+  const body = res.status() === 401 ? await res.json() : null;
+  test.skip(
+    body?.error?.code === "AUTH_NOT_CONFIGURED",
+    "Team Design needs a verified identity in a production build",
+  );
+}
+
+test.beforeEach(async ({ page, request }) => {
+  await skipWithoutTeamDesign(request);
   await page.addInitScript(() => {
     sessionStorage.setItem("tste-role", "pl");
     sessionStorage.setItem("tste-actor", "");
@@ -34,6 +51,10 @@ test("E1 normal: compares the proposed scenarios and never calls one confirmed",
   page,
 }) => {
   await page.goto("/tste/scenarios");
+  // Opening the page makes no run; exploring is an explicit step (v10 §6.1).
+  await page
+    .getByRole("button", { name: "シナリオを探索する" })
+    .click(SERVER_WAIT);
 
   const tabs = page.getByRole("tablist", { name: "シナリオの切り替え" });
   await expect(tabs.getByRole("tab").first()).toBeVisible(SERVER_WAIT);

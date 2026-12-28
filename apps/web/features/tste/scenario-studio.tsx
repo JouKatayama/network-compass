@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   fetchRunSupportRequests,
@@ -115,8 +115,10 @@ export function ScenarioStudio() {
     null;
   const summary = datasets.data?.find((d) => d.datasetId === datasetId);
 
+  // A run is stored and audited, so it is made only when someone asks for one (v10 §6.1):
+  // opening or revisiting the page never generates scenarios by itself.
   const runQuery = useQuery({
-    enabled: allowed && datasetId !== null && openedRunId === null,
+    enabled: allowed && datasetId !== null && openedRunId === null && nonce > 0,
     gcTime: Infinity,
     queryFn: ({ signal }) => runTsteScenarios(datasetId ?? "", seed, signal),
     queryKey: ["tste-run", datasetId, seed, nonce],
@@ -158,12 +160,16 @@ export function ScenarioStudio() {
         // A withdrawn request blocks no new request (D-log, UI-27).
         !r.withdrawnAt,
     );
-  const drafts = (active?.supportPlan ?? []).filter(
+  // Until the sent requests are known, nothing counts as unsent: a failed read must not look
+  // like "none sent yet" and lead to the same request going out twice.
+  const sentKnown = sent.isSuccess;
+  const drafts = (sentKnown ? (active?.supportPlan ?? []) : []).filter(
     (r) =>
       r.requestId.startsWith("draft-") &&
       r.acceptanceStatus === "pending" &&
       !alreadySent(r.offerId, r.roleId),
   );
+  const sending = useRef(false);
   const requestSupport = useMutation({
     mutationFn: async () => {
       let count = 0;
@@ -179,11 +185,19 @@ export function ScenarioStudio() {
       }
       return count;
     },
-    onSettled: () =>
+    onSettled: () => {
+      sending.current = false;
       void queryClient.invalidateQueries({
         queryKey: ["tste-run-requests", stored?.runId],
-      }),
+      });
+    },
   });
+  const sendRequests = () => {
+    // A second click before the button re-renders as busy must not send the drafts again.
+    if (sending.current) return;
+    sending.current = true;
+    requestSupport.mutate();
+  };
 
   const applySeed = () => {
     setRecomputed(null);
@@ -304,6 +318,22 @@ export function ScenarioStudio() {
           <p className="tste-muted" role="status">
             シナリオを探索しています…
           </p>
+        ) : null}
+
+        {!stored &&
+        openedRunId === null &&
+        nonce === 0 &&
+        allowed &&
+        datasetId !== null ? (
+          <section aria-label="探索の開始" className="tste-card">
+            <p>
+              まだ探索していません。データセットと seed
+              を確かめてから探索してください。探索の結果は記録に残ります。
+            </p>
+            <button onClick={applySeed} type="button">
+              シナリオを探索する
+            </button>
+          </section>
         ) : null}
 
         {stored && lookup ? (
@@ -578,10 +608,11 @@ export function ScenarioStudio() {
               disabled={
                 !stored ||
                 drafts.length === 0 ||
+                !sentKnown ||
                 requestSupport.isPending ||
                 !REQUESTERS.includes(role)
               }
-              onClick={() => requestSupport.mutate()}
+              onClick={sendRequests}
               title="必要な支援を、登録済みの Expert へ依頼します。承諾されるまで確定した工数には数えません。"
               type="button"
             >
@@ -592,6 +623,14 @@ export function ScenarioStudio() {
             <p role="status">
               {requestSupport.data}
               件の支援依頼を送りました。承諾されたら「再計算」で確定した工数に反映されます。
+            </p>
+          ) : null}
+          {stored && REQUESTERS.includes(role) && sent.isError ? (
+            <p className="tste-error" role="alert">
+              {tsteErrorText(
+                sent.error,
+                "送った支援依頼を読み込めませんでした。重複を避けるため、読み込めるまで依頼は送れません。",
+              )}
             </p>
           ) : null}
           {requestSupport.isError ? (

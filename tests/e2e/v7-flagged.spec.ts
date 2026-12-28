@@ -1,4 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Page,
+} from "@playwright/test";
 
 // The v7 screens that read the API behind a switch: the asset library (UI-26, Team Context), the
 // details and withdrawal of an expert support request (UI-27) and the capacity outlook (UI-29), both
@@ -10,6 +15,17 @@ test.describe.configure({ mode: "serial" });
 test.setTimeout(180_000);
 
 const SERVER_WAIT = { timeout: 60_000 };
+
+// A production build forwards no demo identity (ADR-016), so until a verified identity exists, Team
+// Design answers 401 AUTH_NOT_CONFIGURED there (as in the Docker Compose of CI). Nothing to test then.
+async function skipWithoutTeamDesign(request: APIRequestContext) {
+  const res = await request.get("/api/tste/datasets");
+  const body = res.status() === 401 ? await res.json() : null;
+  test.skip(
+    body?.error?.code === "AUTH_NOT_CONFIGURED",
+    "Team Design needs a verified identity in a production build",
+  );
+}
 
 async function noSideways(page: Page, label: string) {
   const wide = await page.evaluate(() => {
@@ -35,6 +51,9 @@ async function openScenarios(page: Page) {
     sessionStorage.setItem("tste-actor", "");
   });
   await page.goto("/tste/scenarios", { waitUntil: "domcontentloaded" });
+  await page
+    .getByRole("button", { name: "シナリオを探索する" })
+    .click(SERVER_WAIT);
   const tabs = page.getByRole("tablist", { name: "シナリオの切り替え" });
   await expect(tabs.getByRole("tab").first()).toBeVisible(SERVER_WAIT);
   return tabs;
@@ -72,7 +91,9 @@ test("the asset library lists only usable assets, with no owner name and no down
 
 test("a support request carries its purpose and date, and the sender can withdraw it", async ({
   page,
+  request,
 }) => {
+  await skipWithoutTeamDesign(request);
   const tabs = await openScenarios(page);
   // Find a scenario whose plan drafts support from an expert.
   const send = page.getByRole("button", { name: /^支援を依頼（\d+件）$/ });
@@ -107,7 +128,9 @@ test("a support request carries its purpose and date, and the sender can withdra
 
 test("the capacity outlook shows weeks and roles with no per-person rate", async ({
   page,
+  request,
 }) => {
+  await skipWithoutTeamDesign(request);
   await page.setViewportSize({ height: 900, width: 390 });
   await openScenarios(page);
   await page

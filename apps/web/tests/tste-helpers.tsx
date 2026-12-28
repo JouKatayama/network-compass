@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 
 import auditFixture from "./fixtures/tste-audit.json";
@@ -104,4 +104,11 @@ export function studioRoutes(run: StoredRun) {
     "/api/tste/datasets/demo-extended/scenarios": run,
     "/api/tste/datasets": { datasets: DATASETS.datasets },
   };
+}
+
+/** The studio makes a run only when asked (v10 §6.1); tests ask the way a person does. */
+export async function startExploring() {
+  fireEvent.click(
+    await screen.findByRole("button", { name: "シナリオを探索する" }),
+  );
 }

@@ -7,6 +7,7 @@ import {
   cloneRun,
   mockFetch,
   renderWithClient,
+  startExploring,
   studioRoutes,
 } from "./tste-helpers";
 
@@ -20,6 +21,7 @@ async function open(extra: Record<string, unknown> = {}) {
   const run = cloneRun();
   const fetchMock = mockFetch({ ...studioRoutes(run), ...extra });
   renderWithClient(<ScenarioStudio />);
+  await startExploring();
   await screen.findByRole("tab", { name: /Delivery \+ Growth/ });
   return { fetchMock, run };
 }
