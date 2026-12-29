@@ -49,7 +49,7 @@
 
 | 項目 | 2026-12-28 の対応 | 確認 |
 |---|---|---|
-| DTR-20 メンタリングの CHECK 制約 | マイグレーション 0023 で CHECK を作り直した。CHECK 制約をモデルと比べる試験を足した | SQLite の上げ・下げで確認。PostgreSQL 17 の上げ・下げは CI の段に足した（2026-12-29。プッシュ後の CI で確かめる） |
+| DTR-20 メンタリングの CHECK 制約 | マイグレーション 0023 で CHECK を作り直した。CHECK 制約をモデルと比べる試験を足した | SQLite の上げ・下げで確認。PostgreSQL 17 の上げ・下げも CI で通った（2026-12-29、run 52428981392） |
 | IFR-08 TSTE の書き出しの中継 | 本番で本人の方式が無ければ 401 `AUTH_NOT_CONFIGURED` を返し、API に送らない | `apps/web/tests/tste-export-route.test.ts` |
 | IFR-09 Origin の修正 | Compose の Web が `127.0.0.1` と `localhost` の両方を許す既定をコミットした | **Docker では未確認**（手元に Docker が無い） |
 
@@ -137,5 +137,4 @@ S4・S5 は `generate.py` で `pick_extended(front, …)` に渡され、S1〜S3
 
 - S1〜S6 の既存の探索（`search.py`）と週の割当てのつなぎ込み（ADR-024 Q-8a で、当面つながない）。
 - 実施・受入のイベント（M11 の定義が先）、顧客境界（M10）、Finance（M12）。
-- PostgreSQL でのマイグレーション 0024・0023 の下げは、CI の段に足した（2026-12-29）。プッシュ後の CI で通るまで、確かめたとは言わない。
 - タイムゾーンの規則の版（tzdata）は持たない。時刻はタイムゾーン付きだけを受け付ける。

@@ -173,7 +173,7 @@ Q-1b、Q-2b、Q-3b、Q-4b（`isDraft` を含む）、Q-5b、Q-6b、Q-8a を推�
 
 確かめたこと（2026-12-28）: PostgreSQL 17 でのマイグレーションの上げと `alembic check`（GitHub の CI、c7700da）。E2E は、機能スイッチを入れた状態と切った状態の両方で通した（Chrome、P001）。レビュー調整の画面の 390px での横はみ出しは E2E で見つけて直した。
 
-マイグレーション 0024・0023 の下げ（2026-12-29）: CI のバックエンドの段で、データを入れる前に `alembic downgrade 20261205_0022` → `alembic upgrade head` を PostgreSQL 17 で行い、そのあと既存の `alembic check` を通す段を足した（プッシュ後の CI で確かめる）。手元では SQLite で同じ往復と `alembic check` を確かめた。どちらの下げも、保存した行（レビュー調整・メンタリング）があれば止まる。
+マイグレーション 0024・0023 の下げ（2026-12-29）: CI のバックエンドの段で、データを入れる前に `alembic downgrade 20261205_0022` → `alembic upgrade head` を PostgreSQL 17 で行い、そのあと既存の `alembic check` を通す段を足し、通った（GitHub の CI、run 52428981392、49fbd1c）。手元では SQLite で同じ往復と `alembic check` を確かめた。どちらの下げも、保存した行（レビュー調整・メンタリング）があれば止まる。
 
 ## Revisit when
 
