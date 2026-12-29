@@ -66,6 +66,9 @@ jobs:
       - run: make openapi-check
       - run: make synthetic-demo
       - run: uv --directory services/api run alembic upgrade head
+      # Take 0024 and 0023 down and up again on PostgreSQL before any data is loaded.
+      - run: uv --directory services/api run alembic downgrade 20261205_0022
+      - run: uv --directory services/api run alembic upgrade head
       - run: make demo-reset-host
       - run: make demo-reset-host
       - run: >-
