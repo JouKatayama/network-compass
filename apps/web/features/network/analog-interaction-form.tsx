@@ -120,10 +120,14 @@ export function AnalogInteractionForm({
     mutationFn: (request: InteractionCaptureRequestSchema) =>
       captureInteraction(request),
     onSuccess: async () => {
+      // Fetching a person's detail records a view of them (when both agreed to it). Refetch only
+      // the detail on screen; the other people's cached details are only marked stale, and load
+      // again when this person actually opens them (FR-NET-13.6).
       for (const personId of selectedIds) {
-        await queryClient.refetchQueries({
+        await queryClient.invalidateQueries({
           exact: true,
           queryKey: ["person-detail", personId],
+          refetchType: "active",
         });
       }
       await onCaptured();
