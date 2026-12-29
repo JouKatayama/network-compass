@@ -26,6 +26,7 @@ import { AppRail } from "../shared/app-rail";
 import { buildNetworkGraph } from "./graph/build-network-graph";
 import { calculateDeterministicLayout } from "./graph/deterministic-layout";
 import { calculateExpandedLayout } from "./graph/expanded-layout";
+import { keepAddedPeople } from "./graph/keep-added-people";
 import { NetworkGraphCanvas } from "./graph/network-graph-canvas";
 import {
   addSearchResultToProjection,
@@ -570,7 +571,9 @@ function NetworkReady({
   };
 
   const refreshAfterInteractionCapture = useCallback(async () => {
-    const refreshedProjection = await fetchNetworkProjection();
+    const fetchedProjection = await fetchNetworkProjection();
+    queryClient.setQueryData(["current-network"], fetchedProjection);
+    const refreshedProjection = keepAddedPeople(fetchedProjection, projection);
     setPositions((current) =>
       calculateExpandedLayout(
         current,
@@ -580,11 +583,10 @@ function NetworkReady({
       ),
     );
     setProjection(refreshedProjection);
-    queryClient.setQueryData(["current-network"], refreshedProjection);
     setAnnouncement(
       "接点を保存し、選択中の人物とネットワークを更新しました。既存の位置は維持されています。",
     );
-  }, [queryClient, selectedPersonId]);
+  }, [projection, queryClient, selectedPersonId]);
 
   return (
     <>

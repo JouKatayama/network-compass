@@ -1,5 +1,6 @@
 import { calculateDeterministicLayout } from "../features/network/graph/deterministic-layout";
 import { calculateExpandedLayout } from "../features/network/graph/expanded-layout";
+import { keepAddedPeople } from "../features/network/graph/keep-added-people";
 import { addSearchResultToProjection } from "../features/network/graph/search-projection";
 import {
   expandedNetworkFixture,
@@ -117,5 +118,42 @@ describe("graph interaction transforms", () => {
     const unchanged = addSearchResultToProjection(networkFixture, result);
 
     expect(unchanged.projection).toBe(networkFixture);
+  });
+
+  it("keeps the people added by expanding or searching after a refresh (FR-NET-02.10)", () => {
+    const expanded = {
+      ...expandedNetworkFixture,
+      meta: {
+        ...expandedNetworkFixture.meta,
+        expandedFromPersonIds: ["person-003"],
+      },
+    };
+    const kept = keepAddedPeople(networkFixture, expanded);
+    const ids = kept.nodes.map((node) => node.personId);
+
+    for (const node of expanded.nodes) expect(ids).toContain(node.personId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(kept.meta.visibleNodeCount).toBe(ids.length);
+    expect(kept.meta.expandedFromPersonIds).toEqual(["person-003"]);
+    for (const edge of kept.edges) {
+      expect(ids).toContain(edge.sourcePersonId);
+      expect(ids).toContain(edge.targetPersonId);
+    }
+    expect(keepAddedPeople(networkFixture, networkFixture).nodes).toEqual(
+      networkFixture.nodes,
+    );
+  });
+
+  it("keeps added people only up to the hard limit of 80", () => {
+    const base = networkFixture.nodes.find((node) => node.hop === 1)!;
+    const added = Array.from({ length: 90 }, (_, i) => ({
+      ...base,
+      personId: `added-${i}`,
+    }));
+    const kept = keepAddedPeople(networkFixture, {
+      ...networkFixture,
+      nodes: [...networkFixture.nodes, ...added],
+    });
+    expect(kept.nodes).toHaveLength(80);
   });
 });
