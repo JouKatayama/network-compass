@@ -28,7 +28,7 @@ export function NetworkHealthView() {
     return t(healthT.channelLow);
   }
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryFn: ({ signal }) => fetchNetworkHealth(signal),
     queryKey: ["network-health"],
     staleTime: 2 * 60 * 1000,
@@ -62,7 +62,12 @@ export function NetworkHealthView() {
       <div className="app-shell">
         <AppRail />
         <main className="health-page">
-          <p className="home-error">{t(healthT.error)}</p>
+          <div className="home-error" role="alert">
+            <p>{t(healthT.error)}</p>
+            <button onClick={() => void refetch()} type="button">
+              {t(healthT.retry)}
+            </button>
+          </div>
         </main>
       </div>
     );

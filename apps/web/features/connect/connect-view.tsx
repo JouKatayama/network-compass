@@ -139,7 +139,7 @@ export function ConnectView() {
     staleTime: 10 * 60 * 1000,
   });
 
-  const { data, isFetching } = useQuery({
+  const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ["business-networking", selectedSkillId],
     queryFn: ({ signal }) =>
       fetchBusinessNetworkingCandidates(selectedSkillId, signal),
@@ -209,7 +209,16 @@ export function ConnectView() {
           </div>
         )}
 
-        {data && !isFetching && (
+        {selectedSkillId && !isFetching && isError ? (
+          <div className="connect-error" role="alert">
+            <p>{t(connectT.loadFailed)}</p>
+            <button onClick={() => void refetch()} type="button">
+              {t(connectT.retry)}
+            </button>
+          </div>
+        ) : null}
+
+        {data && !isFetching && !isError && (
           <>
             <p className="connect-results-meta" aria-live="polite">
               {resultsMetaText}

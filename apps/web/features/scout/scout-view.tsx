@@ -78,7 +78,12 @@ export function ScoutView() {
     staleTime: 10 * 60 * 1000,
   });
 
-  const { data: results, isFetching } = useQuery({
+  const {
+    data: results,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
     enabled: !!selectedSkillId,
     queryFn: ({ signal }) => fetchScoutResults(selectedSkillId, signal),
     queryKey: ["scout", selectedSkillId],
@@ -160,7 +165,16 @@ export function ScoutView() {
 
         {isFetching && <p className="scout-loading">{t(scoutT.searching)}</p>}
 
-        {!isFetching && results && (
+        {!isFetching && isError ? (
+          <div className="scout-error" role="alert">
+            <p>{t(scoutT.loadFailed)}</p>
+            <button onClick={() => void refetch()} type="button">
+              {t(scoutT.retry)}
+            </button>
+          </div>
+        ) : null}
+
+        {!isFetching && !isError && results && (
           <section className="scout-results">
             {results.items.length === 0 ? (
               <p className="scout-empty">{noResultsText}</p>

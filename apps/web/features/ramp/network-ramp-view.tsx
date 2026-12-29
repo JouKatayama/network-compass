@@ -25,7 +25,7 @@ export function NetworkRampView() {
   const t = useT();
   const reasonLabels = locale === "ja" ? REASON_LABELS_JA : REASON_LABELS_EN;
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryFn: ({ signal }) => fetchNetworkRamp(signal),
     queryKey: ["network-ramp"],
   });
@@ -59,7 +59,24 @@ export function NetworkRampView() {
     );
   }
 
-  if (isError || !data?.eligible) {
+  if (isError) {
+    // A failure is said as a failure, with the rail to go elsewhere (FR-NET-07.5).
+    return (
+      <div className="app-shell">
+        <AppRail />
+        <main className="ramp-page">
+          <div className="home-state" role="alert">
+            <p>{t(rampT.loadFailed)}</p>
+            <button onClick={() => void refetch()} type="button">
+              {t(rampT.retry)}
+            </button>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!data?.eligible) {
     return null;
   }
 

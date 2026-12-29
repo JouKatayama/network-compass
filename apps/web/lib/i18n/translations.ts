@@ -253,6 +253,11 @@ export const recommendedActions = (locale: "ja" | "en") =>
 
 /** Network Ramp screen */
 export const ramp = {
+  loadFailed: {
+    ja: "読み込めませんでした。提案が無いという意味ではありません。",
+    en: "Could not load this. It does not mean there is nothing to suggest.",
+  } satisfies T,
+  retry: { ja: "もう一度読み込む", en: "Try again" } satisfies T,
   kicker: { ja: "NETWORK RAMP", en: "NETWORK RAMP" } satisfies T,
   title: {
     ja: "ネットワークを育てましょう",
@@ -275,6 +280,11 @@ export const ramp = {
 
 /** Scout screen */
 export const scout = {
+  loadFailed: {
+    ja: "読み込めませんでした。結果が 0 件だったのではありません。",
+    en: "Could not load this. It does not mean there were no results.",
+  } satisfies T,
+  retry: { ja: "もう一度読み込む", en: "Try again" } satisfies T,
   kicker: { ja: "SCOUT", en: "SCOUT" } satisfies T,
   heading: {
     ja: "スキルでメンバーを探す",
@@ -424,6 +434,11 @@ export const time = {
 
 /** Connect screen */
 export const connect = {
+  loadFailed: {
+    ja: "読み込めませんでした。結果が 0 件だったのではありません。",
+    en: "Could not load this. It does not mean there were no results.",
+  } satisfies T,
+  retry: { ja: "もう一度読み込む", en: "Try again" } satisfies T,
   kicker: { ja: "CONNECT", en: "CONNECT" } satisfies T,
   heading: {
     ja: "関係を深めたい人を探す",
@@ -504,6 +519,7 @@ export const peopleSearch = {
 
 /** Network Health screen */
 export const health = {
+  retry: { ja: "もう一度読み込む", en: "Try again" } satisfies T,
   kicker: { ja: "NETWORK HEALTH", en: "NETWORK HEALTH" } satisfies T,
   heading: { ja: "ネットワーク状況", en: "Network health" } satisfies T,
   loading: {
