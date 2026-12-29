@@ -47,7 +47,7 @@ export function AuditView() {
           ) : null}
           {audit.data ? (
             <div className="tste-table-wrap">
-              <table className="tste-table">
+              <table className="tste-table tste-table--stack">
                 <caption className="sr-only">監査イベント（新しい順）</caption>
                 <thead>
                   <tr>
@@ -67,16 +67,16 @@ export function AuditView() {
                       }
                       key={e.eventId}
                     >
-                      <td>{formatDateTime(e.occurredAt)}</td>
-                      <td>{ROLE_LABEL[e.actorRole]}</td>
-                      <td>{e.actorId ?? "—"}</td>
-                      <td>
+                      <td data-label="日時">{formatDateTime(e.occurredAt)}</td>
+                      <td data-label="ロール">{ROLE_LABEL[e.actorRole]}</td>
+                      <td data-label="操作者">{e.actorId ?? "—"}</td>
+                      <td data-label="操作">
                         {ACTION_LABEL[e.action] ?? e.action}
                         {e.detail ? (
                           <span className="tste-muted">{e.detail}</span>
                         ) : null}
                       </td>
-                      <td>
+                      <td data-label="結果">
                         {e.outcome === "denied" ? (
                           <StatusBadge
                             presentation={{
@@ -95,7 +95,7 @@ export function AuditView() {
                           />
                         )}
                       </td>
-                      <td>{e.runId ?? e.targetId ?? "—"}</td>
+                      <td data-label="対象">{e.runId ?? e.targetId ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>

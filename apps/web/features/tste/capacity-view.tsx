@@ -44,7 +44,7 @@ function Weeks({ plan }: { plan: CapacityPlan }) {
         {plan.weeks.length} 週）
       </p>
       <div className="tste-table-wrap">
-        <table className="tste-table">
+        <table className="tste-table tste-table--stack">
           <caption className="sr-only">週ごとの需要と許可された時間</caption>
           <thead>
             <tr>
@@ -66,13 +66,15 @@ function Weeks({ plan }: { plan: CapacityPlan }) {
                 <th scope="row">
                   {w.weekStart}〜{w.weekEnd}
                 </th>
-                <td>{hours(w.demandHours)}</td>
-                <td>{hours(w.permittedHours)}</td>
-                <td>
+                <td data-label="需要">{hours(w.demandHours)}</td>
+                <td data-label="許可された時間">{hours(w.permittedHours)}</td>
+                <td data-label="未計測の人">
                   {w.unmeasuredPeople > 0 ? `${w.unmeasuredPeople} 人` : "—"}
                 </td>
-                <td>{w.unassignedRoles > 0 ? `${w.unassignedRoles}` : "—"}</td>
-                <td>{STATE_LABEL[w.state]}</td>
+                <td data-label="担当なしの役割">
+                  {w.unassignedRoles > 0 ? `${w.unassignedRoles}` : "—"}
+                </td>
+                <td data-label="状態">{STATE_LABEL[w.state]}</td>
               </tr>
             ))}
           </tbody>
@@ -92,7 +94,7 @@ function Roles({ plan }: { plan: CapacityPlan }) {
     <section aria-labelledby="tste-cap-roles" className="tste-card">
       <h3 id="tste-cap-roles">役割ごとの時間</h3>
       <div className="tste-table-wrap">
-        <table className="tste-table">
+        <table className="tste-table tste-table--stack">
           <thead>
             <tr>
               <th scope="col">役割</th>
@@ -107,17 +109,23 @@ function Roles({ plan }: { plan: CapacityPlan }) {
             {plan.roles.map((r) => (
               <tr data-testid="tste-cap-role" key={r.roleId}>
                 <th scope="row">{r.roleTitle}</th>
-                <td>
+                <td data-label="期間">
                   {r.period.start}〜{r.period.end}
                 </td>
-                <td>{hours(r.demandHoursPerWeek)}</td>
-                <td>
+                <td data-label="必要な時間（週）">
+                  {hours(r.demandHoursPerWeek)}
+                </td>
+                <td data-label="割り当て（週）">
                   {r.allocatedHoursPerWeek === null
                     ? "担当なし"
                     : hours(r.allocatedHoursPerWeek)}
                 </td>
-                <td>{hours(r.supportConfirmedHours)}</td>
-                <td>{hours(r.supportPendingHours)}</td>
+                <td data-label="支援（承諾済み）">
+                  {hours(r.supportConfirmedHours)}
+                </td>
+                <td data-label="支援（承諾待ち）">
+                  {hours(r.supportPendingHours)}
+                </td>
               </tr>
             ))}
           </tbody>

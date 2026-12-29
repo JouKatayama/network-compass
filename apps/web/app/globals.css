@@ -6154,6 +6154,19 @@ a:focus-visible {
 .tste-open-list li {
   margin: 0.25rem 0;
 }
+.tste-offer-list li {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+}
+.tste-offer-list .tste-link-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.tste-activity-list li {
+  font-size: 0.85rem;
+}
 .tste-skill-list li {
   display: flex;
   flex-wrap: wrap;
@@ -6362,8 +6375,30 @@ a:focus-visible {
   font-weight: 700;
   padding: 0.6rem 1.1rem;
 }
-.tste-primary-button:hover {
+.tste-actions-row .tste-primary-button {
+  background: var(--accent);
+  border-color: var(--accent-bright);
+  color: #fff;
+  font-weight: 700;
+}
+.tste-primary-button:hover:not(:disabled),
+.tste-actions-row .tste-primary-button:hover:not(:disabled) {
   background: var(--accent-bright);
+}
+.tste-primary-button:disabled,
+.tste-actions-row .tste-primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+/* The recommended team: role names in one column, the choices lined up beside them. */
+.tste-team-pick .tste-field--inline {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 16rem);
+  margin: 0.25rem 0;
+}
+/* Choices in the context card need not run across the whole screen. */
+.tste-card > .tste-field select {
+  max-width: 40rem;
 }
 .tste-primary-button:focus-visible {
   outline: 3px solid var(--accent);

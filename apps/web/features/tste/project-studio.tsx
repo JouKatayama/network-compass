@@ -50,14 +50,14 @@ function RoleRow({
           </button>
         ) : null}
       </th>
-      <td>{formatPeriod(role.period)}</td>
-      <td>
+      <td data-label="期間">{formatPeriod(role.period)}</td>
+      <td data-label="稼働">
         {role.capacityHoursPerWeek}h/週
         {role.requiredReviewTouchpointsPerWeek > 0
           ? `・レビュー接点 週${role.requiredReviewTouchpointsPerWeek}回`
           : ""}
       </td>
-      <td>
+      <td data-label="必要スキルと確認水準">
         <ul className="tste-skill-list">
           {role.requiredSkills.map((skill) => (
             <li key={skill.skillId}>
@@ -71,7 +71,7 @@ function RoleRow({
           ))}
         </ul>
       </td>
-      <td>
+      <td data-label="絶対条件">
         {role.hardRules.length === 0 ? (
           <span className="tste-muted">—</span>
         ) : (
@@ -89,7 +89,7 @@ function RoleRow({
           </ul>
         )}
       </td>
-      <td>
+      <td data-label="区分">
         <span
           className={`tste-tag ${role.isCritical ? "tste-tag--tradeoff" : "tste-tag--pending"}`}
         >
@@ -238,7 +238,7 @@ export function ProjectStudio() {
                   </p>
                   <p>{project.outcome}</p>
                   <div className="tste-table-wrap">
-                    <table className="tste-table">
+                    <table className="tste-table tste-table--stack">
                       <caption className="sr-only">
                         {project.name} の Role 条件
                       </caption>

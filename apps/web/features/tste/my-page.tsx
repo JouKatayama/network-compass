@@ -279,7 +279,7 @@ function OfferSection({
       {profile.offers.length === 0 ? (
         <p className="tste-muted">まだ登録していません。</p>
       ) : (
-        <ul className="tste-plain-list">
+        <ul className="tste-plain-list tste-offer-list">
           {profile.offers.map(({ offer, inEffect, committedHours }) => (
             <li key={offer.offerId}>
               <strong>{SUPPORT_TYPE_LABEL[offer.supportType]}</strong>
@@ -303,6 +303,7 @@ function OfferSection({
               />
               <button
                 aria-label={`撤回する（${SUPPORT_TYPE_LABEL[offer.supportType]}・${offer.skillIds.join("、")}）`}
+                className="tste-link-button"
                 disabled={!inEffect || revoke.isPending}
                 onClick={() => revoke.mutate(offer.offerId)}
                 type="button"
@@ -752,7 +753,7 @@ export function MyPage() {
               ) : (activity.data ?? []).length === 0 ? (
                 <p className="tste-muted">記録はまだありません。</p>
               ) : (
-                <ul className="tste-plain-list">
+                <ul className="tste-plain-list tste-activity-list">
                   {(activity.data ?? []).map((e) => (
                     <li key={e.eventId}>
                       {formatDateTime(e.occurredAt)}・{activityLabel(e)}

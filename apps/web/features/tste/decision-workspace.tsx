@@ -252,7 +252,7 @@ export function DecisionWorkspace() {
                   </fieldset>
 
                   {kind === "recommend" && scenario ? (
-                    <fieldset className="tste-fieldset">
+                    <fieldset className="tste-fieldset tste-team-pick">
                       <legend>
                         推薦するチーム（変更すると Override として記録されます）
                       </legend>
@@ -311,6 +311,7 @@ export function DecisionWorkspace() {
                   ) : null}
                   <div className="tste-actions-row">
                     <button
+                      className="tste-primary-button"
                       disabled={
                         record.isPending || rationaleMissing || missingScenario
                       }
