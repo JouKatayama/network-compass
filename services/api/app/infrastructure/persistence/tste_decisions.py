@@ -10,11 +10,23 @@ from app.tste.domain.decision import ConfirmationRecord, DecisionRecord
 from app.tste.domain.governance import AuditEvent
 
 
+def _confirmation_record(confirmation: ConfirmationRecord) -> TsteConfirmationRecord:
+    return TsteConfirmationRecord(
+        confirmation_id=confirmation.confirmation_id,
+        decision_id=confirmation.decision_id,
+        created_at=confirmation.created_at,
+        payload=confirmation.model_dump_json(),
+    )
+
+
 class SqlAlchemyTsteDecisionStore:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def save_decision(self, decision: DecisionRecord) -> None:
+    def save_decision(
+        self, decision: DecisionRecord, confirmations: tuple[ConfirmationRecord, ...] = ()
+    ) -> None:
+        """The decision and the confirmations that come with it in one commit (FR-TSTE-09.11)."""
         self._session.add(
             TsteDecisionRecord(
                 decision_id=decision.decision_id,
@@ -23,17 +35,12 @@ class SqlAlchemyTsteDecisionStore:
                 payload=decision.model_dump_json(),
             )
         )
+        for confirmation in confirmations:
+            self._session.add(_confirmation_record(confirmation))
         self._session.commit()
 
     def save_confirmation(self, confirmation: ConfirmationRecord) -> None:
-        self._session.add(
-            TsteConfirmationRecord(
-                confirmation_id=confirmation.confirmation_id,
-                decision_id=confirmation.decision_id,
-                created_at=confirmation.created_at,
-                payload=confirmation.model_dump_json(),
-            )
-        )
+        self._session.add(_confirmation_record(confirmation))
         self._session.commit()
 
     def get_decision(self, decision_id: str) -> DecisionRecord | None:

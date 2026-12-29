@@ -42,7 +42,12 @@ class DecisionBlockedError(ValueError):
 
 
 class DecisionStore(Protocol):
-    def save_decision(self, decision: DecisionRecord) -> None: ...
+    def save_decision(
+        self, decision: DecisionRecord, confirmations: tuple[ConfirmationRecord, ...] = ()
+    ) -> None:
+        """The decision and the confirmations that come with it, together or not at all
+        (FR-TSTE-09.11)."""
+        ...
 
     def save_confirmation(self, confirmation: ConfirmationRecord) -> None: ...
 
@@ -72,20 +77,23 @@ class DecisionService:
     def _view(self, decision: DecisionRecord) -> DecisionView:
         return build_view(decision, self._store.list_confirmations(decision.decision_id))
 
+    def _confirmation(
+        self, decision_id: str, slot: str, response: ConfirmationResponse, actor: Actor
+    ) -> ConfirmationRecord:
+        return ConfirmationRecord(
+            confirmation_id=f"conf-{self._new_id()}",
+            decision_id=decision_id,
+            slot=slot,
+            response=response,
+            by_role=actor.role,
+            by_id=actor.actor_id,
+            created_at=self._now(),
+        )
+
     def _confirm(
         self, decision_id: str, slot: str, response: ConfirmationResponse, actor: Actor
     ) -> None:
-        self._store.save_confirmation(
-            ConfirmationRecord(
-                confirmation_id=f"conf-{self._new_id()}",
-                decision_id=decision_id,
-                slot=slot,
-                response=response,
-                by_role=actor.role,
-                by_id=actor.actor_id,
-                created_at=self._now(),
-            )
-        )
+        self._store.save_confirmation(self._confirmation(decision_id, slot, response, actor))
 
     def record(self, run_id: str, actor: Actor, request: DecisionRequest) -> DecisionView:
         stored = self._scenarios.get_run(run_id)
@@ -154,15 +162,19 @@ class DecisionService:
             required_slots=slots,
             override=override,
         )
-        self._store.save_decision(decision)
-        # The person who recommends has, by doing so, confirmed their own slot.
-        if request.kind is DecisionKind.RECOMMEND and actor.role in (
-            TsteRole.PL,
-            TsteRole.STAFFING,
-        ):
-            self._confirm(
-                decision.decision_id, actor.role.value, ConfirmationResponse.CONFIRM, actor
+        # The person who recommends has, by doing so, confirmed their own slot. Stored with the
+        # decision in one commit, so a decision is never left without it (FR-TSTE-09.11).
+        own = (
+            (
+                self._confirmation(
+                    decision.decision_id, actor.role.value, ConfirmationResponse.CONFIRM, actor
+                ),
             )
+            if request.kind is DecisionKind.RECOMMEND
+            and actor.role in (TsteRole.PL, TsteRole.STAFFING)
+            else ()
+        )
+        self._store.save_decision(decision, own)
         return self._view(decision)
 
     def confirm(self, decision_id: str, actor: Actor, request: ConfirmationRequest) -> DecisionView:
