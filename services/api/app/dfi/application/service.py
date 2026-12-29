@@ -66,6 +66,10 @@ class RequestStore(Protocol):
 
     def save(self, request: JudgmentRequest) -> None: ...
 
+    def save_moved(self, request: JudgmentRequest, event: JudgmentEvent) -> None:
+        """Save a moved request and its history entry together, or neither (FR-DFI-01.12)."""
+        ...
+
     def list_all(self) -> tuple[JudgmentRequest, ...]: ...
 
 
@@ -176,8 +180,7 @@ class JudgmentService:
         return self._find(request_id, DfiAction.REVIEW_REQUEST)
 
     def _commit(self, moved: Transition) -> RequestView:
-        self._requests.save(moved.request)
-        self._events.append(moved.request.request_id, moved.event)
+        self._requests.save_moved(moved.request, moved.event)
         return self._view(moved.request)
 
     # ---- reading ----

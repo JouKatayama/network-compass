@@ -15,20 +15,6 @@ from app.dfi.domain.work import Task, TaskPlan
 from tests.dfi.support import DUE, NOW, POLICY
 
 
-class MemoryRequests:
-    def __init__(self) -> None:
-        self.rows: dict[str, JudgmentRequest] = {}
-
-    def get(self, request_id: str) -> JudgmentRequest | None:
-        return self.rows.get(request_id)
-
-    def save(self, request: JudgmentRequest) -> None:
-        self.rows[request.request_id] = request
-
-    def list_all(self) -> tuple[JudgmentRequest, ...]:
-        return tuple(self.rows[k] for k in sorted(self.rows))
-
-
 class MemoryEvents:
     def __init__(self) -> None:
         self.rows: list[tuple[str, JudgmentEvent]] = []
@@ -38,6 +24,25 @@ class MemoryEvents:
 
     def list_for(self, request_id: str) -> tuple[JudgmentEvent, ...]:
         return tuple(e for r, e in self.rows if r == request_id)
+
+
+class MemoryRequests:
+    def __init__(self, events: MemoryEvents | None = None) -> None:
+        self.rows: dict[str, JudgmentRequest] = {}
+        self.events = events if events is not None else MemoryEvents()
+
+    def get(self, request_id: str) -> JudgmentRequest | None:
+        return self.rows.get(request_id)
+
+    def save(self, request: JudgmentRequest) -> None:
+        self.rows[request.request_id] = request
+
+    def save_moved(self, request: JudgmentRequest, event: JudgmentEvent) -> None:
+        self.rows[request.request_id] = request
+        self.events.append(request.request_id, event)
+
+    def list_all(self) -> tuple[JudgmentRequest, ...]:
+        return tuple(self.rows[k] for k in sorted(self.rows))
 
 
 class MemoryPlans:
@@ -69,8 +74,8 @@ class World:
     """Shared stores and a movable clock; each person gets their own service."""
 
     def __init__(self) -> None:
-        self.requests = MemoryRequests()
         self.events = MemoryEvents()
+        self.requests = MemoryRequests(self.events)
         self.audit = MemoryAudit()
         self.now: datetime = NOW
         self.catalog: SourceCatalog = SYNTHETIC_SOURCES_V1

@@ -20,6 +20,15 @@ from app.infrastructure.persistence.models import (
 ADDED_IN_V7_REQUEST = ("purpose", "impact_if_undecided")
 
 
+def _event_record(request_id: str, event: JudgmentEvent) -> DfiEventRecord:
+    return DfiEventRecord(
+        event_id=f"dfi-ev-{uuid4().hex}",
+        request_id=request_id,
+        occurred_at=event.occurred_at,
+        payload=event.model_dump_json(),
+    )
+
+
 class SqlAlchemyDfiRequestStore:
     def __init__(self, session: Session) -> None:
         self._session = session
@@ -29,6 +38,16 @@ class SqlAlchemyDfiRequestStore:
         return None if record is None else JudgmentRequest.model_validate_json(record.payload)
 
     def save(self, request: JudgmentRequest) -> None:
+        self._merge(request)
+        self._session.commit()
+
+    def save_moved(self, request: JudgmentRequest, event: JudgmentEvent) -> None:
+        """The request's new state and its history entry in one commit (FR-DFI-01.12)."""
+        self._merge(request)
+        self._session.add(_event_record(request.request_id, event))
+        self._session.commit()
+
+    def _merge(self, request: JudgmentRequest) -> None:
         self._session.merge(
             DfiRequestRecord(
                 request_id=request.request_id,
@@ -40,7 +59,6 @@ class SqlAlchemyDfiRequestStore:
                 ),
             )
         )
-        self._session.commit()
 
     def list_all(self) -> tuple[JudgmentRequest, ...]:
         rows = self._session.scalars(select(DfiRequestRecord).order_by(DfiRequestRecord.request_id))
@@ -78,14 +96,7 @@ class SqlAlchemyDfiEventStore:
         self._session = session
 
     def append(self, request_id: str, event: JudgmentEvent) -> None:
-        self._session.add(
-            DfiEventRecord(
-                event_id=f"dfi-ev-{uuid4().hex}",
-                request_id=request_id,
-                occurred_at=event.occurred_at,
-                payload=event.model_dump_json(),
-            )
-        )
+        self._session.add(_event_record(request_id, event))
         self._session.commit()
 
     def list_for(self, request_id: str) -> tuple[JudgmentEvent, ...]:
