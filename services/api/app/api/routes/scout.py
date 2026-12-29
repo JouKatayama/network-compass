@@ -20,7 +20,7 @@ router = APIRouter(prefix="/scout", tags=["scout"])
 )
 def scout_search(
     skill_id: Annotated[UUID, Query(alias="skillId")],
-    _current_person_id: CurrentPersonId,
+    current_person_id: CurrentPersonId,
     session: DatabaseSession,
 ) -> ScoutSearchResponseSchema:
     repo = SqlAlchemyFactRepository(session)
@@ -46,7 +46,8 @@ def scout_search(
     items: list[ScoutPersonSchema] = []
     for pid in person_ids:
         person = people_by_id.get(pid)
-        if person is None:
+        # The searcher is not one of the people they are looking for (FR-NET-10.3).
+        if person is None or pid == current_person_id:
             continue
         org = (
             org_by_id.get(person.primary_organization_unit_id)
@@ -72,4 +73,6 @@ def scout_search(
             )
         )
 
+    # A fixed, neutral order: by name, then id. Nothing here ranks people (FR-NET-10.2).
+    items.sort(key=lambda item: (item.person.display_name, str(item.person.person_id)))
     return ScoutSearchResponseSchema(items=items, skill_name=skill.name)

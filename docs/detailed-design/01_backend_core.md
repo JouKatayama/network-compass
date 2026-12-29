@@ -2590,7 +2590,7 @@ stateDiagram-v2
 11. **`INVALID_EVENT_TYPE` は届かない**：スキーマの正規表現で先に 422 になります（`project_compatibility.py:23`、`me.py:310-317`）。
 12. **`/me` と `/people/me` が重複**：同じ内容を別の実装で返します（`me.py:42-66`、`people.py:69-93`）。
 13. **クエリ名の不揃い**：スカウトは `skillId`、ビジネスネットワーキングは `skill_id`（alias なし）。
-14. **スカウトの並びが決まっていない・本人を除かない**：`list_people_with_public_skill` に ORDER BY がない（`repositories.py:394-401`）。件数の上限もありません。
+14. ~~**スカウトの並びが決まっていない・本人を除かない**：`list_people_with_public_skill` に ORDER BY がない（`repositories.py:394-401`）。~~ 2026-12-29 に、名前→ID の順に並べ、本人を除くようにした（`tests/api/test_scout.py`）。件数の上限は、まだありません。
 15. **定数の写し**：`discover_engine._RECONNECT_MIN_HISTORICAL_DEPTH = 0.3`（:23）は `metrics_definitions` の値を import せずに写しています。エッジの太さ・濃さの閾値（`network_projection.py:719-731`）も関係モデルの CLOSE・ACTIVE 閾値を直書きしています。`DISCOVER_MIN_SCORE = 1.0`（:12）はどこからも使われていません。
 16. **Ramp の候補に NEW の相手が残る**：`_MEANINGFUL_STATES` に NEW がない（`network_ramp.py:20-28`）ので、すでに交流を始めた NEW の相手も候補になりえます。点 0 の人も上位 3 人に入りえます。意図か分かりません。
 17. **Ramp と DISCOVER でコミュニティの扱いが違う**：Ramp は退会済みも含めて共有を数え（`network_ramp.py:108-111`）、DISCOVER は在籍中だけ（`recommendations.py:122-125`）。
