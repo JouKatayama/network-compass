@@ -1,11 +1,12 @@
 import json
 from datetime import UTC, datetime
+from typing import get_args
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.growth.domain.governance import GrowthAuditEvent
-from app.growth.domain.profile import GrowthProfile
+from app.growth.domain.profile import GrowthProfile, SupportMode
 from app.infrastructure.persistence.models import (
     GrowthAuditEventRecord,
     GrowthProfileRecord,
@@ -52,8 +53,11 @@ class SqlAlchemyGrowthProfileStore:
 
     @staticmethod
     def _profile(row: GrowthProfileRecord) -> GrowthProfile:
+        # A mode this version does not know reads as not chosen, never as a server error.
+        mode = row.support_mode
+        known: SupportMode | None = mode if mode in get_args(SupportMode) else None  # type: ignore[assignment]
         return GrowthProfile(
-            support_mode=row.support_mode,  # type: ignore[arg-type]
+            support_mode=known,
             focus=tuple(json.loads(row.focus)),
             experiences=tuple(json.loads(row.experiences)),
             chosen_opportunities=tuple(json.loads(row.chosen_opportunities)),
