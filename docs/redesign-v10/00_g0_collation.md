@@ -51,7 +51,7 @@
 |---|---|---|
 | DTR-20 メンタリングの CHECK 制約 | マイグレーション 0023 で CHECK を作り直した。CHECK 制約をモデルと比べる試験を足した | SQLite の上げ・下げで確認。PostgreSQL 17 の上げ・下げも CI で通った（2026-12-29、run 52428981392） |
 | IFR-08 TSTE の書き出しの中継 | 本番で本人の方式が無ければ 401 `AUTH_NOT_CONFIGURED` を返し、API に送らない | `apps/web/tests/tste-export-route.test.ts` |
-| IFR-09 Origin の修正 | Compose の Web が `127.0.0.1` と `localhost` の両方を許す既定をコミットした | GitHub の CI の Docker Compose の段（本番ビルドの Web・既定の許可元）で、`http://127.0.0.1:3000` から開いた画面の書込み（`tests/e2e/capture-writes.spec.ts`。画面からの保存と、Origin つきの再送）が通っている（run 52429918812 ほか）。`localhost` からの書込みが通ることと、他の Origin を 403 で断ることは、同じ段の後に空の本文で確かめる段を足した（2026-12-29。何も書き込まない。プッシュ後の CI で確かめる） |
+| IFR-09 Origin の修正 | Compose の Web が `127.0.0.1` と `localhost` の両方を許す既定をコミットした | GitHub の CI の Docker Compose の段（本番ビルドの Web・既定の許可元）で、`http://127.0.0.1:3000` から開いた画面の書込み（`tests/e2e/capture-writes.spec.ts`。画面からの保存と、Origin つきの再送）が通っている（run 52429918812 ほか）。`localhost` からも通り（422: 空の本文を検証で断る。何も書き込まない）、他の Origin は 403 で断ることも、同じ段で確かめた（2026-12-29、run 52432351350） |
 
 ## 5. 承認が要るもの（段階 2）
 
