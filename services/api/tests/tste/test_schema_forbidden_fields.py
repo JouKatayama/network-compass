@@ -1,13 +1,16 @@
 """HC-T1 / HC-T2 / HC-T3: the TSTE schema must not contain forbidden fields."""
 
 import enum
+import importlib
 import inspect
+import pkgutil
 import re
 import types
 import typing
 
 from pydantic import BaseModel
 
+import app.tste
 from app.tste.domain import (
     capability_diff,
     capability_graph,
@@ -18,6 +21,7 @@ from app.tste.domain import (
     governance,
     kpi,
     models,
+    personal,
     proposal,
     reason_codes,
     scenario,
@@ -40,22 +44,18 @@ FORBIDDEN_TOKENS = {
 }  # fmt: skip
 
 
+def tste_modules() -> list[types.ModuleType]:
+    """Every module of the TSTE bounded context, so a new one is checked without being listed
+    (FR-TSTE-02.18: personal, capacity, replan, edit, assets and the view models included)."""
+    return [
+        importlib.import_module(info.name)
+        for info in pkgutil.walk_packages(app.tste.__path__, app.tste.__name__ + ".")
+    ]
+
+
 def model_classes() -> list[type[BaseModel]]:
     found: list[type[BaseModel]] = []
-    for module in (
-        models,
-        dataset,
-        proposal,
-        evaluation,
-        reason_codes,
-        scenario,
-        decision,
-        governance,
-        kpi,
-        capability_graph,
-        capability_diff,
-        capability_plan,
-    ):
+    for module in tste_modules():
         for _, member in inspect.getmembers(module, inspect.isclass):
             if (
                 issubclass(member, BaseModel)
@@ -64,6 +64,38 @@ def model_classes() -> list[type[BaseModel]]:
             ):
                 found.append(member)
     return found
+
+
+def test_every_listed_module_is_walked() -> None:
+    walked = {module.__name__ for module in tste_modules()}
+    listed = {
+        m.__name__
+        for m in (
+            capability_diff,
+            capability_graph,
+            capability_plan,
+            dataset,
+            decision,
+            evaluation,
+            governance,
+            kpi,
+            models,
+            personal,
+            proposal,
+            reason_codes,
+            scenario,
+        )
+    }
+    assert listed <= walked
+    assert {
+        "app.tste.domain.capacity_plan",
+        "app.tste.domain.replan",
+        "app.tste.domain.edit",
+        "app.tste.domain.assets",
+        "app.tste.domain.review_cycle",
+        "app.tste.application.views",
+        "app.tste.application.personal_views",
+    } <= walked
 
 
 def tokens(field_name: str) -> set[str]:
