@@ -7,6 +7,7 @@ import {
   DEMO_MEMBERS,
   MAX_EXPERIENCES,
   MAX_FOCUS,
+  MAX_LINE,
   MAX_OPPORTUNITIES,
   deleteProfile,
   fetchExport,
@@ -57,10 +58,29 @@ function ProfileForm({
   const focusLines = toLines(focus);
   const experienceLines = toLines(experiences);
   const opportunityLines = toLines(opportunities);
-  const tooMany =
-    focusLines.length > MAX_FOCUS ||
-    experienceLines.length > MAX_EXPERIENCES ||
-    opportunityLines.length > MAX_OPPORTUNITIES;
+  // Which limit is hit, by field, before anything is sent (FR-GRW-03.6). Characters are
+  // counted as the server counts them, one per code point.
+  const problems = [
+    { label: "いま取り組みたいこと", lines: focusLines, max: MAX_FOCUS },
+    { label: "これまでの経験", lines: experienceLines, max: MAX_EXPERIENCES },
+    {
+      label: "自分で選んだ学習機会",
+      lines: opportunityLines,
+      max: MAX_OPPORTUNITIES,
+    },
+  ].flatMap(({ label, lines, max }) => [
+    ...(lines.length > max
+      ? [`${label}が ${lines.length} 件です（${max} 件まで）。`]
+      : []),
+    ...lines.flatMap((line, i) =>
+      [...line].length > MAX_LINE
+        ? [
+            `${label}の ${i + 1} 行目が ${[...line].length} 字です（${MAX_LINE} 字まで）。`,
+          ]
+        : [],
+    ),
+  ]);
+  const tooMany = problems.length > 0;
   const save = useMutation({
     mutationFn: () =>
       saveProfile({
@@ -136,7 +156,13 @@ function ProfileForm({
       </p>
       {tooMany ? (
         <p className="tste-error" role="alert">
-          件数が上限を超えています。減らしてから保存してください。
+          上限を超えています。直してから保存してください。
+          {problems.map((p) => (
+            <span className="growth-problem" key={p}>
+              {" "}
+              {p}
+            </span>
+          ))}
         </p>
       ) : null}
       <p>

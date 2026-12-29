@@ -94,6 +94,27 @@ describe("Growth Studio (UI-07)", () => {
     expect(screen.queryByText(/まだ何も書かれていません/)).toBeNull();
   });
 
+  it("names a line that is too long before saving (FR-GRW-03.6)", async () => {
+    world();
+    renderWithClient(<GrowthView />);
+    const form = await screen.findByTestId("growth-form");
+    fireEvent.change(within(form).getByLabelText(/これまでの経験/), {
+      target: { value: `短い経験\n${"あ".repeat(201)}` },
+    });
+    expect(
+      within(form).getByRole("button", { name: "保存する" }),
+    ).toBeDisabled();
+    expect(within(form).getByRole("alert")).toHaveTextContent(
+      "これまでの経験の 2 行目が 201 字です（200 字まで）",
+    );
+    fireEvent.change(within(form).getByLabelText(/これまでの経験/), {
+      target: { value: "あ".repeat(200) },
+    });
+    expect(
+      within(form).getByRole("button", { name: "保存する" }),
+    ).toBeEnabled();
+  });
+
   it("has nothing that counts, scores, recommends, shares or compares", async () => {
     world();
     renderWithClient(<GrowthView />);
@@ -222,6 +243,9 @@ describe("Growth Studio (UI-07)", () => {
       within(form).getByRole("button", { name: "保存する" }),
     ).toBeDisabled();
     expect(within(form).getByRole("alert")).toHaveTextContent("上限");
+    expect(within(form).getByRole("alert")).toHaveTextContent(
+      "いま取り組みたいことが 6 件です（5 件まで）",
+    );
     fireEvent.change(within(form).getByLabelText(/いま取り組みたいこと/), {
       target: { value: "a" },
     });
