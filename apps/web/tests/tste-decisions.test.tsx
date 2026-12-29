@@ -136,6 +136,20 @@ describe("DecisionWorkspace", () => {
       expect(within(row).queryByRole("button")).toBeNull();
   });
 
+  it("says an answered slot can be answered again and the last answer is kept (FR-TSTE-09.12)", async () => {
+    setRole("pl", "pl-1");
+    await open();
+    const rows = within(
+      await screen.findByRole("list", { name: "必要な確認" }),
+    ).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("確認済み");
+    expect(
+      within(rows[0]!).getByTestId("tste-slot-reanswer"),
+    ).toHaveTextContent("最後の答えが記録になります");
+    for (const row of rows.filter((r) => r.textContent?.includes("確認待ち")))
+      expect(within(row).queryByTestId("tste-slot-reanswer")).toBeNull();
+  });
+
   it("sends the confirmation with the chosen response", async () => {
     setRole("staffing", "s-1");
     const confirm = vi.fn(() => cloneDecisions()[1]);

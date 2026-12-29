@@ -196,6 +196,10 @@ export const SLOT_STATE: Record<string, StatusPresentation> = {
   pending: { glyph: "◌", label: "確認待ち", tone: "pending" },
 };
 
+/** Shown next to an answered slot: the buttons stay, and the last answer is the one kept. */
+export const SLOT_REANSWER_NOTE =
+  "回答済みです。答え直すこともでき、最後の答えが記録になります。";
+
 export function slotLabel(
   slot: string,
   personName: (id: string) => string,

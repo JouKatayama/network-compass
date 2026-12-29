@@ -30,6 +30,7 @@ import { AppRail } from "../shared/app-rail";
 import {
   activityLabel,
   DECISION_STATUS_LABEL,
+  SLOT_REANSWER_NOTE,
   SLOT_STATE,
   SUPPORT_TYPE_LABEL,
   formatDateTime,
@@ -730,6 +731,14 @@ export function MyPage() {
                         >
                           辞退する
                         </button>
+                        {d.myState !== "pending" ? (
+                          <span
+                            className="tste-muted"
+                            data-testid="tste-slot-reanswer"
+                          >
+                            {SLOT_REANSWER_NOTE}
+                          </span>
+                        ) : null}
                       </span>
                     </li>
                   ))}

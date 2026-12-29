@@ -13,6 +13,7 @@ import {
   DECISION_KIND_LABEL,
   DECISION_STATUS_LABEL,
   FEASIBILITY_LABEL,
+  SLOT_REANSWER_NOTE,
   SLOT_STATE,
   formatDateTime,
   slotLabel,
@@ -152,6 +153,14 @@ export function DecisionLog({
                         >
                           辞退する
                         </button>
+                        {s.state !== "pending" ? (
+                          <span
+                            className="tste-muted"
+                            data-testid="tste-slot-reanswer"
+                          >
+                            {SLOT_REANSWER_NOTE}
+                          </span>
+                        ) : null}
                       </span>
                     ) : null}
                   </li>
