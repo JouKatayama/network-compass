@@ -1,6 +1,19 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-import { SESSION_COOKIE, authMode, type Env } from "./identity-forward";
+import {
+  SESSION_COOKIE,
+  authMode,
+  type Context,
+  type Env,
+} from "./identity-forward";
+
+const CONTEXTS: readonly Context[] = [
+  "tste",
+  "dfi",
+  "tci",
+  "journal",
+  "growth",
+];
 
 // ADR-016 stage 3: sign-in with the authorization code flow and PKCE. This server (the BFF) takes
 // the code, trades it for a token, and keeps the token in an httpOnly cookie. The browser never
@@ -57,7 +70,8 @@ function urlAllowed(raw: string, env: Env): boolean {
 
 /** null unless a context uses oidc and every piece of the flow is configured. */
 export function loginConfig(env: Env = process.env): LoginConfig | null {
-  if (authMode("tste", env) !== "oidc" && authMode("dfi", env) !== "oidc") {
+  // Any of the five contexts on oidc needs a way in (NFR-SEC-09), not only TSTE or DFI.
+  if (!CONTEXTS.some((context) => authMode(context, env) === "oidc")) {
     return null;
   }
   const get = (name: string) =>
