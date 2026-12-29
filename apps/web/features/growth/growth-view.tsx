@@ -230,7 +230,7 @@ function Yours() {
         <h2 id="growth-own">あなたのデータ</h2>
         <p className="tste-muted tste-note">
           記録は、最後に更新してから {data.retentionDays}{" "}
-          日たつと、運用の手順で削除されます（暫定。人事・プライバシーの決定待ち）。
+          日たつと、運用の手順で削除されます（暫定。人事・プライバシーの決定待ち）。保存し直すと、その日から数え直します。
         </p>
         <p>
           <button

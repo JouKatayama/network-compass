@@ -88,6 +88,9 @@ describe("Growth Studio (UI-07)", () => {
     expect(document.querySelector("main")).toHaveTextContent(
       "運用の手順で削除されます",
     );
+    expect(document.querySelector("main")).toHaveTextContent(
+      "保存し直すと、その日から数え直します",
+    );
     expect(screen.queryByText(/まだ何も書かれていません/)).toBeNull();
   });
 

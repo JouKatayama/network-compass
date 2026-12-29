@@ -87,6 +87,9 @@ describe("Learning Journal (UI-33)", () => {
     expect(entries[1]).toHaveTextContent("2026-12-01");
     expect(screen.getByTestId("journal-note")).toHaveTextContent("自分だけ");
     expect(document.querySelector("main")).toHaveTextContent("365 日");
+    expect(document.querySelector("main")).toHaveTextContent(
+      "書き直すとその日から数え直します",
+    );
     expect(document.querySelector("main")).toHaveTextContent("500 件まで");
   });
 
