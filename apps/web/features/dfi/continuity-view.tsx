@@ -210,7 +210,10 @@ function TaskCard({ item }: { item: TaskView }) {
       </dl>
       {item.pendingRequestId ? (
         <p>
-          待っている判断: <a href="/dfi">判断の依頼と記録で見る</a>
+          待っている判断:{" "}
+          <a href={`/dfi?request=${encodeURIComponent(item.pendingRequestId)}`}>
+            判断の依頼と記録で見る
+          </a>
         </p>
       ) : null}
       {role === "pl" ? <PlanForm item={item} /> : null}

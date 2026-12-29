@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import {
@@ -258,7 +259,12 @@ export function DfiWorkspace() {
     queryKey: ["dfi-features"],
     staleTime: Infinity,
   });
-  const [selected, setSelected] = useState<string | null>(null);
+  // A link may name the request to open (?request=…), as the work cards do (FR-DFI-06.8).
+  // The detail still asks the server, which answers 404 for what this role may not see.
+  const params = useSearchParams();
+  const [selected, setSelected] = useState<string | null>(
+    () => params?.get("request") || null,
+  );
 
   return (
     <div className="app-shell">

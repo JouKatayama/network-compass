@@ -272,7 +272,7 @@ describe("Work while a judgment is pending (UI-22)", () => {
     const waiting = within(column(/^判断を待つ/));
     expect(
       waiting.getByRole("link", { name: "判断の依頼と記録で見る" }),
-    ).toHaveAttribute("href", "/dfi");
+    ).toHaveAttribute("href", "/dfi?request=jdg-1");
     expect(within(column(/依存が不明/)).queryByRole("link")).toBeNull();
   });
 

@@ -9,10 +9,11 @@ import type {
 } from "../lib/api/dfi";
 import { mockFetch, renderWithClient } from "./tste-helpers";
 
+const search = vi.hoisted(() => ({ value: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dfi",
   useRouter: () => ({ replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => search.value,
 }));
 
 const DISCLAIMER =
@@ -89,6 +90,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   window.sessionStorage.clear();
+  search.value = new URLSearchParams();
 });
 
 async function openDetail(label = /検証対象にデータセットB/) {
@@ -109,6 +111,14 @@ describe("DfiWorkspace", () => {
     expect(
       screen.queryByRole("button", { name: "下書きとして作る" }),
     ).toBeNull();
+  });
+
+  it("opens the request a link names, as a work card's link does (FR-DFI-06.8)", async () => {
+    search.value = new URLSearchParams("request=jdg-1");
+    mockFetch(routes(view()));
+    renderWithClient(<DfiWorkspace />);
+    const detail = await screen.findByRole("region", { name: "依頼の詳細" });
+    expect(detail).toHaveTextContent("検証対象にデータセットBを追加するか");
   });
 
   it("says in the header that it is Shadow Mode and synthetic, and never offers approval", async () => {
