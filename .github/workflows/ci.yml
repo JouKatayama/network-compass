@@ -101,6 +101,14 @@ jobs:
       - env:
           PLAYWRIGHT_EXTERNAL_SERVERS: "1"
         run: pnpm test:e2e
+      # The production web build lets writes in from both of its addresses and refuses others.
+      # An empty body is refused by validation, so nothing is written.
+      - run: |
+          post() { curl -s -o /dev/null -w '%{http_code}' -X POST -H "Origin: $1" -H 'Content-Type: application/json' --data '{}' http://127.0.0.1:3000/api/interactions; }
+          for origin in http://127.0.0.1:3000 http://localhost:3000; do
+            code=$(post "$origin"); echo "$origin -> $code"; test "$code" != 403
+          done
+          code=$(post https://other.example); echo "https://other.example -> $code"; test "$code" = 403
       - if: failure()
         run: docker compose logs --no-color
       - if: always()
