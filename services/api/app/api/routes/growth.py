@@ -8,7 +8,7 @@ production stays closed until a verified identity exists (ADR-016). Nothing is s
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Query, Request, status
+from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from pydantic import BaseModel, ValidationError
 
 from app.api.auth_gate import authenticate, pick_role
@@ -125,9 +125,11 @@ def delete_profile(service: Service) -> None:
 
 
 @router.get("/me/export", response_model=GrowthExport)
-def export_profile(service: Service) -> GrowthExport:
+def export_profile(service: Service, response: Response) -> GrowthExport:
     try:
-        return service.export()
+        exported = service.export()
+        response.headers["Content-Disposition"] = 'attachment; filename="growth-export.json"'
+        return exported
     except AccessDeniedError:
         raise _forbidden() from None
 

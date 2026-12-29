@@ -63,6 +63,8 @@ def test_the_member_can_take_everything_out_in_one_document(client: TestClient) 
     save(client, experiences=[EXPERIENCE], chosenOpportunities=[OPPORTUNITY])
     exported = client.get(f"{BASE}/me/export", headers=ME).json()
     assert exported["format"] == "growth-export-v1" and exported["exportedAt"]
+    disposition = client.get(f"{BASE}/me/export", headers=ME).headers["content-disposition"]
+    assert disposition == 'attachment; filename="growth-export.json"'
     assert exported["profile"]["experiences"] == [EXPERIENCE]
     assert exported["profile"]["chosenOpportunities"] == [OPPORTUNITY]
     assert client.get(URL, headers=ME).json()["profile"] is not None  # not a move

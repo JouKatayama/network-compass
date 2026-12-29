@@ -2043,7 +2043,7 @@ stateDiagram-v2
 3. **件数の確認と保存が別の処理**なので、同時に書くと 500 件を少し超えうる（排他なし）。
 4. **保持期間の基準は `updated_at`。** 書き直すたびに期限が延びます。
 5. **更新は全置き換え**で、`next_step` を送らないと消えます（部分更新はない）。
-6. **書き出しは JSON の応答そのもの**で、`Content-Disposition` などは付きません（ファイルとしての保存はクライアント任せ）。
+6. ~~**書き出しは JSON の応答そのもの**で、`Content-Disposition` などは付きません（ファイルとしての保存はクライアント任せ）。~~ 2026-12-29 に、Journal と成長のスタジオの書き出しに `Content-Disposition: attachment; filename="journal-export.json"`（`growth-export.json`）を付けた。画面は今も自分で保存する。
 
 ---
 
@@ -2260,7 +2260,7 @@ stateDiagram-v2
 ## 4.12 コードから読み取れない点・気づいた不整合
 
 1. **`AccessGate.hidden`（`app/growth/application/access.py:72-74`）は定義だけで未使用**（404 になる操作が無いため）。
-2. **`support_mode` を読み戻すときに型の確認をしていない**（`# type: ignore[arg-type]`、`persistence/growth.py:56`）。DB に想定外の値があると `GrowthProfile` の検証で 500 になりうる（要確認）。
+2. ~~**`support_mode` を読み戻すときに型の確認をしていない**（`# type: ignore[arg-type]`、`persistence/growth.py:56`）。DB に想定外の値があると `GrowthProfile` の検証で 500 になりうる（要確認）。~~ 2026-12-29 に、知らない値は「選んでいない」（null）として読むようにした（`tests/infrastructure/test_growth_store_unknown_mode.py`）。
 3. **保持期間の基準は `updated_at`**（Journal と同じ）。保存し直すと期限が延びる。
 4. **`MAX_EXPERIENCES` などの件数超過は `field_validator` で検出する**ため、エラー文は共通の 422 `INVALID_REQUEST` に置き換わり、どの上限に当たったかは応答から分かりません。
 5. ~~**`GrowthView` には `data_class`・`mode`・`disclaimer` が無い**（DFI・TCI の応答にはある）。Journal も同様です。~~ 2026-12-29 に、`GrowthView`・`GrowthExport`・`JournalList`・`JournalExport` と TCI の `FeedbackList` に付けた（`tests/api/test_shadow_labels.py`）。

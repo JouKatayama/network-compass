@@ -57,6 +57,8 @@ def test_the_member_can_take_everything_out_in_one_document(client: TestClient) 
     create(client, learned="書き出し用（合成）")
     exported = client.get(f"{BASE}/me/export", headers=ME).json()
     assert exported["format"] == "journal-export-v1"
+    disposition = client.get(f"{BASE}/me/export", headers=ME).headers["content-disposition"]
+    assert disposition == 'attachment; filename="journal-export.json"'
     assert exported["exportedAt"]
     assert [e["learned"] for e in exported["entries"]] == ["書き出し用（合成）"]
     assert len(client.get(f"{BASE}/me/entries", headers=ME).json()["entries"]) == 1  # not a move
