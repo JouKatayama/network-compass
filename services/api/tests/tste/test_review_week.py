@@ -570,3 +570,39 @@ def test_the_allocation_matches_an_exhaustive_search_on_small_weeks(seed: int) -
     assert required - result.total_shortage == _brute_force(scope, slots)
     # The same input gives the same answer, part by part.
     assert assess_week(scope, slots) == result
+    # The day-by-day view of the plan adds up to what each item gets, never more.
+    need = {i.item_id: sum(p.minutes for p in i.parts) for i in items}
+    for item in result.items:
+        assert sum(d.minutes for d in item.by_day) == need[item.item_id] - item.shortage
+
+
+def test_the_reference_week_shows_where_the_confirmed_time_goes_day_by_day() -> None:
+    result = assess_week(SCOPE, (WED, THU))
+    days = {i.item_id: [(d.day, d.minutes) for d in i.by_day] for i in result.items}
+    # A's review is on Wednesday, B's on Thursday; A's preparation has no time at all.
+    assert days == {
+        "A-DESIGN": [(date(2027, 1, 20), 240)],
+        "B-MIGRATE": [(date(2027, 1, 21), 240)],
+    }
+
+
+def test_unconfirmed_time_never_shows_in_the_days() -> None:
+    result = assess_week(SCOPE, (WED, THU, local(confirmed=False)))
+    a = next(i for i in result.items if i.item_id == "A-DESIGN")
+    assert [(d.day, d.minutes) for d in a.by_day] == [(date(2027, 1, 20), 240)]
+
+
+def test_a_slot_across_midnight_is_split_between_the_two_business_days() -> None:
+    late = Slot(
+        slot_id="late",
+        resource="shared-01",
+        start=dt("2027-01-21T23:00:00+09:00"),
+        minutes=120,
+        parts=("B-R",),
+    )
+    result = assess_week(SCOPE, (late,))
+    b = next(i for i in result.items if i.item_id == "B-MIGRATE")
+    assert [(d.day, d.minutes) for d in b.by_day] == [
+        (date(2027, 1, 21), 60),
+        (date(2027, 1, 22), 60),
+    ]

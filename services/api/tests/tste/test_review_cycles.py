@@ -405,6 +405,24 @@ def test_a_pl_makes_versions_and_anyone_deciding_reads_them(on: TestClient) -> N
         assert (read.json()["revision"], read.json()["latestRevision"]) == (1, 2)
 
 
+def test_the_view_gives_the_days_and_the_totals_so_the_screen_adds_nothing(
+    on: TestClient,
+) -> None:
+    body = create(on).json()
+    assert [d["day"] for d in body["days"]] == [
+        "2027-01-18",
+        "2027-01-19",
+        "2027-01-20",
+        "2027-01-21",
+        "2027-01-22",
+    ]
+    totals = body["totals"]
+    assert (totals["needMin"], totals["usableMin"], totals["gapMin"]) == (600, 480, 120)
+    by_day = {i["itemId"]: i["byDay"] for i in body["items"]}
+    assert by_day["A-DESIGN"] == [{"day": "2027-01-20", "minutes": 240}]
+    assert by_day["B-MIGRATE"] == [{"day": "2027-01-21", "minutes": 240}]
+
+
 @pytest.mark.parametrize("who", ["staffing", "member", "tno_hr", "admin"])
 def test_only_a_pl_makes_a_version(on: TestClient, who: str) -> None:
     assert create(on, who).status_code == 403

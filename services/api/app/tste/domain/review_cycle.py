@@ -13,8 +13,9 @@ per person (HC-T1): support time enters as an opaque resource key and never leav
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import StrEnum
+from zoneinfo import ZoneInfo
 
 from pydantic import AwareDatetime, Field, model_validator
 
@@ -24,6 +25,7 @@ from app.tste.domain.models import Identifier
 from app.tste.domain.personal import RequestState, StaleWriteError, StoredSupportRequest
 from app.tste.domain.review_week import (
     DEFAULT_CHOICE_BUDGET,
+    DayMinutes,
     Item,
     Origin,
     Readiness,
@@ -38,6 +40,8 @@ from app.tste.domain.review_week import (
 
 MAX_ITEMS = 50
 MAX_SLOTS = 200
+# The most business days the day-by-day view shows (two weeks).
+MAX_DAYS = 14
 
 
 class Adjustment(StrEnum):
@@ -197,6 +201,17 @@ class Totals(TsteModel):
     covered: int
     unknown: int
     short: int
+    # Minutes over the deliverables in scope: what they need, what confirmed time covers, the gap.
+    need_min: int = 0
+    usable_min: int = 0
+    gap_min: int = 0
+
+
+class CycleDay(TsteModel):
+    """A business day the view shows, read in the cycle's time zone."""
+
+    day: date
+    holiday: bool = False
 
 
 class ItemView(TsteModel):
@@ -210,6 +225,8 @@ class ItemView(TsteModel):
     gap_if_confirmed_min: int
     readiness: Readiness
     blockers: tuple[WeekReason, ...]
+    # Confirmed minutes by business day in one best plan (several plans may do as well).
+    by_day: tuple[DayMinutes, ...] = ()
 
 
 class VersionNote(TsteModel):
@@ -237,6 +254,8 @@ class ReviewCycleView(TsteModel):
     totals: Totals
     items: tuple[ItemView, ...]
     not_in_scope: tuple[str, ...]
+    # The days from the point in time to the last due date, at most MAX_DAYS.
+    days: tuple[CycleDay, ...] = ()
     # How much support time is tied to this cycle, as minutes only.
     support_confirmed_min: int
     support_unconfirmed_min: int
@@ -269,6 +288,7 @@ def view_cycle(
                 gap_if_confirmed_min=r.shortage_if_confirmed,
                 readiness=r.readiness,
                 blockers=tuple(dict.fromkeys(reason for p in r.parts for reason in p.reasons)),
+                by_day=r.by_day,
             )
         )
     count = {state: sum(1 for i in items if i.readiness is state) for state in Readiness}
@@ -290,13 +310,33 @@ def view_cycle(
             covered=count[Readiness.COVERED],
             unknown=count[Readiness.UNKNOWN],
             short=count[Readiness.SHORT],
+            need_min=sum(i.need_min for i in items),
+            usable_min=sum(i.usable_min for i in items),
+            gap_min=sum(i.gap_min for i in items),
         ),
         items=tuple(items),
         not_in_scope=result.not_in_scope,
+        days=_days(version.scope, items),
         support_confirmed_min=sum(s.minutes for s in support if s.confirmed),
         support_unconfirmed_min=sum(s.minutes for s in support if not s.confirmed),
         history=tuple(
             VersionNote(version=v.scope.version, adjustment=v.adjustment, created_at=v.created_at)
             for v in sorted(history, key=lambda v: v.scope.version)
         ),
+    )
+
+
+def _days(scope: ScopeSnapshot, items: list[ItemView]) -> tuple[CycleDay, ...]:
+    """Each calendar day from the point in time to the last due date (or the last day with time),
+    in the cycle's zone, at most MAX_DAYS."""
+    zone = ZoneInfo(scope.zone)
+    first = scope.as_of.astimezone(zone).date()
+    ends = [(i.revised_due or i.due).astimezone(zone).date() for i in items]
+    ends += [d.day for i in items for d in i.by_day]
+    last = max([first, *ends])
+    count = min((last - first).days + 1, MAX_DAYS)
+    holidays = set(scope.holidays)
+    return tuple(
+        CycleDay(day=first + timedelta(days=n), holiday=first + timedelta(days=n) in holidays)
+        for n in range(count)
     )

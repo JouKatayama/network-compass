@@ -24,6 +24,13 @@ const VIEW = {
   choicesTotal: 1,
   choicesTried: 1,
   cycleId: "SYN-2027-W03",
+  days: [
+    { day: "2027-01-18", holiday: false },
+    { day: "2027-01-19", holiday: false },
+    { day: "2027-01-20", holiday: false },
+    { day: "2027-01-21", holiday: false },
+    { day: "2027-01-22", holiday: false },
+  ],
   decisionBy: "2027-01-19T03:00:00Z",
   environment: "synthetic",
   history: [
@@ -32,6 +39,7 @@ const VIEW = {
   items: [
     {
       blockers: ["NO_SLOT_BEFORE_DUE"],
+      byDay: [{ day: "2027-01-20", minutes: 240 }],
       due: "2027-01-20T08:00:00Z",
       gapIfConfirmedMin: 120,
       gapMin: 120,
@@ -44,6 +52,7 @@ const VIEW = {
     },
     {
       blockers: [],
+      byDay: [{ day: "2027-01-21", minutes: 240 }],
       due: "2027-01-22T08:00:00Z",
       gapIfConfirmedMin: 0,
       gapMin: 0,
@@ -63,7 +72,15 @@ const VIEW = {
   stoppedBecause: null,
   supportConfirmedMin: 0,
   supportUnconfirmedMin: 0,
-  totals: { covered: 1, registered: 2, short: 1, unknown: 0 },
+  totals: {
+    covered: 1,
+    gapMin: 120,
+    needMin: 600,
+    registered: 2,
+    short: 1,
+    unknown: 0,
+    usableMin: 480,
+  },
   zone: "Asia/Tokyo",
 };
 
@@ -98,7 +115,7 @@ describe("ReviewCycleScreen (ADR-024)", () => {
     const rows = await screen.findAllByTestId("tste-cycle-item");
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent("A-DESIGN");
-    expect(rows[0]).toHaveTextContent("120 分");
+    expect(rows[0]).toHaveTextContent("不足 2 時間");
     expect(rows[0]).toHaveTextContent("足りない");
     expect(rows[0]).toHaveTextContent("期限までに使える確定した時間が無い");
     expect(rows[1]).toHaveTextContent("足りている");
@@ -114,6 +131,57 @@ describe("ReviewCycleScreen (ADR-024)", () => {
     for (const word of ["p-a", "shared-01", "スコア", "ランキング", "点"]) {
       expect(page).not.toContain(word);
     }
+  });
+
+  it("shows the totals the API gives and where the confirmed time goes day by day", async () => {
+    open(true, VIEW);
+    const rows = await screen.findAllByTestId("tste-cycle-day-row");
+    expect(rows).toHaveLength(2);
+    const a = within(rows[0]!).getAllByRole("cell");
+    // Mon..Fri: A gets 4 hours on Wednesday, its due day, and nothing after it counts.
+    expect(a.map((c) => c.textContent)).toEqual([
+      "—",
+      "—",
+      "4 時間期限",
+      "—",
+      "—",
+    ]);
+    expect(a[4]).toHaveClass("tste-cycle-cell--after");
+    expect(screen.getByText("1/20（水）", { selector: "th" })).toBeVisible();
+    expect(screen.getByText("2 時間", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByText("8 時間 / 10 時間")).toBeInTheDocument();
+  });
+
+  it("lists what needs deciding with the decision deadline and options, light first, deciding nothing", async () => {
+    open(true, VIEW);
+    const card = await screen.findByTestId("tste-cycle-decide");
+    expect(card).toHaveTextContent("A-DESIGN：不足 2 時間");
+    expect(card).not.toHaveTextContent("B-MIGRATE");
+    expect(card).toHaveTextContent("判断の期限 2027/01/19 12:00");
+    const options = within(card).getAllByRole("listitem").slice(1);
+    expect(options.map((o) => o.textContent)).toEqual([
+      "確認待ちの時間や支援を、確定してもらえるか確かめる",
+      "専門家に支援を依頼する（承諾され、時間が確認されるまで数えません）",
+      "再計画の期限を置く（当初の期限は変わらずに残ります）",
+    ]);
+    expect(card).toHaveTextContent("どれを選ぶかは人が決めます");
+    expect(within(card).queryByRole("button")).toBeNull();
+  });
+
+  it("says nothing needs deciding when every deliverable is covered", async () => {
+    open(true, {
+      ...VIEW,
+      items: VIEW.items.map((i) => ({
+        ...i,
+        blockers: [],
+        gapIfConfirmedMin: 0,
+        gapMin: 0,
+        readiness: "covered",
+      })),
+    });
+    const card = await screen.findByTestId("tste-cycle-decide");
+    expect(card).toHaveTextContent("すべて足りています");
+    expect(within(card).queryByRole("list")).toBeNull();
   });
 
   it("says when a search stopped short instead of claiming there is no plan", async () => {

@@ -1054,6 +1054,8 @@ export interface CycleItem {
   gapIfConfirmedMin: number;
   readiness: CycleReadiness;
   blockers: CycleReason[];
+  /** Confirmed minutes by business day in one best plan (several plans may do as well). */
+  byDay: { day: string; minutes: number }[];
 }
 
 export interface ReviewCycleView {
@@ -1075,9 +1077,14 @@ export interface ReviewCycleView {
     covered: number;
     unknown: number;
     short: number;
+    needMin: number;
+    usableMin: number;
+    gapMin: number;
   };
   items: CycleItem[];
   notInScope: string[];
+  /** The days to show, read in the cycle's zone (YYYY-MM-DD). */
+  days: { day: string; holiday: boolean }[];
   supportConfirmedMin: number;
   supportUnconfirmedMin: number;
   history: {

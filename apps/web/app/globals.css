@@ -5907,6 +5907,176 @@ a:focus-visible {
     font-weight: 700;
   }
 }
+
+/* The week's review coordination (ADR-024): tiles, a day grid, and a side column. */
+.tste-cycle-stats {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0.9rem 0 0.6rem;
+}
+.tste-cycle-stat {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+}
+.tste-cycle-stat-label {
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin: 0;
+}
+.tste-cycle-stat-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0.25rem 0;
+}
+.tste-cycle-stat-value--warn {
+  color: #8a5a00;
+}
+.tste-cycle-stat-value--ok {
+  color: var(--mint-text);
+}
+.tste-cycle-stat-note {
+  font-size: 0.74rem;
+  margin: 0;
+}
+.tste-cycle-layout {
+  align-items: start;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+}
+.tste-cycle-main,
+.tste-cycle-side {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.tste-cycle-days td,
+.tste-cycle-days thead th {
+  text-align: center;
+}
+.tste-cycle-cell {
+  min-width: 4.5rem;
+}
+.tste-cycle-cell--due {
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+.tste-cycle-cell--after {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.tste-cycle-chip {
+  border-radius: 8px;
+  display: inline-block;
+  font-weight: 700;
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
+}
+.tste-cycle-chip--ok {
+  background: rgba(26, 127, 111, 0.12);
+  color: #1a7f6f;
+}
+.tste-cycle-chip--approval {
+  background: rgba(138, 90, 0, 0.12);
+  color: #8a5a00;
+}
+.tste-cycle-chip--pending {
+  background: rgba(93, 96, 116, 0.12);
+  color: var(--text-soft);
+}
+.tste-cycle-due {
+  color: var(--accent-bright);
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  margin-top: 0.2rem;
+}
+.tste-cycle-items > li + li {
+  border-top: 1px solid var(--border);
+}
+.tste-cycle-item {
+  padding: 0.65rem 0;
+}
+.tste-cycle-item p {
+  margin: 0.2rem 0 0;
+}
+.tste-cycle-item-head {
+  align-items: center;
+  display: flex;
+  gap: 0.4rem;
+  justify-content: space-between;
+}
+.tste-cycle-decide {
+  border-top: 3px solid #8a5a00;
+}
+.tste-cycle-decide li .tste-muted {
+  display: block;
+  font-size: 0.78rem;
+}
+.tste-cycle-deadline {
+  border-top: 1px solid var(--border);
+  margin: 0.75rem 0 0.5rem;
+  padding-top: 0.6rem;
+}
+.tste-cycle-options {
+  margin: 0.3rem 0 0.5rem;
+  padding-left: 1.2rem;
+}
+.tste-cycle-options li {
+  margin: 0.25rem 0;
+}
+.tste-cycle-detail summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.tste-field input.tste-cycle-id {
+  max-width: 100%;
+  width: 14rem;
+}
+/* One column: what needs deciding comes right after the summary, the rest keeps its order. */
+@media (max-width: 980px) {
+  .tste-cycle-layout {
+    align-items: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .tste-cycle-main,
+  .tste-cycle-side {
+    display: contents;
+  }
+  .tste-cycle-decide {
+    order: -1;
+  }
+}
+@media (max-width: 768px) {
+  .tste-cycle-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tste-cycle-stat-value {
+    font-size: 1.15rem;
+  }
+}
+@media (max-width: 640px) {
+  .tste-cycle-days td,
+  .tste-cycle-days thead th {
+    text-align: left;
+  }
+  .tste-cycle-cell--due {
+    box-shadow: none;
+  }
+  /* On a phone, only the days with time or the due date. */
+  .tste-cycle-cell--empty:not(.tste-cycle-cell--due) {
+    display: none;
+  }
+  .tste-cycle-due {
+    display: inline;
+    margin-left: 0.4rem;
+  }
+}
 .tste-skill-list .tste-muted {
   display: inline;
   white-space: normal;

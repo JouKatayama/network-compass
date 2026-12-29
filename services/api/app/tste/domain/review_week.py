@@ -213,12 +213,22 @@ class PartResult(TsteModel):
     reasons: tuple[WeekReason, ...]
 
 
+class DayMinutes(TsteModel):
+    """Minutes of confirmed time one plan gives an item on one business day."""
+
+    day: date
+    minutes: int
+
+
 class ItemResult(TsteModel):
     item_id: str
     readiness: Readiness
     shortage: int  # with confirmed time only
     shortage_if_confirmed: int  # if every unconfirmed slot were confirmed
     parts: tuple[PartResult, ...]
+    # Where the confirmed time goes, day by day, in one best plan. Several plans may reach the
+    # same shortage; this is the one the fixed order finds, not the only one.
+    by_day: tuple[DayMinutes, ...] = ()
 
 
 class StopReason(StrEnum):
@@ -332,6 +342,7 @@ class _Best(TsteModel):
     got: dict[str, int]
     tried: int
     total: int
+    choice: _Choice | None = None
 
 
 def _options(
@@ -406,6 +417,7 @@ def _best(
     for _, _, o in options:
         total *= len(o)
     best: dict[str, int] | None = None
+    best_choice: _Choice | None = None
     tried = 0
     for combo in itertools.islice(itertools.product(*(o for _, _, o in options)), budget):
         tried += 1
@@ -419,10 +431,10 @@ def _best(
                 choice.handoff[pid] = value  # type: ignore[assignment]
         got = _allocate(scope, slots, in_scope, choice)
         if got is not None and (best is None or sum(got.values()) > sum(best.values())):
-            best = got
+            best, best_choice = got, choice
     if best is None:  # only if the budget ran out before any usable choice
         best = {p.part_id: 0 for i in in_scope for p in i.parts}
-    return _Best(got=best, tried=tried, total=total)
+    return _Best(got=best, tried=tried, total=total, choice=best_choice)
 
 
 def _allocate(
@@ -430,9 +442,13 @@ def _allocate(
     slots: tuple[Slot, ...],
     in_scope: tuple[Item, ...],
     choice: _Choice | None = None,
+    spread: dict[str, dict[date, int]] | None = None,
 ) -> dict[str, int] | None:
     """Minutes each part gets from ``slots`` under one choice; the total is the largest that
-    choice allows. None when the choice cannot hold (a continuous block not fully given)."""
+    choice allows. None when the choice cannot hold (a continuous block not fully given).
+
+    With ``spread``, it is filled with the minutes each part gets on each business day.
+    """
     choice = choice or _Choice()
     zone = ZoneInfo(scope.zone)
     holidays = set(scope.holidays)
@@ -463,11 +479,13 @@ def _allocate(
     for _, a, b in windows.values():
         marks |= {a, b}
     flow = _Flow()
+    pieces: list[tuple[str, str, date, int]] = []
     for resource in sorted(cuts):
         mine = [s for s in slots if s.resource == resource]
         lo, hi = min(cuts[resource]), max(cuts[resource])
         own = set(cuts[resource]) | {m for m in marks if lo < m < hi}
-        if resource in scope.daily_limits or scope.holidays:
+        if resource in scope.daily_limits or scope.holidays or spread is not None:
+            # Cutting at midnight changes no total; it lets each piece belong to one day.
             own |= {m for m in _midnights(lo, hi, zone) if lo < m < hi}
         points = sorted(own)
         tail = "sink"
@@ -513,6 +531,7 @@ def _allocate(
             )
             for pid in users:
                 flow.add(f"p:{pid}", node, length)
+                pieces.append((pid, node, a.astimezone(zone).date(), length))
     for resource, limit in sorted(scope.resource_limits.items()):
         if f"cap:{resource}" in flow.cap:
             flow.add(f"cap:{resource}", "sink", limit)
@@ -534,6 +553,12 @@ def _allocate(
         if p.part_id not in must:
             flow.add("src", f"p:{p.part_id}", p.minutes)
     flow.run("src", "sink")
+    if spread is not None:
+        for pid, node, day, length in pieces:
+            used = length - flow.cap[f"p:{pid}"][node]
+            if used > 0:
+                days = spread.setdefault(pid, {})
+                days[day] = days.get(day, 0) + used
     return {pid: by_id[pid].minutes - flow.cap["src"].get(f"p:{pid}", 0) for pid in wanted}
 
 
@@ -554,6 +579,9 @@ def assess_week(
     confirmed = tuple(s for s in slots if s.confirmed)
     search = _best(scope, confirmed, in_scope, choice_budget)
     got = search.got
+    spread: dict[str, dict[date, int]] = {}
+    if search.choice is not None:
+        _allocate(scope, confirmed, in_scope, search.choice, spread)
     got_all = _best(scope, slots, in_scope, choice_budget).got
     # A part with no confirmed time it could ever use, even with nothing else competing.
     alone = {
@@ -598,6 +626,10 @@ def assess_week(
             if if_confirmed == 0
             else Readiness.SHORT
         )
+        days: dict[date, int] = {}
+        for part in item.parts:
+            for day, minutes in spread.get(part.part_id, {}).items():
+                days[day] = days.get(day, 0) + minutes
         items.append(
             ItemResult(
                 item_id=item.item_id,
@@ -605,6 +637,7 @@ def assess_week(
                 shortage=shortage,
                 shortage_if_confirmed=if_confirmed,
                 parts=tuple(results),
+                by_day=tuple(DayMinutes(day=d, minutes=m) for d, m in sorted(days.items())),
             )
         )
     total = sum(i.shortage for i in items)

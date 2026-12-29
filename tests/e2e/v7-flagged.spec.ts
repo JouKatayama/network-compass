@@ -193,6 +193,13 @@ test("the week's review coordination is registered once and shows its time with 
     SERVER_WAIT,
   );
   await expect(page.getByTestId("tste-cycle-meta")).toContainText("架空データ");
+  // Where the confirmed time goes, day by day, and what is left for a person to decide.
+  expect(await page.getByTestId("tste-cycle-day-row").count()).toBeGreaterThan(
+    0,
+  );
+  await expect(page.getByTestId("tste-cycle-decide")).toContainText(
+    /どれを選ぶかは人が決めます|すべて足りています/,
+  );
   expect(await page.getByTestId("tste-cycle-item").count()).toBeGreaterThan(0);
   expect(await page.getByTestId("tste-cycle-version").count()).toBeGreaterThan(
     0,
