@@ -42,13 +42,14 @@ services:
       NETWORK_COMPASS_GROWTH:
       NETWORK_COMPASS_TSTE_V3_SCENARIOS:
       NETWORK_COMPASS_TSTE_CAPABILITY_GRAPH:
+    # Healthy only when the API can also reach the database (NFR-AVL-01).
     healthcheck:
       test:
         [
           "CMD",
           "python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')",
         ]
       interval: 5s
       timeout: 5s

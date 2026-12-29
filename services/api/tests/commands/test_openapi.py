@@ -16,6 +16,7 @@ def test_openapi_artifact_is_current_and_scoped_to_nc016() -> None:
 
     assert set(document["paths"]) == {
         "/health",
+        "/health/ready",
         "/api/v1/interactions",
         "/api/v1/me",
         "/api/v1/me/action-outcomes",

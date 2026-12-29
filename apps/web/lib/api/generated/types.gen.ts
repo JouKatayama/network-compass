@@ -2400,6 +2400,18 @@ export type RampRecommendationSchema = {
 };
 
 /**
+ * ReadinessResponse
+ *
+ * Whether the API can reach its database. Says nothing about why not.
+ */
+export type ReadinessResponse = {
+  /**
+   * Status
+   */
+  status: "ok" | "unavailable";
+};
+
+/**
  * ReasonCode
  */
 export type ReasonCode =
@@ -6333,3 +6345,30 @@ export type HealthHealthGetResponses = {
 
 export type HealthHealthGetResponse =
   HealthHealthGetResponses[keyof HealthHealthGetResponses];
+
+export type ReadyHealthReadyGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/health/ready";
+};
+
+export type ReadyHealthReadyGetErrors = {
+  /**
+   * The database is not reachable
+   */
+  503: ReadinessResponse;
+};
+
+export type ReadyHealthReadyGetError =
+  ReadyHealthReadyGetErrors[keyof ReadyHealthReadyGetErrors];
+
+export type ReadyHealthReadyGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ReadinessResponse;
+};
+
+export type ReadyHealthReadyGetResponse =
+  ReadyHealthReadyGetResponses[keyof ReadyHealthReadyGetResponses];

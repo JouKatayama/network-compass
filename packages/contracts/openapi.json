@@ -4322,6 +4322,24 @@
         "title": "RampRecommendationSchema",
         "type": "object"
       },
+      "ReadinessResponse": {
+        "description": "Whether the API can reach its database. Says nothing about why not.",
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "ReadinessResponse",
+        "type": "object"
+      },
       "ReasonCode": {
         "enum": [
           "INFEASIBLE_HARD_CONSTRAINT",
@@ -11663,6 +11681,38 @@
           }
         },
         "summary": "Check API liveness",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "NFR-AVL-01: readiness, beside liveness. A failure says only \"unavailable\".",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            },
+            "description": "The database is not reachable"
+          }
+        },
+        "summary": "Check that the API can reach its database",
         "tags": [
           "health"
         ]
