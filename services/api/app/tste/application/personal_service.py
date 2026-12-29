@@ -96,6 +96,12 @@ class DecisionSource(Protocol):
     def list_confirmations(self, decision_id: str) -> tuple[ConfirmationRecord, ...]: ...
 
 
+def _sent_by(stored: StoredSupportRequest, actor: Actor) -> bool:
+    """The sender is the same actor in the same role. A verified identity always carries an id;
+    a demo PL without one is matched by role alone, which is all the demo claim proves."""
+    return (stored.requested_by_id, stored.requested_by_role) == (actor.actor_id, actor.role)
+
+
 class PersonalService:
     """What a person declares about themselves, and the requests made of them.
 
@@ -413,7 +419,7 @@ class PersonalService:
             again = self._store.get_request(done)
             if again is None or again.run_id != run_id:
                 raise UnknownRequestError(done)
-            return self._run_view(dataset, again)
+            return self._run_view(dataset, again, actor)
         offer = next((o for o in dataset.support_offers if o.offer_id == data.offer_id), None)
         if offer is None or not offer.is_usable(entry.as_of):
             raise ValueError("this support offer is not available")
@@ -459,7 +465,7 @@ class PersonalService:
             valid_until=data.valid_until,
         )
         self._store.save_request(stored, self._stamp(receipt, request_id))
-        return self._run_view(dataset, stored)
+        return self._run_view(dataset, stored, actor)
 
     def _check_slot(self, dataset_id: str, slot: SupportSlot, scope: tuple[Purpose, ...]) -> None:
         if self._cycles is None:
@@ -496,18 +502,12 @@ class PersonalService:
             {"run": run_id, "id": request_id, "rev": expected_revision},
         )
         stored = self._store.get_request(request_id)
-        # The sender is the same actor in the same role. A verified identity always carries an id;
-        # a demo PL without one is matched by role alone, which is all the demo claim proves.
-        if (
-            stored is None
-            or stored.run_id != run_id
-            or (stored.requested_by_id, stored.requested_by_role) != (actor.actor_id, actor.role)
-        ):
+        if stored is None or stored.run_id != run_id or not _sent_by(stored, actor):
             raise UnknownRequestError(request_id)
         stored_run = self._scenarios.get_run(run_id)
         _, dataset, _ = self._scenarios.current_dataset(stored_run.dataset_id)
         if done is not None:
-            return self._run_view(dataset, stored)
+            return self._run_view(dataset, stored, actor)
         self._check_revision(stored, expected_revision)
         if stored.withdrawn_at is not None:
             raise ValueError("this request has already been withdrawn")
@@ -515,9 +515,11 @@ class PersonalService:
             raise ValueError("a declined request cannot be withdrawn")
         withdrawn = self._next(stored, withdrawn_at=self._now())
         self._store.save_request(withdrawn, self._stamp(receipt, request_id))
-        return self._run_view(dataset, withdrawn)
+        return self._run_view(dataset, withdrawn, actor)
 
-    def _run_view(self, dataset: TsteDataset, stored: StoredSupportRequest) -> RunSupportRequest:
+    def _run_view(
+        self, dataset: TsteDataset, stored: StoredSupportRequest, viewer: Actor | None = None
+    ) -> RunSupportRequest:
         offer = next(o for o in dataset.support_offers if o.offer_id == stored.request.offer_id)
         expert = next(p for p in dataset.persons if p.person_id == offer.expert_person_id)
         role = next(r for r in dataset.roles if r.role_id == stored.request.role_id)
@@ -534,14 +536,17 @@ class PersonalService:
             purpose=stored.purpose,
             needed_by=stored.needed_by,
             withdrawn_at=stored.withdrawn_at,
+            sent_by_you=viewer is not None and _sent_by(stored, viewer),
             **self._v10_fields(stored),
         )
 
-    def run_requests(self, run_id: str) -> tuple[RunSupportRequest, ...]:
+    def run_requests(
+        self, run_id: str, viewer: Actor | None = None
+    ) -> tuple[RunSupportRequest, ...]:
         stored_run = self._scenarios.get_run(run_id)
         _, dataset, _ = self._scenarios.current_dataset(stored_run.dataset_id)
         return tuple(
-            self._run_view(dataset, s)
+            self._run_view(dataset, s, viewer)
             for s in self._store.list_requests(stored_run.dataset_id)
             if s.run_id == run_id
         )

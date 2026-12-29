@@ -5661,6 +5661,11 @@
             "title": "Roletitle",
             "type": "string"
           },
+          "sentByYou": {
+            "default": false,
+            "title": "Sentbyyou",
+            "type": "boolean"
+          },
           "slot": {
             "anyOf": [
               {

@@ -740,7 +740,7 @@ def my_activity(gate: Gate, limit: Annotated[int, Query(ge=1, le=100)] = 50) -> 
 def run_support_requests(run_id: PathId, personal: Personal, gate: Gate) -> RunRequestsResponse:
     allow(gate, Action.VIEW_SUPPORT_REQUESTS, run_id=run_id)
     try:
-        return RunRequestsResponse(requests=list(personal.run_requests(run_id)))
+        return RunRequestsResponse(requests=list(personal.run_requests(run_id, gate.actor)))
     except OWN_ERRORS as error:
         raise own_data_errors(error) from None
 

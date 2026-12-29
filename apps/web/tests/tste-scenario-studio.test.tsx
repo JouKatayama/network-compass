@@ -371,6 +371,7 @@ describe("ScenarioStudio", () => {
         offerId: "offer-a-ai-review",
         roleId: "role-ai-design",
         roleTitle: "AI設計",
+        sentByYou: true,
       };
       const fetchMock = await openWith([
         {
@@ -384,6 +385,12 @@ describe("ScenarioStudio", () => {
         { ...base, acceptanceStatus: "declined", requestId: "req-declined" },
         {
           ...base,
+          acceptanceStatus: "pending",
+          requestId: "req-theirs",
+          sentByYou: false,
+        },
+        {
+          ...base,
           acceptanceStatus: "accepted",
           requestId: "req-gone",
           withdrawnAt: "2026-11-10T01:00:00Z",
@@ -394,10 +401,12 @@ describe("ScenarioStudio", () => {
       });
       const rows = within(panel).getAllByTestId("tste-sent-request");
       expect(rows[0]).toHaveTextContent("目的: レビュー・2026-12-01 までに");
-      expect(rows[2]).toHaveTextContent("取り消し済み");
-      expect(rows[2]).not.toHaveTextContent("承諾済み");
+      expect(rows[3]).toHaveTextContent("取り消し済み");
+      expect(rows[3]).not.toHaveTextContent("承諾済み");
       expect(within(rows[1]!).queryByRole("button")).toBeNull();
+      // Sent by someone else: not offered, rather than refused after the click (FR-TSTE-10.11).
       expect(within(rows[2]!).queryByRole("button")).toBeNull();
+      expect(within(rows[3]!).queryByRole("button")).toBeNull();
       fireEvent.click(
         within(rows[0]!).getByRole("button", { name: "取り消す" }),
       );

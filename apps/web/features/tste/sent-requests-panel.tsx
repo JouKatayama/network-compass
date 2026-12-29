@@ -130,8 +130,10 @@ export function SentRequestsPanel({
             ? { label: "取り消し済み", tone: "pending" }
             : (STATUS[r.acceptanceStatus] ?? STATUS.pending!);
           const detail = requestDetail(r);
+          // Only the sender may take it back; anyone else is not offered the button.
           const canWithdraw =
             runId !== undefined &&
+            r.sentByYou === true &&
             !withdrawn &&
             r.acceptanceStatus !== "declined";
           return (

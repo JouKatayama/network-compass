@@ -140,6 +140,24 @@ def test_to_anyone_but_the_sender_the_request_does_not_exist(client: TestClient)
     assert withdraw(client, run_id, request_id, actor="pl-1").status_code == 200
 
 
+def test_the_list_says_which_requests_the_caller_sent(client: TestClient) -> None:
+    """FR-TSTE-10.11: the screen offers to take back only these; the same rule as withdrawing."""
+    run_id = new_run(client)["runId"]
+    sent = send(client, run_id, actor="pl-1").json()
+    assert sent["sentByYou"] is True
+
+    def seen_by(who: str, actor: str | None) -> bool:
+        url = f"{BASE}/scenarios/{run_id}/support-requests"
+        body = client.get(url, headers=role(who, actor=actor)).json()
+        mine: bool = body["requests"][0]["sentByYou"]
+        return mine
+
+    assert seen_by("pl", "pl-1") is True
+    assert seen_by("pl", "pl-2") is False
+    assert seen_by("pl", None) is False
+    assert seen_by("staffing", "pl-1") is False
+
+
 def test_withdrawing_is_audited_without_content(client: TestClient) -> None:
     run_id = new_run(client)["runId"]
     request_id = send(client, run_id, purpose="kickoff").json()["requestId"]

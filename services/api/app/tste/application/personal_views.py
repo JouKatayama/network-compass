@@ -74,6 +74,9 @@ class RunSupportRequest(TsteModel):
     slot_confirmed_at: datetime | None = None
     answer_by: datetime | None = None
     valid_until: datetime | None = None
+    # Whether the caller is the one who sent it, by the same rule as taking it back. The screen
+    # offers to take back only what the caller sent; the server still checks every time.
+    sent_by_you: bool = False
 
 
 class MyRole(TsteModel):

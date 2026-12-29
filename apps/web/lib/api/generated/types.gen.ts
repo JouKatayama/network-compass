@@ -3101,6 +3101,10 @@ export type RunSupportRequest = {
    * Roletitle
    */
   roleTitle: string;
+  /**
+   * Sentbyyou
+   */
+  sentByYou?: boolean;
   slot?: SupportSlot | null;
   /**
    * Slotconfirmedat

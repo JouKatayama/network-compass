@@ -1533,6 +1533,8 @@ export interface RunSupportRequest {
   revokedAt?: string | null;
   slot?: SupportSlot | null;
   slotConfirmedAt?: string | null;
+  /** The caller sent it, by the server's rule for taking it back (FR-TSTE-10.11). */
+  sentByYou?: boolean;
 }
 
 export interface MyDecision {
