@@ -15,7 +15,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.api.auth_gate import authenticate, pick_role
 from app.api.dependencies import DatabaseSession
-from app.api.errors import ApiError
+from app.api.errors import ApiError, safe_detail
 from app.auth.modes import effective_auth_mode
 from app.dfi.application.access import AccessDeniedError, AccessGate
 from app.dfi.application.policy_copy_loader import load_policy_copy
@@ -177,7 +177,7 @@ def _not_found() -> ApiError:
 
 def _flow(error: FlowError) -> ApiError:
     code = status.HTTP_403_FORBIDDEN if error.code is ReasonCode.ACTOR_NOT_PERMITTED else 409
-    return ApiError(code, f"DFI_{error.code.name}", str(error)[:200])
+    return ApiError(code, f"DFI_{error.code.name}", safe_detail(error))
 
 
 @contextmanager
@@ -199,7 +199,7 @@ def translated() -> Iterator[None]:
         ) from None
     except ValueError as error:
         raise ApiError(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, "DFI_INVALID_REQUEST", str(error)[:200]
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "DFI_INVALID_REQUEST", safe_detail(error)
         ) from None
 
 
