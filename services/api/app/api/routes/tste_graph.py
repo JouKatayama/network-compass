@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Path, Query, status
 
 from app.api.errors import ApiError
 from app.api.routes.tste import Gate, Service, _run_not_found, allow
@@ -18,6 +18,10 @@ from app.tste.domain.capability_plan import ComplementPlan
 from app.tste.domain.governance import Action
 
 router = APIRouter(prefix="/tste", tags=["tste-capability-graph"])
+
+# An ID in the path is at most 64 characters, as everything stored and audited is; a longer
+# one is refused as invalid (422) instead of failing the audit record (NFR-SEC-18).
+PathId = Annotated[str, Path(min_length=1, max_length=64)]
 
 
 def get_graph_service(service: Service) -> CapabilityGraphService:
@@ -61,7 +65,7 @@ def capability_graph_diff(
 
 @router.get("/scenarios/{run_id}/capability-graph/complements", response_model=ComplementPlan)
 def capability_complements(
-    run_id: str, scenario_id: ScenarioQuery, graphs: GraphService, gate: Gate
+    run_id: PathId, scenario_id: ScenarioQuery, graphs: GraphService, gate: Gate
 ) -> ComplementPlan:
     # Authorise before looking anything up, so a refusal says nothing about whether the run exists.
     allow(gate, Action.VIEW_RUN, run_id=run_id, detail="capability_complements")
@@ -79,7 +83,7 @@ def capability_complements(
 
 @router.get("/scenarios/{run_id}/capability-graph", response_model=GraphProjection)
 def capability_graph(
-    run_id: str, scenario_id: ScenarioQuery, graphs: GraphService, gate: Gate
+    run_id: PathId, scenario_id: ScenarioQuery, graphs: GraphService, gate: Gate
 ) -> GraphProjection:
     # Authorise before looking anything up, so a refusal says nothing about whether the run exists.
     allow(gate, Action.VIEW_RUN, run_id=run_id, detail="capability_graph")

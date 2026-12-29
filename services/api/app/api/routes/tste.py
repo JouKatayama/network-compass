@@ -1,12 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, Header, Query, Request, status
+from fastapi import APIRouter, Body, Depends, Header, Path, Query, Request, status
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, ValidationError
 
 from app.api.auth_gate import authenticate, pick_role
 from app.api.dependencies import DatabaseSession
-from app.api.errors import ApiError
+from app.api.errors import ApiError, safe_detail
 from app.auth.modes import effective_auth_mode
 from app.infrastructure.persistence.tste_decisions import (
     SqlAlchemyTsteAuditStore,
@@ -79,6 +79,10 @@ from app.tste.domain.personal import (
 from app.tste.domain.role_cards import RoleCardInput
 
 router = APIRouter(prefix="/tste", tags=["tste"])
+
+# An ID in the path is at most 64 characters, as everything stored and audited is; a longer
+# one is refused as invalid (422) instead of failing the audit record (NFR-SEC-18).
+PathId = Annotated[str, Path(min_length=1, max_length=64)]
 
 
 def get_service(request: Request, session: DatabaseSession) -> ScenarioService:
@@ -230,11 +234,11 @@ def allow(
         ) from None
 
 
-def _invalid_request(error: ValueError) -> ApiError:
+def _invalid_request(error: Exception) -> ApiError:
     return ApiError(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "TSTE_INVALID_REQUEST",
-        str(error)[:200],
+        safe_detail(error),
     )
 
 
@@ -263,7 +267,7 @@ def list_datasets(service: Service, gate: Gate) -> DatasetListResponse:
 
 
 @router.get("/datasets/{dataset_id}/overview", response_model=ProjectOverview)
-def dataset_overview(dataset_id: str, service: Service, gate: Gate) -> ProjectOverview:
+def dataset_overview(dataset_id: PathId, service: Service, gate: Gate) -> ProjectOverview:
     allow(gate, Action.VIEW_PROJECT, target_id=dataset_id)
     try:
         return service.overview(dataset_id)
@@ -272,7 +276,7 @@ def dataset_overview(dataset_id: str, service: Service, gate: Gate) -> ProjectOv
 
 
 @router.get("/datasets/{dataset_id}/kpi", response_model=KpiOverview)
-def dataset_kpi(dataset_id: str, kpis: Kpis, gate: Gate) -> KpiOverview:
+def dataset_kpi(dataset_id: PathId, kpis: Kpis, gate: Gate) -> KpiOverview:
     allow(gate, Action.VIEW_KPI, target_id=dataset_id)
     try:
         return kpis.overview(dataset_id)
@@ -282,7 +286,7 @@ def dataset_kpi(dataset_id: str, kpis: Kpis, gate: Gate) -> KpiOverview:
 
 @router.put("/datasets/{dataset_id}/roles/{role_id}", response_model=ProjectOverview)
 def edit_role_card(
-    dataset_id: str, role_id: str, request: RoleCardInput, projects: Projects, gate: Gate
+    dataset_id: PathId, role_id: PathId, request: RoleCardInput, projects: Projects, gate: Gate
 ) -> ProjectOverview:
     allow(gate, Action.EDIT_ROLE_CARD, target_id=role_id[:64], detail="edit_role")
     try:
@@ -299,7 +303,7 @@ def edit_role_card(
 
 @router.get("/datasets/{dataset_id}/export", response_class=PlainTextResponse)
 def export_dataset(
-    dataset_id: str,
+    dataset_id: PathId,
     service: Service,
     gate: Gate,
     export_format: Annotated[
@@ -331,7 +335,7 @@ def export_dataset(
     status_code=status.HTTP_201_CREATED,
 )
 def run_scenarios(
-    dataset_id: str,
+    dataset_id: PathId,
     service: Service,
     gate: Gate,
     request: Annotated[RunRequest | None, Body()] = None,
@@ -346,7 +350,7 @@ def run_scenarios(
 
 
 @router.get("/scenarios/{run_id}", response_model=StoredRun)
-def get_scenario_run(run_id: str, service: Service, gate: Gate) -> StoredRun:
+def get_scenario_run(run_id: PathId, service: Service, gate: Gate) -> StoredRun:
     allow(gate, Action.VIEW_RUN, run_id=run_id)
     try:
         return service.get_run(run_id)
@@ -360,7 +364,7 @@ def get_scenario_run(run_id: str, service: Service, gate: Gate) -> StoredRun:
     status_code=status.HTTP_201_CREATED,
 )
 def recompute_scenarios(
-    run_id: str,
+    run_id: PathId,
     request: RecomputeRequest,
     service: Service,
     gate: Gate,
@@ -378,7 +382,7 @@ def recompute_scenarios(
 
 @router.post("/scenarios/{run_id}/evaluate-team", response_model=TeamEditResult)
 def evaluate_team(
-    run_id: str, request: TeamEditRequest, service: Service, gate: Gate
+    run_id: PathId, request: TeamEditRequest, service: Service, gate: Gate
 ) -> TeamEditResult:
     allow(gate, Action.RUN_SCENARIOS, run_id=run_id, detail="evaluate_team")
     try:
@@ -391,7 +395,7 @@ def evaluate_team(
 
 @router.get("/scenarios/{run_id}/capacity", response_model=CapacityPlan)
 def scenario_capacity(
-    run_id: str,
+    run_id: PathId,
     service: Service,
     gate: Gate,
     scenario_id: Annotated[str, Query(alias="scenarioId", min_length=1, max_length=64)],
@@ -412,7 +416,7 @@ def scenario_capacity(
 
 
 @router.get("/scenarios/{run_id}/decisions", response_model=DecisionListResponse)
-def list_decisions(run_id: str, decisions: Decisions, gate: Gate) -> DecisionListResponse:
+def list_decisions(run_id: PathId, decisions: Decisions, gate: Gate) -> DecisionListResponse:
     allow(gate, Action.VIEW_DECISIONS, run_id=run_id)
     try:
         return DecisionListResponse(decisions=list(decisions.list(run_id)))
@@ -426,7 +430,7 @@ def list_decisions(run_id: str, decisions: Decisions, gate: Gate) -> DecisionLis
     status_code=status.HTTP_201_CREATED,
 )
 def record_decision(
-    run_id: str, request: DecisionRequest, decisions: Decisions, gate: Gate
+    run_id: PathId, request: DecisionRequest, decisions: Decisions, gate: Gate
 ) -> DecisionView:
     allow(gate, Action.RECORD_DECISION, run_id=run_id, detail=f"kind:{request.kind.value}")
     try:
@@ -452,7 +456,7 @@ def record_decision(
 
 @router.post("/decisions/{decision_id}/confirmations", response_model=DecisionView)
 def confirm_decision(
-    decision_id: str, request: ConfirmationRequest, decisions: Decisions, gate: Gate
+    decision_id: PathId, request: ConfirmationRequest, decisions: Decisions, gate: Gate
 ) -> DecisionView:
     allow(
         gate,
@@ -558,7 +562,7 @@ def own_data_errors(error: Exception) -> ApiError:
             "TSTE_REVIEW_CYCLES_OFF",
             "Time slots for review cycles are not enabled.",
         )
-    return _invalid_request(ValueError(str(error)))
+    return _invalid_request(error)
 
 
 def stale_write() -> ApiError:
@@ -638,7 +642,7 @@ def create_my_offer(request: OfferRequest, personal: Personal, gate: Gate) -> My
 
 @router.put("/me/support-offers/{offer_id}", response_model=MyProfile)
 def update_my_offer(
-    offer_id: str, request: OfferRequest, personal: Personal, gate: Gate
+    offer_id: PathId, request: OfferRequest, personal: Personal, gate: Gate
 ) -> MyProfile:
     allow(gate, Action.MANAGE_OWN_INPUTS, target_id=offer_id[:64], detail="update_offer")
     try:
@@ -654,7 +658,7 @@ def update_my_offer(
 
 @router.post("/me/support-offers/{offer_id}/revoke", response_model=MyProfile)
 def revoke_my_offer(
-    offer_id: str, request: DatasetRef, personal: Personal, gate: Gate
+    offer_id: PathId, request: DatasetRef, personal: Personal, gate: Gate
 ) -> MyProfile:
     allow(gate, Action.MANAGE_OWN_INPUTS, target_id=offer_id[:64], detail="revoke_offer")
     try:
@@ -676,7 +680,7 @@ def my_support_requests(
 
 @router.post("/me/support-requests/{request_id}/answer", response_model=IncomingRequest)
 def answer_support_request(
-    request_id: str,
+    request_id: PathId,
     request: AnswerInput,
     personal: Personal,
     gate: Gate,
@@ -696,7 +700,7 @@ def answer_support_request(
 
 @router.post("/me/support-requests/{request_id}/revoke", response_model=IncomingRequest)
 def revoke_support_request(
-    request_id: str,
+    request_id: PathId,
     personal: Personal,
     gate: Gate,
     request: Annotated[RevokeInput | None, Body()] = None,
@@ -733,7 +737,7 @@ def my_activity(gate: Gate, limit: Annotated[int, Query(ge=1, le=100)] = 50) -> 
 
 
 @router.get("/scenarios/{run_id}/support-requests", response_model=RunRequestsResponse)
-def run_support_requests(run_id: str, personal: Personal, gate: Gate) -> RunRequestsResponse:
+def run_support_requests(run_id: PathId, personal: Personal, gate: Gate) -> RunRequestsResponse:
     allow(gate, Action.VIEW_SUPPORT_REQUESTS, run_id=run_id)
     try:
         return RunRequestsResponse(requests=list(personal.run_requests(run_id)))
@@ -747,7 +751,7 @@ def run_support_requests(run_id: str, personal: Personal, gate: Gate) -> RunRequ
     status_code=status.HTTP_201_CREATED,
 )
 def send_support_request(
-    run_id: str,
+    run_id: PathId,
     request: SupportRequestInput,
     personal: Personal,
     gate: Gate,
@@ -765,8 +769,8 @@ def send_support_request(
     response_model=RunSupportRequest,
 )
 def withdraw_support_request(
-    run_id: str,
-    request_id: str,
+    run_id: PathId,
+    request_id: PathId,
     personal: Personal,
     gate: Gate,
     request: Annotated[WithdrawInput | None, Body()] = None,

@@ -39,6 +39,10 @@ from app.tci.domain.views import (
 
 router = APIRouter(prefix="/tci", tags=["tci"])
 
+# An ID in the path is at most 64 characters, as everything stored and audited is; a longer
+# one is refused as invalid (422) instead of failing the audit record (NFR-SEC-18).
+PathId = Annotated[str, Path(min_length=1, max_length=64)]
+
 
 def get_gate(
     request: Request,
@@ -139,7 +143,7 @@ def my_projects(service: Service) -> ProjectList:
 
 
 @router.get("/projects/{project_id}/brief", response_model=BriefView)
-def project_brief(project_id: str, service: Service) -> BriefView:
+def project_brief(project_id: PathId, service: Service) -> BriefView:
     try:
         return service.brief(project_id)
     except AccessDeniedError:
@@ -149,7 +153,7 @@ def project_brief(project_id: str, service: Service) -> BriefView:
 
 
 @router.get("/projects/{project_id}/recommendations", response_model=RecommendationList)
-def project_recommendations(project_id: str, service: Service) -> RecommendationList:
+def project_recommendations(project_id: PathId, service: Service) -> RecommendationList:
     try:
         return service.recommendations(project_id)
     except AccessDeniedError:
@@ -159,7 +163,7 @@ def project_recommendations(project_id: str, service: Service) -> Recommendation
 
 
 @router.get("/recommendations/{recommendation_id}/explanation", response_model=Explanation)
-def recommendation_explanation(recommendation_id: str, service: Service) -> Explanation:
+def recommendation_explanation(recommendation_id: PathId, service: Service) -> Explanation:
     try:
         return service.explanation(recommendation_id)
     except AccessDeniedError:
@@ -169,7 +173,7 @@ def recommendation_explanation(recommendation_id: str, service: Service) -> Expl
 
 
 @router.get("/projects/{project_id}/feedback", response_model=FeedbackList)
-def project_feedback(project_id: str, service: Service) -> FeedbackList:
+def project_feedback(project_id: PathId, service: Service) -> FeedbackList:
     try:
         return service.feedback(project_id)
     except AccessDeniedError:
@@ -179,7 +183,7 @@ def project_feedback(project_id: str, service: Service) -> FeedbackList:
 
 
 @router.put("/recommendations/{recommendation_id}/feedback", response_model=FeedbackEntry)
-def give_feedback(recommendation_id: str, body: FeedbackBody, service: Service) -> FeedbackEntry:
+def give_feedback(recommendation_id: PathId, body: FeedbackBody, service: Service) -> FeedbackEntry:
     try:
         return service.give_feedback(recommendation_id, body.label)
     except AccessDeniedError:
@@ -191,7 +195,7 @@ def give_feedback(recommendation_id: str, body: FeedbackBody, service: Service) 
 @router.delete(
     "/recommendations/{recommendation_id}/feedback", status_code=status.HTTP_204_NO_CONTENT
 )
-def withdraw_feedback(recommendation_id: str, service: Service) -> None:
+def withdraw_feedback(recommendation_id: PathId, service: Service) -> None:
     try:
         service.withdraw_feedback(recommendation_id)
     except AccessDeniedError:
@@ -250,7 +254,7 @@ def _limit_reached() -> ApiError:
 
 
 @router.get("/projects/{project_id}/onboarding", response_model=OnboardingPlan)
-def project_onboarding(project_id: str, service: Onboarding) -> OnboardingPlan:
+def project_onboarding(project_id: PathId, service: Onboarding) -> OnboardingPlan:
     try:
         return service.plan(project_id)
     except AccessDeniedError:
@@ -261,7 +265,7 @@ def project_onboarding(project_id: str, service: Onboarding) -> OnboardingPlan:
 
 @router.put("/projects/{project_id}/onboarding/items/{item_id}", response_model=OnboardingPlan)
 def tick_onboarding_item(
-    project_id: str, item_id: str, body: CheckBody, service: Onboarding
+    project_id: PathId, item_id: PathId, body: CheckBody, service: Onboarding
 ) -> OnboardingPlan:
     try:
         return service.tick(project_id, item_id, body.done)
@@ -273,7 +277,7 @@ def tick_onboarding_item(
 
 @router.put("/projects/{project_id}/onboarding/own-items/{item_id}", response_model=OnboardingPlan)
 def save_own_onboarding_item(
-    project_id: str, item_id: OwnItemPath, body: OwnItemBody, service: Onboarding
+    project_id: PathId, item_id: OwnItemPath, body: OwnItemBody, service: Onboarding
 ) -> OnboardingPlan:
     try:
         return service.put_own(project_id, item_id, body)
@@ -289,7 +293,9 @@ def save_own_onboarding_item(
     "/projects/{project_id}/onboarding/own-items/{item_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-def remove_own_onboarding_item(project_id: str, item_id: OwnItemPath, service: Onboarding) -> None:
+def remove_own_onboarding_item(
+    project_id: PathId, item_id: OwnItemPath, service: Onboarding
+) -> None:
     try:
         service.remove_own(project_id, item_id)
     except AccessDeniedError:
@@ -299,7 +305,7 @@ def remove_own_onboarding_item(project_id: str, item_id: OwnItemPath, service: O
 
 
 @router.delete("/projects/{project_id}/onboarding", status_code=status.HTTP_204_NO_CONTENT)
-def reset_onboarding(project_id: str, service: Onboarding) -> None:
+def reset_onboarding(project_id: PathId, service: Onboarding) -> None:
     try:
         service.reset(project_id)
     except AccessDeniedError:
