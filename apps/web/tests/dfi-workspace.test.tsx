@@ -121,6 +121,19 @@ describe("DfiWorkspace", () => {
     expect(detail).toHaveTextContent("検証対象にデータセットBを追加するか");
   });
 
+  it("warns, without refusing, when the deadline has already passed (FR-DFI-01.8)", async () => {
+    mockFetch(routes(null));
+    renderWithClient(<DfiWorkspace />);
+    const due = await screen.findByLabelText("期限");
+    expect(screen.queryByTestId("dfi-past-due")).toBeNull();
+    fireEvent.change(due, { target: { value: "2020-01-01T09:00" } });
+    expect(screen.getByTestId("dfi-past-due")).toHaveTextContent(
+      "この期限は、もう過ぎています",
+    );
+    fireEvent.change(due, { target: { value: "2099-01-01T09:00" } });
+    expect(screen.queryByTestId("dfi-past-due")).toBeNull();
+  });
+
   it("says in the header that it is Shadow Mode and synthetic, and never offers approval", async () => {
     mockFetch(routes(view({}, { isMine: true })));
     renderWithClient(<DfiWorkspace />);

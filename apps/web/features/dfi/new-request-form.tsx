@@ -222,7 +222,20 @@ export function JudgmentFields({
           value={dueAt}
         />
       </label>
+      <PastDueWarning dueAt={dueAt} />
     </>
+  );
+}
+
+/** A deadline already behind us is allowed, but said out loud before it is sent (FR-DFI-01.8). */
+function PastDueWarning({ dueAt }: { dueAt: string }) {
+  const [now] = useState(() => Date.now());
+  const at = dueAt ? new Date(dueAt).getTime() : Number.NaN;
+  if (!(at < now)) return null;
+  return (
+    <p className="tste-warning" data-testid="dfi-past-due" role="note">
+      この期限は、もう過ぎています。このまま出すと、最初から期限超過として扱われ、すぐに次の担当へ依頼できる状態になります。
+    </p>
   );
 }
 
