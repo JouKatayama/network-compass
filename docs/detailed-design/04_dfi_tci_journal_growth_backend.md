@@ -2263,7 +2263,7 @@ stateDiagram-v2
 2. **`support_mode` を読み戻すときに型の確認をしていない**（`# type: ignore[arg-type]`、`persistence/growth.py:56`）。DB に想定外の値があると `GrowthProfile` の検証で 500 になりうる（要確認）。
 3. **保持期間の基準は `updated_at`**（Journal と同じ）。保存し直すと期限が延びる。
 4. **`MAX_EXPERIENCES` などの件数超過は `field_validator` で検出する**ため、エラー文は共通の 422 `INVALID_REQUEST` に置き換わり、どの上限に当たったかは応答から分かりません。
-5. **`GrowthView` には `data_class`・`mode`・`disclaimer` が無い**（DFI・TCI の応答にはある）。Journal も同様です。
+5. ~~**`GrowthView` には `data_class`・`mode`・`disclaimer` が無い**（DFI・TCI の応答にはある）。Journal も同様です。~~ 2026-12-29 に、`GrowthView`・`GrowthExport`・`JournalList`・`JournalExport` と TCI の `FeedbackList` に付けた（`tests/api/test_shadow_labels.py`）。
 
 ---
 

@@ -16,6 +16,10 @@ MAX_ENTRIES = 500  # per member
 LEARNED = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
 NEXT_STEP = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 RETENTION_DAYS = 365  # provisional (ADR-021 S-4); the operator command deletes by age alone
+DISCLAIMER = (
+    "試行の環境です。実在の人・案件のデータは入れないでください。"
+    "Shadow Mode: 本人の記録として残すだけで、評価・配置・承認には使いません。"
+)
 
 
 class EntryBody(JournalModel):
@@ -43,12 +47,18 @@ class JournalList(JournalModel):
         "自分だけが読める記録です。上司・メンター・チーム・管理者には見えず、"
         "評価・配置・集計にも使いません。いつでも書き出し・削除ができます。"
     )
+    data_class: str = "synthetic"
+    mode: str = "shadow"
+    disclaimer: str = DISCLAIMER
 
 
 class JournalExport(JournalModel):
     format: Literal["journal-export-v1"] = "journal-export-v1"
     exported_at: AwareDatetime
     entries: tuple[JournalEntry, ...]
+    data_class: str = "synthetic"
+    mode: str = "shadow"
+    disclaimer: str = DISCLAIMER
 
 
 def now_utc() -> datetime:

@@ -12,6 +12,7 @@ from pydantic import field_validator
 
 from app.tci.domain.base import Identifier, TciModel
 from app.tci.domain.enums import ItemKind
+from app.tci.domain.views import SHADOW_DISCLAIMER, SYNTHETIC_DISCLAIMER
 
 # Provisional, until Privacy decides: a reaction is dropped when it has not been touched this long.
 RETENTION_DAYS = 90
@@ -36,6 +37,8 @@ class FeedbackList(TciModel):
     project_id: Identifier
     entries: tuple[FeedbackEntry, ...]
     data_class: str = "synthetic"
+    mode: str = "shadow"
+    disclaimer: str = f"{SYNTHETIC_DISCLAIMER}{SHADOW_DISCLAIMER}"
 
 
 KIND_ORDER = {kind: i for i, kind in enumerate(ItemKind)}

@@ -14,6 +14,10 @@ from pydantic import AwareDatetime, StringConstraints, field_validator
 from app.growth.domain.base import GrowthModel
 
 RETENTION_DAYS = 365  # provisional (ADR-021 S-4); the operator command deletes by age alone
+DISCLAIMER = (
+    "試行の環境です。実在の人・案件のデータは入れないでください。"
+    "Shadow Mode: 本人の記録として残すだけで、評価・配置・承認には使いません。"
+)
 MAX_FOCUS = 5
 MAX_EXPERIENCES = 10
 MAX_OPPORTUNITIES = 10
@@ -71,9 +75,15 @@ class GrowthView(GrowthModel):
         "評価・配置・集計にも使いません。支援のモードはいつでも変えられ、"
         "書かなくても何も不利になりません。いつでも書き出し・削除ができます。"
     )
+    data_class: str = "synthetic"
+    mode: str = "shadow"
+    disclaimer: str = DISCLAIMER
 
 
 class GrowthExport(GrowthModel):
     format: Literal["growth-export-v1"] = "growth-export-v1"
     exported_at: AwareDatetime
     profile: GrowthProfile | None
+    data_class: str = "synthetic"
+    mode: str = "shadow"
+    disclaimer: str = DISCLAIMER
