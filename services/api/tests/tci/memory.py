@@ -77,3 +77,6 @@ class MemoryOnboarding:
     def clear(self, actor_id: str, project_id: str) -> None:
         self.own.pop((actor_id, project_id), None)
         self.ticks.pop((actor_id, project_id), None)
+
+    def forget_checks(self, actor_id: str, project_id: str, item_ids: frozenset[str]) -> None:
+        self.ticks.get((actor_id, project_id), set()).difference_update(item_ids)

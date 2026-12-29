@@ -196,6 +196,16 @@ class SqlAlchemyTciOnboardingStore:
             self._session.delete(row)
         self._session.commit()
 
+    def forget_checks(self, actor_id: str, project_id: str, item_ids: frozenset[str]) -> None:
+        self._session.execute(
+            delete(TciOnboardingCheckRecord).where(
+                TciOnboardingCheckRecord.actor_id == actor_id,
+                TciOnboardingCheckRecord.project_id == project_id,
+                TciOnboardingCheckRecord.item_id.in_(sorted(item_ids)),
+            )
+        )
+        self._session.commit()
+
     def clear(self, actor_id: str, project_id: str) -> None:
         self._session.execute(
             delete(TciOnboardingCheckRecord).where(

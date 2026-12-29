@@ -144,6 +144,33 @@ def test_an_item_whose_source_is_gone_is_not_listed() -> None:
     assert "レビューの方法を確認する" not in labels_of(plan, PhaseId.DAYS_4_7)
 
 
+def test_a_tick_on_an_item_whose_source_went_away_is_forgotten(world: World) -> None:
+    """FR-TCI-05.8: when the source comes back, the item is not already ticked."""
+    plan = world.service().plan(A)
+    review = next(
+        i.item_id for p in plan.phases for i in p.items if i.label == "レビューの方法を確認する"
+    )
+    world.service().tick(A, review, True)
+    gone = DATA.model_copy(
+        update={
+            "sources": tuple(
+                s.model_copy(update={"revoked": True}) if s.source_ref == "src-a-review" else s
+                for s in DATA.sources
+            )
+        }
+    )
+    gate = AccessGate(
+        world.trail,
+        Actor(role=TciRole.MEMBER, actor_id=NEW),
+        now=lambda: datetime(2026, 11, 17, tzinfo=UTC),
+        new_id=lambda: "tci-audit-gone",
+    )
+    OnboardingService(gone, gate, world.store).plan(A)
+    assert review not in world.store.checked(NEW, A)
+    back = world.service().plan(A)
+    assert not next(i for p in back.phases for i in p.items if i.item_id == review).done
+
+
 def test_item_ids_hold_no_record_id_and_are_stable(world: World) -> None:
     first = item_ids(world.service().plan(A))
     assert first == item_ids(world.service().plan(A))
@@ -599,6 +626,17 @@ def test_a_later_save_replaces_the_item_and_a_tick_is_one_row(session: Session) 
     store.set_checked(NEW, A, "goal", False, AT)
     store.set_checked(NEW, A, "goal", False, AT)
     assert store.checked(NEW, A) == frozenset()
+
+
+def test_forgetting_ticks_removes_only_those_of_that_member_and_project(session: Session) -> None:
+    store = SqlAlchemyTciOnboardingStore(session)
+    for actor, project in ((NEW, A), (OTHER, A), (NEW, B)):
+        store.set_checked(actor, project, "goal", True, AT)
+        store.set_checked(actor, project, "review", True, AT)
+    store.forget_checks(NEW, A, frozenset({"review"}))
+    assert store.checked(NEW, A) == {"goal"}
+    assert store.checked(OTHER, A) == {"goal", "review"}
+    assert store.checked(NEW, B) == {"goal", "review"}
 
 
 def test_removing_an_item_removes_its_tick_and_only_that_members_rows(session: Session) -> None:

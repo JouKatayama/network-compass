@@ -43,6 +43,8 @@ class OnboardingStore(Protocol):
 
     def clear(self, actor_id: str, project_id: str) -> None: ...
 
+    def forget_checks(self, actor_id: str, project_id: str, item_ids: frozenset[str]) -> None: ...
+
 
 class OnboardingService:
     def __init__(
@@ -71,12 +73,14 @@ class OnboardingService:
 
     def _build(self, ctx: MemberContext) -> OnboardingPlan:
         pid = ctx.project.project_id
-        return build_plan(
-            self._dataset,
-            ctx,
-            self._store.own_items(self._actor_id, pid),
-            self._store.checked(self._actor_id, pid),
-        )
+        checked = self._store.checked(self._actor_id, pid)
+        plan = build_plan(self._dataset, ctx, self._store.own_items(self._actor_id, pid), checked)
+        # A tick on an item that has left the plan (its source was revoked or expired) is
+        # forgotten, so the item does not come back already ticked (FR-TCI-05.8).
+        gone = checked - item_ids(plan)
+        if gone:
+            self._store.forget_checks(self._actor_id, pid, gone)
+        return plan
 
     def plan(self, project_id: str) -> OnboardingPlan:
         self._gate.require(TciAction.VIEW_ONBOARDING, target_id=project_id, detail="onboarding")
