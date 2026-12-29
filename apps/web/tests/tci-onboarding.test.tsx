@@ -300,5 +300,6 @@ describe("OnboardingPanel", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "足す" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("10 個まで");
+    expect(screen.getByLabelText("自分の項目")).toHaveValue("足したい");
   });
 });

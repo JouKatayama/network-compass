@@ -132,7 +132,7 @@ function AddOwn({
 }: {
   disabled: boolean;
   left: number;
-  onAdd: (phase: OnboardingPhaseId, text: string) => void;
+  onAdd: (phase: OnboardingPhaseId, text: string) => Promise<unknown>;
 }) {
   const [phase, setPhase] = useState<OnboardingPhaseId>("days_4_7");
   const [text, setText] = useState("");
@@ -144,8 +144,11 @@ function AddOwn({
       onSubmit={(e) => {
         e.preventDefault();
         if (!trimmed || left < 1) return;
-        onAdd(phase, trimmed);
-        setText("");
+        // The text is cleared only once it is saved, so a refusal does not lose it.
+        onAdd(phase, trimmed).then(
+          () => setText(""),
+          () => undefined,
+        );
       }}
     >
       <label className="tste-field tste-field--inline">
@@ -318,7 +321,7 @@ export function OnboardingPanel({ projectId }: { projectId: string }) {
       <AddOwn
         disabled={busy}
         left={data.ownItemsLeft}
-        onAdd={(phase, text) => add.mutate({ phase, text })}
+        onAdd={(phase, text) => add.mutateAsync({ phase, text })}
       />
       <Reset disabled={busy} onReset={() => reset.mutate()} />
       {failed ? (
