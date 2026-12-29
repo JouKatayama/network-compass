@@ -45,6 +45,50 @@ const VIEW = {
       gapMin: 120,
       itemId: "A-DESIGN",
       needMin: 360,
+      parts: [
+        {
+          allocatedMin: 0,
+          continuous: false,
+          gapMin: 120,
+          independent: false,
+          latest: "2027-01-19T06:00:00Z",
+          minutes: 120,
+          partId: "A-P",
+          reasons: ["NO_SLOT_BEFORE_DUE"],
+          requires: [],
+          role: "prepare",
+          singleAssignee: false,
+          windows: [
+            {
+              confirmed: false,
+              minutes: 120,
+              source: "support",
+              start: "2027-01-19T04:00:00Z",
+            },
+          ],
+        },
+        {
+          allocatedMin: 240,
+          continuous: false,
+          gapMin: 0,
+          independent: true,
+          latest: null,
+          minutes: 240,
+          partId: "A-R",
+          reasons: ["DEPENDENCY_OPEN"],
+          requires: ["A-P"],
+          role: "review",
+          singleAssignee: false,
+          windows: [
+            {
+              confirmed: true,
+              minutes: 240,
+              source: "planned",
+              start: "2027-01-20T00:00:00Z",
+            },
+          ],
+        },
+      ],
       readiness: "short",
       registration: "in_scope",
       revisedDue: null,
@@ -58,6 +102,7 @@ const VIEW = {
       gapMin: 0,
       itemId: "B-MIGRATE",
       needMin: 240,
+      parts: [],
       readiness: "covered",
       registration: "in_scope",
       revisedDue: null,
@@ -90,7 +135,12 @@ const notFound = () =>
     { status: 404 },
   );
 
-function open(on: boolean, cycle: unknown, role: "pl" | "staffing" = "pl") {
+function open(
+  on: boolean,
+  cycle: unknown,
+  role: "pl" | "staffing" = "pl",
+  page: "week" | "items" = "week",
+) {
   setRole(role, "");
   const fetchMock = mockFetch({
     "/api/tste/datasets": { datasets: DATASETS.datasets },
@@ -98,7 +148,7 @@ function open(on: boolean, cycle: unknown, role: "pl" | "staffing" = "pl") {
     "/api/tste/features": { capabilityGraph: false, reviewCycles: on },
     [CYCLE]: cycle,
   });
-  renderWithClient(<ReviewCycleScreen />);
+  renderWithClient(<ReviewCycleScreen page={page} />);
   return fetchMock;
 }
 
@@ -182,6 +232,33 @@ describe("ReviewCycleScreen (ADR-024)", () => {
     const card = await screen.findByTestId("tste-cycle-decide");
     expect(card).toHaveTextContent("すべて足りています");
     expect(within(card).queryByRole("list")).toBeNull();
+  });
+
+  it("shows each part's conditions and when time is offered, never by whom", async () => {
+    open(true, VIEW, "pl", "items");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "成果物と条件" }),
+    ).toBeInTheDocument();
+    const parts = await screen.findAllByTestId("tste-cycle-part");
+    expect(parts).toHaveLength(2);
+    expect(parts[0]).toHaveTextContent("準備（A-P）・2 時間");
+    expect(parts[0]).toHaveTextContent("2027/01/19 15:00 までに終える");
+    expect(parts[0]).toHaveTextContent(
+      "2027/01/19 13:00〜15:00（2 時間）支援確認待ち（数えない）",
+    );
+    expect(parts[0]).toHaveTextContent("2 時間 不足");
+    expect(parts[1]).toHaveTextContent("先に必要: A-P");
+    expect(parts[1]).toHaveTextContent("時間はある・前の作業待ち");
+    expect(parts[1]).toHaveTextContent("準備した人とは別の人が行う");
+    expect(parts[1]).toHaveTextContent("予定の枠確定");
+    const current = screen
+      .getByRole("navigation", { name: "レビュー調整の画面" })
+      .querySelector('[aria-current="page"]');
+    expect(current).toHaveTextContent("成果物と条件");
+    const page = screen.getByRole("main").textContent ?? "";
+    for (const word of ["p-a", "shared-01", "support:", "スコア"]) {
+      expect(page).not.toContain(word);
+    }
   });
 
   it("says when a search stopped short instead of claiming there is no plan", async () => {

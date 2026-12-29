@@ -3,6 +3,7 @@
 Synthetic data only. The reference week is SYN-2027-W03 (v10 appendix C).
 """
 
+import json
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -403,6 +404,32 @@ def test_a_pl_makes_versions_and_anyone_deciding_reads_them(on: TestClient) -> N
         read = on.get(f"{CYCLES}/SYN-2027-W03", params={"revision": 1}, headers=role(who))
         assert read.status_code == 200
         assert (read.json()["revision"], read.json()["latestRevision"]) == (1, 2)
+
+
+def test_each_part_shows_its_conditions_and_when_time_is_offered_never_by_whom(
+    on: TestClient,
+) -> None:
+    allow_slots(on)
+    create(on)
+    ask(on, run_id(on), slot=SLOT)  # p-a's pending support for A-P
+    body = on.get(f"{CYCLES}/SYN-2027-W03", headers=role("pl")).json()
+    a = next(i for i in body["items"] if i["itemId"] == "A-DESIGN")
+    prep, review = a["parts"]
+    assert (prep["partId"], prep["minutes"], prep["allocatedMin"], prep["gapMin"]) == (
+        "A-P",
+        120,
+        0,
+        120,
+    )
+    assert prep["latest"] is not None and prep["requires"] == []
+    assert prep["windows"] == [
+        {"start": "2027-01-19T04:00:00Z", "minutes": 120, "confirmed": False, "source": "support"}
+    ]
+    assert (review["requires"], review["independent"]) == (["A-P"], True)
+    assert [(w["source"], w["confirmed"]) for w in review["windows"]] == [("planned", True)]
+    text = json.dumps(body)
+    for word in ("shared-01", "support:", "p-a", "slotId", "resource"):
+        assert word not in text
 
 
 def test_the_view_gives_the_days_and_the_totals_so_the_screen_adds_nothing(

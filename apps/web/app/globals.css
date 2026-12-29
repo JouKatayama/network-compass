@@ -6033,6 +6033,52 @@ a:focus-visible {
   cursor: pointer;
   font-weight: 700;
 }
+.tste-cycle-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+.tste-cycle-head a {
+  color: var(--accent-bright);
+  font-weight: 700;
+}
+.tste-cycle-tabs {
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin-top: 0.75rem;
+}
+.tste-cycle-tabs a {
+  border-bottom: 3px solid transparent;
+  color: var(--text-soft);
+  font-weight: 700;
+  padding: 0.35rem 0;
+  text-decoration: none;
+}
+.tste-cycle-tabs a[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  color: var(--accent-bright);
+}
+.tste-cycle-part {
+  padding: 0.7rem 0;
+}
+.tste-cycle-part p {
+  margin: 0.25rem 0 0;
+}
+.tste-cycle-conditions {
+  font-size: 0.88rem;
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+.tste-cycle-conditions li {
+  margin: 0.15rem 0;
+}
+.tste-cycle-windows li {
+  margin: 0.3rem 0 0;
+}
 .tste-field input.tste-cycle-id {
   max-width: 100%;
   width: 14rem;

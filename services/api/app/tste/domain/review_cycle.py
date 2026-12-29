@@ -28,6 +28,8 @@ from app.tste.domain.review_week import (
     DayMinutes,
     Item,
     Origin,
+    Part,
+    PartResult,
     Readiness,
     Registration,
     ScopeSnapshot,
@@ -214,6 +216,37 @@ class CycleDay(TsteModel):
     holiday: bool = False
 
 
+class SlotSource(StrEnum):
+    PLANNED = "planned"  # time the cycle itself offers
+    SUPPORT = "support"  # time from a support request tied to the cycle
+
+
+class SlotWindow(TsteModel):
+    """When time a part may use is offered. Never who offers it: no resource key, no id."""
+
+    start: datetime
+    minutes: int
+    confirmed: bool
+    source: SlotSource
+
+
+class PartView(TsteModel):
+    """One piece of work in a deliverable: its conditions and what the confirmed time covers."""
+
+    part_id: str
+    role: str
+    minutes: int
+    latest: datetime | None
+    requires: tuple[str, ...]
+    independent: bool
+    single_assignee: bool
+    continuous: bool
+    allocated_min: int
+    gap_min: int
+    reasons: tuple[WeekReason, ...]
+    windows: tuple[SlotWindow, ...]
+
+
 class ItemView(TsteModel):
     item_id: str
     registration: Registration
@@ -227,6 +260,7 @@ class ItemView(TsteModel):
     blockers: tuple[WeekReason, ...]
     # Confirmed minutes by business day in one best plan (several plans may do as well).
     by_day: tuple[DayMinutes, ...] = ()
+    parts: tuple[PartView, ...] = ()
 
 
 class VersionNote(TsteModel):
@@ -272,9 +306,11 @@ def view_cycle(
     hypothetical = version.origin is Origin.HYPOTHETICAL
     result = assess_week(version.scope, (*version.slots, *support), choice_budget=choice_budget)
     by_id = {i.item_id: i for i in version.scope.items}
+    slots = (*version.slots, *support)
     items = []
     for r in result.items:
         item = by_id[r.item_id]
+        part_of = {p.part_id: p for p in item.parts}
         need = sum(p.minutes for p in item.parts)
         items.append(
             ItemView(
@@ -289,6 +325,7 @@ def view_cycle(
                 readiness=r.readiness,
                 blockers=tuple(dict.fromkeys(reason for p in r.parts for reason in p.reasons)),
                 by_day=r.by_day,
+                parts=tuple(_part_view(part_of[pr.part_id], pr, slots) for pr in r.parts),
             )
         )
     count = {state: sum(1 for i in items if i.readiness is state) for state in Readiness}
@@ -339,4 +376,38 @@ def _days(scope: ScopeSnapshot, items: list[ItemView]) -> tuple[CycleDay, ...]:
     return tuple(
         CycleDay(day=first + timedelta(days=n), holiday=first + timedelta(days=n) in holidays)
         for n in range(count)
+    )
+
+
+def _part_view(part: Part, result: PartResult, slots: tuple[Slot, ...]) -> PartView:
+    windows = sorted(
+        (
+            SlotWindow(
+                start=s.start,
+                minutes=s.minutes,
+                confirmed=s.confirmed,
+                source=(
+                    SlotSource.SUPPORT
+                    if s.resource.startswith(SUPPORT_PREFIX)
+                    else SlotSource.PLANNED
+                ),
+            )
+            for s in slots
+            if part.part_id in s.parts
+        ),
+        key=lambda w: (w.start, w.minutes, w.source.value, w.confirmed),
+    )
+    return PartView(
+        part_id=part.part_id,
+        role=part.role,
+        minutes=part.minutes,
+        latest=part.latest,
+        requires=part.requires,
+        independent=part.independent,
+        single_assignee=part.single_assignee or part.continuous,
+        continuous=part.continuous,
+        allocated_min=result.allocated,
+        gap_min=result.shortage,
+        reasons=result.reasons,
+        windows=tuple(windows),
     )

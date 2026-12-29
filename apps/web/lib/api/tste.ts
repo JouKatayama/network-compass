@@ -1042,6 +1042,30 @@ export type CycleAdjustment =
   | "revised_due"
   | "correction";
 
+/** When time a part may use is offered. Never who offers it. */
+export interface CycleWindow {
+  start: string;
+  minutes: number;
+  confirmed: boolean;
+  source: "planned" | "support";
+}
+
+/** One piece of work in a deliverable, with its conditions and what confirmed time covers. */
+export interface CyclePart {
+  partId: string;
+  role: string;
+  minutes: number;
+  latest: string | null;
+  requires: string[];
+  independent: boolean;
+  singleAssignee: boolean;
+  continuous: boolean;
+  allocatedMin: number;
+  gapMin: number;
+  reasons: CycleReason[];
+  windows: CycleWindow[];
+}
+
 /** One deliverable of a review cycle: minutes and reasons only, never a person. */
 export interface CycleItem {
   itemId: string;
@@ -1056,6 +1080,7 @@ export interface CycleItem {
   blockers: CycleReason[];
   /** Confirmed minutes by business day in one best plan (several plans may do as well). */
   byDay: { day: string; minutes: number }[];
+  parts: CyclePart[];
 }
 
 export interface ReviewCycleView {

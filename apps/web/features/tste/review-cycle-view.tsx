@@ -11,6 +11,7 @@ import {
   subscribeTsteIdentity,
   tsteErrorText,
   type CycleAdjustment,
+  type CyclePart,
   type CycleReadiness,
   type CycleReason,
   type CycleRegistration,
@@ -19,6 +20,8 @@ import {
   type ReviewCycleView,
   type TsteRole,
 } from "../../lib/api/tste";
+import Link from "next/link";
+
 import { AppRail } from "../shared/app-rail";
 import { TsteNav, useCanUse } from "./tste-nav";
 import { useFeatures } from "./use-features";
@@ -204,7 +207,10 @@ function DayGrid({ view }: { view: ReviewCycleView }) {
   if (days.length === 0) return null;
   return (
     <section aria-labelledby="tste-cycle-days" className="tste-card">
-      <h3 id="tste-cycle-days">締切と割り当て</h3>
+      <div className="tste-cycle-head">
+        <h3 id="tste-cycle-days">締切と割り当て</h3>
+        <Link href="/tste/review-cycles/items">条件を見る</Link>
+      </div>
       <p className="tste-muted">
         {dayLabel(days[0]!.day)}〜{dayLabel(days[days.length - 1]!.day)}・
         {view.zone}・確定した時間だけを数えます
@@ -526,7 +532,175 @@ function CycleBody({ view }: { view: ReviewCycleView }) {
   );
 }
 
-export function ReviewCycleScreen() {
+const ROLE_LABEL: Record<string, string> = {
+  prepare: "準備",
+  review: "確認",
+};
+
+function endOf(iso: string, minutes: number): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Date(d.getTime() + minutes * 60_000).toISOString();
+}
+
+// A part with its time but waiting on work it requires is not "covered" yet.
+const waiting = (part: CyclePart) =>
+  part.gapMin === 0 && part.reasons.includes("DEPENDENCY_OPEN");
+
+function partTone(part: CyclePart): string {
+  if (part.gapMin > 0) return "approval";
+  return waiting(part) ? "pending" : "ok";
+}
+
+function partLabel(part: CyclePart): string {
+  if (part.gapMin > 0) return `${duration(part.gapMin)} 不足`;
+  return waiting(part) ? "時間はある・前の作業待ち" : "足りている";
+}
+
+function PartBlock({ part, zone }: { part: CyclePart; zone: string }) {
+  const conditions = [
+    part.latest ? `${inZone(part.latest, zone)} までに終える` : null,
+    part.requires.length > 0 ? `先に必要: ${part.requires.join("、")}` : null,
+    part.independent ? "準備した人とは別の人が行う" : null,
+    part.continuous
+      ? "1 人がひと続きで行う"
+      : part.singleAssignee
+        ? "1 人が通して行う"
+        : null,
+  ].filter((c): c is string => c !== null);
+  return (
+    <li className="tste-cycle-part" data-testid="tste-cycle-part">
+      <div className="tste-cycle-item-head">
+        <strong>
+          {ROLE_LABEL[part.role] ?? part.role}（{part.partId}）・
+          {duration(part.minutes)}
+        </strong>
+        <span className={`tste-tag tste-tag--${partTone(part)}`}>
+          {partLabel(part)}
+        </span>
+      </div>
+      {conditions.length > 0 ? (
+        <ul className="tste-cycle-conditions">
+          {conditions.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="tste-muted">
+        確定した時間で {duration(part.allocatedMin)} / {duration(part.minutes)}
+        {part.reasons.length > 0
+          ? `・${part.reasons.map((r) => REASON_LABEL[r]).join("・")}`
+          : ""}
+      </p>
+      {part.windows.length === 0 ? (
+        <p className="tste-muted">使える時間枠はありません。</p>
+      ) : (
+        <ul className="tste-plain-list tste-cycle-windows">
+          {part.windows.map((w) => (
+            <li key={`${w.start}-${w.minutes}-${w.source}-${w.confirmed}`}>
+              {inZone(w.start, zone)}〜
+              {localTime(endOf(w.start, w.minutes), zone)}（
+              {duration(w.minutes)}）
+              <span className="tste-tag tste-tag--pending">
+                {w.source === "support" ? "支援" : "予定の枠"}
+              </span>
+              <span
+                className={`tste-tag tste-tag--${w.confirmed ? "ok" : "approval"}`}
+              >
+                {w.confirmed ? "確定" : "確認待ち（数えない）"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+function ItemsBody({ view }: { view: ReviewCycleView }) {
+  return (
+    <div className="tste-cycle-layout">
+      <div className="tste-cycle-main">
+        {view.items.map((i) => (
+          <section
+            aria-labelledby={`tste-cycle-item-${i.itemId}`}
+            className="tste-card"
+            data-testid="tste-cycle-item-card"
+            key={i.itemId}
+          >
+            <div className="tste-cycle-item-head">
+              <h3 id={`tste-cycle-item-${i.itemId}`}>
+                {i.itemId}
+                {i.registration === "late_add"
+                  ? `（${REGISTRATION_LABEL[i.registration]}）`
+                  : ""}
+              </h3>
+              <span
+                className={`tste-tag tste-tag--${READINESS_TONE[i.readiness]}`}
+              >
+                {READINESS_LABEL[i.readiness]}
+              </span>
+            </div>
+            <p className="tste-muted">
+              当初の期限 {inZone(i.due, view.zone)}
+              {i.revisedDue
+                ? `・再計画の期限 ${inZone(i.revisedDue, view.zone)}`
+                : "・再計画の期限なし"}
+            </p>
+            <ul className="tste-plain-list tste-cycle-items">
+              {i.parts.map((p) => (
+                <PartBlock key={p.partId} part={p} zone={view.zone} />
+              ))}
+            </ul>
+          </section>
+        ))}
+        {view.notInScope.length > 0 ? (
+          <section className="tste-card">
+            <p className="tste-muted" data-testid="tste-cycle-out">
+              対象外（延期・取消）: {view.notInScope.join("、")}
+              。消さずに残します。
+            </p>
+          </section>
+        ) : null}
+      </div>
+      <aside className="tste-cycle-side">
+        <section aria-labelledby="tste-cycle-rules" className="tste-card">
+          <h3 id="tste-cycle-rules">時間の数え方</h3>
+          <ul className="tste-cycle-conditions">
+            <li>
+              同じ人や枠の重なる時間は、案件や役割をまたいでも 1
+              回だけ数えます。
+            </li>
+            <li>部分ごとの期限より後の時間は、その部分には数えません。</li>
+            <li>確認待ちの時間は、足りている側に数えません。</li>
+            <li>本人の希望や人どうしの関係は使いません。</li>
+          </ul>
+        </section>
+        <section aria-labelledby="tste-cycle-search-h" className="tste-card">
+          <h3 id="tste-cycle-search-h">探索の扱い</h3>
+          <p data-testid="tste-cycle-search">
+            {SEARCH_LABEL[view.search]}
+            {view.stoppedBecause
+              ? `（${STOP_LABEL[view.stoppedBecause]}。試した組合せ ${view.choicesTried} / ${view.choicesTotal}）`
+              : ""}
+          </p>
+          <p className="tste-muted tste-note">
+            割り当てられない成果物も一覧から外さず、まだ試していない・途中で打ち切った・足りないことが確かめられた、を分けて示します。
+          </p>
+        </section>
+      </aside>
+    </div>
+  );
+}
+
+type CyclePage = "week" | "items";
+
+const PAGES: { href: string; label: string; page: CyclePage }[] = [
+  { href: "/tste/review-cycles", label: "週のレビュー", page: "week" },
+  { href: "/tste/review-cycles/items", label: "成果物と条件", page: "items" },
+];
+
+export function ReviewCycleScreen({ page = "week" }: { page?: CyclePage }) {
   const canUse = useCanUse("capacity");
   const { reviewCycles } = useFeatures();
   const role = useSyncExternalStore(
@@ -569,8 +743,19 @@ export function ReviewCycleScreen() {
         <header className="tste-header">
           <div>
             <p className="page-kicker">TEAM DESIGN · REVIEW CYCLE</p>
-            <h1>週のレビュー調整</h1>
+            <h1>{page === "items" ? "成果物と条件" : "週のレビュー調整"}</h1>
             <TsteNav current="capacity" />
+            <nav aria-label="レビュー調整の画面" className="tste-cycle-tabs">
+              {PAGES.map((p) => (
+                <Link
+                  aria-current={p.page === page ? "page" : undefined}
+                  href={p.href}
+                  key={p.page}
+                >
+                  {p.label}
+                </Link>
+              ))}
+            </nav>
           </div>
           <div className="tste-header-badges">
             <span className="tste-tag tste-tag--shadow">Shadow Mode</span>
@@ -667,7 +852,11 @@ export function ReviewCycleScreen() {
                 ) : null}
               </section>
             ) : cycle.data ? (
-              <CycleBody view={cycle.data} />
+              page === "items" ? (
+                <ItemsBody view={cycle.data} />
+              ) : (
+                <CycleBody view={cycle.data} />
+              )
             ) : null}
           </>
         )}
