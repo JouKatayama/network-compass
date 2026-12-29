@@ -6,21 +6,44 @@ export const dynamic = "force-dynamic";
 
 // ADR-024: review cycles. Closed here too unless this deployment turned the switch on, so the
 // web side never relays them on its own; the API has a switch of the same name.
-const REVIEW_CYCLES = /^datasets\/[\w-]+\/review-cycles(\/[\w-]+)?$/;
 const reviewCyclesOn = () =>
   ["1", "true", "yes", "on"].includes(
     (process.env.NETWORK_COMPASS_TSTE_REVIEW_CYCLES ?? "").trim().toLowerCase(),
   );
 
-// Only the person-facing endpoints are reachable through this generic proxy.
-const ALLOWED = [
-  /^me\/(profile|activity|decisions|support-requests|preferences|preferences\/revoke)$/,
-  /^me\/support-offers(\/[\w-]+(\/revoke)?)?$/,
-  /^me\/support-requests\/[\w-]+\/(answer|revoke)$/,
-  /^scenarios\/[\w-]+\/support-requests$/,
-  /^scenarios\/[\w-]+\/support-requests\/[\w-]+\/withdraw$/,
-  /^datasets\/[\w-]+\/roles\/[\w-]+$/,
-  REVIEW_CYCLES,
+// Only the person-facing endpoints are reachable through this generic proxy, each with the one
+// method the API serves it with (FR-CMN-04.2). Anything else is 404 without asking the API.
+const ALLOWED: { method: string; pattern: RegExp; reviewCycles?: true }[] = [
+  {
+    method: "GET",
+    pattern: /^me\/(profile|activity|decisions|support-requests)$/,
+  },
+  { method: "PUT", pattern: /^me\/preferences$/ },
+  { method: "POST", pattern: /^me\/preferences\/revoke$/ },
+  { method: "POST", pattern: /^me\/support-offers$/ },
+  { method: "PUT", pattern: /^me\/support-offers\/[\w-]+$/ },
+  { method: "POST", pattern: /^me\/support-offers\/[\w-]+\/revoke$/ },
+  {
+    method: "POST",
+    pattern: /^me\/support-requests\/[\w-]+\/(answer|revoke)$/,
+  },
+  { method: "GET", pattern: /^scenarios\/[\w-]+\/support-requests$/ },
+  { method: "POST", pattern: /^scenarios\/[\w-]+\/support-requests$/ },
+  {
+    method: "POST",
+    pattern: /^scenarios\/[\w-]+\/support-requests\/[\w-]+\/withdraw$/,
+  },
+  { method: "PUT", pattern: /^datasets\/[\w-]+\/roles\/[\w-]+$/ },
+  {
+    method: "GET",
+    pattern: /^datasets\/[\w-]+\/review-cycles\/[\w-]+$/,
+    reviewCycles: true,
+  },
+  {
+    method: "POST",
+    pattern: /^datasets\/[\w-]+\/review-cycles$/,
+    reviewCycles: true,
+  },
 ];
 
 async function forward(
@@ -29,10 +52,10 @@ async function forward(
 ) {
   const { path } = await context.params;
   const joined = path.join("/");
-  if (
-    !ALLOWED.some((pattern) => pattern.test(joined)) ||
-    (REVIEW_CYCLES.test(joined) && !reviewCyclesOn())
-  ) {
+  const allowed = ALLOWED.find(
+    (a) => a.method === request.method && a.pattern.test(joined),
+  );
+  if (!allowed || (allowed.reviewCycles && !reviewCyclesOn())) {
     return NextResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
   }
   const target = `/api/v1/tste/${path.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
