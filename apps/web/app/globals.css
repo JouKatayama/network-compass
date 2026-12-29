@@ -6346,6 +6346,49 @@ a:focus-visible {
   position: sticky;
   z-index: 3;
 }
+/* On a phone the bar would cover half the screen, so it stays where it is in the page. */
+@media (max-width: 640px) {
+  .tste-actions-bar {
+    position: static;
+  }
+}
+.tste-primary-button {
+  background: var(--accent);
+  border: 1px solid var(--accent-bright);
+  border-radius: 9px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.6rem 1.1rem;
+}
+.tste-primary-button:hover {
+  background: var(--accent-bright);
+}
+.tste-primary-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.tste-guardrails ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+.tste-guardrails li {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.8rem;
+}
+.tste-explain-more summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin: 0.6rem 0 0.3rem;
+}
 .tste-actions-row {
   align-items: center;
   display: flex;

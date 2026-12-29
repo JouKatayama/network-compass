@@ -18,7 +18,7 @@ export function TeamTable({
 }) {
   return (
     <div className="tste-table-wrap">
-      <table className="tste-table">
+      <table className="tste-table tste-table--stack">
         <caption className="sr-only">
           シナリオ {scenario.scenarioId} のチーム構成。Role
           ごとの担当・Evidence・支援を示します。
@@ -52,7 +52,7 @@ export function TeamTable({
                     {role.isCritical ? "・必須" : "・任意"}
                   </span>
                 </th>
-                <td>
+                <td data-label="担当">
                   {assignment && person ? (
                     <>
                       <span className="tste-person">{person.pseudonym}</span>
@@ -69,7 +69,7 @@ export function TeamTable({
                     </span>
                   )}
                 </td>
-                <td>
+                <td data-label="Evidence">
                   {coverage && coverage.skills.length > 0 ? (
                     <ul className="tste-skill-list">
                       {coverage.skills.map((skill) => (
@@ -94,7 +94,7 @@ export function TeamTable({
                     <span className="tste-muted">—</span>
                   )}
                 </td>
-                <td>
+                <td data-label="支援・レビュー">
                   {support.length === 0 ? (
                     <span className="tste-muted">—</span>
                   ) : (

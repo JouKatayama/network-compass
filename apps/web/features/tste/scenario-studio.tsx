@@ -330,7 +330,11 @@ export function ScenarioStudio() {
               まだ探索していません。データセットと seed
               を確かめてから探索してください。探索の結果は記録に残ります。
             </p>
-            <button onClick={applySeed} type="button">
+            <button
+              className="tste-primary-button"
+              onClick={applySeed}
+              type="button"
+            >
               シナリオを探索する
             </button>
           </section>
@@ -444,7 +448,15 @@ export function ScenarioStudio() {
                     />
                   </div>
                   <ConstraintPanel lookup={lookup} scenario={active} />
-                  <ExplanationPanel scenario={active} />
+                  <ExplanationPanel
+                    names={Object.fromEntries(
+                      scenarios.map((s) => [
+                        s.scenarioId,
+                        purposesLabel(s.purposes),
+                      ]),
+                    )}
+                    scenario={active}
+                  />
                   <ExtendedPanel lookup={lookup} scenario={active} />
                   <InterventionsPanel lookup={lookup} scenario={active} />
                   {showEdit ? (
