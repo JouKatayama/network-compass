@@ -50,7 +50,7 @@ describe("a failed load is not an empty result", () => {
   it("Scout does not say nobody has the skill when the search failed", async () => {
     mockFetch({ ...ME, "/api/scout": FAILED, "/api/skills": SKILLS });
     renderWithClient(<ScoutView />);
-    const input = await screen.findByRole("textbox");
+    const input = await screen.findByRole("combobox");
     fireEvent.focus(input);
     fireEvent.mouseDown(
       await screen.findByRole("option", { name: /要件定義/ }),

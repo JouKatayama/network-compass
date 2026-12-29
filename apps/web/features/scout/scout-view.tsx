@@ -8,6 +8,7 @@ import { type ScoutPerson, fetchScoutResults } from "../../lib/api/scout";
 import { useLocale, useT } from "../../lib/i18n/locale-context";
 import { scout as scoutT } from "../../lib/i18n/translations";
 import { AppRail } from "../shared/app-rail";
+import { useListboxKeys } from "../shared/use-listbox-keys";
 
 function getInitials(name: string): string {
   return name
@@ -94,6 +95,16 @@ export function ScoutView() {
     s.name.toLowerCase().includes(searchInput.toLowerCase()),
   );
 
+  const shownSkills = filteredSkills.slice(0, 12);
+  const keys = useListboxKeys({
+    count: shownSkills.length,
+    idPrefix: "scout-skill",
+    onClose: () => setDropdownOpen(false),
+    onOpen: () => setDropdownOpen(true),
+    onPick: (i) => selectSkill(shownSkills[i]!.skillId, shownSkills[i]!.name),
+    open: dropdownOpen,
+  });
+
   function selectSkill(skillId: string, skillName: string) {
     setSelectedSkillId(skillId);
     setSelectedSkillName(skillName);
@@ -126,12 +137,14 @@ export function ScoutView() {
         <div className="scout-search-area">
           <div className="skill-search-wrap">
             <input
+              {...keys.inputProps}
               aria-label={t(scoutT.selectLabel)}
               className="skill-search-input scout-skill-input"
               onBlur={() => setTimeout(() => setDropdownOpen(false), 150)}
               onChange={(e) => {
                 setSearchInput(e.target.value);
                 setDropdownOpen(true);
+                keys.reset();
                 if (e.target.value !== selectedSkillName) {
                   setSelectedSkillId("");
                 }
@@ -145,11 +158,13 @@ export function ScoutView() {
               <ul
                 aria-label={t(scoutT.candidatesLabel)}
                 className="skill-dropdown"
+                id={keys.listId}
                 role="listbox"
               >
-                {filteredSkills.slice(0, 12).map((s) => (
+                {shownSkills.map((s, i) => (
                   <li
-                    aria-selected={s.skillId === selectedSkillId}
+                    aria-selected={keys.isMarked(i)}
+                    id={keys.optionId(i)}
                     className="skill-dropdown-item"
                     key={s.skillId}
                     onMouseDown={() => selectSkill(s.skillId, s.name)}

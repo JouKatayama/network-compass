@@ -21,6 +21,7 @@ import {
   settings as settingsT,
 } from "../../lib/i18n/translations";
 import { AppRail } from "../shared/app-rail";
+import { useListboxKeys } from "../shared/use-listbox-keys";
 
 function getInitials(name: string): string {
   return name
@@ -104,6 +105,16 @@ export function SettingsView() {
       setSkillSearch("");
       setDropdownOpen(false);
     },
+  });
+
+  const addable = filteredAvailable.slice(0, 12);
+  const keys = useListboxKeys({
+    count: addable.length,
+    idPrefix: "settings-skill",
+    onClose: () => setDropdownOpen(false),
+    onOpen: () => setDropdownOpen(true),
+    onPick: (i) => addSkill(addable[i]!.skillId),
+    open: dropdownOpen,
   });
 
   const { mutate: removeSkill, isPending: isRemoving } = useMutation({
@@ -254,6 +265,7 @@ export function SettingsView() {
           <div className="skill-add-area">
             <div className="skill-search-wrap">
               <input
+                {...keys.inputProps}
                 aria-label={t(settingsT.addSkillSearch)}
                 className="skill-search-input"
                 disabled={isAdding}
@@ -261,6 +273,7 @@ export function SettingsView() {
                 onChange={(e) => {
                   setSkillSearch(e.target.value);
                   setDropdownOpen(true);
+                  keys.reset();
                 }}
                 onFocus={() => setDropdownOpen(true)}
                 placeholder={t(settingsT.addSkillSearch)}
@@ -271,11 +284,13 @@ export function SettingsView() {
                 <ul
                   aria-label={t(settingsT.addableSkillsLabel)}
                   className="skill-dropdown"
+                  id={keys.listId}
                   role="listbox"
                 >
-                  {filteredAvailable.slice(0, 12).map((s) => (
+                  {addable.map((s, i) => (
                     <li
-                      aria-selected={false}
+                      aria-selected={keys.isMarked(i)}
+                      id={keys.optionId(i)}
                       className="skill-dropdown-item"
                       key={s.skillId}
                       onMouseDown={() => addSkill(s.skillId)}
