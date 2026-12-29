@@ -204,6 +204,17 @@ def test_the_number_of_entries_is_limited(
     assert create(client, headers=OTHER)  # another member is not affected
 
 
+def test_a_refusal_at_the_limit_is_on_the_trail_as_denied(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FR-GRW-01.3: not only as the allowed attempt."""
+    monkeypatch.setattr("app.journal.application.service.MAX_ENTRIES", 1)
+    create(client)
+    assert client.post(f"{BASE}/me/entries", json=body(), headers=ME).status_code == 409
+    events = client.get(f"{BASE}/audit", headers=ADMIN).json()["events"]
+    assert any(e["outcome"] == "denied" and e["detail"] == "journal_limit" for e in events)
+
+
 # ---- the switch and the identity ----
 
 

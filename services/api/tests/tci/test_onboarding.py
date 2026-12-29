@@ -276,6 +276,21 @@ def test_own_items_are_limited_and_the_limit_does_not_block_changing_one(world: 
     assert service.put_own(A, ids[0], body(text="直す")).own_items_left == 0
 
 
+def test_a_refusal_at_the_limit_is_on_the_trail_as_denied(world: World) -> None:
+    """FR-TCI-05.5: not only as the allowed attempt."""
+    service = world.service()
+    for n in range(MAX_OWN_ITEMS):
+        service.put_own(A, f"own-{n:016x}", body())
+    with pytest.raises(OwnItemLimitError):
+        service.put_own(A, OWN_1, body())
+    last = world.trail.events[-1]
+    assert (last.outcome.value, last.detail, last.target_id) == (
+        "denied",
+        "onboarding_own_limit",
+        A,
+    )
+
+
 def test_own_items_of_another_member_or_project_do_not_count_against_the_limit(
     world: World,
 ) -> None:

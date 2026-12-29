@@ -102,6 +102,10 @@ class OnboardingService:
         ctx = self._visible(TciAction.EDIT_ONBOARDING, project_id)
         mine = self._store.own_items(self._actor_id, project_id)
         if item_id not in {o.item_id for o in mine} and len(mine) >= MAX_OWN_ITEMS:
+            # The refusal is on the trail as a refusal, not only the allowed attempt (FR-TCI-05.5).
+            self._gate.hidden(
+                TciAction.EDIT_ONBOARDING, target_id=project_id, detail="onboarding_own_limit"
+            )
             raise OwnItemLimitError(project_id)
         item = OwnItem(item_id=item_id, phase=body.phase, text=body.text)
         self._store.put_own(self._actor_id, project_id, item, self._now())

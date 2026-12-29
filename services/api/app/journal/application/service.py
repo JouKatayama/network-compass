@@ -76,6 +76,8 @@ class JournalService:
     def create(self, body: EntryBody) -> JournalEntry:
         self._gate.require(JournalAction.WRITE_OWN, detail="journal_created")
         if len(self._store.list_for(self._actor_id)) >= MAX_ENTRIES:
+            # The refusal is on the trail as a refusal, not only the allowed attempt (FR-GRW-01.3).
+            self._gate.hidden(JournalAction.WRITE_OWN, detail="journal_limit")
             raise EntryLimitError(MAX_ENTRIES)
         at = self._now()
         entry = JournalEntry(
