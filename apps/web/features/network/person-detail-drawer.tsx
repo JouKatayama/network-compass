@@ -290,6 +290,7 @@ export function PersonDetailDrawer({
   const drawerRef = useRef<HTMLElement>(null);
   const captureButtonRef = useRef<HTMLButtonElement>(null);
   const [capturing, setCapturing] = useState(false);
+  const [showAllMutual, setShowAllMutual] = useState(false);
   const [captureStatus, setCaptureStatus] = useState("");
   const [activeTab, setActiveTab] = useState<DrawerTab>("overview");
   // The progress, the failure notice and the retry live in the expand tab, so the always-visible
@@ -423,11 +424,6 @@ export function PersonDetailDrawer({
                     {detail.relationship.label}
                   </span>
                 )}
-                {detail.relationship.state && (
-                  <span className="relationship-badge relationship-state-tag">
-                    {detail.relationship.state}
-                  </span>
-                )}
               </div>
               <Link
                 className="drawer-see-full-link"
@@ -448,7 +444,12 @@ export function PersonDetailDrawer({
 
           {/* ── Action buttons ── */}
           <div className="drawer-actions">
-            <button className="drawer-action-btn" type="button">
+            <button
+              className="drawer-action-btn"
+              disabled
+              title="この操作は、まだありません"
+              type="button"
+            >
               <svg
                 aria-hidden="true"
                 fill="none"
@@ -466,7 +467,12 @@ export function PersonDetailDrawer({
               </svg>
               メッセージ
             </button>
-            <button className="drawer-action-btn" type="button">
+            <button
+              className="drawer-action-btn"
+              disabled
+              title="この操作は、まだありません"
+              type="button"
+            >
               <svg
                 aria-hidden="true"
                 fill="none"
@@ -484,7 +490,12 @@ export function PersonDetailDrawer({
               </svg>
               コーヒーに誘う
             </button>
-            <button className="drawer-action-btn" type="button">
+            <button
+              className="drawer-action-btn"
+              disabled
+              title="この操作は、まだありません"
+              type="button"
+            >
               <svg
                 aria-hidden="true"
                 fill="none"
@@ -512,6 +523,9 @@ export function PersonDetailDrawer({
               紹介を依頼
             </button>
           </div>
+          <p className="drawer-actions-note">
+            メッセージ・コーヒー・紹介の依頼は、まだこの画面からは送れません。接点の記録は「接点を記録」からできます。
+          </p>
 
           {/* ── Tabs ── */}
           <nav aria-label="詳細タブ" className="drawer-tabs">
@@ -600,10 +614,8 @@ export function PersonDetailDrawer({
               <section className="detail-section">
                 <h3>関係性ステータス</h3>
                 <p className="drawer-status-line">
-                  {detail.relationship.state ?? "—"}
-                  {detail.relationship.label && (
-                    <> / {detail.relationship.label}</>
-                  )}
+                  {/* The words the server gives, never the internal value (FR-NET-03.5). */}
+                  {`いまの状態: ${detail.relationship.label ?? "—"}`}
                 </p>
               </section>
 
@@ -645,9 +657,12 @@ export function PersonDetailDrawer({
                         : "確認できる履歴はまだ多くありません。"}
                     </p>
                   )}
-                  <button className="drawer-see-all-link" type="button">
+                  <Link
+                    className="drawer-see-all-link"
+                    href={`/people/${personId}`}
+                  >
                     すべての履歴を見る
-                  </button>
+                  </Link>
                 </section>
 
                 {detail.commonContext.mutualConnections?.length ? (
@@ -658,7 +673,7 @@ export function PersonDetailDrawer({
                     </h3>
                     <ul className="mutual-avatars">
                       {detail.commonContext.mutualConnections
-                        .slice(0, 3)
+                        .slice(0, showAllMutual ? undefined : 3)
                         .map((person) => (
                           <li key={person.personId} title={person.displayName}>
                             <div
@@ -679,9 +694,15 @@ export function PersonDetailDrawer({
                         ))}
                     </ul>
                     {detail.commonContext.mutualConnections.length > 3 && (
-                      <button className="drawer-see-all-link" type="button">
-                        すべてを見る（
-                        {detail.commonContext.mutualConnections.length}人）
+                      <button
+                        aria-expanded={showAllMutual}
+                        className="drawer-see-all-link"
+                        onClick={() => setShowAllMutual((v) => !v)}
+                        type="button"
+                      >
+                        {showAllMutual
+                          ? "3 人だけにする"
+                          : `すべてを見る（${detail.commonContext.mutualConnections.length}人）`}
                       </button>
                     )}
                   </section>

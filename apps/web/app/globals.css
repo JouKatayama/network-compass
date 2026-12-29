@@ -2669,6 +2669,13 @@ a:focus-visible {
   line-height: 1.7;
 }
 
+/* Says which drawer actions are not there yet, so none looks like it does something. */
+.drawer-actions-note {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin: 0.25rem 0 0;
+}
+
 /* The result of a suggestion answer, read out; takes no room while empty. */
 .rec-feedback-note {
   color: var(--muted);

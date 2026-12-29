@@ -239,6 +239,16 @@ describe("NetworkScreen", () => {
       screen.getByText("Aurora Projectで一緒に取り組みました"),
     ).toBeVisible();
     expect(screen.getByText("共通のプロジェクト")).toBeVisible();
+    // The state is said in words, never as the internal value (FR-NET-03.5).
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(/DORMANT/);
+    // Actions with nothing behind them cannot be pressed, and say so (FR-NET-03.6).
+    for (const name of ["メッセージ", "コーヒーに誘う", "紹介を依頼"])
+      expect(
+        within(screen.getByRole("dialog")).getByRole("button", { name }),
+      ).toBeDisabled();
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "まだこの画面からは送れません",
+    );
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() =>
