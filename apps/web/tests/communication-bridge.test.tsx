@@ -121,6 +121,17 @@ describe("CommunicationBridge", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       "コピーしました",
     );
+    // Changing who it is for takes back both the check and "copied" (FR-DRF-02.5).
+    fireEvent.change(screen.getByLabelText("宛先の種類"), {
+      target: {
+        value: (screen.getByLabelText("宛先の種類") as HTMLSelectElement)
+          .options[1]!.value,
+      },
+    });
+    expect(screen.queryByText("コピーしました")).toBeNull();
+    expect(
+      screen.getByRole("checkbox", { name: /自分で確かめました/ }),
+    ).not.toBeChecked();
   });
 
   it("asks for the check again after the text changes", () => {

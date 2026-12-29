@@ -108,6 +108,7 @@ export function CommunicationBridge() {
                 onChange={(e) => {
                   setAudience(e.target.value as Audience);
                   setChecked(false);
+                  setCopy("idle");
                 }}
                 value={audience}
               >
