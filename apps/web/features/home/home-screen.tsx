@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 import { useProjectSkillNames } from "../../lib/browser-storage";
 import { fetchActionOutcomes } from "../../lib/api/action-outcomes";
@@ -109,10 +110,13 @@ function timingBadge(
 
 function ReconnectCard({
   rec,
+  onFeedbackResult,
   onSelect,
   projectSkillNames,
 }: {
   rec: RecommendationSchema;
+  /** Says whether the answer was saved; the card itself goes away once it is (FR-NET-01.9). */
+  onFeedbackResult: (text: string) => void;
   onSelect: (id: string) => void;
   projectSkillNames: string[];
 }) {
@@ -130,9 +134,18 @@ function ReconnectCard({
       ? personSkillNames.filter((s) => projectSkillNames.includes(s))
       : [];
 
+  const name = rec.person.displayName;
   const { mutate: sendFeedback, isPending } = useMutation({
     mutationFn: postRecommendationFeedback,
-    onSuccess: () => {
+    onError: () => onFeedbackResult(t(home.feedbackFailed)),
+    onSuccess: (_, sent) => {
+      const title =
+        sent.feedbackType === "CONTACTED"
+          ? t(home.contactedTitle)
+          : sent.feedbackType === "SNOOZED"
+            ? t(home.laterTitle)
+            : t(home.dismissTitle);
+      onFeedbackResult(`${name}: ${title}`);
       void queryClient.invalidateQueries({ queryKey: ["recommendations"] });
     },
   });
@@ -253,6 +266,7 @@ function ReconnectCard({
         <button
           className="rec-feedback-btn rec-feedback-btn--dismiss"
           disabled={isPending}
+          aria-label={`${t(home.dismissTitle)}: ${name}`}
           onClick={() => handleFeedback("DISMISSED")}
           title={t(home.dismissTitle)}
           type="button"
@@ -284,11 +298,15 @@ function HomeLoading() {
   );
 }
 
-function HomeError() {
+/** Only the suggestions failed: the other parts of Home load on their own (FR-NET-01.7). */
+function RecommendationsError({ retry }: { retry: () => void }) {
   const t = useT();
   return (
-    <div className="home-state" role="alert">
-      <p>{t(home.error)}</p>
+    <div className="rec-empty" role="alert">
+      <p>{t(home.recommendationsError)}</p>
+      <button onClick={retry} type="button">
+        {t(home.retry)}
+      </button>
     </div>
   );
 }
@@ -298,6 +316,7 @@ export function HomeScreen() {
   const { locale } = useLocale();
   const t = useT();
   const projectSkillNames = useProjectSkillNames();
+  const [feedbackNote, setFeedbackNote] = useState("");
 
   const reasonLabels = locale === "ja" ? REASON_LABELS_JA : REASON_LABELS_EN;
   const updateLabels =
@@ -310,7 +329,7 @@ export function HomeScreen() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryFn: ({ signal }) => fetchRecommendations(signal),
     queryKey: ["recommendations"],
   });
@@ -398,11 +417,15 @@ export function HomeScreen() {
 
         {isLoading ? (
           <HomeLoading />
-        ) : isError ? (
-          <HomeError />
         ) : (
           <>
+            <p className="rec-feedback-note" role="status">
+              {feedbackNote}
+            </p>
             <div className="home-grid-top">
+              {isError ? (
+                <RecommendationsError retry={() => void refetch()} />
+              ) : null}
               {rampEligible && rampRecommendations.length > 0 && (
                 <section aria-labelledby="ramp-heading" className="rec-section">
                   <div className="rec-section-header">
@@ -489,6 +512,7 @@ export function HomeScreen() {
                     {reconnectItems.slice(0, 3).map((rec) => (
                       <li key={rec.person.personId}>
                         <ReconnectCard
+                          onFeedbackResult={setFeedbackNote}
                           onSelect={handleSelectPerson}
                           projectSkillNames={projectSkillNames}
                           rec={rec}
@@ -677,7 +701,8 @@ export function HomeScreen() {
                 </section>
               )}
 
-              {!rampEligible &&
+              {!isError &&
+                !rampEligible &&
                 reconnectItems.length === 0 &&
                 discoverItems.length === 0 && (
                   <p className="rec-empty">

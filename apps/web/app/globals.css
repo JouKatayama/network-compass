@@ -2669,6 +2669,13 @@ a:focus-visible {
   line-height: 1.7;
 }
 
+/* The result of a suggestion answer, read out; takes no room while empty. */
+.rec-feedback-note {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin: 0;
+}
+
 .rec-card {
   background: var(--surface);
   border: 1px solid var(--border);

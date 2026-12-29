@@ -92,6 +92,15 @@ export const home = {
     ja: "読み込みに失敗しました。ページを更新してください。",
     en: "Failed to load. Please refresh the page.",
   } satisfies T,
+  feedbackFailed: {
+    ja: "保存できませんでした。もう一度お試しください。",
+    en: "Could not save that. Please try again.",
+  } satisfies T,
+  recommendationsError: {
+    ja: "おすすめを読み込めませんでした。おすすめが無いという意味ではありません。ほかの欄は、それぞれ読み込んでいます。",
+    en: "Could not load the suggestions. It does not mean there are none. The other parts of this page load on their own.",
+  } satisfies T,
+  retry: { ja: "もう一度読み込む", en: "Try again" } satisfies T,
 
   // Section headings
   rampSection: { ja: "まずつながりたい人", en: "Start connecting" } satisfies T,
