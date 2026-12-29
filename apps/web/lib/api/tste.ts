@@ -1613,6 +1613,20 @@ export function createMyOffer(
   );
 }
 
+/** Change what an offer of the person's own says. Hours already promised stay a floor. */
+export function updateMyOffer(
+  datasetId: string,
+  offerId: string,
+  form: OfferForm,
+): Promise<MyProfile> {
+  return send(
+    "PUT",
+    `/api/tste/me/support-offers/${encodeURIComponent(offerId)}`,
+    { datasetId, ...form },
+    "update offer",
+  );
+}
+
 export function revokeMyOffer(
   datasetId: string,
   offerId: string,

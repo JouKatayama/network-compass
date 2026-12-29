@@ -15,6 +15,7 @@ import {
   getTsteActor,
   getTsteRole,
   revokeMyOffer,
+  updateMyOffer,
   revokeMyPreference,
   revokeMyRequest,
   saveMyPreference,
@@ -251,18 +252,37 @@ function OfferSection({
   const [hours, setHours] = useState("2");
   const [expiry, setExpiry] = useState("");
   const [reviewSlots, setReviewSlots] = useState(false);
+  // The offer being changed, or null when the form registers a new one (FR-TSTE-11.7).
+  const [editing, setEditing] = useState<string | null>(null);
+
+  const startEdit = (offer: MyProfile["offers"][number]["offer"]) => {
+    setEditing(offer.offerId);
+    setSkills([...offer.skillIds]);
+    setType(offer.supportType);
+    setHours(String(offer.maxHoursPerWeek));
+    setExpiry(offer.expiresAt ? offer.expiresAt.slice(0, 10) : "");
+    setReviewSlots(offer.disclosureScope.includes("review_coordination"));
+  };
+  const clearForm = () => {
+    setEditing(null);
+    setSkills([]);
+  };
 
   const create = useMutation({
-    mutationFn: () =>
-      createMyOffer(datasetId, {
+    mutationFn: () => {
+      const form = {
         allowReviewSlots: reviewSlots,
         expiresAt: expiry === "" ? null : expiry,
         maxHoursPerWeek: Number(hours),
         skillIds: skills,
         supportType: type,
-      }),
+      };
+      return editing
+        ? updateMyOffer(datasetId, editing, form)
+        : createMyOffer(datasetId, form);
+    },
     onSuccess: (next) => {
-      setSkills([]);
+      clearForm();
       onSaved(next);
     },
   });
@@ -303,6 +323,15 @@ function OfferSection({
                 }
               />
               <button
+                aria-label={`変更する（${SUPPORT_TYPE_LABEL[offer.supportType]}・${offer.skillIds.join("、")}）`}
+                className="tste-link-button"
+                disabled={!inEffect || create.isPending}
+                onClick={() => startEdit(offer)}
+                type="button"
+              >
+                変更する
+              </button>
+              <button
                 aria-label={`撤回する（${SUPPORT_TYPE_LABEL[offer.supportType]}・${offer.skillIds.join("、")}）`}
                 className="tste-link-button"
                 disabled={!inEffect || revoke.isPending}
@@ -317,7 +346,12 @@ function OfferSection({
       )}
 
       <fieldset className="tste-fieldset">
-        <legend>支援を登録する</legend>
+        <legend>{editing ? "支援の内容を変える" : "支援を登録する"}</legend>
+        {editing ? (
+          <p className="tste-muted tste-note">
+            上限は、依頼済みの時間（承諾したものと返事待ちのもの）より下げられません。変えても、届いている依頼はそのまま残ります。
+          </p>
+        ) : null}
         <div className="tste-checks">
           {profile.skillOptions.map((id) => (
             <label className="tste-check" key={id}>
@@ -388,8 +422,13 @@ function OfferSection({
             onClick={() => create.mutate()}
             type="button"
           >
-            登録する
+            {editing ? "変更を保存する" : "登録する"}
           </button>
+          {editing ? (
+            <button onClick={clearForm} type="button">
+              やめる
+            </button>
+          ) : null}
         </div>
       </fieldset>
     </section>

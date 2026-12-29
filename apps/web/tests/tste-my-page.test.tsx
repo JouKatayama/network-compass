@@ -278,6 +278,62 @@ describe("MyPage — support offers and requests", () => {
     });
   });
 
+  it("changes an offer with what it says now filled in, and can back out (FR-TSTE-11.7)", async () => {
+    const fetchMock = await open(profileA as unknown as Profile, {
+      "/api/tste/me/support-offers/offer-a-ai-review": profileA,
+    });
+    const section = screen.getByRole("region", { name: /支援できること/ });
+    fireEvent.click(
+      within(section).getByRole("button", {
+        name: /^変更する（レビュー・TEC-AIDESIGN）/,
+      }),
+    );
+    expect(within(section).getByText("支援の内容を変える")).toBeVisible();
+    expect(
+      within(section).getByLabelText("TEC-AIDESIGN", { selector: "input" }),
+    ).toBeChecked();
+    expect(within(section).getByLabelText("上限")).toHaveValue("3");
+    expect(section).toHaveTextContent("依頼済みの時間");
+    fireEvent.change(within(section).getByLabelText("上限"), {
+      target: { value: "4" },
+    });
+    fireEvent.click(
+      within(section).getByRole("button", { name: "変更を保存する" }),
+    );
+    await waitFor(() =>
+      expect(
+        bodyOf(fetchMock, "/support-offers/offer-a-ai-review", "PUT"),
+      ).toEqual({
+        allowReviewSlots: false,
+        datasetId: "demo-five",
+        expiresAt: null,
+        maxHoursPerWeek: 4,
+        skillIds: ["TEC-AIDESIGN"],
+        supportType: "review",
+      }),
+    );
+    await waitFor(() =>
+      expect(within(section).getByText("支援を登録する")).toBeVisible(),
+    );
+    expect(bodyOf(fetchMock, "/me/support-offers", "POST")).toBeUndefined();
+  });
+
+  it("backs out of a change without sending anything", async () => {
+    const fetchMock = await open(profileA as unknown as Profile);
+    const section = screen.getByRole("region", { name: /支援できること/ });
+    fireEvent.click(
+      within(section).getByRole("button", { name: /^変更する（レビュー/ }),
+    );
+    fireEvent.click(within(section).getByRole("button", { name: "やめる" }));
+    expect(within(section).getByText("支援を登録する")).toBeVisible();
+    expect(
+      within(section).getByRole("button", { name: "登録する" }),
+    ).toBeDisabled();
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === "PUT"),
+    ).toBe(false);
+  });
+
   it("withdraws an offer", async () => {
     const fetchMock = await open(profileA as unknown as Profile, {
       "*/revoke": profileA,
