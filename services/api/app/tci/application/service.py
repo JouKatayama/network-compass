@@ -70,15 +70,24 @@ class ContextService:
         chosen = self._preferences.shown_kinds(self._actor_id)
         return DEFAULT_SHOWN_KINDS if chosen is None else chosen
 
-    def _find_recommendation(self, action: TciAction, recommendation_id: str) -> Recommendation:
-        """Only something this member is shown. Anyone else's id is the same as no id."""
+    def _find_recommendation(
+        self, action: TciAction, recommendation_id: str, *, shown_only: bool = True
+    ) -> Recommendation:
+        """Only something this member is shown. Anyone else's id is the same as no id.
+
+        A kind the member hid in their settings is not shown, so it is not explained and takes no
+        new reaction either. Taking back what they already said stays possible (``shown_only``).
+        """
         member = next((m for m in self._dataset.members if m.member_id == self._actor_id), None)
+        shown = self._shown_kinds() if shown_only else None
         for membership in member.memberships if member else ():
             ctx = find_context(self._dataset, self._actor_id, membership.project_id)
             if ctx is None:
                 continue
             for rec in all_recommendations(self._dataset, ctx):
-                if rec.recommendation_id == recommendation_id:
+                if rec.recommendation_id == recommendation_id and (
+                    shown is None or rec.item_kind in shown
+                ):
                     return rec
         self._gate.hidden(action, target_id=recommendation_id)
         raise NotVisibleError(recommendation_id)
@@ -137,7 +146,9 @@ class ContextService:
         self._gate.require(
             TciAction.SUBMIT_FEEDBACK, target_id=recommendation_id, detail="feedback_withdrawn"
         )
-        rec = self._find_recommendation(TciAction.SUBMIT_FEEDBACK, recommendation_id)
+        rec = self._find_recommendation(
+            TciAction.SUBMIT_FEEDBACK, recommendation_id, shown_only=False
+        )
         self._feedback.remove(self._actor_id, rec.recommendation_id)
 
     def withdraw_all_feedback(self) -> None:

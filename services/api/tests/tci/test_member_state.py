@@ -217,6 +217,24 @@ def test_the_hidden_list_follows_the_members_choice_of_kinds(world: World) -> No
     assert [r.recommendation_id for r in service.recommendations(A).hidden] == [work]
 
 
+def test_a_kind_the_member_hid_is_neither_explained_nor_reacted_to_but_can_be_taken_back(
+    world: World,
+) -> None:
+    service = world.service()
+    work = first_id(world, kind=ItemKind.WORK)
+    service.give_feedback(work, FeedbackLabel.USEFUL)
+    service.save_settings(Settings(shown_kinds=(ItemKind.KNOWLEDGE,)))
+    with pytest.raises(NotVisibleError):
+        service.explanation(work)
+    with pytest.raises(NotVisibleError):
+        service.give_feedback(work, FeedbackLabel.WRONG_INFO)
+    assert world.feedback.rows[(ME, work)][0] is FeedbackLabel.USEFUL
+    service.withdraw_feedback(work)
+    assert world.feedback.rows == {}
+    service.save_settings(Settings())
+    assert service.explanation(work).recommendation.recommendation_id == work
+
+
 def test_taking_back_the_reaction_returns_the_item_and_removes_the_row(world: World) -> None:
     rid = first_id(world)
     service = world.service()
@@ -385,13 +403,6 @@ def test_settings_refuse_unknown_kinds_and_unknown_fields() -> None:
         Settings.model_validate({"shownKinds": ["people"]})
     with pytest.raises(ValidationError):
         Settings.model_validate({"shownKinds": ["work"], "actorId": "member-demo-01"})
-
-
-def test_a_hidden_kind_can_still_be_explained_when_the_member_has_its_id(world: World) -> None:
-    rid = first_id(world, kind=ItemKind.KNOWLEDGE)
-    service = world.service()
-    service.save_settings(Settings(shown_kinds=(ItemKind.WORK,)))
-    assert service.explanation(rid).recommendation.recommendation_id == rid
 
 
 # ---- over the wire, with the real database ----
