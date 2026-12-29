@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as growth from "../app/api/growth/audit/route";
 import * as journal from "../app/api/journal/audit/route";
+import * as dfi from "../app/api/dfi/[...path]/route";
 import * as tci from "../app/api/tci/audit/route";
+import * as tste from "../app/api/tste/audit/route";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -22,6 +24,7 @@ function stub() {
 }
 
 const ROUTES = [
+  ["tste", tste],
   ["tci", tci],
   ["journal", journal],
   ["growth", growth],
@@ -36,6 +39,24 @@ const req = (context: string, query: string) =>
   });
 
 describe("the audit routes (UI-35)", () => {
+  it("dfi: forwards a bounded limit only, and refuses one out of range (FR-CMN-04.6)", async () => {
+    const api = stub();
+    const params = { params: Promise.resolve({ path: ["audit"] }) };
+    expect((await dfi.GET(req("dfi", "?limit=50&x=1"), params)).status).toBe(
+      200,
+    );
+    expect((api.mock.calls[0] as unknown as [string])[0]).toBe(
+      "http://127.0.0.1:8000/api/v1/dfi/audit?limit=50",
+    );
+    for (const bad of ["0", "201", "abc", "9999"]) {
+      const response = await dfi.GET(req("dfi", `?limit=${bad}`), {
+        params: Promise.resolve({ path: ["audit"] }),
+      });
+      expect(response.status).toBe(400);
+    }
+    expect(api).toHaveBeenCalledTimes(1);
+  });
+
   it.each(ROUTES)(
     "%s: forwards a bounded limit, and only the limit",
     async (context, route) => {

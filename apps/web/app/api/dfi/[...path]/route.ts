@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { auditTarget, badLimit } from "../../../../lib/server/audit-route";
 import { proxyDfi } from "../../../../lib/server/dfi-proxy";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,12 @@ async function forward(
     !ALLOWED.some((a) => a.method === request.method && a.pattern.test(joined))
   ) {
     return NextResponse.json({ error: { code: "NOT_FOUND" } }, { status: 404 });
+  }
+  // The audit trail takes only a bounded limit, checked here like the other contexts (FR-CMN-04.6).
+  if (joined === "audit") {
+    const audit = auditTarget(request, "dfi");
+    if (audit === null) return badLimit();
+    return proxyDfi(request, audit, { method: "GET" });
   }
   const target = `/api/v1/dfi/${path.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
   const hasBody = request.method !== "GET";
