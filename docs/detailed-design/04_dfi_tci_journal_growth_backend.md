@@ -207,7 +207,7 @@ admin は監査の閲覧だけで、依頼そのものは見られません。
 | アクションは持つが、依頼が存在しない／見えない | 404 `DFI_REQUEST_NOT_FOUND`。監査は `allowed`（require）と `denied`/`not_visible`（hidden）の 2 件 |
 | 見えるが、依頼者でない人が依頼者の操作をした（例: PL が提出・取り下げ） | 403 `DFI_ACTOR_NOT_PERMITTED`（`FlowError`） |
 | 見えるが、自分の依頼をレビューしようとした／担当ロールでなく委任も無い | 403 `DFI_ACTOR_NOT_PERMITTED` |
-| `plan_task` で知らない task_id | 404 `DFI_REQUEST_NOT_FOUND`（文言は「判断依頼が見つからない」のまま。12 章参照） |
+| `plan_task` で知らない task_id | 404 `DFI_TASK_NOT_FOUND`（「The task was not found.」。2026-12-29 に分けた） |
 
 ## 1.3 モジュール設計
 
@@ -648,7 +648,7 @@ payload の書き方（`persistence/dfi.py:31-43`）: `purpose` と `impact_if_u
 - 本文: `{"dependsOn":["task-01"],"requiredLevel":"l3","dueOn":"2026-12-20"}`。
 - 処理: 1.6.7。保存は上書き（`merge`）。
 - 応答: そのタスクの `TaskView`。
-- エラー: 403（PL 以外）、404 `DFI_REQUEST_NOT_FOUND`（固定一覧に無い task_id）、422 `DFI_INVALID_REQUEST`（輪になる「the dependencies make a loop」、自分自身への依存、重複、11 件以上、`required_level` が `l4`）。
+- エラー: 403（PL 以外）、404 `DFI_TASK_NOT_FOUND`（固定一覧に無い task_id）、422 `DFI_INVALID_REQUEST`（輪になる「the dependencies make a loop」、自分自身への依存、重複、11 件以上、`required_level` が `l4`）。
 - 監査: `plan_task`/`plan`（allowed）＋ `_task_view` 内の `view_request`/`tasks`（allowed）。知らない task_id なら `plan_task`/`not_visible`（denied）。
 
 **#5 POST /dfi/tasks/{task_id}/plan/clear**（PL のみ）
@@ -1013,6 +1013,7 @@ stateDiagram-v2
 |---|---|---|
 | `AccessDeniedError` | 403 | `DFI_FORBIDDEN` |
 | `UnknownRequestError` | 404 | `DFI_REQUEST_NOT_FOUND` |
+| `UnknownTaskError` | 404 | `DFI_TASK_NOT_FOUND` |
 | `FlowError`（`actor_not_permitted`） | 403 | `DFI_ACTOR_NOT_PERMITTED` |
 | `FlowError`（その他） | 409 | `DFI_` ＋ 理由コードの列挙名（大文字） |
 | `SourceNotAvailableError` | 422 | `DFI_SOURCE_NOT_AVAILABLE` |
@@ -1029,7 +1030,8 @@ stateDiagram-v2
 | `DFI_IDENTITY_REQUIRED` | 401 | demo でヘッダー欠落 |
 | `DFI_ROLE_INVALID` | 400 | demo でロール・actor が不正 |
 | `DFI_FORBIDDEN` | 403 | 権限表に無いアクション |
-| `DFI_REQUEST_NOT_FOUND` | 404 | 依頼が無い・見えない、タスクが無い |
+| `DFI_REQUEST_NOT_FOUND` | 404 | 依頼が無い・見えない |
+| `DFI_TASK_NOT_FOUND` | 404 | タスクが無い |
 | `DFI_ACTOR_NOT_PERMITTED` | 403 | 依頼者でない・自分の依頼のレビュー・担当外 |
 | `DFI_INVALID_TRANSITION` | 409 | 遷移表に無い、理由不足、提出前、期限前の `due_date_passed` |
 | `DFI_REQUEST_REVISED` | 409 | `expectedRevision` の不一致 |
@@ -1101,7 +1103,7 @@ stateDiagram-v2
 1. **L1 の依頼は誰もレビューできない。** 合成方針の L1 規則の `owner_role` は `requester` で、`DfiRole` に無い値です。担当ロールに一致する人がおらず、依頼者本人のレビューは禁止なので、L1 の依頼は `pending_review` のまま止まります。`Classification.review_required`（L1 で False）はどこからも読まれていません。L1 を「自己判断」として扱う処理はコードにありません。
 2. **`review_required` は未使用**（`policy.py:66,112` で設定されるだけ）。
 3. **`DUE_DATE_PASSED` は `FlowError` のコードとして使われない**ので、`DFI_DUE_DATE_PASSED` は実際には返りません（期限前の指定は `DFI_INVALID_TRANSITION`）。
-4. **`plan_task` / `clear_plan` で知らないタスクは 404 `DFI_REQUEST_NOT_FOUND`**（文言「The judgment request was not found.」）。タスクなのに「判断依頼」と言っています。
+4. ~~**`plan_task` / `clear_plan` で知らないタスクは 404 `DFI_REQUEST_NOT_FOUND`**（文言「The judgment request was not found.」）。タスクなのに「判断依頼」と言っています。~~ 2026-12-29 に `DFI_TASK_NOT_FOUND`（「The task was not found.」）に分けた。
 5. **依頼の保存とイベントの追加が別トランザクション**（`_commit` → `save` と `append` がそれぞれ commit、`persistence/dfi.py:43,89`）。間で失敗すると、状態だけ変わって履歴が無い依頼ができえます。
 6. **記録が済んだ依頼はレビュアーから見えなくなる。** 記録した本人も、その後 `GET` すると 404 です（`_visible` が開いている状態だけを許す）。意図かどうかはコードからは分かりません。
 7. **`plan_task` と `clear_plan` は監査を 2 件残す**（`plan_task` と、`_task_view` → `tasks()` の `view_request`/`tasks`）。

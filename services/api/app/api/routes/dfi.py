@@ -25,7 +25,7 @@ from app.dfi.application.policy_views import (
     delegation_list,
     policy_view,
 )
-from app.dfi.application.service import JudgmentService, UnknownRequestError
+from app.dfi.application.service import JudgmentService, UnknownRequestError, UnknownTaskError
 from app.dfi.application.views import (
     AgreementBody,
     DeclineBody,
@@ -189,6 +189,10 @@ def translated() -> Iterator[None]:
         raise _forbidden() from None
     except UnknownRequestError:
         raise _not_found() from None
+    except UnknownTaskError:
+        raise ApiError(
+            status.HTTP_404_NOT_FOUND, "DFI_TASK_NOT_FOUND", "The task was not found."
+        ) from None
     except FlowError as error:
         raise _flow(error) from None
     except SourceNotAvailableError:

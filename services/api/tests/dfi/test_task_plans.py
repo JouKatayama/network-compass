@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.dfi.application.access import AccessDeniedError
-from app.dfi.application.service import UnknownRequestError
+from app.dfi.application.service import UnknownTaskError
 from app.dfi.application.views import PlanBody
 from app.dfi.domain.enums import JudgmentLevel, JudgmentStatus
 from app.dfi.domain.governance import DfiAction, DfiRole, is_allowed
@@ -215,7 +215,7 @@ def test_the_formal_route_cannot_be_chosen() -> None:
 def test_an_unknown_task_is_not_found_and_clearing_goes_back_to_unknown() -> None:
     world = _world()
     service = world.service(DfiRole.PL, "m-pl")
-    with pytest.raises(UnknownRequestError):
+    with pytest.raises(UnknownTaskError):
         service.plan_task("nope", BODY)
     service.plan_task("a", BODY)
     cleared = service.clear_plan("a")
@@ -268,7 +268,9 @@ def test_over_http_refusals_are_plain() -> None:
     assert client.post(url, json=_plan_body(requiredLevel="l4"), headers=PL).status_code == 422
     assert client.post(url, json=_plan_body(dependsOn=["task-01"]), headers=PL).status_code == 422
     assert client.post(url, json=_plan_body(extra=1), headers=PL).status_code == 422
-    assert client.post(f"{BASE}/tasks/nope/plan", json=_plan_body(), headers=PL).status_code == 404
+    unknown = client.post(f"{BASE}/tasks/nope/plan", json=_plan_body(), headers=PL)
+    assert unknown.status_code == 404
+    assert unknown.json()["error"]["code"] == "DFI_TASK_NOT_FOUND"
     assert client.post(f"{BASE}/tasks/task-01/plan/clear", headers=MEMBER).status_code == 403
     tasks = client.get(f"{BASE}/tasks", headers=MEMBER).json()["tasks"]
     assert all(x["plan"] is None for x in tasks)

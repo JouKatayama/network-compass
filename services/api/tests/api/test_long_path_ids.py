@@ -92,6 +92,11 @@ def test_a_too_long_id_in_any_path_is_never_a_server_error(client: TestClient) -
             f"/api/v1/tci/projects/{LONG}/brief",
             {"X-TCI-Role": "member", "X-TCI-Actor": "member-demo-01"},
         ),
+        (f"/api/v1/dfi/requests/{LONG}", {"X-DFI-Role": "pl", "X-DFI-Actor": "m-requester"}),
+        (
+            f"/api/v1/dfi/requests/{LONG}/history",
+            {"X-DFI-Role": "pl", "X-DFI-Actor": "m-requester"},
+        ),
     ],
 )
 def test_a_too_long_id_is_an_invalid_request_that_repeats_nothing(

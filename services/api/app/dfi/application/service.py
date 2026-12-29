@@ -61,6 +61,10 @@ class UnknownRequestError(LookupError):
     pass
 
 
+class UnknownTaskError(LookupError):
+    pass
+
+
 class RequestStore(Protocol):
     def get(self, request_id: str) -> JudgmentRequest | None: ...
 
@@ -235,7 +239,7 @@ class JudgmentService:
         task = next((t for t in self._tasks if t.task_id == task_id), None)
         if task is None:
             self._gate.hidden(DfiAction.PLAN_TASK, target_id=task_id)
-            raise UnknownRequestError(task_id)
+            raise UnknownTaskError(task_id)
         return task
 
     def plan_task(self, task_id: str, data: PlanBody) -> TaskView:
