@@ -26,7 +26,10 @@ import { buildNetworkGraph } from "./graph/build-network-graph";
 import { calculateDeterministicLayout } from "./graph/deterministic-layout";
 import { calculateExpandedLayout } from "./graph/expanded-layout";
 import { NetworkGraphCanvas } from "./graph/network-graph-canvas";
-import { addSearchResultToProjection } from "./graph/search-projection";
+import {
+  addSearchResultToProjection,
+  HARD_VISIBLE_LIMIT,
+} from "./graph/search-projection";
 import type {
   EdgeFilterCategory,
   NetworkGraphController,
@@ -413,6 +416,7 @@ function NetworkReady({
     ReadonlySet<string>
   >(new Set());
   const [announcement, setAnnouncement] = useState("");
+  const [limitNotice, setLimitNotice] = useState<string | null>(null);
   const graphController = useRef<NetworkGraphController>(null);
   const focusBeforeDrawer = useRef<HTMLElement | null>(null);
   const model = useMemo(
@@ -504,6 +508,11 @@ function NetworkReady({
         setProjection(augmented.projection);
         setHopMode("TWO_HOP");
       }
+      setLimitNotice(
+        augmented.atLimit
+          ? `表示できるのは${HARD_VISIBLE_LIMIT}人までのため、${result.person.displayName}さんは地図に足していません。詳細は開いています。`
+          : null,
+      );
       selectPerson(result.person.personId);
       window.setTimeout(
         () => graphController.current?.focusPerson(result.person.personId),
@@ -628,6 +637,11 @@ function NetworkReady({
             {limitedProfileCount > 0 ? (
               <p className="network-notice" role="status">
                 一部のプロフィール情報は限定的です。分かっている事実だけを表示しています。
+              </p>
+            ) : null}
+            {limitNotice ? (
+              <p className="network-notice" role="status">
+                {limitNotice}
               </p>
             ) : null}
             {visibleCount >= 60 ? (

@@ -71,6 +71,39 @@ describe("graph interaction transforms", () => {
     );
   });
 
+  it("never takes the map past the hard limit of 80 people (FR-NET-02.4)", () => {
+    const base = networkFixture.nodes.find((node) => node.hop === 1)!;
+    const filler = Array.from(
+      { length: 80 - networkFixture.nodes.length },
+      (_, i) => ({ ...base, personId: `filler-${i}` }),
+    );
+    const full = {
+      ...networkFixture,
+      meta: { ...networkFixture.meta, visibleNodeCount: 80 },
+      nodes: [...networkFixture.nodes, ...filler],
+    };
+    const result = {
+      ...potentialSearchPage.items[0],
+      connectionPath: ["person-001", "person-002", "person-099"],
+      person: {
+        ...potentialSearchPage.items[0].person,
+        personId: "person-099",
+      },
+    };
+    const added = addSearchResultToProjection(full, result);
+
+    expect(added.atLimit).toBe(true);
+    expect(added.projection).toBe(full);
+    expect(added.projection.nodes).toHaveLength(80);
+
+    const one = addSearchResultToProjection(
+      { ...full, nodes: full.nodes.slice(0, 79) },
+      result,
+    );
+    expect(one.atLimit).toBeUndefined();
+    expect(one.projection.nodes).toHaveLength(80);
+  });
+
   it("does not imply a graph relationship for an unconnected search result", () => {
     const result = {
       ...potentialSearchPage.items[0],

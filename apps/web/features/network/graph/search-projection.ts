@@ -5,8 +5,14 @@ import type {
 
 export type SearchProjectionResult = {
   anchorPersonId: string;
+  // True when the person was not added because the map already shows the hard limit.
+  atLimit?: boolean;
   projection: GraphProjectionSchema;
 };
+
+// The hard visible limit (FR-NET-02.4). The server never builds a larger projection; a person
+// added from search must not take the map past it either.
+export const HARD_VISIBLE_LIMIT = 80;
 
 export function addSearchResultToProjection(
   projection: GraphProjectionSchema,
@@ -25,6 +31,9 @@ export function addSearchResultToProjection(
     projection.focalPersonId;
   if (result.connectionType === "NONE") {
     return { anchorPersonId, projection };
+  }
+  if (projection.nodes.length >= HARD_VISIBLE_LIMIT) {
+    return { anchorPersonId, atLimit: true, projection };
   }
 
   const organizationId = result.person.organization?.id;
