@@ -74,7 +74,8 @@ export const KPI_DEFINITIONS: Record<IndicatorId, Definition> = {
   support_acceptance_share: {
     format: "percent",
     label: "支援依頼の承諾率",
-    meaning: "回答済みの依頼のうち、承諾された割合。未回答の依頼は含めません。",
+    meaning:
+      "回答済みの依頼のうち、承諾された割合。未回答の依頼と、取り下げた依頼・承諾を取り消した依頼は含めません。",
   },
   support_response_time_seconds: {
     format: "duration",

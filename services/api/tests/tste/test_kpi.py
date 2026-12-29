@@ -343,3 +343,29 @@ def test_the_overview_exposes_no_person_role_or_free_text(client: TestClient) ->
         return set()
 
     assert [k for k in keys(response.json()) if tokens(k) & FORBIDDEN_TOKENS] == []
+
+
+def test_a_request_taken_back_is_left_out_of_the_acceptance_share() -> None:
+    """FR-TSTE-14.3: a revoked acceptance is not an acceptance, and a withdrawn request is not
+    an answer to count. Both answers still count for the response time."""
+    revoked = support(AcceptanceStatus.ACCEPTED, T0, T0 + timedelta(seconds=100))
+    revoked = revoked.model_copy(update={"revoked_at": T0 + timedelta(seconds=500)})
+    withdrawn = support(AcceptanceStatus.DECLINED, T0, T0 + timedelta(seconds=300))
+    withdrawn = withdrawn.model_copy(update={"withdrawn_at": T0 + timedelta(seconds=400)})
+    requests = [
+        support(AcceptanceStatus.ACCEPTED, T0, T0 + timedelta(seconds=200)),
+        support(AcceptanceStatus.DECLINED, T0, T0 + timedelta(seconds=250)),
+        revoked,
+        withdrawn,
+    ]
+    found = by_id(recorded_indicators({}, [], requests))
+    share = found[IndicatorId.SUPPORT_ACCEPTANCE_SHARE]
+    assert (share.value, share.sample_size) == (1 / 2, 2)
+    assert found[IndicatorId.SUPPORT_RESPONSE_TIME_SECONDS].sample_size == 4
+
+
+def test_when_every_answer_was_taken_back_the_share_is_unmeasured_not_zero() -> None:
+    revoked = support(AcceptanceStatus.ACCEPTED, T0, T0 + timedelta(seconds=100))
+    revoked = revoked.model_copy(update={"revoked_at": T0 + timedelta(seconds=500)})
+    found = by_id(recorded_indicators({}, [], [revoked]))
+    assert found[IndicatorId.SUPPORT_ACCEPTANCE_SHARE].value is None

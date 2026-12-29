@@ -172,7 +172,11 @@ def recorded_indicators(
     ]
 
     answered = [r for r in requests if r.request.acceptance_status is not AcceptanceStatus.PENDING]
-    accepted = [r for r in answered if r.request.acceptance_status is AcceptanceStatus.ACCEPTED]
+    # FR-TSTE-14.3: a request taken back (withdrawn by the sender, or an acceptance revoked by the
+    # person) is left out of the share, both above and below the line. Its answer still counts
+    # for the response time, because the answer was given.
+    standing = [r for r in answered if r.withdrawn_at is None and r.revoked_at is None]
+    accepted = [r for r in standing if r.request.acceptance_status is AcceptanceStatus.ACCEPTED]
     response_times = [
         max((_utc(r.answered_at) - _utc(r.created_at)).total_seconds(), 0.0)
         for r in answered
@@ -188,8 +192,8 @@ def recorded_indicators(
         _single(IndicatorId.DECISIONS_RECORDED, float(len(in_scope))),
         _single(
             IndicatorId.SUPPORT_ACCEPTANCE_SHARE,
-            len(accepted) / len(answered) if answered else None,
-            len(answered),
+            len(accepted) / len(standing) if standing else None,
+            len(standing),
         ),
         _single(
             IndicatorId.SUPPORT_RESPONSE_TIME_SECONDS,
