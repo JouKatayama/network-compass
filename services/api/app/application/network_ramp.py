@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Protocol
 from uuid import UUID
 
@@ -80,7 +80,8 @@ class NetworkRampQueryService:
         *,
         reference_date: date | None = None,
     ) -> NetworkRampResult:
-        ref = reference_date or date.today()
+        # The UTC day, as the other calculations count it, not the server's (FR-NET-07.6).
+        ref = reference_date or datetime.now(UTC).date()
 
         person = self._fact_reader.get_person(current_person_id)
         if person is None:
