@@ -226,3 +226,24 @@ def test_an_unknown_run_or_scenario_is_not_found_and_the_reading_is_audited(
     events = client.get(f"{BASE}/audit?limit=200", headers=role("admin")).json()["events"]
     assert any(e["detail"] == "capacity_plan" for e in events)
     assert "permittedHours" not in json.dumps(events)
+
+
+def test_the_weeks_of_a_dataset_with_several_projects_cover_every_project(
+    client: TestClient,
+) -> None:
+    """FR-TSTE-08.6: not only the first project's period."""
+    created = client.post(f"{BASE}/datasets/demo-extended/scenarios", json={}, headers=role("pl"))
+    assert created.status_code == 201, created.text
+    run = created.json()
+    overview = client.get(f"{BASE}/datasets/demo-extended/overview", headers=role("pl")).json()
+    periods = [p["period"] for p in overview["projects"]]
+    assert len(periods) > 1
+    response = client.get(
+        f"{BASE}/scenarios/{run['runId']}/capacity",
+        params={"scenarioId": run["run"]["scenarios"][0]["scenarioId"]},
+        headers=role("pl"),
+    )
+    assert response.status_code == 200, response.text
+    weeks = response.json()["weeks"]
+    assert weeks[0]["weekStart"] <= min(p["start"] for p in periods)
+    assert weeks[-1]["weekEnd"] >= max(p["end"] for p in periods) or len(weeks) == 60

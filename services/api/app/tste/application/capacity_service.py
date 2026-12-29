@@ -1,6 +1,8 @@
 from app.tste.application.capability_service import UnknownScenarioError
 from app.tste.application.scenario_service import ScenarioService
 from app.tste.domain.capacity_plan import CapacityPlan, capacity_plan
+from app.tste.domain.dataset import TsteDataset
+from app.tste.domain.models import Period
 
 
 class CapacityPlanService:
@@ -18,4 +20,17 @@ class CapacityPlanService:
         if scenario is None:
             raise UnknownScenarioError(scenario_id)
         _, dataset = self._scenarios.dataset_for_run(stored)
-        return capacity_plan(dataset, scenario, stored.project.period)
+        return capacity_plan(dataset, scenario, _span(dataset, stored.project.period))
+
+
+def _span(dataset: TsteDataset, run_period: Period) -> Period:
+    """Every project and role of the dataset, not only the first project (FR-TSTE-08.6).
+
+    The weeks still stop at MAX_WEEKS, as before.
+    """
+    periods = [
+        run_period,
+        *(p.period for p in dataset.projects),
+        *(r.period for r in dataset.roles),
+    ]
+    return Period(start=min(p.start for p in periods), end=max(p.end for p in periods))
