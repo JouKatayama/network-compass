@@ -1,5 +1,11 @@
+import { Suspense } from "react";
+
 import { NetworkScreen } from "../../features/network/network-screen";
 
 export default function NetworkPage() {
-  return <NetworkScreen />;
+  return (
+    <Suspense fallback={null}>
+      <NetworkScreen />
+    </Suspense>
+  );
 }

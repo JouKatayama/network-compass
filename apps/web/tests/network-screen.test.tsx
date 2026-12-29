@@ -20,6 +20,13 @@ import {
   potentialSearchPage,
 } from "./network-fixture";
 
+const search = vi.hoisted(() => ({ value: new URLSearchParams() }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/network",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => search.value,
+}));
+
 vi.mock("../features/network/graph/network-graph-canvas", () => ({
   NetworkGraphCanvas: ({
     model,
@@ -86,6 +93,40 @@ function stubFetchWithBody(body: unknown) {
 describe("NetworkScreen", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    search.value = new URLSearchParams();
+  });
+
+  it("opens the person a link names (?focus=…) with the way to record a contact (FR-NET-02.13)", async () => {
+    search.value = new URLSearchParams("focus=person-003");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === "/api/network")
+          return new Response(JSON.stringify(networkFixture), { status: 200 });
+        if (url === "/api/people/person-003")
+          return new Response(JSON.stringify(dormantPersonDetail), {
+            status: 200,
+          });
+        return new Response("not found", { status: 404 });
+      }),
+    );
+    renderScreen();
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      await within(dialog).findByRole("heading", { level: 2, name: "Ren Ito" }),
+    ).toBeVisible();
+    expect(
+      within(dialog).getByRole("button", { name: /接点を記録/ }),
+    ).toBeVisible();
+  });
+
+  it("opens nothing when the link names the user themself", async () => {
+    search.value = new URLSearchParams(`focus=${networkFixture.focalPersonId}`);
+    stubFetchWithBody(networkFixture);
+    renderScreen();
+    await screen.findByTestId("network-graph-canvas");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("shows loading and then the normal graph foundation", async () => {

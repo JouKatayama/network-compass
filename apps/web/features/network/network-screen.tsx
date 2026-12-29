@@ -9,6 +9,7 @@ import {
   useState,
   type RefObject,
 } from "react";
+import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 import type {
@@ -393,8 +394,11 @@ function HoverSummary({ node }: { node: GraphPersonNodeSchema }) {
 }
 
 function NetworkReady({
+  focus,
   projection: initialProjection,
 }: {
+  /** A person named by the link that opened the page (?focus=…), opened in the drawer. */
+  focus?: string | null;
   projection: GraphProjectionSchema;
 }) {
   const queryClient = useQueryClient();
@@ -411,7 +415,11 @@ function NetworkReady({
     ),
   );
   const [hoveredPersonId, setHoveredPersonId] = useState<string | null>(null);
-  const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
+  // A link from Home or Connect names the person to open (FR-NET-01.8, 02.13, 11.4). The
+  // drawer asks the server, which answers only for someone this user may see.
+  const [selectedPersonId, setSelectedPersonId] = useState<string | null>(() =>
+    focus && focus !== initialProjection.focalPersonId ? focus : null,
+  );
   const [emphasizedPathPersonIds, setEmphasizedPathPersonIds] = useState<
     ReadonlySet<string>
   >(new Set());
@@ -715,6 +723,8 @@ function NetworkReady({
 }
 
 export function NetworkScreen() {
+  const params = useSearchParams();
+  const focus = params?.get("focus") || null;
   const networkQuery = useQuery({
     queryFn: ({ signal }) => fetchNetworkProjection(signal),
     queryKey: ["current-network"],
@@ -749,7 +759,7 @@ export function NetworkScreen() {
         networkQuery.data.nodes.some(
           (node) => node.personId !== networkQuery.data.focalPersonId,
         ) ? (
-          <NetworkReady projection={networkQuery.data} />
+          <NetworkReady focus={focus} projection={networkQuery.data} />
         ) : null}
       </main>
     </div>
