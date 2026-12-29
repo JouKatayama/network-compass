@@ -156,6 +156,17 @@ describe("DecisionWorkspace", () => {
     });
   });
 
+  it("says the evaluation at decision time is the run's, not later answers (FR-TSTE-09.9)", async () => {
+    await open();
+    const form = await screen.findByRole("region", { name: "判断を記録する" });
+    expect(within(form).getByTestId("tste-dw-as-of-run")).toHaveTextContent(
+      "この試算を作ったときのデータで行います",
+    );
+    expect(within(form).getByTestId("tste-dw-as-of-run")).toHaveTextContent(
+      "試算の後に承諾された支援",
+    );
+  });
+
   it("records a plain recommendation without needing a reason", async () => {
     const fetchMock = await open();
     const form = await screen.findByRole("region", { name: "判断を記録する" });

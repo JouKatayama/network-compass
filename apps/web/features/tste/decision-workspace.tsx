@@ -227,6 +227,12 @@ export function DecisionWorkspace() {
 
             <section aria-labelledby="tste-dw-form" className="tste-card">
               <h3 id="tste-dw-form">判断を記録する</h3>
+              <p
+                className="tste-muted tste-note"
+                data-testid="tste-dw-as-of-run"
+              >
+                判断の時点の評価（必須条件の判定など）は、この試算を作ったときのデータで行います。試算の後に承諾された支援や変わった希望は入りません。入れるには、シナリオ比較で試算し直してください。
+              </p>
               {!canDecide ? (
                 <p className="tste-warning" role="status">
                   このロールは判断を記録できません。判断できるのは PL と
