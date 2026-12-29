@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 
-import { JournalView } from "../features/journal/journal-view";
+import { JournalView, localDay } from "../features/journal/journal-view";
 import type { JournalEntry, JournalList } from "../lib/api/journal";
 import { mockFetch, renderWithClient } from "./tste-helpers";
 
@@ -278,5 +278,13 @@ describe("Learning Journal (UI-33)", () => {
     expect(await within(form).findByRole("alert")).toHaveTextContent(
       "500 件まで",
     );
+  });
+});
+
+describe("localDay", () => {
+  it("is the day on the user's own clock, also in the hours UTC is still on the day before", () => {
+    expect(localDay(new Date(2026, 11, 29, 0, 30))).toBe("2026-12-29");
+    expect(localDay(new Date(2026, 11, 29, 8, 59))).toBe("2026-12-29");
+    expect(localDay(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
   });
 });

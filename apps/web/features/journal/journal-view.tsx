@@ -21,7 +21,13 @@ import {
 } from "../../lib/api/journal";
 import { AppRail } from "../shared/app-rail";
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** The user's own calendar day, not UTC's: in Japan, 0:00 to 8:59 is already the next day. */
+export function localDay(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+const today = () => localDay();
 
 function EntryForm({
   editing,
